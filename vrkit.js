@@ -29,7 +29,8 @@ function create(cfg){
 body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.5 ${F};overflow:hidden}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .vk-h{display:flex;gap:10px 14px;align-items:center;justify-content:space-between;padding:10px 16px;flex-wrap:wrap}
-.vk-h h1{font-size:20px;margin:0;line-height:1.15}.vk-h p{margin:2px 0 0;font-size:13px;opacity:.75}
+.vk-h h1{font-size:20px;margin:0;line-height:1.15}
+.vk-logo{width:40px;height:40px;flex:none}.vk-t{flex:1;min-width:200px}.vk-h p{margin:2px 0 0;font-size:13px;opacity:.75}
 .vk-h a{color:inherit;font-size:13px;opacity:.8}
 .vk-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .vk-b{min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--acc);color:#fff;font:600 15px ${F};cursor:pointer}
@@ -40,8 +41,9 @@ body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(
 #vk-stage{flex:1;position:relative;overflow:hidden}#vk-stage canvas{display:block;width:100%;height:100%;touch-action:none}
 #vk-tip{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);font-size:13px;background:rgba(10,20,20,.72);color:#fff;padding:6px 10px;border-radius:8px;pointer-events:none}`;
   document.head.appendChild(st);
+  if(!document.querySelector('link[rel=icon]')){const fi=document.createElement('link');fi.rel='icon';fi.type='image/png';fi.href='favicon.png';document.head.appendChild(fi)}
   const hd=document.createElement('header');hd.className='vk-h';
-  hd.innerHTML=`<div><h1>${esc(cfg.title)}</h1><p>${esc(cfg.subtitle||'')} · <a href="index.html">← Menu AVATAR</a></p></div>
+  hd.innerHTML=`<img class="vk-logo" src="avatar-mark.png" alt="AVATAR" width="40" height="40"><div class="vk-t"><h1>${esc(cfg.title)}</h1><p>${esc(cfg.subtitle||'')} · <a href="index.html">← Menu AVATAR</a></p></div>
   <div class="vk-r"><button class="vk-b ghost" id="vk-who">Identitas</button><button class="vk-b" id="vk-vr" disabled>Memeriksa VR…</button></div>`;
   const idf=document.createElement('form');idf.className='vk-id';
   idf.innerHTML=`<input id="vk-nama" placeholder="Nama mahasiswa" autocomplete="name"><input id="vk-nim" placeholder="NIM" inputmode="numeric"><button class="vk-b">Simpan</button>`;
@@ -175,6 +177,7 @@ body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(
   const PC=document.createElement('canvas');PC.width=2048;PC.height=2560;const px=PC.getContext('2d');
   const PT=new THREE.CanvasTexture(PC);PT.encoding=THREE.sRGBEncoding;PT.anisotropy=ANI;
   const panel=new THREE.Mesh(new THREE.PlaneGeometry(.72,.9),new THREE.MeshBasicMaterial({map:PT,transparent:true}));S.add(panel);K.panel=panel;
+  {const lt=new THREE.TextureLoader().load('avatar-logo-terang.png');lt.encoding=THREE.sRGBEncoding;lt.anisotropy=8;const lg=new THREE.Mesh(new THREE.PlaneGeometry(.46,.46*301/1400),new THREE.MeshBasicMaterial({map:lt,transparent:true,depthWrite:false}));lg.position.set(-.1,.52,0);panel.add(lg);K.logo3d=lg}
 
   /* ---------- Tombol keluar VR ---------- */
 const EXC=document.createElement('canvas');EXC.width=512;EXC.height=136;{const x=EXC.getContext('2d');x.fillStyle='#c62828';x.beginPath();if(x.roundRect)x.roundRect(4,4,504,128,64);else x.rect(4,4,504,128);x.fill();x.fillStyle='#fff';x.font='700 56px Inter,system-ui,sans-serif';x.textAlign='center';x.fillText('\u2715  Keluar VR',256,88)}

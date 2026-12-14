@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AVATAR · Polkespon</title>
+<link rel="icon" type="image/png" href="favicon.png">
 <meta name="claude:search" content="AVATAR (Academy of Virtual and Augmented Training for Applied Reality): menu utama simulator realitas virtual untuk pendidikan kesehatan, berisi 10 modul anatomi fisiologi, simulator pengkajian awal keperawatan dan bank data model 3D, dengan petunjuk membuka di headset Meta Quest. Tampil sebagai halaman portal dengan kartu modul besar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#120d0e;--ink:#f3e8e8;--mut:#bfa9aa;--card:#22161a;--line:#3a2529;--red:#d0342c;--teal:#1aa39f}
+:root{color-scheme:dark;--bg:#0c1615;--ink:#eef6f4;--mut:#a9c2be;--card:#13221f;--line:#22403b;--red:#d0342c;--teal:#0bb5a8;--lime:#bcdc12}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -17,30 +18,19 @@ main{max-width:1100px;margin:0 auto;padding:40px 20px 56px}
 </head>
 <body>
 <style>
-.top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center;margin-bottom:36px}
+.top{margin-bottom:36px}
 h1{font-size:clamp(36px,6vw,52px);line-height:1.05;margin:0 0 14px}
 .top p{margin:0;color:var(--mut);max-width:60ch}
 h1{letter-spacing:.06em}
 .top .akr{color:var(--ink);font-size:clamp(17px,2.2vw,20px);margin:0 0 14px}
 .akr b{color:var(--teal)}
 .art{aspect-ratio:4/3;width:100%}
-@media(max-width:720px){.top{grid-template-columns:1fr}.art{max-width:360px}}
+.logo{margin:0 0 22px}.logo img{display:block;width:100%;max-width:720px;height:auto}
 </style>
 <main>
 <section class="top">
-  <div>
-    <h1>AVATAR</h1>
-    <p class="akr"><b>A</b>cademy of <b>V</b>irtual and <b>A</b>ugmented <b>T</b>raining for <b>A</b>pplied <b>R</b>eality</p>
-    <p>Simulator realitas virtual untuk praktik keperawatan dan anatomi fisiologi. Buka di browser laptop, HP, atau headset Meta Quest, lalu tekan <b>Masuk VR</b>.</p>
-  </div>
-  <svg class="art" viewBox="0 0 400 300" aria-hidden="true">
-    <rect x="40" y="70" width="320" height="150" rx="60" fill="#2a1d20"/>
-    <rect x="70" y="100" width="110" height="80" rx="34" fill="#d0342c"/>
-    <rect x="220" y="100" width="110" height="80" rx="34" fill="#1aa39f"/>
-    <path d="M125 128c-8-12-28-6-24 9 3 11 24 24 24 24s21-13 24-24c4-15-16-21-24-9z" fill="#fff"/>
-    <path d="M250 140h14l7-14 10 28 8-14h14" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect x="182" y="128" width="36" height="22" rx="8" fill="#2a1d20"/>
-  </svg>
+  <h1 class="logo"><img src="avatar-logo-terang.png" width="1400" height="301" alt="AVATAR – Academy of Virtual and Augmented Training for Applied Reality"></h1>
+  <p>Simulator realitas virtual untuk praktik keperawatan dan anatomi fisiologi. Buka di browser laptop, HP, atau headset Meta Quest, lalu tekan <b>Masuk VR</b>.</p>
 </section>
 </main>
 <style>
