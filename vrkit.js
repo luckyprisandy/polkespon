@@ -1,4 +1,4 @@
-/* VRKit — mesin bersama modul VR Polkespon (three.js r128 + WebXR)
+/* VRKit — mesin bersama modul AVATAR (three.js r128 + WebXR)
    Dipakai oleh setiap modul: VRKit.create({...}) */
 (function(){
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -41,7 +41,7 @@ body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(
 #vk-tip{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);font-size:13px;background:rgba(10,20,20,.72);color:#fff;padding:6px 10px;border-radius:8px;pointer-events:none}`;
   document.head.appendChild(st);
   const hd=document.createElement('header');hd.className='vk-h';
-  hd.innerHTML=`<div><h1>${esc(cfg.title)}</h1><p>${esc(cfg.subtitle||'')} · <a href="index.html">← Menu VR Polkespon</a></p></div>
+  hd.innerHTML=`<div><h1>${esc(cfg.title)}</h1><p>${esc(cfg.subtitle||'')} · <a href="index.html">← Menu AVATAR</a></p></div>
   <div class="vk-r"><button class="vk-b ghost" id="vk-who">Identitas</button><button class="vk-b" id="vk-vr" disabled>Memeriksa VR…</button></div>`;
   const idf=document.createElement('form');idf.className='vk-id';
   idf.innerHTML=`<input id="vk-nama" placeholder="Nama mahasiswa" autocomplete="name"><input id="vk-nim" placeholder="NIM" inputmode="numeric"><button class="vk-b">Simpan</button>`;
@@ -85,10 +85,10 @@ body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(
     bx(9,.1,9,new THREE.MeshBasicMaterial({color:lin(0xeef2f1)}),0,3.2,0);
     for(const [x,z] of [[-1.6,-1.2],[1.6,-1.2],[-1.6,1.6],[1.6,1.6]]){const l=bx(1.2,.04,.6,new THREE.MeshBasicMaterial({color:0xffffff}),x,3.14,z)}
     // banner
-    const ban=ctex(2048,512,(x,w,h)=>{x.fillStyle='#14403e';x.fillRect(0,0,w,h);x.fillStyle=acc;x.fillRect(0,h-40,w,40);x.fillStyle='#fff';x.font=`700 150px ${F}`;x.fillText('Lab Anatomi Fisiologi',90,240);x.font=`400 80px ${F}`;x.fillStyle='#bfe6e2';x.fillText('VR Polkespon · ruang belajar virtual',96,370)});
+    const ban=ctex(2048,512,(x,w,h)=>{x.fillStyle='#14403e';x.fillRect(0,0,w,h);x.fillStyle=acc;x.fillRect(0,h-40,w,40);x.fillStyle='#fff';x.font=`700 150px ${F}`;x.fillText('Lab Anatomi Fisiologi',90,240);x.font=`400 80px ${F}`;x.fillStyle='#bfe6e2';x.fillText('AVATAR · ruang belajar virtual',96,370)});
     const bn=new THREE.Mesh(new THREE.PlaneGeometry(4,1),new THREE.MeshBasicMaterial({map:ban}));bn.position.set(0,2.45,-3.54);env.add(bn);
     // poster
-    const poster=(title,draw,x)=>{const t=ctex(512,700,(c,w,h)=>{c.fillStyle='#fbfaf6';c.fillRect(0,0,w,h);c.fillStyle='#14403e';c.font=`700 40px ${F}`;c.fillText(title,32,70);draw(c);c.fillStyle='#8a9997';c.font=`400 22px ${F}`;c.fillText('VR Polkespon',32,h-30)});
+    const poster=(title,draw,x)=>{const t=ctex(512,700,(c,w,h)=>{c.fillStyle='#fbfaf6';c.fillRect(0,0,w,h);c.fillStyle='#14403e';c.font=`700 40px ${F}`;c.fillText(title,32,70);draw(c);c.fillStyle='#8a9997';c.font=`400 22px ${F}`;c.fillText('AVATAR',32,h-30)});
       const m=new THREE.Mesh(new THREE.PlaneGeometry(.8,1.1),new THREE.MeshBasicMaterial({map:t}));m.position.set(x,1.55,-3.54);env.add(m);bx(.86,1.16,.02,trim,x,1.55,-3.56)};
     poster('Kardiovaskuler',c=>{c.fillStyle='#c0392b';c.beginPath();c.moveTo(256,560);c.bezierCurveTo(40,400,60,170,256,260);c.bezierCurveTo(452,170,472,400,256,560);c.fill();c.strokeStyle='#2f5ec4';c.lineWidth=18;c.beginPath();c.moveTo(200,250);c.lineTo(200,130);c.stroke();c.strokeStyle='#c0201c';c.beginPath();c.moveTo(290,250);c.quadraticCurveTo(300,120,380,150);c.stroke()},-2.6);
     poster('Respirasi',c=>{c.fillStyle='#e39a9a';c.beginPath();c.ellipse(170,380,95,180,0,0,7);c.fill();c.beginPath();c.ellipse(342,380,95,180,0,0,7);c.fill();c.strokeStyle='#8a5a5a';c.lineWidth=20;c.beginPath();c.moveTo(256,120);c.lineTo(256,240);c.moveTo(256,240);c.lineTo(190,290);c.moveTo(256,240);c.lineTo(322,290);c.stroke()},-1.6);
