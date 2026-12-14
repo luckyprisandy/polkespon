@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VR peredaran darah</title>
+<meta name="claude:search" content="Modul VR anatomi fisiologi tentang peredaran darah: tubuh manusia transparan dengan jantung, paru, otak, hati, usus, ginjal dan pembuluh darah besar. Mahasiswa mengikuti satu sel darah melewati sirkulasi pulmonal dan sistemik ke otak, ginjal, kaki atau usus-hati (sistem porta), membandingkan struktur arteri, vena dan kapiler, lalu mengerjakan kuis atau ujian. Berjalan di browser dan headset VR lewat WebXR.">
+</head>
+<body>
+<script src="three.min.js"></script>
+<script src="config.js"></script>
+<script src="vrkit.js"></script>
+<script>
+{
+const INFO={
+ jantung:['Jantung','Pompa ganda: sisi kanan memompa darah miskin O₂ ke paru (sirkulasi pulmonal), sisi kiri memompa darah kaya O₂ ke seluruh tubuh (sirkulasi sistemik).'],
+ paru:['Paru-paru','Tempat pertukaran gas di kapiler alveolus: CO₂ keluar dari darah, O₂ masuk ke darah. Ujung dari sirkulasi pulmonal.'],
+ otak:['Otak','Menerima sekitar 15% curah jantung lewat arteri karotis dan vertebralis. Sangat peka terhadap kekurangan O₂.'],
+ hati:['Hati','Mendapat darah ganda: arteri hepatika (kaya O₂) dan vena porta (kaya nutrisi dari usus). Darah keluar lewat vena hepatika ke vena kava inferior.'],
+ usus:['Usus','Kapiler usus menyerap nutrisi. Darahnya tidak langsung ke jantung, melainkan dikumpulkan vena porta menuju hati terlebih dahulu.'],
+ ginjal:['Ginjal','Menerima sekitar 20–25% curah jantung lewat arteri renalis untuk disaring di glomerulus. Darah bersih kembali lewat vena renalis.'],
+ otot:['Otot tungkai','Diperdarahi arteri femoralis. Kontraksi otot betis membantu memompa darah vena kembali ke jantung (pompa otot).'],
+ aorta:['Aorta','Arteri terbesar, keluar dari ventrikel kiri. Membentuk arkus lalu turun menjadi aorta desendens dan bercabang ke seluruh tubuh.'],
+ apul:['Arteri pulmonalis','Membawa darah miskin O₂ dari ventrikel kanan ke paru. Satu-satunya arteri yang membawa darah miskin O₂ (bersama cabangnya).'],
+ vpul:['Vena pulmonalis','Membawa darah kaya O₂ dari paru ke atrium kiri. Satu-satunya vena yang membawa darah kaya O₂.'],
+ karotis:['Arteri karotis','Cabang dari arkus aorta yang membawa darah ke kepala dan otak. Denyutnya teraba di leher.'],
+ vcs:['Vena kava superior & jugularis','Mengumpulkan darah dari kepala, leher dan lengan ke atrium kanan.'],
+ vci:['Vena kava inferior','Mengumpulkan darah dari tubuh bagian bawah, ginjal dan hati (vena hepatika) ke atrium kanan.'],
+ iliaka:['Arteri iliaka & femoralis','Percabangan aorta di panggul yang membawa darah ke tungkai.'],
+ vfem:['Vena femoralis','Membawa darah dari tungkai ke vena kava inferior. Katup di dalamnya mencegah darah jatuh kembali akibat gravitasi.'],
+ renal:['Arteri & vena renalis','Arteri renalis membawa darah ke ginjal untuk disaring; vena renalis membawa darah yang sudah disaring ke vena kava inferior.'],
+ porta:['Vena porta hepatika','Membawa darah kaya nutrisi dari usus dan limpa ke hati. Contoh sistem porta: dua jaring kapiler berurutan (usus → hati).'],
+ mesen:['Arteri mesenterika','Cabang aorta yang mendarahi usus.'],
+ art_adv:['Tunika adventisia (eksterna)','Lapisan terluar dari jaringan ikat; melindungi dan menambatkan pembuluh. Pada arteri dan vena besar memiliki vasa vasorum.'],
+ art_media:['Tunika media arteri','Lapisan otot polos dan serat elastis yang tebal. Membuat arteri kuat menahan tekanan tinggi dan mampu vasokonstriksi atau vasodilatasi.'],
+ art_intima:['Tunika intima','Lapisan terdalam: endotel licin di atas membran basal, meminimalkan gesekan aliran darah.'],
+ v_adv:['Tunika adventisia vena','Pada vena justru lapisan paling tebal, dari jaringan ikat longgar.'],
+ v_media:['Tunika media vena','Jauh lebih tipis daripada arteri, sedikit otot polos. Karena itu dinding vena mudah kolaps dan lumennya lebar.'],
+ v_intima:['Tunika intima vena','Endotel yang pada vena tungkai dan lengan membentuk lipatan katup.'],
+ katup:['Katup vena','Lipatan intima yang membuka saat darah mengalir ke jantung dan menutup bila darah hendak berbalik. Katup yang rusak menyebabkan varises.'],
+ endotel:['Endotel kapiler','Dinding kapiler hanya satu lapis sel endotel sehingga O₂, CO₂, nutrisi dan sisa metabolisme mudah berdifusi.'],
+ eritro:['Eritrosit di kapiler','Diameter kapiler (5–10 µm) hampir sama dengan eritrosit (7–8 µm), sehingga sel darah merah lewat satu per satu.']
+};
+const QUIZ=[
+ ['Sirkulasi pulmonal dimulai dari…',['Ventrikel kanan','Ventrikel kiri','Atrium kiri','Aorta'],'Sirkulasi pulmonal: ventrikel kanan → arteri pulmonalis → paru → vena pulmonalis → atrium kiri.'],
+ ['Sirkulasi sistemik berakhir di…',['Atrium kanan','Atrium kiri','Ventrikel kanan','Paru-paru'],'Darah dari seluruh tubuh kembali lewat vena kava superior dan inferior ke atrium kanan.'],
+ ['Darah dari usus menuju hati melalui…',['Vena porta hepatika','Vena hepatika','Arteri hepatika','Vena kava inferior'],'Vena porta mengangkut darah kaya nutrisi dari usus ke hati sebelum kembali ke jantung.'],
+ ['Pembuluh yang dindingnya hanya satu lapis endotel adalah…',['Kapiler','Arteri','Vena','Arteriol besar'],'Dinding kapiler satu lapis sel memudahkan difusi gas dan zat.'],
+ ['Ciri yang membedakan vena dari arteri adalah…',['Memiliki katup dan tunika media tipis','Tunika media tebal dan elastis','Tidak memiliki tunika intima','Selalu membawa darah kaya O₂'],'Vena bertekanan rendah, dinding tipis, lumen lebar, dan pada tungkai memiliki katup.'],
+ ['Lapisan arteri yang paling tebal dan berotot adalah…',['Tunika media','Tunika intima','Tunika adventisia','Endotel'],'Tunika media berisi otot polos dan serat elastis yang menahan tekanan dan mengatur diameter.'],
+ ['Pertukaran O₂ dan CO₂ antara darah dan jaringan terjadi di…',['Kapiler','Arteri besar','Vena besar','Aorta'],'Hanya kapiler yang dindingnya cukup tipis untuk pertukaran zat.'],
+ ['Pembuluh yang membawa darah kaya O₂ ke jantung adalah…',['Vena pulmonalis','Vena kava superior','Arteri pulmonalis','Vena porta'],'Vena pulmonalis membawa darah teroksigenasi dari paru ke atrium kiri.'],
+ ['Fungsi katup vena tungkai adalah…',['Mencegah aliran balik darah akibat gravitasi','Memompa darah ke arteri','Menyaring darah','Menambah O₂ darah'],'Katup bekerja sama dengan pompa otot betis agar darah naik ke jantung.'],
+ ['Darah meninggalkan hati menuju jantung melalui…',['Vena hepatika ke vena kava inferior','Vena porta ke atrium kanan','Arteri hepatika ke aorta','Vena renalis'],'Setelah melewati sinusoid hati, darah keluar lewat vena hepatika ke vena kava inferior.'],
+ ['Urutan yang benar pada sirkulasi sistemik adalah…',['Ventrikel kiri → aorta → arteri → kapiler → vena → atrium kanan','Ventrikel kanan → aorta → kapiler → atrium kiri','Atrium kiri → arteri pulmonalis → paru','Ventrikel kiri → vena → kapiler → arteri'],'Darah selalu mengalir arteri → arteriol → kapiler → venula → vena.'],
+ ['Organ yang menerima sekitar 20–25% curah jantung saat istirahat adalah…',['Ginjal','Kulit','Otot rangka','Paru'],'Ginjal menerima aliran besar untuk proses penyaringan darah.']
+];
+
+const K=VRKit.create({id:'m2-sirkulasi',title:'VR anatomi fisiologi · Peredaran darah',short:'Peredaran darah',subtitle:'Modul 2 · sirkulasi pulmonal & sistemik, sistem porta, jenis pembuluh darah',
+  tag:'Anatomi & fisiologi · Modul 2',intro:'Tubuh transparan dengan jantung, organ dan pembuluh besar. Merah = darah kaya O₂, biru = darah miskin O₂.',accent:'#c8372d',
+  menu:[['Sirkulasi pulmonal & sistemik','sirk'],['Ikuti satu sel darah','ikuti'],['Jenis pembuluh: arteri, vena, kapiler','pembuluh']],
+  pedestal:false,quiz:QUIZ,examCount:10,modes:{},update});
+const {V,holder}=K;
+
+/* ---------- Tubuh & organ ---------- */
+const body=new THREE.Group();body.scale.setScalar(1.2);holder.add(body);
+const skin=K.mat(0xbfd4d6,{transparent:true,opacity:.13,depthWrite:false,roughness:.3});
+const part=(g,p,s)=>{const m=new THREE.Mesh(g,skin);m.position.copy(p);if(s)m.scale.copy(s);body.add(m);return m};
+part(new THREE.SphereGeometry(.085,32,24),V(0,.44,0),V(1,1.15,1));
+part(new THREE.CylinderGeometry(.035,.04,.08,20),V(0,.34,0));
+part(new THREE.CylinderGeometry(.15,.12,.42,32),V(0,.1,0),V(1,1,.6));
+for(const sx of[-1,1]){const a=part(new THREE.CylinderGeometry(.03,.025,.42,16),V(sx*.19,.12,0));a.rotation.z=sx*.12;
+  const l=part(new THREE.CylinderGeometry(.045,.03,.44,16),V(sx*.065,-.34,0))}
+const org=(key,c,p,s,o=1)=>{const m=K.mesh(new THREE.SphereGeometry(1,40,28),K.mat(c,o<1?{transparent:true,opacity:o}:{}),p,body);m.scale.copy(s);K.pick(m,key);return m};
+const heart=org('jantung',0xb3322c,V(.015,.165,.045),V(.05,.055,.045));
+org('paru',0xe39a9a,V(-.09,.19,0),V(.055,.1,.045),.75);org('paru',0xe39a9a,V(.1,.19,0),V(.05,.095,.045),.75);
+org('otak',0xe6b7b0,V(0,.46,0),V(.065,.05,.06));
+org('hati',0x7a2f24,V(-.06,.05,.03),V(.085,.04,.055));
+org('usus',0xd9997a,V(.01,-.04,.04),V(.09,.05,.035));
+org('ginjal',0x8e3a33,V(-.065,0,-.05),V(.022,.038,.018));org('ginjal',0x8e3a33,V(.065,0,-.05),V(.022,.038,.018));
+org('otot',0xb04b45,V(-.065,-.42,0),V(.04,.07,.04),.8);org('otot',0xb04b45,V(.065,-.42,0),V(.04,.07,.04),.8);
+
+/* ---------- Pembuluh ---------- */
+const RED=K.mat(0xd0281f),BLUE=K.mat(0x2f5ec4);
+const P=(...a)=>a.map(p=>V(...p));
+const RA=[-.015,.17,.055],RV=[0,.145,.065],LA=[.035,.19,.035],LV=[.045,.15,.055];
+const vessels=[];
+function ves(key,pts,r,art,circ){const m=K.tube(P(...pts),r,(art?RED:BLUE).clone(),body);K.pick(m,key);vessels.push({m,art,circ,curve:m.userData.curve});return m}
+ves('aorta',[LV,[.03,.24,.03],[0,.29,0],[.03,.29,-.02],[.03,.2,-.04],[.02,0,-.04],[.01,-.12,-.03]],.011,1,'s');
+ves('karotis',[[0,.29,0],[.02,.36,.01],[.01,.41,.01]],.006,1,'s');
+ves('vcs',[[-.02,.41,0],[-.03,.34,0],[-.03,.24,.03],RA],.008,0,'s');
+ves('iliaka',[[.01,-.12,-.03],[.06,-.18,-.01],[.06,-.5,.01]],.007,1,'s');ves('iliaka',[[.01,-.12,-.03],[-.055,-.18,-.01],[-.055,-.5,.01]],.007,1,'s');
+ves('vfem',[[.075,-.5,0],[.07,-.2,-.02],[-.03,-.12,-.05]],.007,0,'s');ves('vfem',[[-.075,-.5,0],[-.07,-.2,-.02],[-.03,-.12,-.05]],.007,0,'s');
+ves('vci',[[-.03,-.12,-.05],[-.03,0,-.05],[-.03,.1,-.02],RA],.01,0,'s');
+ves('renal',[[.02,0,-.04],[.065,0,-.05]],.005,1,'s');ves('renal',[[.02,0,-.04],[-.065,-.005,-.05]],.005,1,'s');
+ves('renal',[[.06,.012,-.05],[-.03,.012,-.05]],.005,0,'s');
+ves('mesen',[[.02,.03,-.04],[.02,-.02,.03]],.005,1,'s');
+ves('porta',[[-.01,-.03,.04],[-.04,.02,.04],[-.065,.04,.03]],.007,0,'s');
+ves('vci',[[-.07,.06,.01],[-.03,.08,-.03]],.006,0,'s');
+ves('apul',[RV,[0,.22,.065],[.05,.21,.03],[.09,.2,.02]],.009,0,'p');ves('apul',[[0,.22,.065],[-.05,.21,.03],[-.085,.2,.02]],.008,0,'p');
+ves('vpul',[[.09,.17,-.01],[.06,.18,.01],LA],.007,1,'p');ves('vpul',[[-.08,.17,-.01],[-.02,.18,.01],LA],.007,1,'p');
+// aliran ambien
+const flowG=new THREE.Group();body.add(flowG);const drops=[];
+for(const v of vessels)for(let i=0;i<5;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.0045,8,6),new THREE.MeshBasicMaterial({color:v.art?0xff6a5c:0x7da2ff}));flowG.add(m);drops.push({m,v,o:i/5})}
+
+/* ---------- Rute sel darah ---------- */
+const PULM=[
+ {pts:[RA,RV],step:'Atrium kanan → ventrikel kanan (katup trikuspid)',c:'d'},
+ {pts:[RV,[0,.22,.065],[-.05,.21,.03],[-.085,.2,.02]],step:'Ventrikel kanan → arteri pulmonalis',c:'d'},
+ {pts:[[-.085,.2,.02],[-.11,.18,0],[-.08,.17,-.01]],step:'Kapiler paru: CO₂ dilepas, O₂ diikat hemoglobin',c:'d2o'},
+ {pts:[[-.08,.17,-.01],[-.02,.18,.01],LA],step:'Vena pulmonalis → atrium kiri',c:'o'},
+ {pts:[LA,LV],step:'Atrium kiri → ventrikel kiri (katup mitral)',c:'o'}];
+const DESC={pts:[LV,[.03,.24,.03],[0,.29,0],[.03,.29,-.02],[.03,.2,-.04],[.02,0,-.04]],step:'Ventrikel kiri → aorta → aorta desendens',c:'o'};
+const IVC_RA={pts:[[-.03,0,-.05],[-.03,.1,-.02],RA],step:'Vena kava inferior → atrium kanan',c:'d'};
+const ROUTES={
+ otak:{name:'Otak',segs:[{pts:[LV,[.03,.24,.03],[0,.29,0]],step:'Ventrikel kiri → aorta (katup aorta)',c:'o'},{pts:[[0,.29,0],[.02,.36,.01],[.01,.41,.01]],step:'Arteri karotis → otak',c:'o'},
+   {pts:[[.01,.41,.01],[0,.47,0],[-.02,.41,0]],step:'Kapiler otak: O₂ & glukosa ke neuron, CO₂ diambil',c:'o2d'},{pts:[[-.02,.41,0],[-.03,.34,0],[-.03,.24,.03],RA],step:'Vena jugularis → vena kava superior → atrium kanan',c:'d'}]},
+ ginjal:{name:'Ginjal',segs:[DESC,{pts:[[.02,0,-.04],[.065,0,-.05]],step:'Arteri renalis → ginjal',c:'o'},{pts:[[.065,0,-.05],[.08,-.015,-.05],[.06,.012,-.05]],step:'Kapiler ginjal: darah disaring di glomerulus',c:'o2d'},
+   {pts:[[.06,.012,-.05],[-.03,.012,-.05],[-.03,0,-.05]],step:'Vena renalis → vena kava inferior',c:'d'},IVC_RA]},
+ kaki:{name:'Otot kaki',segs:[DESC,{pts:[[.02,0,-.04],[.01,-.12,-.03],[.06,-.18,-.01],[.06,-.47,.01]],step:'Arteri iliaka → arteri femoralis → tungkai',c:'o'},{pts:[[.06,-.47,.01],[.07,-.52,.01],[.075,-.47,0]],step:'Kapiler otot: O₂ dipakai untuk kontraksi',c:'o2d'},
+   {pts:[[.075,-.47,0],[.07,-.2,-.02],[-.03,-.12,-.05],[-.03,0,-.05]],step:'Vena femoralis (katup mencegah aliran balik) → vena kava inferior',c:'d'},IVC_RA]},
+ porta:{name:'Usus → hati (porta)',segs:[{pts:DESC.pts.slice(0,5).concat([[.02,.03,-.04]]),step:'Ventrikel kiri → aorta desendens',c:'o'},{pts:[[.02,.03,-.04],[.02,-.02,.03]],step:'Arteri mesenterika → usus',c:'o'},
+   {pts:[[.02,-.02,.03],[.06,-.05,.05],[-.01,-.03,.04]],step:'Kapiler usus: O₂ dipakai, nutrisi diserap',c:'o2d'},{pts:[[-.01,-.03,.04],[-.04,.02,.04],[-.065,.04,.03]],step:'Vena porta hepatika → hati',c:'d'},
+   {pts:[[-.065,.04,.03],[-.09,.05,.04],[-.07,.06,.01]],step:'Sinusoid hati: nutrisi diolah dan disimpan',c:'d'},{pts:[[-.07,.06,.01],[-.03,.08,-.03],RA],step:'Vena hepatika → vena kava inferior → atrium kanan',c:'d'}]}};
+for(const r of Object.values(ROUTES)){r.all=[...PULM,...r.segs];r.all.forEach(s=>{s.cv=new THREE.CatmullRomCurve3(P(...s.pts));s.len=s.cv.getLength()});r.steps=[...new Set(r.all.map(s=>s.step))]}
+const cell=new THREE.Mesh(new THREE.SphereGeometry(.016,16,12),new THREE.MeshBasicMaterial({color:0x4f7dff,depthTest:false}));cell.renderOrder=9;body.add(cell);cell.visible=false;
+const CO=new THREE.Color(0xff3b30),CD=new THREE.Color(0x4f7dff);
+let route=null,segI=0,segU=0,fast=false,stepIdx=-1;
+
+/* ---------- Penampang pembuluh ---------- */
+const cross=new THREE.Group();holder.add(cross);cross.visible=false;
+function layer(key,rin,rout,c,h,p,parent){const g=new THREE.Group();
+  const mat=K.mat(c,{side:THREE.DoubleSide});
+  const outer=new THREE.Mesh(new THREE.CylinderGeometry(rout,rout,h,48,1,true,.6,Math.PI*1.6),mat);g.add(outer);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(rin,rout,48,1,.6+Math.PI/2,Math.PI*1.6),mat);ring.rotation.x=-Math.PI/2;ring.position.y=h/2;g.add(ring);
+  K.pick(outer,key);K.pick(ring,key);g.position.copy(p);parent.add(g);return g}
+function vesselModel(x,spec,name){const g=new THREE.Group();g.position.set(x,0,0);g.rotation.x=.55;cross.add(g);
+  spec.forEach(s=>layer(s[0],s[1],s[2],s[3],s[4]||.32,V(0,0,0),g));K.label(name,V(x,.26,0),cross,.036);return g}
+const art=vesselModel(-.34,[['art_adv',.095,.115,0xe8d9b0],['art_media',.058,.095,0xc0504a],['art_intima',.05,.058,0xf2ece6]],'Arteri');
+const vena=vesselModel(0,[['v_adv',.105,.125,0xe8d9b0],['v_media',.096,.105,0x9a6a8a],['v_intima',.09,.096,0xf2ece6]],'Vena');
+for(const s of[-1,1]){const leaf=new THREE.Mesh(new THREE.CircleGeometry(.09,24,0,Math.PI),K.mat(0xf2ece6,{side:THREE.DoubleSide}));leaf.rotation.set(-Math.PI/2+s*.5,0,s>0?0:Math.PI);leaf.position.y=-.02;vena.add(leaf);K.pick(leaf,'katup')}
+const kap=vesselModel(.34,[['endotel',.034,.04,0xf0c9c0,.32]],'Kapiler');
+for(let i=0;i<4;i++){const rb=new THREE.Mesh(new THREE.SphereGeometry(.03,20,12),K.mat(0xc4262b));rb.scale.set(1,.35,1);rb.position.set(0,-.12+i*.08,0);kap.add(rb);K.pick(rb,'eritro')}
+K.label('(tidak sesuai skala)',V(.34,-.26,0),cross,.026);
+
+/* ---------- Mode ---------- */
+function circFocus(c){for(const v of vessels)K.fade(v.m,!c||v.circ===c?1:.12)}
+let focus=null;
+const infoView=(tag)=>{const i=INFO[K.sel];return i?{tag,title:i[0],body:[i[1]]}:null};
+K.cfg.modes.sirk={pick:true,enter(){focus=null;circFocus(null)},exit(){circFocus(null)},
+  view(){const iv=infoView('Mode sirkulasi');const base=iv||{tag:'Mode sirkulasi',title:'Dua sirkuit, satu jantung',
+    body:['§Sirkulasi pulmonal (kecil)','Ventrikel kanan → arteri pulmonalis → kapiler paru → vena pulmonalis → atrium kiri.','§Sirkulasi sistemik (besar)','Ventrikel kiri → aorta → arteri → kapiler organ → vena → vena kava → atrium kanan.','Ketuk organ atau pembuluh untuk penjelasannya.']};
+    return Object.assign(base,{opts:[K.row({t:(focus==='p'?'● ':'')+'Pulmonal',fn:()=>{focus='p';circFocus('p');K.draw()}},{t:(focus==='s'?'● ':'')+'Sistemik',fn:()=>{focus='s';circFocus('s');K.draw()}},{t:(!focus?'● ':'')+'Semua',fn:()=>{focus=null;circFocus(null);K.draw()}}),K.menuBtn]})}};
+K.cfg.modes.ikuti={
+  enter(){route=null;cell.visible=false;K.fade(heart,.55)},exit(){cell.visible=false;K.fade(heart,1)},
+  view(){if(!route)return{tag:'Mode ikuti sel darah',title:'Pilih tujuan sel darah',body:['Sel darah mulai dari atrium kanan, melewati paru, lalu ke organ tujuan dan kembali lagi ke jantung.'],
+      opts:[...Object.entries(ROUTES).map(([k,r])=>({t:r.name,fn:()=>{route=r;segI=0;segU=0;stepIdx=-1;cell.visible=true;K.draw()}})),K.menuBtn]};
+    return{tag:'Ikuti sel darah · tujuan '+route.name,title:route.all[segI].c.includes('2')?'Pertukaran zat di kapiler':'Sel darah bergerak',body:route.steps.map((s,i)=>(i===stepIdx?'>':'·')+s),
+      opts:[K.row({t:'Ganti tujuan',fn:()=>{route=null;cell.visible=false;K.draw()}},{t:fast?'Cepat':'Lambat',fn:()=>{fast=!fast;K.draw()}}),K.menuBtn]}},
+  update(dt){if(!route)return;const s=route.all[segI];segU+=dt*(fast?.12:.05)/s.len;
+    if(segU>=1){segU=0;segI=(segI+1)%route.all.length}
+    const sg=route.all[segI];cell.position.copy(sg.cv.getPointAt(Math.min(segU,1)));
+    const c=sg.c;cell.material.color.copy(c==='o'?CO:c==='d'?CD:c==='d2o'?CD.clone().lerp(CO,segU):CO.clone().lerp(CD,segU));
+    const si=route.steps.indexOf(sg.step);if(si!==stepIdx){stepIdx=si;K.draw()}}};
+K.cfg.modes.pembuluh={pick:true,enter(){body.visible=false;cross.visible=true;holder.rotation.set(0,0,0)},exit(){body.visible=true;cross.visible=false},
+  view(){const iv=infoView('Mode jenis pembuluh');const base=iv||{tag:'Mode jenis pembuluh',title:'Arteri, vena, kapiler',
+    body:['• Arteri: tunika media tebal dan elastis, menahan tekanan tinggi.','• Vena: dinding tipis, lumen lebar, katup mencegah aliran balik.','• Kapiler: satu lapis endotel untuk pertukaran zat.','Ketuk tiap lapisan untuk penjelasannya.']};
+    return Object.assign(base,{opts:[K.menuBtn]})}};
+
+/* ---------- Animasi ---------- */
+function update(dt,t){
+  const b=1+.08*Math.max(0,Math.sin(t*2*Math.PI*1.2))**4;heart.scale.set(.05*b,.055*b,.045*b);
+  if(body.visible)for(const d of drops){d.o=(d.o+dt*.25)%1;d.m.position.copy(d.v.curve.getPointAt(d.o));d.m.visible=!d.v.m.material.transparent||d.v.m.material.opacity>.5}
+}
+K.start();
+}
+</script>
+</body>
+</html>

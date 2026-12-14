@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VR tekanan darah</title>
+<meta name="claude:search" content="Modul VR fisiologi tekanan darah: sirkuit jantung, arteri elastis, arteriol dan vena yang bereaksi saat mahasiswa mengubah frekuensi jantung, volume darah, kontraktilitas, diameter pembuluh, viskositas dan elastisitas arteri, dengan monitor gelombang tekanan arteri. Ada latihan mengukur tensi dengan manset, manometer aneroid dan bunyi Korotkoff pada pasien acak, serta kuis dan ujian. Berjalan di browser dan headset VR lewat WebXR.">
+</head>
+<body>
+<script src="three.min.js"></script>
+<script src="config.js"></script>
+<script src="vrkit.js"></script>
+<script>
+{
+const QUIZ=[
+ ['Tekanan arteri rata-rata (MAP) ditentukan oleh…',['Curah jantung × resistensi perifer total','Frekuensi napas × volume tidal','Volume sekuncup ÷ frekuensi jantung','Viskositas ÷ volume darah'],'MAP ≈ CO × TPR (ditambah tekanan vena sentral yang kecil).'],
+ ['Curah jantung adalah hasil kali…',['Frekuensi jantung × volume sekuncup','Tekanan sistolik × diastolik','Resistensi × viskositas','Volume darah × hematokrit'],'CO = HR × SV; normal sekitar 5 L/menit saat istirahat.'],
+ ['Bila jari-jari arteriol mengecil setengahnya, resistensi naik sekitar…',['16 kali','2 kali','4 kali','Tidak berubah'],'Menurut hukum Poiseuille resistensi ∝ 1/r⁴, sehingga (1/0,5)⁴ = 16.'],
+ ['Arteri yang kaku pada lansia biasanya menyebabkan…',['Sistolik naik dan tekanan nadi melebar','Diastolik naik, sistolik turun','Semua tekanan turun','Frekuensi jantung turun'],'Komplians rendah membuat lonjakan sistolik lebih tinggi dan diastolik lebih rendah (hipertensi sistolik terisolasi).'],
+ ['Pada perdarahan hebat, tekanan darah turun terutama karena…',['Volume darah dan aliran balik vena berkurang sehingga volume sekuncup turun','Viskositas darah meningkat','Arteriol melebar','Kontraktilitas meningkat'],'Volume sekuncup bergantung pada pengisian ventrikel (Frank-Starling).'],
+ ['Bunyi Korotkoff pertama saat manset dikempiskan menandakan…',['Tekanan sistolik','Tekanan diastolik','Tekanan arteri rata-rata','Frekuensi nadi'],'Bunyi pertama (fase I) muncul saat tekanan manset sedikit di bawah sistolik sehingga darah mulai lolos.'],
+ ['Tekanan diastolik dicatat saat…',['Bunyi Korotkoff menghilang (fase V)','Bunyi pertama terdengar','Manset dipompa','Jarum berhenti bergerak'],'Hilangnya bunyi menandakan aliran kembali laminar karena tekanan manset di bawah diastolik.'],
+ ['Kecepatan mengempiskan manset yang dianjurkan adalah…',['2–3 mmHg per detik','10–20 mmHg per detik','Langsung dilepas','0,5 mmHg per menit'],'Terlalu cepat membuat pembacaan tidak akurat; terlalu lambat menimbulkan kongesti vena di lengan.'],
+ ['Tekanan nadi (pulse pressure) adalah…',['Sistolik dikurangi diastolik','Sistolik ditambah diastolik','Diastolik dibagi dua','MAP dikurangi diastolik'],'Contoh 120/80 mmHg memiliki tekanan nadi 40 mmHg.'],
+ ['Rumus perkiraan MAP adalah…',['Diastolik + ⅓ tekanan nadi','Sistolik + ⅓ tekanan nadi','(Sistolik + diastolik) × 2','Sistolik − diastolik'],'Diastol berlangsung lebih lama dari sistol, sehingga MAP lebih dekat ke diastolik.'],
+ ['Stimulasi saraf simpatis meningkatkan tekanan darah melalui…',['Peningkatan frekuensi, kontraktilitas dan vasokonstriksi','Vasodilatasi arteriol','Penurunan volume sekuncup','Penurunan viskositas'],'Simpatis menaikkan CO dan TPR sekaligus.'],
+ ['Pembuluh yang paling menentukan resistensi perifer adalah…',['Arteriol','Aorta','Vena besar','Kapiler'],'Arteriol berotot polos tebal dan bisa mengubah diameternya, sehingga menjadi "kran" resistensi.']
+];
+
+const K=VRKit.create({id:'m3-tekanan',title:'VR anatomi fisiologi · Tekanan darah',short:'Tekanan darah',subtitle:'Modul 3 · faktor yang memengaruhi tekanan darah, latihan mengukur tensi',
+  tag:'Anatomi & fisiologi · Modul 3',intro:'Ubah faktor-faktor peredaran darah dan lihat tekanan arteri berubah, lalu latih cara mengukur tensi dengan bunyi Korotkoff.',accent:'#d0342c',
+  menu:[['Simulator faktor tekanan darah','sim'],['Latihan mengukur tensi','tensi']],quiz:QUIZ,examCount:10,modes:{},update,pedestal:true});
+const {V,holder}=K;
+const scr=K.screen(768,360,.64);const mx=scr.ctx;
+
+/* ---------- Model hemodinamik ---------- */
+const P={hr:72,vol:5,contr:100,dia:100,visc:100,elas:100};
+const RANGE={hr:[40,180,10,'Frekuensi jantung','x/mnt'],vol:[3,6.5,.5,'Volume darah','L'],contr:[50,150,10,'Kontraktilitas','%'],dia:[70,130,5,'Diameter arteriol','%'],visc:[70,150,10,'Viskositas darah','%'],elas:[40,120,10,'Elastisitas arteri','%']};
+const WHY={hr:'Frekuensi ↑ → curah jantung ↑ → tekanan ↑. Bila terlalu cepat, waktu pengisian ventrikel berkurang sehingga volume sekuncup turun.',
+ vol:'Volume darah ↑ → aliran balik vena dan volume sekuncup ↑ (Frank-Starling) → tekanan ↑. Volume ↓ (perdarahan, dehidrasi) → tekanan ↓.',
+ contr:'Kontraktilitas ↑ (mis. stimulasi simpatis) → volume sekuncup ↑ → sistolik naik.',
+ dia:'Diameter arteriol ↓ (vasokonstriksi) → resistensi naik tajam (∝ 1/r⁴) → MAP naik. Vasodilatasi menurunkan tekanan.',
+ visc:'Viskositas ↑ (mis. polisitemia) → resistensi ↑ → tekanan ↑. Anemia berat menurunkan viskositas.',
+ elas:'Elastisitas ↓ (arteri kaku, usia lanjut) → tekanan nadi melebar: sistolik naik, diastolik turun.'};
+let why='Ubah satu faktor dengan tombol − / + dan amati perubahan tekanan di monitor.';
+function calc(){
+  const f=P.vol<5?(P.vol/5)**2:1+.25*(P.vol-5);
+  let sv=70*(P.contr/100)*f;if(P.hr>120)sv*=1-(P.hr-120)/150;sv=Math.max(10,sv);
+  const co=P.hr*sv/1000,tpr=18.45*(P.visc/100)/((P.dia/100)**4);
+  const map=Math.min(220,co*tpr),pp=sv/(1.75*(P.elas/100));
+  const sbp=Math.min(300,map+2/3*pp),dbp=Math.max(5,map-pp/3);
+  return{sv,co,tpr,map,pp,sbp,dbp}}
+let H=calc();
+const cat=h=>h.sbp<90||h.dbp<60?['Rendah (hipotensi)','#7fb6ff']:h.sbp>=140||h.dbp>=90?['Tinggi (hipertensi)','#ff8a73']:['Normal','#8fe3b9'];
+const PRESET={Normal:{hr:72,vol:5,contr:100,dia:100,visc:100,elas:100},Olahraga:{hr:140,vol:5.2,contr:135,dia:120,visc:100,elas:100},Perdarahan:{hr:115,vol:3,contr:100,dia:95,visc:100,elas:100},
+  Hipertensi:{hr:72,vol:5,contr:100,dia:93,visc:100,elas:85},Lansia:{hr:72,vol:5,contr:100,dia:100,visc:100,elas:55},Dehidrasi:{hr:95,vol:4.2,contr:100,dia:100,visc:110,elas:100}};
+const PWHY={Normal:'Kondisi istirahat orang dewasa sehat.',Olahraga:'Simpatis menaikkan frekuensi dan kontraktilitas; arteriol otot melebar sehingga MAP hanya naik sedang.',
+  Perdarahan:'Volume darah turun drastis; tubuh mengompensasi dengan takikardia dan vasokonstriksi, namun tekanan tetap turun (syok hipovolemik).',
+  Hipertensi:'Vasokonstriksi arteriol menetap dan arteri mulai kaku → resistensi tinggi → MAP dan diastolik naik.',
+  Lansia:'Arteri kaku (komplians rendah) → sistolik tinggi dengan diastolik normal-rendah: hipertensi sistolik terisolasi.',
+  Dehidrasi:'Volume plasma turun dan darah lebih kental; frekuensi naik sebagai kompensasi.'};
+
+/* ---------- Sirkuit 3D ---------- */
+const circ=new THREE.Group();holder.add(circ);
+const heart=K.mesh(new THREE.SphereGeometry(1,40,28),K.mat(0xb3322c),V(-.3,0,0),circ);heart.scale.set(.09,.11,.08);K.pick(heart,'h');
+const artPts=[V(-.24,.06,0),V(-.1,.17,0),V(.12,.17,0),V(.24,.1,0)];
+const artC=new THREE.CatmullRomCurve3(artPts);
+const artery=K.mesh(new THREE.TubeGeometry(artC,64,.03,20,false),K.mat(0xd0281f,{transparent:true,opacity:.85}),null,circ);
+const veinC=new THREE.CatmullRomCurve3([V(.24,-.1,0),V(.12,-.17,0),V(-.1,-.17,0),V(-.24,-.06,0)]);
+K.mesh(new THREE.TubeGeometry(veinC,64,.034,20,false),K.mat(0x2f5ec4,{transparent:true,opacity:.85}),null,circ);
+const arts=[];for(let i=0;i<5;i++){const y=.1-i*.05;const m=K.mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(.24,.1,0),V(.3,y,.0),V(.36,y,0),V(.24,-.1,0)]),40,1,10,false),K.mat(0xc0504a),null,circ);arts.push(m)}
+K.label('Jantung: curah jantung',V(-.3,-.17,.05),circ,.028);K.label('Arteri elastis: komplians',V(0,.26,0),circ,.028);
+K.label('Arteriol: resistensi',V(.32,.2,.03),circ,.028);K.label('Vena: volume darah',V(0,-.26,0),circ,.028);
+const drops=[];for(let i=0;i<24;i++){const a=i<12;const m=new THREE.Mesh(new THREE.SphereGeometry(.009,8,6),new THREE.MeshBasicMaterial({color:a?0xff6a5c:0x7da2ff}));circ.add(m);drops.push({m,cv:a?artC:veinC,o:(i%12)/12})}
+// arteriol: skala jari-jari via TubeGeometry radius 1 → skala tidak seragam; buat ulang saat berubah
+function rebuildArts(){const r=.009*(P.dia/100);arts.forEach((m,i)=>{const y=.1-i*.05;m.geometry.dispose();m.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(.24,.1,0),V(.3,y,0),V(.36,y,0),V(.24,-.1,0)]),40,r,10,false)})}
+rebuildArts();
+
+/* ---------- Lengan & manset (latihan tensi) ---------- */
+const armG=new THREE.Group();holder.add(armG);armG.visible=false;
+const skin=K.mat(0xd9a882);
+const arm=K.mesh(new THREE.CylinderGeometry(.05,.042,.6,28),skin,V(0,0,0),armG);arm.rotation.z=Math.PI/2;
+K.mesh(new THREE.SphereGeometry(.05,20,14),skin,V(.3,0,0),armG);
+const cuff=K.mesh(new THREE.CylinderGeometry(.068,.066,.16,32),K.mat(0x2c4a7a),V(-.12,0,0),armG);cuff.rotation.z=Math.PI/2;
+const steth=K.mesh(new THREE.CylinderGeometry(.025,.025,.012,24),K.mat(0xb8c0c6,{metalness:.6,roughness:.3,emissive:0x000000}),V(.07,0,.055),armG);steth.rotation.x=Math.PI/2;steth.userData.glow=1;
+K.mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(-.12,.06,.02),V(-.1,.18,.06),V(-.2,.22,.1)]),30,.006,8),K.mat(0x222222),null,armG);
+const bulb=K.mesh(new THREE.SphereGeometry(.035,20,14),K.mat(0x1d1d1d),V(-.22,.24,.1),armG);bulb.scale.set(1,1.4,1);
+K.label('Manset',V(-.12,.11,0),armG,.026);K.label('Stetoskop (fossa kubiti)',V(.1,-.1,.05),armG,.026);
+
+/* ---------- Monitor ---------- */
+function wave(ph,h){if(ph<.12)return h.dbp+(h.sbp-h.dbp)*Math.sin(ph/.12*Math.PI/2);
+  const g=(x,c,w)=>Math.exp(-((x-c)**2)/(2*w*w));return h.dbp+(h.sbp-h.dbp)*((1-ph)/.88)**1.6-4*g(ph,.38,.015)+3*g(ph,.42,.03)}
+let beat=0;
+function drawSim(){
+  mx.fillStyle='#050708';mx.fillRect(0,0,768,360);
+  mx.fillStyle='#ff6b5c';mx.font='600 22px Inter,system-ui';mx.fillText('Tekanan arteri (mmHg)',24,34);
+  const y=v=>250-(v-20)*(190/180);
+  mx.strokeStyle='rgba(255,255,255,.1)';mx.lineWidth=1;mx.font='400 16px Inter,system-ui';mx.fillStyle='#777';
+  for(const v of[40,80,120,160,200]){mx.beginPath();mx.moveTo(60,y(v));mx.lineTo(500,y(v));mx.stroke();mx.fillText(v,24,y(v)+5)}
+  mx.strokeStyle='#ff6b5c';mx.lineWidth=3.5;mx.beginPath();
+  for(let i=0;i<=300;i++){const tt=beat-2.5+2.5*i/300,ph=((tt%1)+1)%1;const yy=y(Math.max(20,Math.min(200,wave(ph,H))));const x=60+440*i/300;i?mx.lineTo(x,yy):mx.moveTo(x,yy)}mx.stroke();
+  const [c,cc]=cat(H);mx.fillStyle='#fff';mx.font='700 52px Inter,system-ui';mx.fillText(`${Math.round(H.sbp)}/${Math.round(H.dbp)}`,520,100);
+  mx.font='400 20px Inter,system-ui';mx.fillStyle='#bbb';mx.fillText('mmHg',520,126);
+  mx.font='600 22px Inter,system-ui';mx.fillStyle=cc;mx.fillText(c,520,166);
+  mx.fillStyle='#ddd';mx.font='400 20px Inter,system-ui';
+  [`MAP ${Math.round(H.map)} mmHg`,`Curah jantung ${H.co.toFixed(1)} L/mnt`,`Vol. sekuncup ${Math.round(H.sv)} mL`,`Frekuensi ${P.hr} x/mnt`].forEach((t,i)=>mx.fillText(t,520,206+i*30));
+  mx.fillStyle='#777';mx.font='400 14px Inter,system-ui';mx.fillText('Model sederhana untuk pembelajaran',24,340);scr.update()}
+const T={pt:null,cuff:0,defl:false,s:null,d:null,flash:0,res:null,n:0,ok:0};
+function newPatient(){const s=95+Math.floor(Math.random()*76),d=60+Math.floor(Math.random()*(Math.min(105,s-25)-60+1));T.pt={s,d};T.cuff=0;T.defl=false;T.s=T.d=null;T.res=null}
+function drawDial(){
+  mx.fillStyle='#0b0d10';mx.fillRect(0,0,768,360);const cx=190,cy=185,r=150;
+  mx.fillStyle='#f4f1ea';mx.beginPath();mx.arc(cx,cy,r,0,7);mx.fill();mx.strokeStyle='#333';mx.lineWidth=6;mx.stroke();
+  const ang=v=>(-225+v/300*270)*Math.PI/180;mx.fillStyle='#111';mx.textAlign='center';mx.font='600 17px Inter,system-ui';
+  for(let v=0;v<=300;v+=10){const a=ang(v),l=v%20?10:18;mx.lineWidth=v%20?1.5:3;mx.beginPath();mx.moveTo(cx+Math.cos(a)*(r-6),cy+Math.sin(a)*(r-6));mx.lineTo(cx+Math.cos(a)*(r-6-l),cy+Math.sin(a)*(r-6-l));mx.stroke();
+    if(v%40===0)mx.fillText(v,cx+Math.cos(a)*(r-42),cy+Math.sin(a)*(r-42)+6)}
+  mx.fillText('mmHg',cx,cy+60);const a=ang(T.cuff);mx.strokeStyle='#c0201c';mx.lineWidth=4;mx.beginPath();mx.moveTo(cx,cy);mx.lineTo(cx+Math.cos(a)*(r-20),cy+Math.sin(a)*(r-20));mx.stroke();
+  mx.fillStyle='#c0201c';mx.beginPath();mx.arc(cx,cy,9,0,7);mx.fill();mx.textAlign='left';
+  mx.fillStyle='#fff';mx.font='700 44px Inter,system-ui';mx.fillText(Math.round(T.cuff)+' mmHg',390,110);
+  mx.font='600 24px Inter,system-ui';mx.fillStyle=T.defl?'#8fe3b9':'#aaa';mx.fillText(T.defl?'Mengempis 3 mmHg/dtk':'Katup tertutup',390,150);
+  if(T.flash>0){mx.fillStyle=`rgba(255,210,90,${T.flash})`;mx.font='700 56px Inter,system-ui';mx.fillText('♪ dug',390,240)}
+  mx.fillStyle='#888';mx.font='400 18px Inter,system-ui';mx.fillText('Bunyi Korotkoff tampil di sini',390,300);mx.fillText('dan terdengar bila suara aktif',390,324);scr.update()}
+
+/* ---------- Mode ---------- */
+const fmt=k=>k==='vol'?P[k].toFixed(1):String(P[k]);
+function stepP(k,dir){const [a,b,st]=RANGE[k];P[k]=Math.round(Math.min(b,Math.max(a,P[k]+dir*st))*10)/10;H=calc();if(k==='dia')rebuildArts();why=WHY[k];K.draw()}
+K.cfg.modes.sim={enter(){circ.visible=true;armG.visible=false},
+  view(){const [c]=cat(H);return{tag:'Simulator faktor tekanan darah',title:`${Math.round(H.sbp)}/${Math.round(H.dbp)} mmHg · ${c}`,body:[why],
+    opts:[...Object.keys(RANGE).map(k=>K.row({t:'−',w:.7,fn:()=>stepP(k,-1)},{t:`${RANGE[k][3]}: ${fmt(k)} ${RANGE[k][4]}`,w:2.6},{t:'+',w:.7,fn:()=>stepP(k,1)})),
+      K.row(...['Normal','Olahraga','Perdarahan'].map(n=>({t:n,fn:()=>{Object.assign(P,PRESET[n]);H=calc();rebuildArts();why=PWHY[n];K.draw()}}))),
+      K.row(...['Hipertensi','Lansia','Dehidrasi'].map(n=>({t:n,fn:()=>{Object.assign(P,PRESET[n]);H=calc();rebuildArts();why=PWHY[n];K.draw()}}))),K.menuBtn]}}};
+K.cfg.modes.tensi={enter(){circ.visible=false;armG.visible=true;holder.rotation.set(0,0,0);K.sound=true;if(!T.pt)newPatient()},exit(){circ.visible=true;armG.visible=false;K.sound=false},
+  view(){
+    if(T.res){const [es,ed]=T.res;const ok=Math.abs(es)<=4&&Math.abs(ed)<=4;return{tag:`Latihan tensi · pasien ${T.n}`,title:ok?'Akurat':'Belum akurat',flag:ok?'#4fd18b':'#ff8a73',
+      body:[`Tekanan sebenarnya: ${T.pt.s}/${T.pt.d} mmHg`,`Catatan Anda: ${T.s}/${T.d} mmHg (selisih ${es>0?'+':''}${es} / ${ed>0?'+':''}${ed})`,ok?'Selisih ≤ 4 mmHg pada keduanya.':'Target selisih ≤ 4 mmHg. Kempiskan perlahan dan catat tepat saat bunyi pertama muncul dan saat bunyi hilang.',`Akurat ${T.ok} dari ${T.n} pasien.`],
+      opts:[{t:'Pasien berikutnya',fn:()=>{newPatient();K.draw()}},K.menuBtn]}}
+    return{tag:'Latihan mengukur tensi · metode auskultasi',title:`Manset ${Math.round(T.cuff)} mmHg`,
+      body:['Pompa manset sampai di atas perkiraan sistolik (±180), buka katup agar mengempis 2–3 mmHg/detik.','Bunyi pertama = sistolik (Korotkoff I). Bunyi hilang = diastolik (Korotkoff V).',`Sistolik dicatat: ${T.s??'–'} · diastolik dicatat: ${T.d??'–'}`],
+      opts:[K.row({t:'Pompa +30',fn:()=>{T.cuff=Math.min(300,T.cuff+30);T.defl=false;K.draw()}},{t:T.defl?'Tutup katup':'Kempiskan',fn:()=>{T.defl=!T.defl;K.draw()}}),
+        K.row({t:'Catat sistolik',fn:()=>{T.s=Math.round(T.cuff);K.draw()}},{t:'Catat diastolik',fn:()=>{T.d=Math.round(T.cuff);check();K.draw()}}),
+        K.row({t:'Ulangi pasien ini',fn:()=>{T.cuff=0;T.defl=false;T.s=T.d=null;K.draw()}},{t:'Suara: '+(K.sound?'ya':'tidak'),fn:()=>{K.sound=!K.sound;K.draw()}}),K.menuBtn]}}};
+function check(){if(T.s==null||T.d==null)return;T.n++;const es=T.s-T.pt.s,ed=T.d-T.pt.d;if(Math.abs(es)<=4&&Math.abs(ed)<=4)T.ok++;T.res=[es,ed];T.defl=false}
+
+/* ---------- Animasi ---------- */
+let lastBeat=0,redraw=0;
+function update(dt,t){
+  if(K.mode==='tensi'){
+    beat+=dt*72/60;const b=Math.floor(beat);
+    if(T.defl&&T.cuff>0){T.cuff=Math.max(0,T.cuff-3*dt);redraw+=dt;if(redraw>.3){redraw=0;K.draw()}}
+    if(b!==lastBeat){lastBeat=b;if(T.pt&&T.cuff>0&&T.cuff<=T.pt.s&&T.cuff>T.pt.d){T.flash=1;K.thump(70,.12,.9)}}
+    T.flash=Math.max(0,T.flash-dt*2.5);steth.material.emissive.setRGB(.5*T.flash,.4*T.flash,0);
+    cuff.scale.set(1+T.cuff/1500,1,1+T.cuff/1500);drawDial();return}
+  beat+=dt*P.hr/60;const ph=beat%1;
+  const s=1-.12*Math.max(0,Math.sin(Math.min(ph/.35,1)*Math.PI));heart.scale.set(.09*s,.11*s,.08*s);
+  const p=wave(ph,H);arteryPulse(1+(p-H.dbp)/Math.max(1,H.sbp)*.35*(100/P.elas));
+  for(const d of drops){d.o=(d.o+dt*.06*H.co/5)%1;d.m.position.copy(d.cv.getPointAt(d.o))}
+  drawSim()}
+let lastR=1;function arteryPulse(r){if(Math.abs(r-lastR)<.02)return;lastR=r;artery.geometry.dispose();artery.geometry=new THREE.TubeGeometry(artC,48,.03*r,16,false)}
+K.go('home');K.start();
+}
+</script>
+</body>
+</html>
