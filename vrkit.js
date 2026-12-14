@@ -129,6 +129,19 @@ body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(
   K.tube=(pts,r,mat,parent,seg)=>{const cv=new THREE.CatmullRomCurve3(pts);const m=new THREE.Mesh(new THREE.TubeGeometry(cv,seg||Math.max(24,pts.length*24),r,12,false),mat);(parent||holder).add(m);m.userData.curve=cv;return m};
   K.fade=(m,op)=>{m.material.transparent=op<1;m.material.opacity=op;m.material.depthWrite=op>=1;m.material.needsUpdate=true};
 
+  /* ---------- Muat model bank data (GLB BodyParts3D) ---------- */
+  // K.loadModel('bp3d-respirasi.glb',{size:.7,onLoad:(g,parts)=>{...}}) -> bagian bernama bisa diketuk (userData.key = nama node)
+  K.loadModel=(url,o={})=>{
+    if(!THREE.GLTFLoader){if(o.onError)o.onError('GLTFLoader tidak ada');return}
+    const L=new THREE.GLTFLoader();if(window.MeshoptDecoder)L.setMeshoptDecoder(MeshoptDecoder);
+    L.load(url,g=>{const root=g.scene,parts={};
+      root.traverse(m=>{if(!m.isMesh)return;const k=m.name||m.parent.name;m.material=m.material.clone();if(m.material.transparent)m.material.depthWrite=false;(parts[k]=parts[k]||[]).push(m);if(o.pick!==false&&m.material.opacity>.25)K.pick(m,k)});
+      const b=new THREE.Box3();root.traverse(m=>{if(m.isMesh&&m.material.opacity>.4)b.expandByObject(m)});
+      const c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3()),sc=(o.size||.7)/Math.max(sz.x,sz.y,sz.z);
+      const wrap=new THREE.Group();root.position.sub(c);wrap.add(root);wrap.scale.setScalar(sc);(o.parent||holder).add(wrap);
+      if(o.onLoad)o.onLoad(wrap,parts)},
+      x=>{if(o.onProgress&&x.total)o.onProgress(x.loaded/x.total)},e=>{if(o.onError)o.onError(e)})};
+
   /* ---------- Objek yang bisa disentuh ---------- */
   const picks=[];K.picks=picks;
   K.pick=(m,key)=>{m.userData.key=key;picks.push(m);return m};

@@ -1,0 +1,1970 @@
+{
+ "jantung": {
+  "judul": "Jantung (rongga, katup, koroner)",
+  "ukuran_m": [
+   0.141,
+   0.143,
+   0.127
+  ],
+  "pusat_asal_m": [
+   0.0114,
+   1.2458,
+   0.1132
+  ],
+  "file": "bp3d-jantung.glb",
+  "bagian": [
+   {
+    "key": "katup_aorta",
+    "label": "Katup aorta",
+    "warna": "#ecd37a",
+    "opasitas": 1,
+    "segitiga": 2150,
+    "jumlah_struktur": 3,
+    "contoh_nama_en": [
+     "Anterior cusp of aortic valve",
+     "Left posterior cusp of aortic valve",
+     "Right posterior cusp of aortic valve"
+    ],
+    "pusat": [
+     0.0076,
+     -0.0015,
+     0.0055
+    ]
+   },
+   {
+    "key": "katup_pulmonal",
+    "label": "Katup pulmonal",
+    "warna": "#ecd37a",
+    "opasitas": 1,
+    "segitiga": 3638,
+    "jumlah_struktur": 3,
+    "contoh_nama_en": [
+     "Left anterior cusp of pulmonary valve",
+     "Posterior cusp of pulmonary valve",
+     "Right anterior cusp of pulmonary valve"
+    ],
+    "pusat": [
+     0.0134,
+     0.0093,
+     0.0304
+    ]
+   },
+   {
+    "key": "katup_trikuspid",
+    "label": "Katup trikuspid",
+    "warna": "#f0c24a",
+    "opasitas": 1,
+    "segitiga": 17612,
+    "jumlah_struktur": 3,
+    "contoh_nama_en": [
+     "Anterior leaflet of tricuspid valve",
+     "Posterior leaflet of tricuspid valve",
+     "Septal leaflet of tricuspid valve"
+    ],
+    "pusat": [
+     -0.0072,
+     -0.0332,
+     0.0218
+    ]
+   },
+   {
+    "key": "katup_mitral",
+    "label": "Katup mitral",
+    "warna": "#f0c24a",
+    "opasitas": 1,
+    "segitiga": 11378,
+    "jumlah_struktur": 2,
+    "contoh_nama_en": [
+     "Anterior leaflet of mitral valve",
+     "Posterior leaflet of mitral valve"
+    ],
+    "pusat": [
+     0.0259,
+     -0.028,
+     0.0004
+    ]
+   },
+   {
+    "key": "otot_papilaris",
+    "label": "Otot papilaris",
+    "warna": "#d9897a",
+    "opasitas": 1,
+    "segitiga": 4014,
+    "jumlah_struktur": 5,
+    "contoh_nama_en": [
+     "Anterior papillary muscle of right ventricle",
+     "Anterolateral head of lateral papillary muscle of left ventricle",
+     "Lateral papillary muscle of left ventricle",
+     "Posterior papillary muscle of right ventricle",
+     "Septal papillary muscle of right ventricle"
+    ],
+    "pusat": [
+     0.0293,
+     -0.0364,
+     0.0254
+    ]
+   },
+   {
+    "key": "atrium_kanan",
+    "label": "Atrium kanan",
+    "warna": "#cf6b5f",
+    "opasitas": 1,
+    "segitiga": 20028,
+    "jumlah_struktur": 2,
+    "contoh_nama_en": [
+     "Cavity of right atrium",
+     "Wall of right atrium"
+    ],
+    "pusat": [
+     -0.0262,
+     -0.0145,
+     0.0143
+    ]
+   },
+   {
+    "key": "atrium_kiri",
+    "label": "Atrium kiri",
+    "warna": "#c45c62",
+    "opasitas": 1,
+    "segitiga": 8608,
+    "jumlah_struktur": 2,
+    "contoh_nama_en": [
+     "Cavity of left atrium",
+     "Wall of left atrium"
+    ],
+    "pusat": [
+     0.0088,
+     -0.0099,
+     -0.0025
+    ]
+   },
+   {
+    "key": "ventrikel_kanan",
+    "label": "Ventrikel kanan",
+    "warna": "#b84a40",
+    "opasitas": 1,
+    "segitiga": 1918,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Cavity of right ventricle"
+    ],
+    "pusat": [
+     0.0054,
+     -0.026,
+     0.0311
+    ]
+   },
+   {
+    "key": "ventrikel_kiri",
+    "label": "Ventrikel kiri",
+    "warna": "#9c2f2a",
+    "opasitas": 1,
+    "segitiga": 1722,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Cavity of left ventricle"
+    ],
+    "pusat": [
+     0.0269,
+     -0.0282,
+     0.0093
+    ]
+   },
+   {
+    "key": "koroner_kiri",
+    "label": "Arteri koroner kiri (LAD & sirkumfleks)",
+    "warna": "#e2382c",
+    "opasitas": 1,
+    "segitiga": 12666,
+    "jumlah_struktur": 8,
+    "contoh_nama_en": [
+     "Circumflex branch of left coronary artery",
+     "Conus branch of anterior interventricular branch of left coronary artery",
+     "Diagonal branch of anterior descending branch of left coronary artery",
+     "First right anterior branch of anterior interventricular branch of left coronary artery",
+     "Second right anterior branch of anterior interventricular branch of left coronary artery",
+     "Third right anterior branch of anterior interventricular branch of left coronary artery"
+    ],
+    "pusat": [
+     0.04,
+     -0.0256,
+     0.0167
+    ]
+   },
+   {
+    "key": "koroner_kanan",
+    "label": "Arteri koroner kanan",
+    "warna": "#e8502e",
+    "opasitas": 1,
+    "segitiga": 14682,
+    "jumlah_struktur": 6,
+    "contoh_nama_en": [
+     "First anterior ventricular branch of right coronary artery",
+     "First posterior ventricular branch of right coronary artery",
+     "Marginal branch of right coronary artery",
+     "Posterior interventricular branch of right coronary artery",
+     "Right conus artery",
+     "Trunk of right coronary artery"
+    ],
+    "pusat": [
+     0.0145,
+     -0.0278,
+     0.0194
+    ]
+   },
+   {
+    "key": "vena_jantung",
+    "label": "Vena jantung & sinus koroner",
+    "warna": "#2f5ec4",
+    "opasitas": 1,
+    "segitiga": 14202,
+    "jumlah_struktur": 7,
+    "contoh_nama_en": [
+     "Coronary sinus",
+     "Great cardiac vein",
+     "Left marginal vein",
+     "Middle cardiac vein",
+     "Posterior vein of left ventricle",
+     "Right marginal vein"
+    ],
+    "pusat": [
+     0.0169,
+     -0.0318,
+     0.0136
+    ]
+   },
+   {
+    "key": "aorta",
+    "label": "Aorta",
+    "warna": "#d0302a",
+    "opasitas": 1,
+    "segitiga": 1066,
+    "jumlah_struktur": 2,
+    "contoh_nama_en": [
+     "Arch of aorta",
+     "Ascending aorta"
+    ],
+    "pusat": [
+     0.0026,
+     0.0297,
+     -0.0196
+    ]
+   },
+   {
+    "key": "trunkus_pulmonalis",
+    "label": "Trunkus pulmonalis",
+    "warna": "#3a64c8",
+    "opasitas": 1,
+    "segitiga": 7430,
+    "jumlah_struktur": 3,
+    "contoh_nama_en": [
+     "Left pulmonary artery",
+     "Pulmonary trunk",
+     "Right pulmonary artery"
+    ],
+    "pusat": [
+     -0.0013,
+     0.0135,
+     -0.0045
+    ]
+   },
+   {
+    "key": "vena_pulmonalis",
+    "label": "Vena pulmonalis",
+    "warna": "#d0302a",
+    "opasitas": 1,
+    "segitiga": 2598,
+    "jumlah_struktur": 4,
+    "contoh_nama_en": [
+     "Left inferior pulmonary vein",
+     "Left superior pulmonary vein",
+     "Right inferior pulmonary vein",
+     "Right superior pulmonary vein"
+    ],
+    "pusat": [
+     0.0109,
+     -0.0084,
+     -0.031
+    ]
+   },
+   {
+    "key": "vena_kava_superior",
+    "label": "Vena kava superior",
+    "warna": "#3a64c8",
+    "opasitas": 1,
+    "segitiga": 598,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Superior vena cava"
+    ],
+    "pusat": [
+     -0.0268,
+     0.0466,
+     0.0023
+    ]
+   }
+  ]
+ },
+ "respirasi": {
+  "judul": "Sistem pernapasan",
+  "ukuran_m": [
+   0.248,
+   0.41,
+   0.185
+  ],
+  "pusat_asal_m": [
+   0.0016,
+   1.1906,
+   0.1128
+  ],
+  "file": "bp3d-respirasi.glb",
+  "bagian": [
+   {
+    "key": "trakea",
+    "label": "Trakea",
+    "warna": "#e6e1d3",
+    "opasitas": 1,
+    "segitiga": 2496,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Trachea"
+    ],
+    "pusat": [
+     -0.0016,
+     0.1496,
+     -0.0191
+    ]
+   },
+   {
+    "key": "bronkus_utama",
+    "label": "Bronkus utama",
+    "warna": "#ddd5c2",
+    "opasitas": 1,
+    "segitiga": 4298,
+    "jumlah_struktur": 2,
+    "contoh_nama_en": [
+     "Left main bronchus",
+     "Right main bronchus proper"
+    ],
+    "pusat": [
+     0.0093,
+     0.0601,
+     -0.0329
+    ]
+   },
+   {
+    "key": "bronkus_ka_atas",
+    "label": "Bronkus lobus atas kanan",
+    "warna": "#d9c9a8",
+    "opasitas": 1,
+    "segitiga": 7218,
+    "jumlah_struktur": 3,
+    "contoh_nama_en": [
+     "Right anterior segmental bronchial tree",
+     "Right apical segmental bronchial tree",
+     "Right posterior segmental bronchial tree"
+    ],
+    "pusat": [
+     -0.0615,
+     0.1123,
+     -0.0189
+    ]
+   },
+   {
+    "key": "bronkus_ka_tengah",
+    "label": "Bronkus lobus tengah kanan",
+    "warna": "#cbbb98",
+    "opasitas": 1,
+    "segitiga": 4928,
+    "jumlah_struktur": 2,
+    "contoh_nama_en": [
+     "Lateral segmental bronchial tree",
+     "Medial segmental bronchial tree"
+    ],
+    "pusat": [
+     -0.0718,
+     0.027,
+     0.0119
+    ]
+   },
+   {
+    "key": "bronkus_ka_bawah",
+    "label": "Bronkus lobus bawah kanan",
+    "warna": "#bfae8a",
+    "opasitas": 1,
+    "segitiga": 8974,
+    "jumlah_struktur": 5,
+    "contoh_nama_en": [
+     "Right anterior basal segmental bronchial tree",
+     "Right lateral basal segmental bronchial tree",
+     "Right medial basal segmental bronchial tree",
+     "Right posterior basal segmental bronchial tree",
+     "Right superior segmental bronchial tree"
+    ],
+    "pusat": [
+     -0.0637,
+     0.0256,
+     -0.0513
+    ]
+   },
+   {
+    "key": "bronkus_ki_atas",
+    "label": "Bronkus lobus atas kiri (termasuk lingula)",
+    "warna": "#d9c9a8",
+    "opasitas": 1,
+    "segitiga": 2650,
+    "jumlah_struktur": 5,
+    "contoh_nama_en": [
+     "Inferior lingular bronchial tree",
+     "Left anterior segmental bronchial tree",
+     "Left apical segmental bronchial tree",
+     "Left posterior segmental bronchial tree",
+     "Superior lingular bronchial tree"
+    ],
+    "pusat": [
+     0.0664,
+     0.0712,
+     0.0035
+    ]
+   },
+   {
+    "key": "bronkus_ki_bawah",
+    "label": "Bronkus lobus bawah kiri",
+    "warna": "#bfae8a",
+    "opasitas": 1,
+    "segitiga": 2640,
+    "jumlah_struktur": 5,
+    "contoh_nama_en": [
+     "Left anterior basal segmental bronchial tree",
+     "Left lateral basal segmental bronchial tree",
+     "Left medial basal segmental bronchial tree",
+     "Left posterior basal segmental bronchial tree",
+     "Left superior segmental bronchial tree"
+    ],
+    "pusat": [
+     0.0777,
+     0.0185,
+     -0.0321
+    ]
+   },
+   {
+    "key": "a_pulmonalis",
+    "label": "Arteri pulmonalis & cabangnya",
+    "warna": "#3a64c8",
+    "opasitas": 1,
+    "segitiga": 23920,
+    "jumlah_struktur": 33,
+    "contoh_nama_en": [
+     "Accessory subsuperior branch of right posterior basal segmental artery",
+     "Anterior branch of lateral segmental artery",
+     "Anterior branch of right anterior segmental artery",
+     "Anterior part of right apical segmental artery",
+     "Apical part of right apical segmental artery",
+     "Apical part of right posterior segmental artery"
+    ],
+    "pusat": [
+     0.0035,
+     -0.0088,
+     -0.0161
+    ]
+   },
+   {
+    "key": "v_pulmonalis",
+    "label": "Vena pulmonalis & cabangnya",
+    "warna": "#d0302a",
+    "opasitas": 1,
+    "segitiga": 11764,
+    "jumlah_struktur": 28,
+    "contoh_nama_en": [
+     "Anterior part of lateral segmental vein",
+     "Anterior part of right apical segmental vein",
+     "Apical part of right apical segmental vein",
+     "Inferior lingular vein",
+     "Inferior part of medial segmental vein",
+     "Inferior part of right anterior segmental vein"
+    ],
+    "pusat": [
+     0.0015,
+     0.051,
+     -0.0171
+    ]
+   },
+   {
+    "key": "paru_kanan",
+    "label": "Paru-paru kanan (3 lobus)",
+    "warna": "#e9a3a8",
+    "opasitas": 0.16,
+    "segitiga": 7968,
+    "jumlah_struktur": 74,
+    "contoh_nama_en": [
+     "Accessory subsuperior branch of right posterior basal segmental artery",
+     "Anterior branch of lateral segmental artery",
+     "Anterior branch of right anterior segmental artery",
+     "Anterior part of lateral segmental vein",
+     "Anterior part of right apical segmental artery",
+     "Anterior part of right apical segmental vein"
+    ],
+    "pusat": [
+     -0.0642,
+     -0.0117,
+     -0.0143
+    ]
+   },
+   {
+    "key": "paru_kiri",
+    "label": "Paru-paru kiri (2 lobus)",
+    "warna": "#e9a3a8",
+    "opasitas": 0.16,
+    "segitiga": 5920,
+    "jumlah_struktur": 74,
+    "contoh_nama_en": [
+     "Accessory subsuperior branch of right posterior basal segmental artery",
+     "Anterior branch of lateral segmental artery",
+     "Anterior branch of right anterior segmental artery",
+     "Anterior part of lateral segmental vein",
+     "Anterior part of right apical segmental artery",
+     "Anterior part of right apical segmental vein"
+    ],
+    "pusat": [
+     0.071,
+     0.05,
+     -0.0125
+    ]
+   },
+   {
+    "key": "diafragma",
+    "label": "Diafragma",
+    "warna": "#c07a6a",
+    "opasitas": 1,
+    "segitiga": 34234,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Diaphragm"
+    ],
+    "pusat": [
+     -0.0023,
+     -0.1014,
+     0.0029
+    ]
+   },
+   {
+    "key": "rusuk",
+    "label": "Tulang rusuk",
+    "warna": "#eee6d6",
+    "opasitas": 0.3,
+    "segitiga": 85316,
+    "jumlah_struktur": 24,
+    "contoh_nama_en": [
+     "Left eighth rib",
+     "Left eleventh rib",
+     "Left fifth rib",
+     "Left first rib",
+     "Left fourth rib",
+     "Left ninth rib"
+    ],
+    "pusat": [
+     -0.0022,
+     -0.0014,
+     -0.0121
+    ]
+   },
+   {
+    "key": "kartilago_kosta",
+    "label": "Kartilago kosta",
+    "warna": "#cfe3e0",
+    "opasitas": 0.3,
+    "segitiga": 7610,
+    "jumlah_struktur": 14,
+    "contoh_nama_en": [
+     "Left fifth costal cartilage",
+     "Left first costal cartilage",
+     "Left fourth costal cartilage",
+     "Left second costal cartilage",
+     "Left seventh costal cartilage",
+     "Left sixth costal cartilage"
+    ],
+    "pusat": [
+     -0.0023,
+     0.0208,
+     0.0558
+    ]
+   },
+   {
+    "key": "sternum",
+    "label": "Sternum",
+    "warna": "#eee6d6",
+    "opasitas": 0.3,
+    "segitiga": 4052,
+    "jumlah_struktur": 3,
+    "contoh_nama_en": [
+     "Body of sternum",
+     "Manubrium",
+     "Xiphoid process"
+    ],
+    "pusat": [
+     -0.0015,
+     0.0541,
+     0.0594
+    ]
+   },
+   {
+    "key": "jantung",
+    "label": "Jantung (konteks)",
+    "warna": "#b3322c",
+    "opasitas": 0.5,
+    "segitiga": 6000,
+    "jumlah_struktur": 6,
+    "contoh_nama_en": [
+     "Cavity of left atrium",
+     "Cavity of left ventricle",
+     "Cavity of right atrium",
+     "Cavity of right ventricle",
+     "Wall of left atrium",
+     "Wall of right atrium"
+    ],
+    "pusat": [
+     0.0149,
+     0.0405,
+     0.0095
+    ]
+   }
+  ]
+ },
+ "sirkulasi": {
+  "judul": "Sistem peredaran darah tubuh",
+  "ukuran_m": [
+   0.244,
+   1.16,
+   0.212
+  ],
+  "pusat_asal_m": [
+   -0.0047,
+   1.0504,
+   0.0962
+  ],
+  "file": "bp3d-sirkulasi.glb",
+  "bagian": [
+   {
+    "key": "jantung",
+    "label": "Jantung",
+    "warna": "#b3322c",
+    "opasitas": 1,
+    "segitiga": 47080,
+    "jumlah_struktur": 47,
+    "contoh_nama_en": [
+     "Anterior cusp of aortic valve",
+     "Anterior leaflet of mitral valve",
+     "Anterior leaflet of tricuspid valve",
+     "Anterior papillary muscle of right ventricle",
+     "Anterolateral head of lateral papillary muscle of left ventricle",
+     "Cavity of left atrium"
+    ],
+    "pusat": [
+     0.0247,
+     0.3237,
+     0.0009
+    ]
+   },
+   {
+    "key": "aorta",
+    "label": "Aorta",
+    "warna": "#d0302a",
+    "opasitas": 1,
+    "segitiga": 3006,
+    "jumlah_struktur": 5,
+    "contoh_nama_en": [
+     "Abdominal aorta",
+     "Arch of aorta",
+     "Ascending aorta",
+     "Descending aorta",
+     "Descending thoracic aorta"
+    ],
+    "pusat": [
+     0.0182,
+     0.0815,
+     -0.0047
+    ]
+   },
+   {
+    "key": "karotis",
+    "label": "Arteri karotis",
+    "warna": "#d0302a",
+    "opasitas": 1,
+    "segitiga": 686,
+    "jumlah_struktur": 3,
+    "contoh_nama_en": [
+     "Left common carotid artery",
+     "Right common carotid artery",
+     "Right internal carotid artery"
+    ],
+    "pusat": [
+     -0.0029,
+     0.3715,
+     0.0096
+    ]
+   },
+   {
+    "key": "subklavia",
+    "label": "Arteri brakiosefalika & subklavia",
+    "warna": "#d0302a",
+    "opasitas": 1,
+    "segitiga": 400,
+    "jumlah_struktur": 3,
+    "contoh_nama_en": [
+     "Brachiocephalic artery",
+     "Left subclavian artery",
+     "Right subclavian artery"
+    ],
+    "pusat": [
+     0.007,
+     0.2806,
+     0.0074
+    ]
+   },
+   {
+    "key": "a_renalis",
+    "label": "Arteri renalis",
+    "warna": "#d0302a",
+    "opasitas": 1,
+    "segitiga": 494,
+    "jumlah_struktur": 2,
+    "contoh_nama_en": [
+     "Left renal artery",
+     "Right renal artery"
+    ],
+    "pusat": [
+     0.0031,
+     -0.0131,
+     0.0124
+    ]
+   },
+   {
+    "key": "mesenterika",
+    "label": "Arteri seliaka & mesenterika",
+    "warna": "#d0302a",
+    "opasitas": 1,
+    "segitiga": 3426,
+    "jumlah_struktur": 7,
+    "contoh_nama_en": [
+     "Celiac artery",
+     "Celiac trunk",
+     "Common hepatic artery",
+     "Inferior mesenteric artery",
+     "Splenic artery",
+     "Superior mesenteric artery"
+    ],
+    "pusat": [
+     0.0243,
+     -0.0538,
+     0.0199
+    ]
+   },
+   {
+    "key": "iliaka",
+    "label": "Arteri iliaka & femoralis",
+    "warna": "#d0302a",
+    "opasitas": 1,
+    "segitiga": 992,
+    "jumlah_struktur": 8,
+    "contoh_nama_en": [
+     "Left common iliac artery",
+     "Left external iliac artery",
+     "Left femoral artery",
+     "Left internal iliac artery",
+     "Right common iliac artery",
+     "Right external iliac artery"
+    ],
+    "pusat": [
+     0.0044,
+     -0.3328,
+     -0.0132
+    ]
+   },
+   {
+    "key": "a_pulmonalis",
+    "label": "Arteri pulmonalis",
+    "warna": "#3a64c8",
+    "opasitas": 1,
+    "segitiga": 2194,
+    "jumlah_struktur": 3,
+    "contoh_nama_en": [
+     "Left pulmonary artery",
+     "Pulmonary trunk",
+     "Right pulmonary artery"
+    ],
+    "pusat": [
+     0.0148,
+     0.2088,
+     0.0125
+    ]
+   },
+   {
+    "key": "v_pulmonalis",
+    "label": "Vena pulmonalis",
+    "warna": "#d0302a",
+    "opasitas": 1,
+    "segitiga": 766,
+    "jumlah_struktur": 4,
+    "contoh_nama_en": [
+     "Left inferior pulmonary vein",
+     "Left superior pulmonary vein",
+     "Right inferior pulmonary vein",
+     "Right superior pulmonary vein"
+    ],
+    "pusat": [
+     0.0271,
+     0.1868,
+     -0.0143
+    ]
+   },
+   {
+    "key": "vena_kava",
+    "label": "Vena kava superior & inferior",
+    "warna": "#3a64c8",
+    "opasitas": 1,
+    "segitiga": 1086,
+    "jumlah_struktur": 2,
+    "contoh_nama_en": [
+     "Inferior vena cava",
+     "Superior vena cava"
+    ],
+    "pusat": [
+     -0.0098,
+     0.0807,
+     0.0198
+    ]
+   },
+   {
+    "key": "v_leher",
+    "label": "Vena jugularis, brakiosefalika & subklavia",
+    "warna": "#3a64c8",
+    "opasitas": 1,
+    "segitiga": 556,
+    "jumlah_struktur": 4,
+    "contoh_nama_en": [
+     "Left brachiocephalic vein",
+     "Right brachiocephalic vein",
+     "Right internal jugular vein",
+     "Right subclavian vein"
+    ],
+    "pusat": [
+     -0.0246,
+     0.2889,
+     0.0242
+    ]
+   },
+   {
+    "key": "v_iliaka",
+    "label": "Vena iliaka",
+    "warna": "#3a64c8",
+    "opasitas": 1,
+    "segitiga": 1238,
+    "jumlah_struktur": 6,
+    "contoh_nama_en": [
+     "Left common iliac vein",
+     "Left external iliac vein",
+     "Left internal iliac vein",
+     "Right common iliac vein",
+     "Right external iliac vein",
+     "Right internal iliac vein"
+    ],
+    "pusat": [
+     0.0071,
+     -0.175,
+     -0.0258
+    ]
+   },
+   {
+    "key": "v_porta",
+    "label": "Vena porta hepatika",
+    "warna": "#5a4fc0",
+    "opasitas": 1,
+    "segitiga": 6696,
+    "jumlah_struktur": 6,
+    "contoh_nama_en": [
+     "Hepatic portal vein",
+     "Left portal vein",
+     "Pre-hepatic portal vein",
+     "Right portal vein",
+     "Trunk of left portal vein",
+     "Trunk of right portal vein"
+    ],
+    "pusat": [
+     -0.0179,
+     0.0624,
+     0.0283
+    ]
+   },
+   {
+    "key": "paru",
+    "label": "Paru-paru",
+    "warna": "#e9a3a8",
+    "opasitas": 0.3,
+    "segitiga": 6000,
+    "jumlah_struktur": 74,
+    "contoh_nama_en": [
+     "Accessory subsuperior branch of right posterior basal segmental artery",
+     "Anterior branch of lateral segmental artery",
+     "Anterior branch of right anterior segmental artery",
+     "Anterior part of lateral segmental vein",
+     "Anterior part of right apical segmental artery",
+     "Anterior part of right apical segmental vein"
+    ],
+    "pusat": [
+     -0.0593,
+     0.1297,
+     0.0023
+    ]
+   },
+   {
+    "key": "paru_ki",
+    "label": "Paru-paru",
+    "warna": "#e9a3a8",
+    "opasitas": 0.3,
+    "segitiga": 5920,
+    "jumlah_struktur": 74,
+    "contoh_nama_en": [
+     "Accessory subsuperior branch of right posterior basal segmental artery",
+     "Anterior branch of lateral segmental artery",
+     "Anterior branch of right anterior segmental artery",
+     "Anterior part of lateral segmental vein",
+     "Anterior part of right apical segmental artery",
+     "Anterior part of right apical segmental vein"
+    ],
+    "pusat": [
+     0.0772,
+     0.1902,
+     0.0041
+    ]
+   },
+   {
+    "key": "otak",
+    "label": "Otak",
+    "warna": "#e3b8b0",
+    "opasitas": 1,
+    "segitiga": 65958,
+    "jumlah_struktur": 31,
+    "contoh_nama_en": [
+     "Cerebellum",
+     "Hypothalamus",
+     "Left angular gyrus",
+     "Left cingulate gyrus",
+     "Left fusiform gyrus",
+     "Left inferior frontal gyrus"
+    ],
+    "pusat": [
+     0.0038,
+     0.4968,
+     -0.0122
+    ]
+   },
+   {
+    "key": "hati",
+    "label": "Hati",
+    "warna": "#7a2f24",
+    "opasitas": 1,
+    "segitiga": 37740,
+    "jumlah_struktur": 8,
+    "contoh_nama_en": [
+     "Caudate lobe of liver",
+     "Hepatovenous segment II",
+     "Hepatovenous segment III",
+     "Hepatovenous segment IV",
+     "Hepatovenous segment V",
+     "Hepatovenous segment VI"
+    ],
+    "pusat": [
+     -0.0058,
+     0.055,
+     0.0267
+    ]
+   },
+   {
+    "key": "ginjal",
+    "label": "Ginjal",
+    "warna": "#8e3a33",
+    "opasitas": 1,
+    "segitiga": 1562,
+    "jumlah_struktur": 2,
+    "contoh_nama_en": [
+     "Left kidney",
+     "Right kidney"
+    ],
+    "pusat": [
+     0.0062,
+     -0.0216,
+     -0.0107
+    ]
+   },
+   {
+    "key": "usus",
+    "label": "Usus",
+    "warna": "#d9997a",
+    "opasitas": 1,
+    "segitiga": 9996,
+    "jumlah_struktur": 13,
+    "contoh_nama_en": [
+     "Ascending colon",
+     "Descending colon",
+     "Distal part of ileum",
+     "Distal part of jejunum",
+     "Duodenum",
+     "Marginal artery of colon"
+    ],
+    "pusat": [
+     -0.0002,
+     -0.1332,
+     0.0081
+    ]
+   },
+   {
+    "key": "lambung",
+    "label": "Lambung",
+    "warna": "#e0a184",
+    "opasitas": 1,
+    "segitiga": 534,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Stomach"
+    ],
+    "pusat": [
+     0.0428,
+     0.0484,
+     0.0413
+    ]
+   },
+   {
+    "key": "kulit",
+    "label": "Siluet tubuh",
+    "warna": "#bfd4d6",
+    "opasitas": 0.12,
+    "segitiga": 24000,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Skin"
+    ],
+    "pusat": [
+     0.004,
+     -0.2872,
+     0.0045
+    ]
+   }
+  ]
+ },
+ "digesti": {
+  "judul": "Sistem pencernaan",
+  "ukuran_m": [
+   0.244,
+   0.714,
+   0.191
+  ],
+  "pusat_asal_m": [
+   -0.0047,
+   1.1105,
+   0.1068
+  ],
+  "file": "bp3d-digesti.glb",
+  "bagian": [
+   {
+    "key": "lidah",
+    "label": "Lidah",
+    "warna": "#d9707a",
+    "opasitas": 1,
+    "segitiga": 524,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Tongue"
+    ],
+    "pusat": [
+     0.004,
+     0.3387,
+     0.0334
+    ]
+   },
+   {
+    "key": "kel_submandibula",
+    "label": "Kelenjar submandibula",
+    "warna": "#e9c27a",
+    "opasitas": 1,
+    "segitiga": 456,
+    "jumlah_struktur": 2,
+    "contoh_nama_en": [
+     "Left submandibular gland",
+     "Right submandibular gland"
+    ],
+    "pusat": [
+     0.004,
+     0.339,
+     0.0232
+    ]
+   },
+   {
+    "key": "esofagus",
+    "label": "Esofagus",
+    "warna": "#d98c7a",
+    "opasitas": 1,
+    "segitiga": 578,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Esophagus"
+    ],
+    "pusat": [
+     0.0121,
+     0.1431,
+     -0.0114
+    ]
+   },
+   {
+    "key": "lambung",
+    "label": "Lambung",
+    "warna": "#e0a184",
+    "opasitas": 1,
+    "segitiga": 1810,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Stomach"
+    ],
+    "pusat": [
+     0.0429,
+     -0.0122,
+     0.0311
+    ]
+   },
+   {
+    "key": "duodenum",
+    "label": "Duodenum",
+    "warna": "#e2b07a",
+    "opasitas": 1,
+    "segitiga": 1860,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Duodenum"
+    ],
+    "pusat": [
+     -0.012,
+     -0.0791,
+     0.0236
+    ]
+   },
+   {
+    "key": "jejunum",
+    "label": "Jejunum",
+    "warna": "#e6a48a",
+    "opasitas": 1,
+    "segitiga": 6026,
+    "jumlah_struktur": 3,
+    "contoh_nama_en": [
+     "Distal part of jejunum",
+     "Middle part of jejunum",
+     "Proximal part of jejunum"
+    ],
+    "pusat": [
+     0.0145,
+     -0.1441,
+     0.0436
+    ]
+   },
+   {
+    "key": "ileum",
+    "label": "Ileum",
+    "warna": "#d9947a",
+    "opasitas": 1,
+    "segitiga": 8172,
+    "jumlah_struktur": 4,
+    "contoh_nama_en": [
+     "Distal part of ileum",
+     "Ileocecal junction",
+     "Middle part of ileum",
+     "Proximal part of ileum"
+    ],
+    "pusat": [
+     0.0156,
+     -0.2319,
+     0.0365
+    ]
+   },
+   {
+    "key": "sekum_apendiks",
+    "label": "Sekum & apendiks",
+    "warna": "#c9846a",
+    "opasitas": 1,
+    "segitiga": 442,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Appendix"
+    ],
+    "pusat": [
+     -0.049,
+     -0.2358,
+     -0.0056
+    ]
+   },
+   {
+    "key": "kolon",
+    "label": "Kolon (asendens, transversum, desendens)",
+    "warna": "#b9785e",
+    "opasitas": 1,
+    "segitiga": 15960,
+    "jumlah_struktur": 5,
+    "contoh_nama_en": [
+     "Ascending colon",
+     "Descending colon",
+     "Marginal artery of colon",
+     "Transverse colon",
+     "Transverse mesocolon"
+    ],
+    "pusat": [
+     0.0001,
+     -0.1665,
+     0.0165
+    ]
+   },
+   {
+    "key": "rektum_anus",
+    "label": "Rektum & sfingter ani",
+    "warna": "#a86a54",
+    "opasitas": 1,
+    "segitiga": 2850,
+    "jumlah_struktur": 2,
+    "contoh_nama_en": [
+     "External anal sphincter",
+     "Rectum"
+    ],
+    "pusat": [
+     0.0093,
+     -0.2967,
+     -0.0644
+    ]
+   },
+   {
+    "key": "hati",
+    "label": "Hati",
+    "warna": "#7a2f24",
+    "opasitas": 0.85,
+    "segitiga": 127788,
+    "jumlah_struktur": 8,
+    "contoh_nama_en": [
+     "Caudate lobe of liver",
+     "Hepatovenous segment II",
+     "Hepatovenous segment III",
+     "Hepatovenous segment IV",
+     "Hepatovenous segment V",
+     "Hepatovenous segment VI"
+    ],
+    "pusat": [
+     -0.0057,
+     -0.0049,
+     0.016
+    ]
+   },
+   {
+    "key": "kandung_empedu",
+    "label": "Kandung empedu",
+    "warna": "#4f9a52",
+    "opasitas": 1,
+    "segitiga": 2396,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Gallbladder"
+    ],
+    "pusat": [
+     -0.0404,
+     -0.0392,
+     0.0475
+    ]
+   },
+   {
+    "key": "saluran_empedu",
+    "label": "Saluran empedu",
+    "warna": "#6fb56a",
+    "opasitas": 1,
+    "segitiga": 12074,
+    "jumlah_struktur": 13,
+    "contoh_nama_en": [
+     "Anterior inferior tributary of right hepatic biliary tree",
+     "Anterior superior tributary of right hepatic biliary tree",
+     "Caudate lobe tributary of left hepatic biliary tree",
+     "Common hepatic duct",
+     "Cystic duct",
+     "Lateral inferior tributary of left hepatic biliary tree"
+    ],
+    "pusat": [
+     -0.0124,
+     -0.0194,
+     0.02
+    ]
+   },
+   {
+    "key": "pankreas",
+    "label": "Pankreas",
+    "warna": "#e9c27a",
+    "opasitas": 1,
+    "segitiga": 9162,
+    "jumlah_struktur": 2,
+    "contoh_nama_en": [
+     "Pancreas",
+     "Parenchyma of pancreas"
+    ],
+    "pusat": [
+     0.017,
+     -0.0692,
+     0.0139
+    ]
+   }
+  ]
+ },
+ "aksesori": {
+  "judul": "Hepar, kandung empedu & pankreas",
+  "ukuran_m": [
+   0.209,
+   0.24,
+   0.159
+  ],
+  "pusat_asal_m": [
+   -0.0103,
+   1.0707,
+   0.1229
+  ],
+  "file": "bp3d-aksesori.glb",
+  "bagian": [
+   {
+    "key": "hati_kanan",
+    "label": "Lobus kanan hati (segmen V–VIII)",
+    "warna": "#7a2f24",
+    "opasitas": 0.55,
+    "segitiga": 71242,
+    "jumlah_struktur": 4,
+    "contoh_nama_en": [
+     "Hepatovenous segment V",
+     "Hepatovenous segment VI",
+     "Hepatovenous segment VII",
+     "Hepatovenous segment VIII"
+    ],
+    "pusat": [
+     -0.0559,
+     0.0348,
+     -0.0018
+    ]
+   },
+   {
+    "key": "hati_kiri",
+    "label": "Lobus kiri hati (segmen II–IV)",
+    "warna": "#8a3a2c",
+    "opasitas": 0.55,
+    "segitiga": 37848,
+    "jumlah_struktur": 3,
+    "contoh_nama_en": [
+     "Hepatovenous segment II",
+     "Hepatovenous segment III",
+     "Hepatovenous segment IV"
+    ],
+    "pusat": [
+     0.0344,
+     0.0494,
+     0.0241
+    ]
+   },
+   {
+    "key": "lobus_kaudatus",
+    "label": "Lobus kaudatus",
+    "warna": "#9a4636",
+    "opasitas": 0.55,
+    "segitiga": 4460,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Caudate lobe of liver"
+    ],
+    "pusat": [
+     -0.0009,
+     0.0603,
+     -0.0004
+    ]
+   },
+   {
+    "key": "v_porta",
+    "label": "Vena porta & cabangnya",
+    "warna": "#5a4fc0",
+    "opasitas": 1,
+    "segitiga": 35156,
+    "jumlah_struktur": 16,
+    "contoh_nama_en": [
+     "Anterior inferior segmental branch of right portal vein",
+     "Anterior superior segmental branch of right portal vein",
+     "Caudate lobe branch of left portal vein",
+     "Caudate lobe branch of right portal vein",
+     "Hepatic portal vein",
+     "Lateral inferior segmental branch of left portal vein"
+    ],
+    "pusat": [
+     -0.0123,
+     0.0421,
+     0.0017
+    ]
+   },
+   {
+    "key": "v_hepatika",
+    "label": "Vena hepatika",
+    "warna": "#3a64c8",
+    "opasitas": 1,
+    "segitiga": 7748,
+    "jumlah_struktur": 3,
+    "contoh_nama_en": [
+     "Anterior inferior segmental tributary of middle hepatic vein",
+     "Left hepatic vein",
+     "Right hepatic vein"
+    ],
+    "pusat": [
+     -0.0178,
+     0.0523,
+     0.0043
+    ]
+   },
+   {
+    "key": "a_hepatika",
+    "label": "Arteri hepatika",
+    "warna": "#d0302a",
+    "opasitas": 1,
+    "segitiga": 11222,
+    "jumlah_struktur": 14,
+    "contoh_nama_en": [
+     "Anterior inferior segmental hepatic artery",
+     "Anterior superior segmental hepatic artery",
+     "Caudate lobe branch of left hepatic artery",
+     "Caudate lobe branch of right hepatic artery",
+     "Common hepatic artery",
+     "Hepatic artery proper"
+    ],
+    "pusat": [
+     -0.0116,
+     0.0456,
+     0.004
+    ]
+   },
+   {
+    "key": "empedu_intra",
+    "label": "Saluran empedu intrahepatik",
+    "warna": "#6fb56a",
+    "opasitas": 1,
+    "segitiga": 8314,
+    "jumlah_struktur": 9,
+    "contoh_nama_en": [
+     "Anterior inferior tributary of right hepatic biliary tree",
+     "Anterior superior tributary of right hepatic biliary tree",
+     "Caudate lobe tributary of left hepatic biliary tree",
+     "Lateral inferior tributary of left hepatic biliary tree",
+     "Lateral superior tributary of left hepatic biliary tree",
+     "Medial inferior tributary of left hepatic biliary tree"
+    ],
+    "pusat": [
+     -0.0067,
+     0.0448,
+     0.004
+    ]
+   },
+   {
+    "key": "duktus_hepatikus",
+    "label": "Duktus hepatikus",
+    "warna": "#4f9a52",
+    "opasitas": 1,
+    "segitiga": 2166,
+    "jumlah_struktur": 3,
+    "contoh_nama_en": [
+     "Common hepatic duct",
+     "Left hepatic duct",
+     "Right hepatic duct"
+    ],
+    "pusat": [
+     -0.0078,
+     0.0041,
+     0.0094
+    ]
+   },
+   {
+    "key": "duktus_sistikus",
+    "label": "Duktus sistikus",
+    "warna": "#4f9a52",
+    "opasitas": 1,
+    "segitiga": 278,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Cystic duct"
+    ],
+    "pusat": [
+     -0.0149,
+     0.0146,
+     0.0102
+    ]
+   },
+   {
+    "key": "kandung_empedu",
+    "label": "Kandung empedu",
+    "warna": "#3f8a46",
+    "opasitas": 1,
+    "segitiga": 2128,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Gallbladder"
+    ],
+    "pusat": [
+     -0.0347,
+     0.0006,
+     0.0315
+    ]
+   },
+   {
+    "key": "pankreas",
+    "label": "Pankreas",
+    "warna": "#e9c27a",
+    "opasitas": 0.7,
+    "segitiga": 8140,
+    "jumlah_struktur": 2,
+    "contoh_nama_en": [
+     "Pancreas",
+     "Parenchyma of pancreas"
+    ],
+    "pusat": [
+     0.0227,
+     -0.0295,
+     -0.0021
+    ]
+   },
+   {
+    "key": "duktus_pankreas",
+    "label": "Duktus pankreatikus",
+    "warna": "#c9a040",
+    "opasitas": 1,
+    "segitiga": 6930,
+    "jumlah_struktur": 2,
+    "contoh_nama_en": [
+     "Pancreatic duct",
+     "Pancreatic duct tree"
+    ],
+    "pusat": [
+     0.0127,
+     -0.0264,
+     -0.0027
+    ]
+   },
+   {
+    "key": "duodenum",
+    "label": "Duodenum",
+    "warna": "#e2b07a",
+    "opasitas": 0.6,
+    "segitiga": 1652,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Duodenum"
+    ],
+    "pusat": [
+     -0.0063,
+     -0.0394,
+     0.0077
+    ]
+   },
+   {
+    "key": "vena_kava",
+    "label": "Vena kava inferior",
+    "warna": "#3a64c8",
+    "opasitas": 1,
+    "segitiga": 2736,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Inferior vena cava"
+    ],
+    "pusat": [
+     -0.0041,
+     0.0005,
+     -0.0067
+    ]
+   }
+  ]
+ },
+ "urogenital": {
+  "judul": "Sistem uro-genital (pria)",
+  "ukuran_m": [
+   0.178,
+   0.447,
+   0.128
+  ],
+  "pusat_asal_m": [
+   0.0014,
+   0.9127,
+   0.1203
+  ],
+  "file": "bp3d-urogenital.glb",
+  "bagian": [
+   {
+    "key": "ginjal_kanan",
+    "label": "Ginjal kanan",
+    "warna": "#8e3a33",
+    "opasitas": 1,
+    "segitiga": 2310,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Right kidney"
+    ],
+    "pusat": [
+     -0.0604,
+     0.1064,
+     -0.0321
+    ]
+   },
+   {
+    "key": "ginjal_kiri",
+    "label": "Ginjal kiri",
+    "warna": "#8e3a33",
+    "opasitas": 1,
+    "segitiga": 2982,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Left kidney"
+    ],
+    "pusat": [
+     0.0602,
+     0.1248,
+     -0.0404
+    ]
+   },
+   {
+    "key": "ureter",
+    "label": "Ureter",
+    "warna": "#e2c08a",
+    "opasitas": 1,
+    "segitiga": 3986,
+    "jumlah_struktur": 2,
+    "contoh_nama_en": [
+     "Left ureter",
+     "Right ureter"
+    ],
+    "pusat": [
+     0.0019,
+     0.0293,
+     -0.0303
+    ]
+   },
+   {
+    "key": "kandung_kemih",
+    "label": "Kandung kemih",
+    "warna": "#e7b49a",
+    "opasitas": 1,
+    "segitiga": 226,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Urinary bladder"
+    ],
+    "pusat": [
+     -0.0022,
+     -0.1026,
+     -0.0276
+    ]
+   },
+   {
+    "key": "uretra",
+    "label": "Uretra",
+    "warna": "#e2c08a",
+    "opasitas": 1,
+    "segitiga": 440,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Urethra"
+    ],
+    "pusat": [
+     -0.002,
+     -0.1624,
+     0.0117
+    ]
+   },
+   {
+    "key": "prostat",
+    "label": "Prostat",
+    "warna": "#c98a6a",
+    "opasitas": 1,
+    "segitiga": 442,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Prostate"
+    ],
+    "pusat": [
+     -0.0021,
+     -0.1304,
+     -0.0399
+    ]
+   },
+   {
+    "key": "adrenal",
+    "label": "Kelenjar adrenal",
+    "warna": "#e7c34a",
+    "opasitas": 1,
+    "segitiga": 6290,
+    "jumlah_struktur": 2,
+    "contoh_nama_en": [
+     "Left adrenal gland",
+     "Right adrenal gland"
+    ],
+    "pusat": [
+     0.0051,
+     0.1642,
+     -0.0376
+    ]
+   },
+   {
+    "key": "a_renalis",
+    "label": "Arteri renalis",
+    "warna": "#d0302a",
+    "opasitas": 1,
+    "segitiga": 6318,
+    "jumlah_struktur": 10,
+    "contoh_nama_en": [
+     "Left inferior suprarenal artery",
+     "Left middle suprarenal artery",
+     "Left renal artery",
+     "Right inferior suprarenal artery",
+     "Right middle suprarenal artery",
+     "Right renal artery"
+    ],
+    "pusat": [
+     0.0015,
+     0.1209,
+     -0.0271
+    ]
+   },
+   {
+    "key": "pembuluh_testis",
+    "label": "Arteri & vena testikularis",
+    "warna": "#9a5ac0",
+    "opasitas": 1,
+    "segitiga": 53486,
+    "jumlah_struktur": 4,
+    "contoh_nama_en": [
+     "Left testicular artery",
+     "Left testicular vein",
+     "Right testicular artery",
+     "Right testicular vein"
+    ],
+    "pusat": [
+     0.0,
+     -0.0499,
+     -0.0059
+    ]
+   },
+   {
+    "key": "aorta",
+    "label": "Aorta abdominalis",
+    "warna": "#d0302a",
+    "opasitas": 1,
+    "segitiga": 2270,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Abdominal aorta"
+    ],
+    "pusat": [
+     0.0082,
+     0.13,
+     -0.0129
+    ]
+   },
+   {
+    "key": "vena_kava",
+    "label": "Vena kava inferior",
+    "warna": "#3a64c8",
+    "opasitas": 1,
+    "segitiga": 1670,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Inferior vena cava"
+    ],
+    "pusat": [
+     -0.0144,
+     0.1111,
+     -0.0032
+    ]
+   },
+   {
+    "key": "panggul",
+    "label": "Tulang panggul (konteks)",
+    "warna": "#eee6d6",
+    "opasitas": 0.35,
+    "segitiga": 4706,
+    "jumlah_struktur": 2,
+    "contoh_nama_en": [
+     "Left hip bone",
+     "Right hip bone"
+    ],
+    "pusat": [
+     -0.0014,
+     -0.0576,
+     -0.0502
+    ]
+   }
+  ]
+ },
+ "endokrin": {
+  "judul": "Kelenjar endokrin",
+  "ukuran_m": [
+   0.138,
+   0.548,
+   0.1
+  ],
+  "pusat_asal_m": [
+   0.0065,
+   1.2782,
+   0.1092
+  ],
+  "file": "bp3d-endokrin.glb",
+  "bagian": [
+   {
+    "key": "hipofisis",
+    "label": "Hipofisis",
+    "warna": "#e7c34a",
+    "opasitas": 1,
+    "segitiga": 1164,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Pituitary gland"
+    ],
+    "pusat": [
+     -0.0071,
+     0.2509,
+     -0.0034
+    ]
+   },
+   {
+    "key": "hipotalamus",
+    "label": "Hipotalamus",
+    "warna": "#e98a5a",
+    "opasitas": 1,
+    "segitiga": 4078,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Hypothalamus"
+    ],
+    "pusat": [
+     -0.0071,
+     0.2639,
+     -0.008
+    ]
+   },
+   {
+    "key": "pineal",
+    "label": "Kelenjar pineal",
+    "warna": "#c9a0e0",
+    "opasitas": 1,
+    "segitiga": 580,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Pineal body"
+    ],
+    "pusat": [
+     -0.007,
+     0.2658,
+     -0.0443
+    ]
+   },
+   {
+    "key": "timus",
+    "label": "Timus",
+    "warna": "#e9b0c0",
+    "opasitas": 1,
+    "segitiga": 2080,
+    "jumlah_struktur": 2,
+    "contoh_nama_en": [
+     "Left lobe of thymus",
+     "Right lobe of thymus"
+    ],
+    "pusat": [
+     -0.0079,
+     0.0154,
+     0.0302
+    ]
+   },
+   {
+    "key": "adrenal",
+    "label": "Kelenjar adrenal",
+    "warna": "#e7c34a",
+    "opasitas": 1,
+    "segitiga": 6290,
+    "jumlah_struktur": 2,
+    "contoh_nama_en": [
+     "Left adrenal gland",
+     "Right adrenal gland"
+    ],
+    "pusat": [
+     -0.0,
+     -0.2014,
+     -0.0265
+    ]
+   },
+   {
+    "key": "pankreas",
+    "label": "Pankreas (pulau Langerhans)",
+    "warna": "#e9c27a",
+    "opasitas": 1,
+    "segitiga": 9162,
+    "jumlah_struktur": 2,
+    "contoh_nama_en": [
+     "Pancreas",
+     "Parenchyma of pancreas"
+    ],
+    "pusat": [
+     0.0059,
+     -0.237,
+     0.0116
+    ]
+   },
+   {
+    "key": "ginjal",
+    "label": "Ginjal (konteks)",
+    "warna": "#8e3a33",
+    "opasitas": 0.45,
+    "segitiga": 5292,
+    "jumlah_struktur": 2,
+    "contoh_nama_en": [
+     "Left kidney",
+     "Right kidney"
+    ],
+    "pusat": [
+     -0.0051,
+     -0.2496,
+     -0.0235
+    ]
+   },
+   {
+    "key": "otak",
+    "label": "Otak (konteks)",
+    "warna": "#e3b8b0",
+    "opasitas": 0.25,
+    "segitiga": 19998,
+    "jumlah_struktur": 30,
+    "contoh_nama_en": [
+     "Cerebellum",
+     "Left angular gyrus",
+     "Left cingulate gyrus",
+     "Left fusiform gyrus",
+     "Left inferior frontal gyrus",
+     "Left inferior temporal gyrus"
+    ],
+    "pusat": [
+     -0.008,
+     0.2736,
+     -0.0246
+    ]
+   },
+   {
+    "key": "kulit",
+    "label": "Siluet tubuh",
+    "warna": "#bfd4d6",
+    "opasitas": 0.1,
+    "segitiga": 19998,
+    "jumlah_struktur": 1,
+    "contoh_nama_en": [
+     "Skin"
+    ],
+    "pusat": [
+     -0.0071,
+     -0.5191,
+     -0.0087
+    ]
+   }
+  ]
+ }
+}
