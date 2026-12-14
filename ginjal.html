@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VR uro-genital & ginjal</title>
+<meta name="claude:search" content="Modul VR anatomi fisiologi sistem uro-genital dan ginjal: model 3D nyata ginjal, ureter, kandung kemih, uretra, prostat, adrenal dan pembuluh, ditambah organ genital pria dan wanita skematis. Mahasiswa memecah bagian, melihat penampang ginjal (korteks, medula, piramid, kaliks, pelvis), mengikuti pembentukan urin di nefron (filtrasi, reabsorpsi, sekresi) dengan pengaruh ADH, lalu mengerjakan kuis atau ujian. Berjalan di browser dan headset VR lewat WebXR.">
+</head>
+<body>
+<script src="three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="meshopt_decoder.js"></script>
+<script src="config.js"></script>
+<script src="vrkit.js"></script>
+<script>
+{
+const INFO={
+ ginjal_kanan:['Ginjal kanan','Retroperitoneal, setinggi T12–L3, sedikit lebih rendah dari ginjal kiri karena terdesak hati. Tiap ginjal memiliki ±1 juta nefron.'],
+ ginjal_kiri:['Ginjal kiri','Menyaring ±180 L plasma per hari bersama ginjal kanan (laju filtrasi glomerulus ±125 mL/menit) dan menghasilkan ±1–2 L urin.'],
+ ureter:['Ureter','Saluran ±25–30 cm yang membawa urin dari pelvis ginjal ke kandung kemih dengan gerak peristaltik.'],
+ kandung_kemih:['Kandung kemih','Organ otot (otot detrusor) penampung urin. Keinginan berkemih muncul pada ±200–300 mL; kapasitas ±400–600 mL.'],
+ uretra:['Uretra','Pria ±18–20 cm (pars prostatika, membranosa, spongiosa), juga saluran semen. Wanita ±4 cm sehingga lebih mudah terkena infeksi saluran kemih.'],
+ prostat:['Prostat','Kelenjar di bawah kandung kemih yang melingkari uretra; cairannya sekitar 30% volume semen. Pembesarannya (BPH) dapat menghambat aliran urin.'],
+ adrenal:['Kelenjar adrenal','Di atas ginjal. Korteks: aldosteron, kortisol, androgen; medula: adrenalin dan noradrenalin. Dibahas di Modul 10.'],
+ a_renalis:['Arteri renalis','Cabang aorta; ginjal menerima ±20–25% curah jantung.'],
+ pembuluh_testis:['Arteri & vena testikularis','Arteri berasal dari aorta. Vena kanan bermuara ke vena kava, vena kiri ke vena renalis kiri.'],
+ aorta:['Aorta abdominalis','Memberi cabang arteri renalis, testikularis atau ovarika.'],
+ vena_kava:['Vena kava inferior','Menerima vena renalis.'],
+ panggul:['Tulang panggul','Ditampilkan sebagai konteks letak kandung kemih dan organ reproduksi.'],
+ testis:['Testis','Tubulus seminiferus menghasilkan sperma (spermatogenesis); sel Leydig menghasilkan testosteron. (Skematis)'],
+ epididimis:['Epididimis','Tempat sperma matang dan disimpan. (Skematis)'],
+ vas:['Vas deferens','Membawa sperma dari epididimis ke duktus ejakulatorius di prostat. (Skematis)'],
+ vesikula:['Vesikula seminalis','Menghasilkan cairan kaya fruktosa, sekitar 60% volume semen. (Skematis)'],
+ uterus:['Uterus','Organ otot tempat implantasi dan perkembangan janin; dinding endometrium berubah setiap siklus menstruasi. (Skematis)'],
+ ovarium:['Ovarium','Menghasilkan ovum, estrogen dan progesteron. (Skematis)'],
+ tuba:['Tuba falopi','Tempat fertilisasi biasanya terjadi (ampula); membawa ovum ke uterus. (Skematis)'],
+ vagina:['Vagina','Saluran dari serviks ke luar tubuh; jalan lahir. (Skematis)'],
+ kapsul:['Kapsul ginjal','Lapisan jaringan ikat fibrosa yang membungkus ginjal.'],
+ korteks:['Korteks ginjal','Bagian luar; berisi glomerulus, kapsul Bowman, tubulus kontortus proksimal dan distal.'],
+ piramid:['Piramid (medula)','8–18 piramid berisi ansa Henle dan duktus kolektivus; garis-garisnya adalah tubulus yang sejajar.'],
+ kolom:['Kolumna renalis (Bertin)','Jaringan korteks di antara piramid, dilalui arteri interlobaris.'],
+ papila:['Papila renalis','Ujung piramid tempat urin dari duktus kolektivus menetes ke kaliks minor.'],
+ kaliks:['Kaliks minor & mayor','Kaliks minor menampung urin dari papila, bergabung menjadi kaliks mayor, lalu pelvis.'],
+ pelvis:['Pelvis renalis','Corong penampung urin yang menyempit menjadi ureter di hilus.'],
+ a_ren:['Arteri renalis','Masuk lewat hilus, bercabang menjadi segmental, interlobaris, arkuata, interlobularis, lalu arteriol aferen.'],
+ v_ren:['Vena renalis','Membawa darah yang sudah disaring ke vena kava inferior.'],
+ glomerulus:['Glomerulus','Anyaman kapiler bertekanan tinggi. Plasma tersaring ke kapsul Bowman; sel darah dan protein besar tertahan.'],
+ bowman:['Kapsul Bowman','Menampung filtrat. Podosit pada lapisan dalam membentuk celah filtrasi.'],
+ aferen:['Arteriol aferen','Membawa darah ke glomerulus. Sel jukstaglomerulus di dindingnya menghasilkan renin.'],
+ eferen:['Arteriol eferen','Lebih sempit daripada aferen sehingga tekanan glomerulus tetap tinggi; lalu menjadi kapiler peritubulus dan vasa rekta.'],
+ tkp:['Tubulus kontortus proksimal','Mereabsorpsi ±65% Na⁺ dan air, 100% glukosa dan asam amino, sebagian besar HCO₃⁻ dan K⁺. Menyekresi H⁺, obat dan asam organik.'],
+ desc:['Ansa Henle desenden','Permeabel air, tidak permeabel garam; air keluar ke medula yang pekat sehingga filtrat makin pekat.'],
+ asc:['Ansa Henle asenden','Tidak permeabel air; Na⁺, K⁺ dan Cl⁻ dipompa keluar (NKCC2) sehingga filtrat makin encer. Menciptakan gradien osmotik medula (countercurrent).'],
+ tkd:['Tubulus kontortus distal','Reabsorpsi Na⁺ dan Cl⁻ serta Ca²⁺ (dipengaruhi PTH). Makula densa di awal TKD memantau NaCl untuk mengatur renin.'],
+ kolektivus:['Duktus kolektivus','ADH memasang aquaporin-2 sehingga air diserap dan urin pekat. Aldosteron meningkatkan reabsorpsi Na⁺ dan sekresi K⁺.'],
+ peritubulus:['Kapiler peritubulus','Menerima zat yang direabsorpsi dan memberi zat yang disekresi ke tubulus.']
+};
+const QUIZ=[
+ ['Unit fungsional terkecil ginjal adalah…',['Nefron','Piramid','Kaliks','Glomerulus saja'],'Setiap ginjal memiliki ±1 juta nefron.'],
+ ['Laju filtrasi glomerulus normal orang dewasa sekitar…',['125 mL/menit','12 mL/menit','1,2 L/menit','5 L/menit'],'Sekitar 180 L filtrat per hari, sebagian besar direabsorpsi.'],
+ ['Zat yang normalnya tidak ada di filtrat glomerulus adalah…',['Protein besar dan sel darah','Glukosa','Natrium','Urea'],'Membran filtrasi menahan sel dan protein besar seperti albumin.'],
+ ['Glukosa direabsorpsi seluruhnya di…',['Tubulus kontortus proksimal','Ansa Henle','Tubulus distal','Duktus kolektivus'],'Bila kadar glukosa melebihi ambang ginjal (±180 mg/dL), glukosa muncul di urin.'],
+ ['Bagian nefron yang permeabel air tetapi tidak permeabel garam adalah…',['Ansa Henle desenden','Ansa Henle asenden','Makula densa','Glomerulus'],'Pada bagian asenden berlaku sebaliknya.'],
+ ['Hormon yang meningkatkan reabsorpsi air di duktus kolektivus adalah…',['ADH (vasopresin)','Aldosteron','Renin','Eritropoietin'],'ADH memasang aquaporin-2; saat dehidrasi ADH naik dan urin menjadi pekat.'],
+ ['Aldosteron bekerja meningkatkan…',['Reabsorpsi Na⁺ dan sekresi K⁺','Reabsorpsi glukosa','Filtrasi protein','Sekresi Na⁺'],'Aldosteron dihasilkan korteks adrenal sebagai bagian sistem renin–angiotensin–aldosteron.'],
+ ['Renin dihasilkan oleh…',['Sel jukstaglomerulus','Makula densa','Podosit','Sel Leydig'],'Sel jukstaglomerulus di arteriol aferen melepas renin saat tekanan atau aliran NaCl turun.'],
+ ['Urutan aliran urin yang benar adalah…',['Duktus kolektivus → papila → kaliks minor → kaliks mayor → pelvis → ureter','Pelvis → kaliks → papila → ureter','Kaliks mayor → kaliks minor → pelvis → ureter','Ureter → pelvis → kaliks → kandung kemih'],'Urin bergerak dari medula ke pusat ginjal lalu keluar lewat ureter.'],
+ ['Hormon ginjal yang merangsang pembentukan sel darah merah adalah…',['Eritropoietin','Renin','ADH','Kalsitonin'],'Karena itu penderita gagal ginjal kronik sering mengalami anemia.'],
+ ['Uretra wanita lebih rentan infeksi karena…',['Lebih pendek (±4 cm)','Lebih panjang','Dikelilingi prostat','Tidak memiliki sfingter'],'Bakteri lebih mudah mencapai kandung kemih.'],
+ ['Sel testis yang menghasilkan testosteron adalah…',['Sel Leydig','Sel Sertoli','Spermatogonium','Podosit'],'Sel Sertoli mendukung spermatogenesis.'],
+ ['Sekresi tubulus berfungsi untuk…',['Memindahkan zat (H⁺, K⁺, obat) dari darah ke tubulus','Menyerap glukosa','Menyaring plasma','Membentuk eritrosit'],'Sekresi membantu membuang zat dan mengatur pH darah.']
+];
+
+const K=VRKit.create({id:'m9-ginjal',title:'VR anatomi fisiologi · Uro-genital & ginjal',short:'Uro-genital & ginjal',subtitle:'Modul 9 · sistem uro-genital, anatomi, struktur sel dan fungsi ginjal · model 3D BodyParts3D © DBCLS, CC BY 4.0',
+  tag:'Anatomi & fisiologi · Modul 9',intro:'Ginjal, ureter, kandung kemih dan organ reproduksi (BodyParts3D © DBCLS, CC BY 4.0; testis dan organ wanita ditampilkan skematis), penampang ginjal, dan pembentukan urin di nefron.',accent:'#c0703a',
+  menu:[['Anatomi uro-genital (bisa dipecah)','anat'],['Penampang ginjal','pen'],['Nefron & pembentukan urin','nef']],quiz:QUIZ,examCount:10,modes:{},update});
+const {V,holder}=K;
+const infoView=tag=>{const i=INFO[K.sel||''];return i?{tag,title:i[0],body:[i[1]]}:null};
+const scenes={};function show(n){if(model)model.visible=n==='model';extra.visible=n==='model';for(const k in scenes)scenes[k].visible=k===n}
+
+/* ---------- Anatomi ---------- */
+let model=null,parts={},loaded=false,loadMsg='Memuat model 3D…',female=false;
+const box=k=>{const b=new THREE.Box3();(parts[k]||[]).forEach(m=>b.expandByObject(m));const a=holder.worldToLocal(b.min.clone()),c=holder.worldToLocal(b.max.clone());return new THREE.Box3(a.clone().min(c),a.max(c))};
+const extra=new THREE.Group(),male=new THREE.Group(),fem=new THREE.Group();holder.add(extra);extra.add(male,fem);fem.visible=false;
+K.loadModel('bp3d-urogenital.glb',{size:.85,onProgress:f=>{loadMsg='Memuat model 3D… '+Math.round(f*100)+'%';K.draw()},onError:()=>{loadMsg='Model gagal dimuat. Buka lewat situs online.';K.draw()},
+  onLoad:(g,p)=>{model=g;parts=p;g.updateMatrixWorld(true);holder.updateMatrixWorld(true);buildGenital();loaded=true;loadMsg='';if(K.mode!=='home'&&K.mode!=='anat')show(K.mode==='pen'?'pen':'nef');K.draw()}});
+K.cfg.homeRows=()=>loaded?[]:[{t:loadMsg}];
+function buildGenital(){
+  const bb=box('kandung_kemih'),ub=box('uretra'),pb=box('prostat');const bc=bb.getCenter(V()),pc=pb.getCenter(V());
+  const ty=ub.min.y+.02,tz=ub.max.z-.01;
+  for(const s of[-1,1]){const t=K.mesh(new THREE.SphereGeometry(.017,18,12),K.mat(0xe8c0b0),V(bc.x+s*.026,ty,tz),male);t.scale.set(.8,1.2,.9);K.pick(t,'testis');
+    const ep=K.tube([V(bc.x+s*.033,ty+.02,tz-.008),V(bc.x+s*.037,ty,tz-.012),V(bc.x+s*.03,ty-.018,tz-.008)],.005,K.mat(0xd09080),male);K.pick(ep,'epididimis');
+    const vd=K.tube([V(bc.x+s*.03,ty-.016,tz-.01),V(bc.x+s*.04,ty+.04,tz),V(bc.x+s*.05,bb.min.y+.01,bb.max.z),V(bc.x+s*(bb.max.x-bc.x+.008),bc.y,bc.z),V(bc.x+s*.025,bb.min.y+.01,bb.min.z-.004),pc],.003,K.mat(0xe0d0a0),male);K.pick(vd,'vas');
+    const sv=K.mesh(new THREE.SphereGeometry(.012,14,10),K.mat(0xd8c080),V(bc.x+s*.022,bb.min.y+.018,bb.min.z-.006),male);sv.scale.set(.7,1.6,.6);sv.rotation.z=-s*.6;K.pick(sv,'vesikula')}
+  // organ wanita (skematis)
+  const uc=V(bc.x,bc.y+.02,bb.min.z-.025);
+  const ut=K.mesh(new THREE.SphereGeometry(.03,24,16),K.mat(0xd88a8a),uc,fem);ut.scale.set(1.1,1.4,.75);ut.rotation.x=-.5;K.pick(ut,'uterus');
+  const vg=K.tube([uc.clone().add(V(0,-.035,.01)),V(bc.x,bb.min.y-.005,bb.min.z-.01),V(bc.x,ub.min.y+.03,(ub.min.z+ub.max.z)/2-.02)],.009,K.mat(0xe0a0a0),fem);K.pick(vg,'vagina');
+  for(const s of[-1,1]){const ov=K.mesh(new THREE.SphereGeometry(.011,14,10),K.mat(0xf0c8a0),uc.clone().add(V(s*.07,.005,-.01)),fem);ov.scale.set(1.4,.9,.9);K.pick(ov,'ovarium');
+    const tb=K.tube([uc.clone().add(V(s*.028,.03,0)),uc.clone().add(V(s*.05,.04,.005)),uc.clone().add(V(s*.075,.02,0)),uc.clone().add(V(s*.08,.0,-.008))],.004,K.mat(0xe8a8b0),fem);K.pick(tb,'tuba')}
+}
+function setFemale(f){female=f;male.visible=!f;fem.visible=f;(parts.prostat||[]).forEach(m=>m.visible=!f);(parts.pembuluh_testis||[]).forEach(m=>m.visible=!f)}
+K.cfg.modes.anat={pick:true,enter(){show('model')},exit(){K.exTarget=0},
+  view(){const b=infoView('Mode anatomi')||{tag:'Mode anatomi',title:loaded?'Ketuk atau pecah sistem uro-genital':loadMsg,body:['Saluran kemih: ginjal → ureter → kandung kemih → uretra. Model dasar dari data pria; testis, epididimis, vas deferens, vesikula seminalis dan organ wanita ditampilkan skematis.',K.exHint]};
+    return Object.assign(b,{opts:[K.explodeRow(),K.row({t:(female?'':'● ')+'Pria',fn:()=>{setFemale(false);K.draw()}},{t:(female?'● ':'')+'Wanita (skematis)',fn:()=>{setFemale(true);K.draw()}},{t:'Putar 90°',fn:()=>{holder.rotation.y+=Math.PI/2}}),K.menuBtn]})}};
+function update(){if(loaded&&K.mode==='anat'){const o=K.partOffset('kandung_kemih');extra.position.copy(o)}else extra.position.set(0,0,0)}
+
+/* ---------- Penampang ginjal ---------- */
+const pen=new THREE.Group();holder.add(pen);scenes.pen=pen;pen.visible=false;pen.position.set(-.05,.02,0);
+const RX=.17,RY=.27,bean=(a,k=1)=>{let x=Math.cos(a)*RX,y=Math.sin(a)*RY;const c=Math.cos(a),sn=Math.sin(a);if(c>0)x-=.075*c*Math.exp(-sn*sn/.06);return new THREE.Vector2(x*k,y*k)};
+function shapeOf(k){const s=new THREE.Shape();for(let i=0;i<=72;i++){const p=bean(i/72*Math.PI*2,k);i?s.lineTo(p.x,p.y):s.moveTo(p.x,p.y)}return s}
+const slab=(shape,col,z,d,key)=>{const m=K.mesh(new THREE.ExtrudeGeometry(shape,{depth:d,bevelEnabled:false,curveSegments:4}),K.mat(col),V(0,0,z),pen);if(key)K.pick(m,key);return m};
+slab(shapeOf(1),0xb8a090,-.02,.02,'kapsul');slab(shapeOf(.95),0xb04a3a,-.012,.02,'korteks');
+const HIL=V(.1,0,0);
+const pyr=[-2.45,-1.9,-1.35,-.8,0,.8,1.35,1.9,2.45];
+pyr.forEach(a=>{const a2=a+Math.PI;const b1=bean(a2-.24,.8),b2=bean(a2+.24,.8),ap=bean(a2,.46);
+  const s=new THREE.Shape();s.moveTo(b1.x,b1.y);for(let i=1;i<=6;i++){const q=bean(a2-.24+.48*i/6,.8);s.lineTo(q.x,q.y)}s.lineTo(ap.x,ap.y);s.closePath();
+  const m=slab(s,0x7a2a2a,-.004,.02,'piramid');
+  for(let j=-2;j<=2;j++){const q=bean(a2+j*.08,.78);const st=K.tube([V(q.x,q.y,.017),V(ap.x+(q.x-ap.x)*.12,ap.y+(q.y-ap.y)*.12,.017)],.0018,K.mat(0x5a1818),pen,8)}
+  const pp=K.mesh(new THREE.SphereGeometry(.012,12,8),K.mat(0x8a3a3a),V(ap.x,ap.y,.012),pen);K.pick(pp,'papila');
+  const cup=bean(a2,.4);const cx=K.tube([V(cup.x,cup.y,.014),V(cup.x*.55+HIL.x*.45,cup.y*.45,.014),V(HIL.x-.03,cup.y*.12,.014)],.007,K.mat(0xf0e0a0),pen,16);K.pick(cx,'kaliks')});
+const pel=K.mesh(new THREE.SphereGeometry(.05,20,14),K.mat(0xf0d890),V(HIL.x-.015,0,.012),pen);pel.scale.set(.7,1.1,.3);K.pick(pel,'pelvis');
+const ur=K.tube([V(HIL.x,-.03,.012),V(HIL.x+.05,-.1,.012),V(HIL.x+.06,-.3,.012)],.012,K.mat(0xf0d890),pen);K.pick(ur,'pelvis');
+const ar=K.tube([V(HIL.x+.18,.06,.03),V(HIL.x+.02,.04,.025),V(HIL.x-.05,.06,.022),V(-.03,.12,.022)],.009,K.mat(0xd2443a),pen);K.pick(ar,'a_ren');
+const vr=K.tube([V(-.03,-.1,.026),V(HIL.x-.05,-.04,.026),V(HIL.x+.02,-.02,.03),V(HIL.x+.18,-.03,.035)],.011,K.mat(0x4a5fc0),pen);K.pick(vr,'v_ren');
+[['Korteks',bean(Math.PI*.62,1.02),-.06],['Piramid',bean(Math.PI*.95,.62),0],['Kaliks',bean(.45,.42),0],['Pelvis',V(HIL.x,.07),0],['Ureter',V(HIL.x+.09,-.24),0],['A. renalis',V(HIL.x+.2,.1),0],['V. renalis',V(HIL.x+.2,-.07),0]].forEach(([t,p])=>K.label(t,V(p.x,p.y,.06),pen,.022));
+const pdrop=[];for(let i=0;i<24;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.005,8,6),new THREE.MeshBasicMaterial({color:0xf8e070,depthTest:false,transparent:true}));p.renderOrder=9;p.userData={u:Math.random(),a:pyr[i%pyr.length]+Math.PI};pen.add(p);pdrop.push(p)}
+K.cfg.modes.pen={pick:true,explode:false,enter(){show('pen');holder.rotation.set(0,0,0)},
+  view(){return infoView('Penampang ginjal')||{tag:'Penampang ginjal (potongan frontal)',title:'Struktur makroskopis ginjal',body:['Dari luar ke dalam: kapsul, korteks, medula (piramid dan kolumna renalis), papila, kaliks minor, kaliks mayor, pelvis, lalu ureter di hilus.','>Butir kuning: urin menetes dari papila ke kaliks lalu keluar lewat ureter.','Ketuk tiap bagian untuk penjelasan.'],opts:[K.menuBtn]}},
+  update(dt){pdrop.forEach(p=>{const d=p.userData;d.u+=dt*.25;if(d.u>1)d.u=0;const ap=bean(d.a,.44),hx=HIL.x-.02;let q;
+    if(d.u<.6){const w=d.u/.6;q=V(ap.x+(hx-ap.x)*w,ap.y*(1-w),.03)}else{const w=(d.u-.6)/.4;q=V(hx+.06*w,-.3*w*w-.02*w,.03)}p.position.copy(q)})}};
+
+/* ---------- Nefron ---------- */
+const nef=new THREE.Group();holder.add(nef);scenes.nef=nef;nef.visible=false;nef.position.y=.02;
+const SEGS={};const nP=[];const tag=(seg,pts)=>pts.forEach(p=>nP.push([V(p[0],p[1],p[2]||0),seg]));
+tag('tkp',[[-.14,.2],[-.09,.26],[-.04,.3],[0,.25],[-.05,.21],[.01,.18],[.05,.25],[.02,.29]]);
+tag('desc',[[.0,.14],[-.01,0],[-.01,-.15],[0,-.27]]);
+tag('asc',[[.035,-.31],[.07,-.27],[.075,-.1],[.07,.05],[.04,.12]]);
+tag('tkd',[[-.06,.16],[-.02,.12],[.06,.17],[.12,.14],[.15,.22],[.2,.2]]);
+tag('kolektivus',[[.25,.2],[.26,.05],[.26,-.15],[.26,-.36]]);
+const nCurve=new THREE.CatmullRomCurve3(nP.map(p=>p[0]),false,'centripetal');const NN=nP.length-1;
+const segU={};nP.forEach((p,i)=>{const s=p[1];segU[s]=segU[s]||[i/NN,i/NN];segU[s][1]=i/NN});
+const SCOL={tkp:0xe8b07a,desc:0x9ac0e8,asc:0x6aa0d8,tkd:0xd8c06a,kolektivus:0xb890d8};
+const segMesh={};
+Object.keys(SCOL).forEach(s=>{const idx=nP.map((p,i)=>p[1]===s?i:-1).filter(i=>i>=0);const a=Math.max(0,idx[0]-1),b=idx[idx.length-1];
+  const pts=[];for(let i=0;i<=60;i++)pts.push(nCurve.getPoint(a/NN+(b-a)/NN*i/60));if(s==='kolektivus'){pts.length=0;nP.filter(p=>p[1]===s).forEach(p=>pts.push(p[0]))}
+  const m=K.tube(pts,s==='kolektivus'?.02:.013,K.mat(SCOL[s],{transparent:true,opacity:.6,depthWrite:false}),nef);K.pick(m,s);segMesh[s]=m});
+const GC=V(-.2,.2,0);
+const bow=K.mesh(new THREE.SphereGeometry(.055,24,16,0,Math.PI*2,0,Math.PI*.8),K.mat(0xe0d0c8,{transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}),GC,nef);bow.rotation.z=-Math.PI/2-.3;K.pick(bow,'bowman');
+const glo=new THREE.Group();glo.position.copy(GC);nef.add(glo);
+{const pts=[];for(let i=0;i<=80;i++){const t=i/80*Math.PI*8;pts.push(V(Math.sin(t*1.3)*.03,Math.cos(t*.9)*.03,Math.sin(t*.7)*.03))}const g=K.tube(pts,.006,K.mat(0xd2443a,{emissive:0x300000}),glo,160);K.pick(g,'glomerulus')}
+const af=K.tube([V(-.38,.36,0),V(-.28,.3,0),GC.clone().add(V(-.02,.03,0))],.01,K.mat(0xd2443a),nef);K.pick(af,'aferen');
+const ef=K.tube([GC.clone().add(V(-.02,-.02,0)),V(-.26,.1,0),V(-.12,.08,.06),V(.0,.2,.07),V(.04,.06,.06),V(.03,-.25,.06),V(.09,-.1,.06),V(.12,.18,.06),V(.2,.1,.06),V(.33,.02,.05)],.005,K.mat(0x9a5aa0,{transparent:true,opacity:.7,depthWrite:false}),nef);K.pick(ef,'eferen');
+const peri=ef.userData.curve;
+const segLab={tkp:'TKP',desc:'Henle desenden',asc:'Henle asenden',tkd:'TKD',kolektivus:'Duktus kolektivus'};
+Object.keys(segLab).forEach(s=>{const u=(segU[s][0]+segU[s][1])/2;const p=nCurve.getPoint(u);K.label(segLab[s],p.add(V(s==='desc'?-.09:s==='asc'?.1:s==='kolektivus'?.09:0,s==='tkp'?.06:s==='tkd'?-.05:0,.05)),nef,.022)});
+K.label('Glomerulus & kapsul Bowman',GC.clone().add(V(-.04,.1,.03)),nef,.022);K.label('Kapiler peritubulus',V(.33,-.02,.08),nef,.02);
+const urine=K.mesh(new THREE.SphereGeometry(.03,16,12),K.mat(0xf2d860,{transparent:true,opacity:.85}),V(.26,-.42,0),nef);
+const SUB={air:[0x5aa8f0,.009],glu:[0xffffff,.008],na:[0xf0d040,.007],urea:[0x9a6a3a,.008],sek:[0xc060e0,.007]};
+const ADH={normal:{w:.7,col:0xf2d860,t:'Normal'},deh:{w:.95,col:0xd89a20,t:'Dehidrasi (ADH tinggi)'},min:{w:.2,col:0xf8f4c8,t:'Banyak minum (ADH rendah)'}};let adh='normal';
+const np=[];
+function exitU(type){const r=Math.random();const U=segU;
+  if(type==='glu')return U.tkp[0]+(U.tkp[1]-U.tkp[0])*Math.random()*.9;
+  if(type==='na'){if(r<.65)return U.tkp[0]+(U.tkp[1]-U.tkp[0])*Math.random();if(r<.9)return U.asc[0]+(U.asc[1]-U.asc[0])*Math.random();if(r<.97)return U.tkd[0]+(U.tkd[1]-U.tkd[0])*Math.random();return 2}
+  if(type==='air'){if(r<.65)return U.tkp[0]+(U.tkp[1]-U.tkp[0])*Math.random();if(r<.8)return U.desc[0]+(U.desc[1]-U.desc[0])*Math.random();if(Math.random()<ADH[adh].w)return U.kolektivus[0]+(U.kolektivus[1]-U.kolektivus[0])*Math.random();return 2}
+  return 2}
+function spawn(p){const d=p.userData;const types=['air','air','air','air','glu','na','na','urea','sek'];d.type=types[Math.floor(Math.random()*types.length)];
+  const [c,r]=SUB[d.type];p.material.color.setHex(c);p.scale.setScalar(r/.008);d.state=d.type==='sek'?'in':'filt';d.u=0;d.t=0;
+  d.ex=exitU(d.type);d.enter=segU.tkp[0]+(segU.tkp[1]-segU.tkp[0])*(.2+Math.random()*.7);d.pu=Math.random()*.4+.05;d.j=V((Math.random()-.5)*.04,(Math.random()-.5)*.04,(Math.random()-.5)*.03)}
+for(let i=0;i<60;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.008,8,6),new THREE.MeshBasicMaterial({depthTest:false,transparent:true}));p.renderOrder=9;nef.add(p);spawn(p);p.userData.u=Math.random()*.9;np.push(p)}
+const STEP={filt:['Filtrasi glomerulus','Tekanan darah di glomerulus mendorong air, glukosa, ion dan urea ke kapsul Bowman (±180 L/hari). Sel darah dan protein besar tertahan.',['glomerulus','bowman']],
+  reab:['Reabsorpsi tubulus','Zat berguna kembali ke kapiler peritubulus. Glukosa habis di TKP; Na⁺ dan air sebagian besar di TKP; Na⁺ juga di Henle asenden dan TKD; air di Henle desenden dan duktus kolektivus (ADH).',['tkp','desc','asc','tkd','kolektivus']],
+  sek:['Sekresi tubulus','Zat ungu (H⁺, K⁺, NH₄⁺, kreatinin, obat) dipindahkan dari kapiler ke tubulus, terutama di TKP dan TKD.',['tkp','tkd']],
+  eks:['Ekskresi','Sisa filtrat menjadi urin (±1–2 L/hari): air, urea, kreatinin, ion. Konsentrasinya ditentukan ADH di duktus kolektivus.',['kolektivus']]};
+let step='filt';
+function hl(t){for(const s in segMesh){const on=STEP[step][2].includes(s);segMesh[s].material.opacity=on?.75+.15*Math.sin(t*4):.35}bow.material.opacity=STEP[step][2].includes('bowman')?.5+.15*Math.sin(t*4):.3;
+  glo.children[0].material.emissive.setRGB(step==='filt'?.3+.15*Math.sin(t*4):.1,0,0)}
+K.cfg.modes.nef={pick:true,explode:false,enter(){show('nef');holder.rotation.set(0,0,0)},
+  view(){const i=infoView('Nefron');const rows=[K.row(...Object.keys(STEP).map(k=>({t:(step===k?'● ':'')+STEP[k][0].split(' ')[0],fn:()=>{step=k;K.sel=null;K.draw()}}))),
+      K.row(...Object.keys(ADH).map(k=>({t:(adh===k?'● ':'')+ADH[k].t.split(' (')[0],fn:()=>{adh=k;urine.material.color.setHex(ADH[k].col);urine.material.color.convertSRGBToLinear();K.draw()}}))),K.menuBtn];
+    if(i)return Object.assign(i,{opts:rows});
+    return{tag:'Nefron · pembentukan urin',title:STEP[step][0],body:['>'+STEP[step][1],'§Keterangan butir','Biru: air · putih: glukosa · kuning: Na⁺ · coklat: urea · ungu: zat sekresi','Kondisi: '+ADH[adh].t+'. Bola di bawah duktus = warna urin.'],opts:rows}},
+  update(dt,t){hl(t);np.forEach(p=>{const d=p.userData;
+    if(d.state==='filt'){d.t+=dt*1.5;const a=GC.clone().add(d.j);p.position.copy(a.lerp(nCurve.getPoint(0),Math.min(1,d.t)));if(d.t>=1){d.state='tub';d.u=0}}
+    else if(d.state==='in'){d.t+=dt*.6;const a=peri.getPoint(d.pu),b=nCurve.getPoint(d.enter);p.position.lerpVectors(a,b,Math.min(1,d.t));if(d.t>=1){d.state='tub';d.u=d.enter;d.ex=2}}
+    else if(d.state==='tub'){d.u+=dt*.06;if(d.u>=d.ex){d.state='out';d.t=0;d.from=p.position.clone();d.to=peri.getPoint(Math.min(.98,Math.max(.05,d.u)))}
+      else if(d.u>=1){spawn(p);return}else p.position.copy(nCurve.getPoint(d.u))}
+    else if(d.state==='out'){d.t+=dt*1.2;p.position.lerpVectors(d.from,d.to,Math.min(1,d.t));if(d.t>=1)spawn(p)}})}};
+
+K.start();
+}
+</script>
+</body>
+</html>
