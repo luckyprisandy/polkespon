@@ -8,6 +8,8 @@
 </head>
 <body>
 <script src="three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="meshopt_decoder.js"></script>
 <script src="config.js"></script>
 <script src="vrkit.js"></script>
 <script>
@@ -27,7 +29,7 @@ const QUIZ=[
  ['Pembuluh yang paling menentukan resistensi perifer adalah…',['Arteriol','Aorta','Vena besar','Kapiler'],'Arteriol berotot polos tebal dan bisa mengubah diameternya, sehingga menjadi "kran" resistensi.']
 ];
 
-const K=VRKit.create({id:'m3-tekanan',title:'VR anatomi fisiologi · Tekanan darah',short:'Tekanan darah',subtitle:'Modul 3 · faktor yang memengaruhi tekanan darah, latihan mengukur tensi',
+const K=VRKit.create({id:'m3-tekanan',title:'VR anatomi fisiologi · Tekanan darah',short:'Tekanan darah',subtitle:'Modul 3 · faktor yang memengaruhi tekanan darah, latihan mengukur tensi · model jantung BodyParts3D © DBCLS, CC BY 4.0',
   tag:'Anatomi & fisiologi · Modul 3',intro:'Ubah faktor-faktor peredaran darah dan lihat tekanan arteri berubah, lalu latih cara mengukur tensi dengan bunyi Korotkoff.',accent:'#d0342c',
   menu:[['Simulator faktor tekanan darah','sim'],['Latihan mengukur tensi','tensi']],quiz:QUIZ,examCount:10,modes:{},update,pedestal:true});
 const {V,holder}=K;
@@ -63,6 +65,7 @@ const PWHY={Normal:'Kondisi istirahat orang dewasa sehat.',Olahraga:'Simpatis me
 /* ---------- Sirkuit 3D ---------- */
 const circ=new THREE.Group();holder.add(circ);
 const heart=K.mesh(new THREE.SphereGeometry(1,40,28),K.mat(0xb3322c),V(-.3,0,0),circ);heart.scale.set(.09,.11,.08);K.pick(heart,'h');
+let hw=null,hwS=1;K.loadModel('bp3d-jantung.glb',{size:.24,parent:circ,pick:false,onLoad:g=>{hw=g;hwS=g.scale.x;g.position.set(-.3,0,0);g.rotation.y=.3;heart.visible=false;K.pick(heart,'h')}});
 const artPts=[V(-.24,.06,0),V(-.1,.17,0),V(.12,.17,0),V(.24,.1,0)];
 const artC=new THREE.CatmullRomCurve3(artPts);
 const artery=K.mesh(new THREE.TubeGeometry(artC,64,.03,20,false),K.mat(0xd0281f,{transparent:true,opacity:.85}),null,circ);
@@ -150,7 +153,7 @@ function update(dt,t){
     T.flash=Math.max(0,T.flash-dt*2.5);steth.material.emissive.setRGB(.5*T.flash,.4*T.flash,0);
     cuff.scale.set(1+T.cuff/1500,1,1+T.cuff/1500);drawDial();return}
   beat+=dt*P.hr/60;const ph=beat%1;
-  const s=1-.12*Math.max(0,Math.sin(Math.min(ph/.35,1)*Math.PI));heart.scale.set(.09*s,.11*s,.08*s);
+  const s=1-.12*Math.max(0,Math.sin(Math.min(ph/.35,1)*Math.PI));heart.scale.set(.09*s,.11*s,.08*s);if(hw)hw.scale.setScalar(hwS*(.94+.06*s));
   const p=wave(ph,H);arteryPulse(1+(p-H.dbp)/Math.max(1,H.sbp)*.35*(100/P.elas));
   for(const d of drops){d.o=(d.o+dt*.06*H.co/5)%1;d.m.position.copy(d.cv.getPointAt(d.o))}
   drawSim()}

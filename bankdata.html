@@ -76,11 +76,13 @@ let CAT={},cur=null,root=null,meshes={},sel=null,dist=1,rx=0,ry=0;
 function fit(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(fit).observe(view);
 function place(){cam.position.set(0,0,dist);cam.lookAt(0,0,0);pivot.rotation.set(rx,ry,0)}
+function dequant(g){const a=g.attributes.position;if(!a||!a.normalized||a.array instanceof Float32Array)return;const ar=a.array,d=ar instanceof Int16Array?32767:ar instanceof Uint16Array?65535:ar instanceof Int8Array?127:ar instanceof Uint8Array?255:1;
+  const f=new Float32Array(a.count*3);for(let i=0;i<a.count;i++){f[i*3]=Math.max(-1,a.getX(i)/d);f[i*3+1]=Math.max(-1,a.getY(i)/d);f[i*3+2]=Math.max(-1,a.getZ(i)/d)}g.setAttribute('position',new THREE.BufferAttribute(f,3))}
 function load(id){cur=id;sel=null;$('load').style.display='grid';$('load').textContent='Memuat model…';
   document.querySelectorAll('.models button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
   const m=CAT[id];$('mt').textContent=m.judul;$('mm').textContent=`${m.bagian.length} bagian · ukuran ${m.ukuran_m.map(v=>Math.round(v*100)).join(' × ')} cm`;
   L.load(m.file,g=>{if(root)pivot.remove(root);root=g.scene;meshes={};
-    root.traverse(o=>{if(o.isMesh){const k=o.name||o.parent.name;o.userData.key=k;(meshes[k]=meshes[k]||[]).push(o);o.material=o.material.clone();o.userData.em=o.material.emissive.clone()}});
+    root.traverse(o=>{if(o.isMesh){dequant(o.geometry);const k=o.name||o.parent.name;o.userData.key=k;(meshes[k]=meshes[k]||[]).push(o);o.material=o.material.clone();o.userData.em=o.material.emissive.clone()}});
     const b=new THREE.Box3();root.traverse(o=>{if(o.isMesh&&o.material.opacity>.4)b.expandByObject(o)});const c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3());
     root.position.sub(c);pivot.add(root);dist=Math.max(s.x,s.y,s.z)*2.1;rx=0;ry=0;place();$('load').style.display='none';list();showSel()},
     x=>{if(x.total)$('load').textContent='Memuat model… '+Math.round(x.loaded/x.total*100)+'%'},()=>{$('load').textContent='Model gagal dimuat. Buka halaman ini lewat situs (bukan dari file di komputer).'})}

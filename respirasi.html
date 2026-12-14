@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VR respirasi</title>
+<meta name="claude:search" content="Modul VR anatomi sistem pernapasan: model 3D realistis trakea, pohon bronkus per lobus, arteri dan vena pulmonalis, paru kanan dan kiri, diafragma dan rangka dada, ditambah saluran napas atas skematis (hidung, faring, laring, epiglotis). Mahasiswa mengetuk bagian untuk penjelasan, mengikuti perjalanan udara dari hidung ke alveolus, melihat pertukaran O2 dan CO2 di alveolus, lalu mengerjakan kuis atau ujian. Berjalan di browser dan headset VR lewat WebXR.">
+</head>
+<body>
+<script src="three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="meshopt_decoder.js"></script>
+<script src="config.js"></script>
+<script src="vrkit.js"></script>
+<script>
+{
+const INFO={
+ hidung:['Rongga hidung','Menyaring partikel (bulu hidung, mukus), menghangatkan dan melembapkan udara. Konka memperluas permukaan mukosa yang kaya pembuluh darah.'],
+ faring:['Faring','Saluran bersama udara dan makanan: nasofaring, orofaring dan laringofaring.'],
+ laring:['Laring','Kotak suara dari tulang rawan tiroid ("jakun") dan krikoid. Berisi pita suara dan melindungi jalan napas bawah.'],
+ epiglotis:['Epiglotis','Katup tulang rawan elastis yang menutup pintu laring saat menelan, sehingga makanan masuk ke esofagus, bukan ke trakea.'],
+ trakea:['Trakea','Panjang ±10–12 cm dengan 16–20 cincin tulang rawan berbentuk huruf C yang terbuka ke belakang. Dilapisi epitel bersilia dan sel goblet (eskalator mukosilia). Bercabang di karina menjadi dua bronkus utama.'],
+ bronkus_utama:['Bronkus utama','Bronkus kanan lebih pendek, lebih lebar dan lebih vertikal daripada yang kiri, sehingga benda asing yang teraspirasi lebih sering masuk ke kanan.'],
+ bronkus_ka_atas:['Bronkus lobus atas kanan','Bercabang menjadi bronkus segmental apikal, posterior dan anterior.'],
+ bronkus_ka_tengah:['Bronkus lobus tengah kanan','Bercabang menjadi segmen medial dan lateral. Lobus tengah hanya ada di paru kanan.'],
+ bronkus_ka_bawah:['Bronkus lobus bawah kanan','Bercabang menjadi segmen superior dan basal. Lobus bawah paling sering terkena aspirasi saat posisi tegak.'],
+ bronkus_ki_atas:['Bronkus lobus atas kiri','Termasuk bronkus lingula (superior dan inferior), padanan lobus tengah kanan pada paru kiri.'],
+ bronkus_ki_bawah:['Bronkus lobus bawah kiri','Bercabang menjadi segmen superior dan basal.'],
+ a_pulmonalis:['Arteri pulmonalis','Membawa darah miskin O₂ dari ventrikel kanan ke paru. Cabang-cabangnya berjalan berdampingan dengan bronkus.'],
+ v_pulmonalis:['Vena pulmonalis','Membawa darah kaya O₂ dari paru ke atrium kiri. Berjalan di antara segmen paru.'],
+ paru_kanan:['Paru-paru kanan','Tiga lobus (atas, tengah, bawah) dipisahkan fisura horizontal dan oblik; sepuluh segmen. Lebih lebar dan lebih pendek karena hati di bawahnya. (Bentuk permukaan di model ini perkiraan.)'],
+ paru_kiri:['Paru-paru kiri','Dua lobus (atas dan bawah) dipisahkan fisura oblik. Memiliki takik jantung (incisura cardiaca) dan lingula. (Bentuk permukaan di model ini perkiraan.)'],
+ diafragma:['Diafragma','Otot inspirasi utama berbentuk kubah. Saat berkontraksi ia mendatar dan turun, volume rongga dada bertambah dan udara masuk.'],
+ rusuk:['Tulang rusuk','12 pasang. Bersama otot interkostal eksterna, rusuk terangkat saat inspirasi sehingga diameter dada bertambah.'],
+ kartilago_kosta:['Kartilago kosta','Menghubungkan rusuk ke sternum dan memberi kelenturan dinding dada.'],
+ sternum:['Sternum','Terdiri dari manubrium, korpus dan prosesus xifoideus. Kompresi RJP dilakukan pada setengah bawah sternum.'],
+ jantung:['Jantung','Terletak di mediastinum di antara kedua paru, sedikit ke kiri.'],
+ alveolus:['Alveolus','Kantong udara kecil berdinding sangat tipis. Paru dewasa memiliki ratusan juta alveolus dengan luas permukaan total sekitar 70 m².'],
+ sel1:['Pneumosit tipe I','Sel gepeng yang menutupi sebagian besar permukaan alveolus; bagian dari membran respirasi yang tipis untuk difusi gas.'],
+ sel2:['Pneumosit tipe II','Menghasilkan surfaktan yang menurunkan tegangan permukaan sehingga alveolus tidak kolaps. Bayi prematur sering kekurangan surfaktan (sindrom distres napas).'],
+ makrofag:['Makrofag alveolar','"Sel debu" yang memakan partikel dan mikroba yang lolos sampai alveolus.'],
+ kapiler:['Kapiler paru','Anyaman kapiler membungkus alveolus. Darah masuk miskin O₂ (biru) dan keluar kaya O₂ (merah).'],
+ bronkiolus:['Bronkiolus respiratorius','Saluran terkecil yang sudah ikut pertukaran gas, berlanjut ke duktus dan sakus alveolaris.']
+};
+const QUIZ=[
+ ['Benda asing yang teraspirasi lebih sering masuk ke…',['Bronkus utama kanan','Bronkus utama kiri','Esofagus','Lingula'],'Bronkus kanan lebih pendek, lebar dan lebih vertikal.'],
+ ['Jumlah lobus paru kanan adalah…',['3','2','4','5'],'Paru kanan: lobus atas, tengah dan bawah. Paru kiri: atas dan bawah.'],
+ ['Fungsi epiglotis adalah…',['Menutup laring saat menelan','Menghasilkan suara','Menyaring udara','Menghasilkan surfaktan'],'Epiglotis mencegah makanan masuk ke saluran napas.'],
+ ['Cincin tulang rawan trakea berbentuk…',['Huruf C yang terbuka ke belakang','Lingkaran penuh','Huruf U terbuka ke depan','Spiral'],'Bagian belakang yang terbuka berbatasan dengan esofagus dan diisi otot trakealis.'],
+ ['Pertukaran O₂ dan CO₂ terjadi di…',['Alveolus','Trakea','Bronkus utama','Faring'],'Alveolus berdinding sangat tipis dan dibungkus kapiler.'],
+ ['Sel yang menghasilkan surfaktan adalah…',['Pneumosit tipe II','Pneumosit tipe I','Makrofag alveolar','Sel goblet'],'Pneumosit tipe II juga menjadi sel induk untuk memperbaiki epitel alveolus.'],
+ ['Fungsi surfaktan adalah…',['Menurunkan tegangan permukaan agar alveolus tidak kolaps','Membunuh bakteri','Mengangkut O₂ dalam darah','Menghangatkan udara'],'Tanpa surfaktan alveolus kecil cenderung kolaps saat ekspirasi.'],
+ ['Arteri pulmonalis membawa…',['Darah miskin O₂ dari ventrikel kanan ke paru','Darah kaya O₂ ke atrium kiri','Udara ke alveolus','Darah kaya O₂ ke seluruh tubuh'],'Arteri pulmonalis adalah arteri yang membawa darah miskin O₂.'],
+ ['Otot inspirasi utama adalah…',['Diafragma','Otot interkostal interna','Otot perut','Otot trakealis'],'Kontraksi diafragma menambah volume dada sehingga tekanan turun dan udara masuk.'],
+ ['Fungsi utama rongga hidung adalah…',['Menyaring, menghangatkan dan melembapkan udara','Pertukaran gas','Menghasilkan surfaktan','Menutup laring'],'Udara yang masuk lewat hidung lebih bersih, hangat dan lembap dibanding lewat mulut.'],
+ ['Perpindahan O₂ dari alveolus ke darah terjadi melalui…',['Difusi dari tekanan parsial tinggi ke rendah','Transpor aktif dengan ATP','Filtrasi tekanan darah','Osmosis air'],'PO₂ alveolus (±100 mmHg) lebih tinggi daripada darah vena (±40 mmHg).'],
+ ['Titik percabangan trakea menjadi dua bronkus utama disebut…',['Karina','Hilus','Epiglotis','Lingula'],'Karina sangat peka; rangsangannya memicu refleks batuk.'],
+ ['Lingula terdapat pada…',['Lobus atas paru kiri','Lobus tengah paru kanan','Lobus bawah paru kanan','Trakea'],'Lingula adalah padanan lobus tengah kanan pada paru kiri.']
+];
+
+const K=VRKit.create({id:'m4-respirasi',title:'VR anatomi fisiologi · Respirasi',short:'Respirasi',subtitle:'Modul 4 · saluran pernapasan dan paru-paru · model 3D BodyParts3D © DBCLS, CC BY 4.0',
+  tag:'Anatomi & fisiologi · Modul 4',intro:'Model saluran napas dan paru dari data anatomi nyata (BodyParts3D © DBCLS, CC BY 4.0). Hidung, faring dan laring ditampilkan skematis.',accent:'#2f8fb8',
+  menu:[['Anatomi saluran napas & paru','anat'],['Perjalanan udara: hidung → alveolus','udara'],['Alveolus & pertukaran gas','alv']],quiz:QUIZ,examCount:10,modes:{},update,pedestal:true});
+const {V,holder}=K;
+
+/* ---------- Model nyata ---------- */
+let model=null,parts={},loaded=false,loadMsg='Memuat model 3D…';
+const show={rangka:true,pembuluh:true,paru:true,jantung:true};
+const groups={rangka:['rusuk','kartilago_kosta','sternum'],pembuluh:['a_pulmonalis','v_pulmonalis'],paru:['paru_kanan','paru_kiri'],jantung:['jantung']};
+function applyShow(){for(const [g,keys] of Object.entries(groups))for(const k of keys)(parts[k]||[]).forEach(m=>m.visible=show[g])}
+const upper=new THREE.Group();holder.add(upper);
+const box=k=>{const b=new THREE.Box3();(parts[k]||[]).forEach(m=>b.expandByObject(m));const a=holder.worldToLocal(b.min.clone()),c=holder.worldToLocal(b.max.clone());return new THREE.Box3(a.clone().min(c),a.max(c))};
+K.loadModel('bp3d-respirasi.glb',{size:.72,onProgress:f=>{loadMsg='Memuat model 3D… '+Math.round(f*100)+'%';K.draw()},
+  onError:()=>{loadMsg='Model gagal dimuat. Buka lewat situs online.';K.draw()},
+  onLoad:(g,p)=>{model=g;parts=p;g.position.y=-.12;g.updateMatrixWorld(true);holder.updateMatrixWorld(true);buildUpper();buildAirPath();loaded=true;loadMsg='';applyShow();K.draw()}});
+
+/* ---------- Saluran napas atas (skematis) ---------- */
+const airMat=K.mat(0xe7b8b0,{transparent:true,opacity:.75,depthWrite:false});
+let TT=null;
+function buildUpper(){
+  const tb=box('trakea');TT=new THREE.Vector3((tb.min.x+tb.max.x)/2,tb.max.y,(tb.min.z+tb.max.z)/2);
+  const P=(x,y,z)=>TT.clone().add(V(x,y,z));
+  // laring
+  const lar=K.mesh(new THREE.CylinderGeometry(.024,.02,.06,24),K.mat(0xe6dccd),P(0,.03,0),upper);K.pick(lar,'laring');
+  const shield=K.mesh(new THREE.CylinderGeometry(.03,.03,.04,24,1,true,-.9,1.8),K.mat(0xd8cdb8,{side:THREE.DoubleSide}),P(0,.045,0),upper);K.pick(shield,'laring');
+  const epi=K.mesh(new THREE.SphereGeometry(.022,16,10,0,Math.PI*2,0,Math.PI/2),K.mat(0xd9a07a,{side:THREE.DoubleSide}),P(0,.075,-.012),upper);epi.scale.set(1,.5,.35);epi.rotation.x=-.5;K.pick(epi,'epiglotis');
+  // faring
+  const far=K.tube([P(0,.07,-.02),P(0,.11,-.035),P(0,.15,-.03),P(0,.18,-.015)],.022,airMat,upper);K.pick(far,'faring');
+  // rongga hidung
+  const nc=K.tube([P(0,.18,-.015),P(0,.19,.02),P(0,.185,.06),P(0,.17,.085)],.02,airMat,upper);K.pick(nc,'hidung');
+  for(const s of[-1,1]){const co=K.mesh(new THREE.SphereGeometry(.012,12,8),K.mat(0xd99a9a),P(s*.012,.185,.035),upper);co.scale.set(.6,.5,2.2);K.pick(co,'hidung')}
+  K.label('Hidung',P(.07,.19,.06),upper,.022);K.label('Faring',P(-.07,.13,-.03),upper,.022);K.label('Laring',P(.07,.04,0),upper,.022);K.label('Epiglotis',P(-.075,.08,-.01),upper,.022);
+}
+
+/* ---------- Perjalanan udara ---------- */
+let path=null,steps=[],airU=0,airI=-1,fast=false;
+const air=new THREE.Mesh(new THREE.SphereGeometry(.012,14,10),new THREE.MeshBasicMaterial({color:0x7fe3ff,depthTest:false,transparent:true}));air.renderOrder=9;holder.add(air);air.visible=false;
+function buildAirPath(){
+  const P=(x,y,z)=>TT.clone().add(V(x,y,z));const c=k=>box(k).getCenter(new THREE.Vector3());
+  const tb=box('trakea'),carina=new THREE.Vector3(TT.x,tb.min.y,TT.z);
+  const rb=c('bronkus_utama');rb.x=Math.min(rb.x,carina.x-.02);const rl=c('bronkus_ka_bawah'),deep=rl.clone().add(V(-.01,-.05,.0));
+  const pts=[P(0,.17,.09),P(0,.185,.05),P(0,.18,-.015),P(0,.13,-.035),P(0,.075,-.012),P(0,.03,0),TT.clone(),carina,rb,rl,deep];
+  const lab=['Hidung: udara disaring, dihangatkan, dilembapkan','Hidung','Nasofaring','Faring','Laring: epiglotis terbuka, melewati pita suara','Laring','Trakea: debu ditangkap mukus, disapu silia ke atas','Karina → bronkus utama kanan','Bronkus lobus bawah kanan','Bronkus segmental → bronkiolus → alveolus'];
+  path=new THREE.CatmullRomCurve3(pts,false,'centripetal');steps=[...new Set(lab)];path.lab=lab;path.n=pts.length-1;
+}
+
+/* ---------- Alveolus (perbesaran) ---------- */
+const alv=new THREE.Group();holder.add(alv);alv.visible=false;
+{
+  const term=K.tube([V(0,.3,0),V(0,.2,0),V(0,.12,0)],.03,K.mat(0xe7b8b0),alv);K.pick(term,'bronkiolus');
+  const sacM=()=>K.mat(0xf0b7b3,{transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide});
+  const centers=[];const gold=Math.PI*(3-Math.sqrt(5));
+  for(let i=0;i<14;i++){const y=1-(i/13)*1.6,r=Math.sqrt(Math.max(0,1-y*y)),t=gold*i;const c=V(Math.cos(t)*r*.17,y*.12-.02,Math.sin(t)*r*.17);centers.push(c);
+    const s=K.mesh(new THREE.SphereGeometry(.065,28,20),sacM(),c,alv);K.pick(s,'alveolus');
+    for(let j=0;j<3;j++){const n=V(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize();const d=K.mesh(new THREE.CircleGeometry(.016,14),K.mat(0xf6d8d4,{side:THREE.DoubleSide}),c.clone().add(n.clone().multiplyScalar(.066)),alv);d.lookAt(c.clone().add(n.multiplyScalar(2)));K.pick(d,'sel1')}
+    if(i%3===0){const n=V(Math.random()-.5,.3,Math.random()-.5).normalize();const t2=K.mesh(new THREE.BoxGeometry(.016,.016,.016),K.mat(0xd9a35a),c.clone().add(n.multiplyScalar(.066)),alv);K.pick(t2,'sel2')}}
+  const mac=K.mesh(new THREE.IcosahedronGeometry(.02,1),K.mat(0x9a7ab8),centers[4].clone().add(V(0,0,.05)),alv);K.pick(mac,'makrofag');
+  // anyaman kapiler: biru (masuk) → merah (keluar)
+  const cap=[];for(let k=0;k<9;k++){const a=k/9*Math.PI*2,pts=[];for(let s=0;s<=10;s++){const u=s/10,ang=a+u*2.2,y=.14-u*.32;pts.push(V(Math.cos(ang)*.24,y,Math.sin(ang)*.24))}
+    const cv=new THREE.CatmullRomCurve3(pts);const half=[cv.getPoints(20).slice(0,11),cv.getPoints(20).slice(10)];
+    half.forEach((h,j)=>{const m=K.tube(h,.009,K.mat(j?0xd0281f:0x2f5ec4),alv,30);K.pick(m,'kapiler')});cap.push(cv)}
+  K.label('Bronkiolus respiratorius',V(.12,.29,0),alv,.026);K.label('Alveolus',V(-.3,.12,0),alv,.026);K.label('Kapiler: biru masuk → merah keluar',V(0,-.27,.1),alv,.026);
+  K.label('O₂ (biru muda) masuk darah · CO₂ (kuning) keluar',V(0,.37,0),alv,.026);
+  alv.userData.centers=centers;alv.userData.cap=cap;
+  const gas=[];for(let i=0;i<40;i++){const o2=i<24;const m=new THREE.Mesh(new THREE.SphereGeometry(.006,8,6),new THREE.MeshBasicMaterial({color:o2?0x7fe3ff:0xffd34d}));alv.add(m);gas.push({m,o2,u:Math.random(),c:centers[i%centers.length],cv:cap[i%cap.length],t:Math.random()})}
+  alv.userData.gas=gas;
+}
+
+/* ---------- Mode ---------- */
+const infoView=tag=>{const i=INFO[K.sel];return i?{tag,title:i[0],body:[i[1]]}:null};
+const tog=(g,lab)=>({t:lab+': '+(show[g]?'ya':'tidak'),fn:()=>{show[g]=!show[g];applyShow();K.draw()}});
+function modelOn(v){if(model)model.visible=v;upper.visible=v}
+K.cfg.homeRows=()=>loaded?[]:[{t:loadMsg}];
+K.cfg.modes.anat={pick:true,enter(){modelOn(true);alv.visible=false},
+  view(){const b=infoView('Mode anatomi')||{tag:'Mode anatomi',title:loaded?'Ketuk bagian saluran napas':loadMsg,body:['Ketuk trakea, bronkus per lobus, pembuluh paru, paru, diafragma, rangka dada, atau saluran napas atas (hidung, faring, laring, epiglotis).','Matikan rangka atau pembuluh supaya pohon bronkus terlihat jelas.']};
+    return Object.assign(b,{opts:[K.row(tog('rangka','Rangka'),tog('pembuluh','Pembuluh')),K.row(tog('paru','Paru'),tog('jantung','Jantung')),K.menuBtn]})}};
+K.cfg.modes.udara={enter(){modelOn(true);alv.visible=false;airU=0;airI=-1;air.visible=!!path;show.rangka=false;applyShow();holder.rotation.set(0,.5,0)},exit(){air.visible=false;show.rangka=true;applyShow()},
+  view(){if(!path)return{tag:'Perjalanan udara',title:loadMsg||'Memuat…',opts:[K.menuBtn]};
+    return{tag:'Perjalanan udara · inspirasi',title:'Ikuti molekul udara',body:steps.map((s,i)=>(i===airI?'>':'·')+s),
+      opts:[K.row({t:fast?'Cepat':'Lambat',fn:()=>{fast=!fast;K.draw()}},{t:'Lihat alveolus →',fn:()=>K.go('alv')}),K.menuBtn]}},
+  update(dt){if(!path)return;airU+=dt*(fast?.12:.05);if(airU>1.15)airU=0;const u=Math.min(airU,1);air.position.copy(path.getPoint(u));air.visible=airU<=1;
+    const seg=Math.min(path.n-1,Math.floor(u*path.n));const si=steps.indexOf(path.lab[seg]);if(si!==airI){airI=si;K.draw()}}};
+K.cfg.modes.alv={pick:true,enter(){modelOn(false);alv.visible=true;holder.rotation.set(0,0,0)},exit(){modelOn(true);alv.visible=false},
+  view(){const b=infoView('Alveolus · perbesaran ±1000×')||{tag:'Alveolus · perbesaran ±1000×',title:'Pertukaran gas',
+    body:['• O₂ berdifusi dari alveolus (PO₂ ±100 mmHg) ke darah kapiler (PO₂ ±40 mmHg).','• CO₂ berdifusi sebaliknya (PCO₂ darah ±46 → alveolus ±40 mmHg).','• Membran respirasi sangat tipis (±0,5 µm), jadi difusi cepat.','Ketuk alveolus, sel tipe I/II, makrofag atau kapiler.']};
+    return Object.assign(b,{opts:[K.menuBtn]})},
+  update(dt){for(const g of alv.userData.gas){g.t+=dt*.35;if(g.t>1){g.t=0;g.c=alv.userData.centers[Math.floor(Math.random()*14)];g.u=Math.random()}
+    const cp=g.cv.getPoint(g.u);const a=g.o2?g.c:cp,b=g.o2?cp:g.c;g.m.position.lerpVectors(a,b,g.t)}}};
+
+function update(dt,t){
+  // napas pelan: diafragma & paru bergerak
+  if(model&&loaded&&K.mode!=='alv'){const br=Math.sin(t*2*Math.PI/5);
+    for(const k of['diafragma','paru_kanan','paru_kiri'])(parts[k]||[]).forEach(m=>{if(!m.userData.s0){m.userData.s0=m.scale.clone();m.userData.p0=m.position.clone()}
+      if(k==='diafragma'){m.position.copy(m.userData.p0);m.position.y-=.006*br}else m.scale.copy(m.userData.s0).multiplyScalar(1+.012*br)})}
+}
+K.start();
+}
+</script>
+</body>
+</html>

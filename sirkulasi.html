@@ -8,6 +8,8 @@
 </head>
 <body>
 <script src="three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="meshopt_decoder.js"></script>
 <script src="config.js"></script>
 <script src="vrkit.js"></script>
 <script>
@@ -56,74 +58,57 @@ const QUIZ=[
  ['Organ yang menerima sekitar 20–25% curah jantung saat istirahat adalah…',['Ginjal','Kulit','Otot rangka','Paru'],'Ginjal menerima aliran besar untuk proses penyaringan darah.']
 ];
 
-const K=VRKit.create({id:'m2-sirkulasi',title:'VR anatomi fisiologi · Peredaran darah',short:'Peredaran darah',subtitle:'Modul 2 · sirkulasi pulmonal & sistemik, sistem porta, jenis pembuluh darah',
-  tag:'Anatomi & fisiologi · Modul 2',intro:'Tubuh transparan dengan jantung, organ dan pembuluh besar. Merah = darah kaya O₂, biru = darah miskin O₂.',accent:'#c8372d',
+Object.assign(INFO,{
+ subklavia:['Arteri brakiosefalika & subklavia','Cabang arkus aorta yang mendarahi lengan, dan (lewat arteri vertebralis) sebagian otak.'],
+ vena_kava:['Vena kava superior & inferior','Vena terbesar yang mengembalikan seluruh darah sistemik ke atrium kanan.'],
+ v_leher:['Vena jugularis, brakiosefalika & subklavia','Mengumpulkan darah dari kepala, leher dan lengan menuju vena kava superior.'],
+ v_iliaka:['Vena iliaka','Mengumpulkan darah dari tungkai dan panggul menuju vena kava inferior.'],
+ lambung:['Lambung','Diperdarahi cabang trunkus seliakus; darah venanya ikut mengalir ke vena porta.'],
+ kulit:['Siluet tubuh','Permukaan kulit ditampilkan transparan sebagai penanda posisi organ.']});
+const ALIAS={a_pulmonalis:'apul',v_pulmonalis:'vpul',paru_ki:'paru',a_renalis:'renal',mesenterika:'mesen',v_porta:'porta'};
+const key=k=>ALIAS[k]||k;
+const K=VRKit.create({id:'m2-sirkulasi',title:'VR anatomi fisiologi · Peredaran darah',short:'Peredaran darah',subtitle:'Modul 2 · sirkulasi pulmonal & sistemik, sistem porta, jenis pembuluh darah · model 3D BodyParts3D © DBCLS, CC BY 4.0',
+  tag:'Anatomi & fisiologi · Modul 2',intro:'Tubuh transparan dari data anatomi nyata (BodyParts3D © DBCLS, CC BY 4.0). Merah = darah kaya O₂, biru = darah miskin O₂.',accent:'#c8372d',
   menu:[['Sirkulasi pulmonal & sistemik','sirk'],['Ikuti satu sel darah','ikuti'],['Jenis pembuluh: arteri, vena, kapiler','pembuluh']],
   pedestal:false,quiz:QUIZ,examCount:10,modes:{},update});
 const {V,holder}=K;
 
-/* ---------- Tubuh & organ ---------- */
-const body=new THREE.Group();body.scale.setScalar(1.2);holder.add(body);
-const skin=K.mat(0xbfd4d6,{transparent:true,opacity:.13,depthWrite:false,roughness:.3});
-const part=(g,p,s)=>{const m=new THREE.Mesh(g,skin);m.position.copy(p);if(s)m.scale.copy(s);body.add(m);return m};
-part(new THREE.SphereGeometry(.085,32,24),V(0,.44,0),V(1,1.15,1));
-part(new THREE.CylinderGeometry(.035,.04,.08,20),V(0,.34,0));
-part(new THREE.CylinderGeometry(.15,.12,.42,32),V(0,.1,0),V(1,1,.6));
-for(const sx of[-1,1]){const a=part(new THREE.CylinderGeometry(.03,.025,.42,16),V(sx*.19,.12,0));a.rotation.z=sx*.12;
-  const l=part(new THREE.CylinderGeometry(.045,.03,.44,16),V(sx*.065,-.34,0))}
-const org=(key,c,p,s,o=1)=>{const m=K.mesh(new THREE.SphereGeometry(1,40,28),K.mat(c,o<1?{transparent:true,opacity:o}:{}),p,body);m.scale.copy(s);K.pick(m,key);return m};
-const heart=org('jantung',0xb3322c,V(.015,.165,.045),V(.05,.055,.045));
-org('paru',0xe39a9a,V(-.09,.19,0),V(.055,.1,.045),.75);org('paru',0xe39a9a,V(.1,.19,0),V(.05,.095,.045),.75);
-org('otak',0xe6b7b0,V(0,.46,0),V(.065,.05,.06));
-org('hati',0x7a2f24,V(-.06,.05,.03),V(.085,.04,.055));
-org('usus',0xd9997a,V(.01,-.04,.04),V(.09,.05,.035));
-org('ginjal',0x8e3a33,V(-.065,0,-.05),V(.022,.038,.018));org('ginjal',0x8e3a33,V(.065,0,-.05),V(.022,.038,.018));
-org('otot',0xb04b45,V(-.065,-.42,0),V(.04,.07,.04),.8);org('otot',0xb04b45,V(.065,-.42,0),V(.04,.07,.04),.8);
+/* ---------- Model tubuh nyata ---------- */
+let body=null,parts={},loaded=false,loadMsg='Memuat model 3D…';
+const CIRC={p:['a_pulmonalis','v_pulmonalis','paru','paru_ki'],s:['aorta','karotis','subklavia','a_renalis','mesenterika','iliaka','vena_kava','v_leher','v_iliaka','v_porta']};
+const box=k=>{const b=new THREE.Box3();(parts[k]||[]).forEach(m=>b.expandByObject(m));const a=holder.worldToLocal(b.min.clone()),c=holder.worldToLocal(b.max.clone());return new THREE.Box3(a.clone().min(c),a.max(c))};
+const ctr=k=>box(k).getCenter(new THREE.Vector3());
+K.loadModel('bp3d-sirkulasi.glb',{size:1.05,onProgress:f=>{loadMsg='Memuat model 3D… '+Math.round(f*100)+'%';K.draw()},onError:()=>{loadMsg='Model gagal dimuat. Buka lewat situs online.';K.draw()},
+  onLoad:(g,p)=>{body=g;parts=p;g.updateMatrixWorld(true);holder.updateMatrixWorld(true);
+    for(const [k,arr] of Object.entries(p))arr.forEach(m=>{m.userData.key=k;m.userData.op0=m.material.opacity});
+    buildRoutes();loaded=true;loadMsg='';K.draw()}});
+K.cfg.homeRows=()=>loaded?[]:[{t:loadMsg}];
 
-/* ---------- Pembuluh ---------- */
-const RED=K.mat(0xd0281f),BLUE=K.mat(0x2f5ec4);
-const P=(...a)=>a.map(p=>V(...p));
-const RA=[-.015,.17,.055],RV=[0,.145,.065],LA=[.035,.19,.035],LV=[.045,.15,.055];
-const vessels=[];
-function ves(key,pts,r,art,circ){const m=K.tube(P(...pts),r,(art?RED:BLUE).clone(),body);K.pick(m,key);vessels.push({m,art,circ,curve:m.userData.curve});return m}
-ves('aorta',[LV,[.03,.24,.03],[0,.29,0],[.03,.29,-.02],[.03,.2,-.04],[.02,0,-.04],[.01,-.12,-.03]],.011,1,'s');
-ves('karotis',[[0,.29,0],[.02,.36,.01],[.01,.41,.01]],.006,1,'s');
-ves('vcs',[[-.02,.41,0],[-.03,.34,0],[-.03,.24,.03],RA],.008,0,'s');
-ves('iliaka',[[.01,-.12,-.03],[.06,-.18,-.01],[.06,-.5,.01]],.007,1,'s');ves('iliaka',[[.01,-.12,-.03],[-.055,-.18,-.01],[-.055,-.5,.01]],.007,1,'s');
-ves('vfem',[[.075,-.5,0],[.07,-.2,-.02],[-.03,-.12,-.05]],.007,0,'s');ves('vfem',[[-.075,-.5,0],[-.07,-.2,-.02],[-.03,-.12,-.05]],.007,0,'s');
-ves('vci',[[-.03,-.12,-.05],[-.03,0,-.05],[-.03,.1,-.02],RA],.01,0,'s');
-ves('renal',[[.02,0,-.04],[.065,0,-.05]],.005,1,'s');ves('renal',[[.02,0,-.04],[-.065,-.005,-.05]],.005,1,'s');
-ves('renal',[[.06,.012,-.05],[-.03,.012,-.05]],.005,0,'s');
-ves('mesen',[[.02,.03,-.04],[.02,-.02,.03]],.005,1,'s');
-ves('porta',[[-.01,-.03,.04],[-.04,.02,.04],[-.065,.04,.03]],.007,0,'s');
-ves('vci',[[-.07,.06,.01],[-.03,.08,-.03]],.006,0,'s');
-ves('apul',[RV,[0,.22,.065],[.05,.21,.03],[.09,.2,.02]],.009,0,'p');ves('apul',[[0,.22,.065],[-.05,.21,.03],[-.085,.2,.02]],.008,0,'p');
-ves('vpul',[[.09,.17,-.01],[.06,.18,.01],LA],.007,1,'p');ves('vpul',[[-.08,.17,-.01],[-.02,.18,.01],LA],.007,1,'p');
-// aliran ambien
-const flowG=new THREE.Group();body.add(flowG);const drops=[];
-for(const v of vessels)for(let i=0;i<5;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.0045,8,6),new THREE.MeshBasicMaterial({color:v.art?0xff6a5c:0x7da2ff}));flowG.add(m);drops.push({m,v,o:i/5})}
-
-/* ---------- Rute sel darah ---------- */
-const PULM=[
- {pts:[RA,RV],step:'Atrium kanan → ventrikel kanan (katup trikuspid)',c:'d'},
- {pts:[RV,[0,.22,.065],[-.05,.21,.03],[-.085,.2,.02]],step:'Ventrikel kanan → arteri pulmonalis',c:'d'},
- {pts:[[-.085,.2,.02],[-.11,.18,0],[-.08,.17,-.01]],step:'Kapiler paru: CO₂ dilepas, O₂ diikat hemoglobin',c:'d2o'},
- {pts:[[-.08,.17,-.01],[-.02,.18,.01],LA],step:'Vena pulmonalis → atrium kiri',c:'o'},
- {pts:[LA,LV],step:'Atrium kiri → ventrikel kiri (katup mitral)',c:'o'}];
-const DESC={pts:[LV,[.03,.24,.03],[0,.29,0],[.03,.29,-.02],[.03,.2,-.04],[.02,0,-.04]],step:'Ventrikel kiri → aorta → aorta desendens',c:'o'};
-const IVC_RA={pts:[[-.03,0,-.05],[-.03,.1,-.02],RA],step:'Vena kava inferior → atrium kanan',c:'d'};
-const ROUTES={
- otak:{name:'Otak',segs:[{pts:[LV,[.03,.24,.03],[0,.29,0]],step:'Ventrikel kiri → aorta (katup aorta)',c:'o'},{pts:[[0,.29,0],[.02,.36,.01],[.01,.41,.01]],step:'Arteri karotis → otak',c:'o'},
-   {pts:[[.01,.41,.01],[0,.47,0],[-.02,.41,0]],step:'Kapiler otak: O₂ & glukosa ke neuron, CO₂ diambil',c:'o2d'},{pts:[[-.02,.41,0],[-.03,.34,0],[-.03,.24,.03],RA],step:'Vena jugularis → vena kava superior → atrium kanan',c:'d'}]},
- ginjal:{name:'Ginjal',segs:[DESC,{pts:[[.02,0,-.04],[.065,0,-.05]],step:'Arteri renalis → ginjal',c:'o'},{pts:[[.065,0,-.05],[.08,-.015,-.05],[.06,.012,-.05]],step:'Kapiler ginjal: darah disaring di glomerulus',c:'o2d'},
-   {pts:[[.06,.012,-.05],[-.03,.012,-.05],[-.03,0,-.05]],step:'Vena renalis → vena kava inferior',c:'d'},IVC_RA]},
- kaki:{name:'Otot kaki',segs:[DESC,{pts:[[.02,0,-.04],[.01,-.12,-.03],[.06,-.18,-.01],[.06,-.47,.01]],step:'Arteri iliaka → arteri femoralis → tungkai',c:'o'},{pts:[[.06,-.47,.01],[.07,-.52,.01],[.075,-.47,0]],step:'Kapiler otot: O₂ dipakai untuk kontraksi',c:'o2d'},
-   {pts:[[.075,-.47,0],[.07,-.2,-.02],[-.03,-.12,-.05],[-.03,0,-.05]],step:'Vena femoralis (katup mencegah aliran balik) → vena kava inferior',c:'d'},IVC_RA]},
- porta:{name:'Usus → hati (porta)',segs:[{pts:DESC.pts.slice(0,5).concat([[.02,.03,-.04]]),step:'Ventrikel kiri → aorta desendens',c:'o'},{pts:[[.02,.03,-.04],[.02,-.02,.03]],step:'Arteri mesenterika → usus',c:'o'},
-   {pts:[[.02,-.02,.03],[.06,-.05,.05],[-.01,-.03,.04]],step:'Kapiler usus: O₂ dipakai, nutrisi diserap',c:'o2d'},{pts:[[-.01,-.03,.04],[-.04,.02,.04],[-.065,.04,.03]],step:'Vena porta hepatika → hati',c:'d'},
-   {pts:[[-.065,.04,.03],[-.09,.05,.04],[-.07,.06,.01]],step:'Sinusoid hati: nutrisi diolah dan disimpan',c:'d'},{pts:[[-.07,.06,.01],[-.03,.08,-.03],RA],step:'Vena hepatika → vena kava inferior → atrium kanan',c:'d'}]}};
-for(const r of Object.values(ROUTES)){r.all=[...PULM,...r.segs];r.all.forEach(s=>{s.cv=new THREE.CatmullRomCurve3(P(...s.pts));s.len=s.cv.getLength()});r.steps=[...new Set(r.all.map(s=>s.step))]}
-const cell=new THREE.Mesh(new THREE.SphereGeometry(.016,16,12),new THREE.MeshBasicMaterial({color:0x4f7dff,depthTest:false}));cell.renderOrder=9;body.add(cell);cell.visible=false;
+/* ---------- Rute sel darah (dari posisi organ & pembuluh pada model) ---------- */
+let ROUTES={};
+function buildRoutes(){
+  const H=ctr('jantung'),hb=box('jantung'),ab=box('aorta'),vb=box('vena_kava');
+  const RA=H.clone().add(V(-.012,0,.01)),RV=H.clone().add(V(0,-.01,.02)),LA=H.clone().add(V(.012,.01,-.01)),LV=H.clone().add(V(.015,-.012,.01));
+  const pa=ctr('a_pulmonalis'),lungR=ctr('paru'),pv=ctr('v_pulmonalis');
+  const arch=V((ab.min.x+ab.max.x)/2,ab.max.y,(ab.min.z+ab.max.z)/2);
+  const aAt=y=>V(ctr('aorta').x,y,ctr('aorta').z),vAt=y=>V(vb.getCenter(new THREE.Vector3()).x,y,vb.getCenter(new THREE.Vector3()).z);
+  const PUL=[{pts:[RA,RV],step:'Atrium kanan → ventrikel kanan (katup trikuspid)',c:'d'},{pts:[RV,pa,lungR.clone().lerp(pa,.4)],step:'Ventrikel kanan → arteri pulmonalis',c:'d'},
+    {pts:[lungR.clone().lerp(pa,.4),lungR,lungR.clone().lerp(pv,.5)],step:'Kapiler paru: CO₂ dilepas, O₂ diikat hemoglobin',c:'d2o'},{pts:[lungR.clone().lerp(pv,.5),pv,LA],step:'Vena pulmonalis → atrium kiri',c:'o'},{pts:[LA,LV],step:'Atrium kiri → ventrikel kiri (katup mitral)',c:'o'}];
+  const kb=box('karotis'),brain=ctr('otak'),jb=box('v_leher');
+  const kTop=V((kb.min.x+kb.max.x)/2,kb.max.y,(kb.min.z+kb.max.z)/2),jTop=V((jb.min.x+jb.max.x)/2,jb.max.y,(jb.min.z+jb.max.z)/2);
+  const kid=box('ginjal'),kidC=kid.getCenter(new THREE.Vector3()),kidL=V(kid.max.x-.02,kidC.y,kidC.z);
+  const ib=box('iliaka'),legA=V(ib.max.x-.03,ib.min.y+.02,(ib.min.z+ib.max.z)/2),vib=box('v_iliaka'),legV=V(vib.max.x-.03,vib.min.y+.02,(vib.min.z+vib.max.z)/2);
+  const gut=ctr('usus'),liver=ctr('hati'),porta=ctr('v_porta'),mes=ctr('mesenterika');
+  const toRA=y=>({pts:[vAt(y),vAt((y+H.y)/2),RA],step:'Vena kava inferior → atrium kanan',c:'d'});
+  const AO={pts:[LV,arch],step:'Ventrikel kiri → aorta (katup aorta)',c:'o'};
+  ROUTES={
+   otak:{name:'Otak',segs:[AO,{pts:[arch,kTop.clone().lerp(arch,.3),kTop],step:'Arteri karotis → otak',c:'o'},{pts:[kTop,brain,jTop],step:'Kapiler otak: O₂ & glukosa ke neuron, CO₂ diambil',c:'o2d'},{pts:[jTop,ctr('v_leher'),vAt(hb.max.y+.03),RA],step:'Vena jugularis → vena kava superior → atrium kanan',c:'d'}]},
+   ginjal:{name:'Ginjal',segs:[AO,{pts:[arch,aAt(H.y),aAt(kidC.y)],step:'Aorta → aorta desendens',c:'o'},{pts:[aAt(kidC.y),ctr('a_renalis'),kidL],step:'Arteri renalis → ginjal',c:'o'},{pts:[kidL,kidL.clone().add(V(.01,-.02,0)),kidC],step:'Kapiler ginjal: darah disaring di glomerulus',c:'o2d'},{pts:[kidC,vAt(kidC.y)],step:'Vena renalis → vena kava inferior',c:'d'},toRA(kidC.y)]},
+   kaki:{name:'Otot kaki',segs:[AO,{pts:[arch,aAt(H.y),aAt(ib.max.y)],step:'Aorta → aorta desendens',c:'o'},{pts:[aAt(ib.max.y),ctr('iliaka').clone().setX(ib.max.x-.04),legA],step:'Arteri iliaka → arteri femoralis → tungkai',c:'o'},{pts:[legA,legA.clone().add(V(0,-.04,.01)),legV],step:'Kapiler otot: O₂ dipakai untuk kontraksi',c:'o2d'},{pts:[legV,ctr('v_iliaka'),vAt(vib.max.y)],step:'Vena femoralis & iliaka (katup mencegah aliran balik)',c:'d'},toRA(vib.max.y)]},
+   porta:{name:'Usus → hati (porta)',segs:[AO,{pts:[arch,aAt(H.y),aAt(mes.y)],step:'Aorta → aorta desendens',c:'o'},{pts:[aAt(mes.y),mes,gut],step:'Arteri mesenterika → usus',c:'o'},{pts:[gut,gut.clone().add(V(.04,-.03,0)),gut.clone().add(V(-.02,.02,0))],step:'Kapiler usus: O₂ dipakai, nutrisi diserap',c:'o2d'},{pts:[gut.clone().add(V(-.02,.02,0)),porta,liver],step:'Vena porta hepatika → hati',c:'d'},{pts:[liver,liver.clone().add(V(.02,.02,-.01)),vAt(liver.y+.03)],step:'Sinusoid hati → vena hepatika',c:'d'},toRA(liver.y+.03)]}};
+  for(const r of Object.values(ROUTES)){r.all=[...PUL,...r.segs];r.all.forEach(s=>{s.cv=new THREE.CatmullRomCurve3(s.pts,false,'centripetal');s.len=Math.max(.01,s.cv.getLength())});r.steps=[...new Set(r.all.map(s=>s.step))]}
+}
+const cell=new THREE.Mesh(new THREE.SphereGeometry(.022,16,12),new THREE.MeshBasicMaterial({color:0x4f7dff,depthTest:false,transparent:true}));cell.renderOrder=9;holder.add(cell);cell.visible=false;
 const CO=new THREE.Color(0xff3b30),CD=new THREE.Color(0x4f7dff);
 let route=null,segI=0,segU=0,fast=false,stepIdx=-1;
 
@@ -143,34 +128,37 @@ const kap=vesselModel(.34,[['endotel',.034,.04,0xf0c9c0,.32]],'Kapiler');
 for(let i=0;i<4;i++){const rb=new THREE.Mesh(new THREE.SphereGeometry(.03,20,12),K.mat(0xc4262b));rb.scale.set(1,.35,1);rb.position.set(0,-.12+i*.08,0);kap.add(rb);K.pick(rb,'eritro')}
 K.label('(tidak sesuai skala)',V(.34,-.26,0),cross,.026);
 
+
 /* ---------- Mode ---------- */
-function circFocus(c){for(const v of vessels)K.fade(v.m,!c||v.circ===c?1:.12)}
+function fadeAll(fn){for(const [k,arr] of Object.entries(parts))arr.forEach(m=>{const o=fn(k,m.userData.op0);m.material.opacity=o;m.material.transparent=o<1;m.material.depthWrite=o>=1;m.material.needsUpdate=true})}
+function circFocus(c){fadeAll((k,o0)=>!c||CIRC[c].includes(k)||k==='jantung'?o0:Math.min(o0,.08))}
 let focus=null;
-const infoView=(tag)=>{const i=INFO[K.sel];return i?{tag,title:i[0],body:[i[1]]}:null};
-K.cfg.modes.sirk={pick:true,enter(){focus=null;circFocus(null)},exit(){circFocus(null)},
-  view(){const iv=infoView('Mode sirkulasi');const base=iv||{tag:'Mode sirkulasi',title:'Dua sirkuit, satu jantung',
+const infoView=tag=>{const i=INFO[key(K.sel||'')];return i?{tag,title:i[0],body:[i[1]]}:null};
+K.cfg.modes.sirk={pick:true,enter(){focus=null;if(body)body.visible=true;circFocus(null)},exit(){circFocus(null)},
+  onPick(k){K.select(k)},
+  view(){const iv=infoView('Mode sirkulasi');const base=iv||{tag:'Mode sirkulasi',title:loaded?'Dua sirkuit, satu jantung':loadMsg,
     body:['§Sirkulasi pulmonal (kecil)','Ventrikel kanan → arteri pulmonalis → kapiler paru → vena pulmonalis → atrium kiri.','§Sirkulasi sistemik (besar)','Ventrikel kiri → aorta → arteri → kapiler organ → vena → vena kava → atrium kanan.','Ketuk organ atau pembuluh untuk penjelasannya.']};
     return Object.assign(base,{opts:[K.row({t:(focus==='p'?'● ':'')+'Pulmonal',fn:()=>{focus='p';circFocus('p');K.draw()}},{t:(focus==='s'?'● ':'')+'Sistemik',fn:()=>{focus='s';circFocus('s');K.draw()}},{t:(!focus?'● ':'')+'Semua',fn:()=>{focus=null;circFocus(null);K.draw()}}),K.menuBtn]})}};
 K.cfg.modes.ikuti={
-  enter(){route=null;cell.visible=false;K.fade(heart,.55)},exit(){cell.visible=false;K.fade(heart,1)},
-  view(){if(!route)return{tag:'Mode ikuti sel darah',title:'Pilih tujuan sel darah',body:['Sel darah mulai dari atrium kanan, melewati paru, lalu ke organ tujuan dan kembali lagi ke jantung.'],
+  enter(){route=null;cell.visible=false;if(body)body.visible=true;fadeAll((k,o0)=>k==='jantung'?.35:o0)},exit(){cell.visible=false;fadeAll((k,o0)=>o0)},
+  view(){if(!loaded)return{tag:'Mode ikuti sel darah',title:loadMsg,opts:[K.menuBtn]};
+    if(!route)return{tag:'Mode ikuti sel darah',title:'Pilih tujuan sel darah',body:['Sel darah mulai dari atrium kanan, melewati paru, lalu ke organ tujuan dan kembali ke jantung.'],
       opts:[...Object.entries(ROUTES).map(([k,r])=>({t:r.name,fn:()=>{route=r;segI=0;segU=0;stepIdx=-1;cell.visible=true;K.draw()}})),K.menuBtn]};
     return{tag:'Ikuti sel darah · tujuan '+route.name,title:route.all[segI].c.includes('2')?'Pertukaran zat di kapiler':'Sel darah bergerak',body:route.steps.map((s,i)=>(i===stepIdx?'>':'·')+s),
       opts:[K.row({t:'Ganti tujuan',fn:()=>{route=null;cell.visible=false;K.draw()}},{t:fast?'Cepat':'Lambat',fn:()=>{fast=!fast;K.draw()}}),K.menuBtn]}},
-  update(dt){if(!route)return;const s=route.all[segI];segU+=dt*(fast?.12:.05)/s.len;
+  update(dt){if(!route)return;const s=route.all[segI];segU+=dt*(fast?.16:.07)/s.len;
     if(segU>=1){segU=0;segI=(segI+1)%route.all.length}
     const sg=route.all[segI];cell.position.copy(sg.cv.getPointAt(Math.min(segU,1)));
     const c=sg.c;cell.material.color.copy(c==='o'?CO:c==='d'?CD:c==='d2o'?CD.clone().lerp(CO,segU):CO.clone().lerp(CD,segU));
     const si=route.steps.indexOf(sg.step);if(si!==stepIdx){stepIdx=si;K.draw()}}};
-K.cfg.modes.pembuluh={pick:true,enter(){body.visible=false;cross.visible=true;holder.rotation.set(0,0,0)},exit(){body.visible=true;cross.visible=false},
+K.cfg.modes.pembuluh={pick:true,enter(){if(body)body.visible=false;cross.visible=true;holder.rotation.set(0,0,0)},exit(){if(body)body.visible=true;cross.visible=false},
   view(){const iv=infoView('Mode jenis pembuluh');const base=iv||{tag:'Mode jenis pembuluh',title:'Arteri, vena, kapiler',
     body:['• Arteri: tunika media tebal dan elastis, menahan tekanan tinggi.','• Vena: dinding tipis, lumen lebar, katup mencegah aliran balik.','• Kapiler: satu lapis endotel untuk pertukaran zat.','Ketuk tiap lapisan untuk penjelasannya.']};
     return Object.assign(base,{opts:[K.menuBtn]})}};
 
 /* ---------- Animasi ---------- */
 function update(dt,t){
-  const b=1+.08*Math.max(0,Math.sin(t*2*Math.PI*1.2))**4;heart.scale.set(.05*b,.055*b,.045*b);
-  if(body.visible)for(const d of drops){d.o=(d.o+dt*.25)%1;d.m.position.copy(d.v.curve.getPointAt(d.o));d.m.visible=!d.v.m.material.transparent||d.v.m.material.opacity>.5}
+  if(loaded&&K.sel!=='jantung'){const b=.25*Math.max(0,Math.sin(t*2*Math.PI*1.2))**4;(parts.jantung||[]).forEach(m=>m.material.emissive.setRGB(b,b*.2,b*.1))}
 }
 K.start();
 }

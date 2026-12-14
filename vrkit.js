@@ -131,11 +131,13 @@ body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(
 
   /* ---------- Muat model bank data (GLB BodyParts3D) ---------- */
   // K.loadModel('bp3d-respirasi.glb',{size:.7,onLoad:(g,parts)=>{...}}) -> bagian bernama bisa diketuk (userData.key = nama node)
+  function dequant(g){const a=g.attributes.position;if(!a||!a.normalized||a.array instanceof Float32Array)return;const ar=a.array,d=ar instanceof Int16Array?32767:ar instanceof Uint16Array?65535:ar instanceof Int8Array?127:ar instanceof Uint8Array?255:1;
+  const f=new Float32Array(a.count*3);for(let i=0;i<a.count;i++){f[i*3]=Math.max(-1,a.getX(i)/d);f[i*3+1]=Math.max(-1,a.getY(i)/d);f[i*3+2]=Math.max(-1,a.getZ(i)/d)}g.setAttribute('position',new THREE.BufferAttribute(f,3))}
   K.loadModel=(url,o={})=>{
     if(!THREE.GLTFLoader){if(o.onError)o.onError('GLTFLoader tidak ada');return}
     const L=new THREE.GLTFLoader();if(window.MeshoptDecoder)L.setMeshoptDecoder(MeshoptDecoder);
     L.load(url,g=>{const root=g.scene,parts={};
-      root.traverse(m=>{if(!m.isMesh)return;const k=m.name||m.parent.name;m.material=m.material.clone();if(m.material.transparent)m.material.depthWrite=false;(parts[k]=parts[k]||[]).push(m);if(o.pick!==false&&m.material.opacity>.25)K.pick(m,k)});
+      root.traverse(m=>{if(!m.isMesh)return;dequant(m.geometry);const k=m.name||m.parent.name;m.material=m.material.clone();if(m.material.transparent)m.material.depthWrite=false;(parts[k]=parts[k]||[]).push(m);if(o.pick!==false&&m.material.opacity>.25)K.pick(m,k)});
       const b=new THREE.Box3();root.traverse(m=>{if(m.isMesh&&m.material.opacity>.4)b.expandByObject(m)});
       const c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3()),sc=(o.size||.7)/Math.max(sz.x,sz.y,sz.z);
       const wrap=new THREE.Group();root.position.sub(c);wrap.add(root);wrap.scale.setScalar(sc);(o.parent||holder).add(wrap);
