@@ -102,6 +102,7 @@ const N=STEPS.length;
 let phase='intro',si=0,order=[],picked=-1,score=0,t0=0,tEnd=0;
 
 /* ---------- Scene ---------- */
+let sess=null;
 const R=new THREE.WebGLRenderer({antialias:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.xr.enabled=true;R.outputEncoding=THREE.sRGBEncoding;
 stage.prepend(R.domElement);
@@ -170,6 +171,12 @@ const PC=document.createElement('canvas');PC.width=1024;PC.height=1280;const px=
 const PT=new THREE.CanvasTexture(PC);PT.encoding=THREE.sRGBEncoding;PT.anisotropy=4;
 const panel=new THREE.Mesh(new THREE.PlaneGeometry(.72,.9),new THREE.MeshBasicMaterial({map:PT,transparent:true}));
 panel.position.set(1.0,1.48,-.25);panel.lookAt(0,1.6,1.25);S.add(panel);
+
+/* ---------- Tombol keluar VR ---------- */
+const EXC=document.createElement('canvas');EXC.width=512;EXC.height=136;{const x=EXC.getContext('2d');x.fillStyle='#c62828';x.beginPath();if(x.roundRect)x.roundRect(4,4,504,128,64);else x.rect(4,4,504,128);x.fill();x.fillStyle='#fff';x.font='700 56px Inter,system-ui,sans-serif';x.textAlign='center';x.fillText('\u2715  Keluar VR',256,88)}
+const EXT=new THREE.CanvasTexture(EXC);EXT.encoding=THREE.sRGBEncoding;
+const exitBtn=new THREE.Mesh(new THREE.PlaneGeometry(.3,.08),new THREE.MeshBasicMaterial({map:EXT,transparent:true}));exitBtn.visible=false;S.add(exitBtn);
+function placeExit(){exitBtn.visible=R.xr.isPresenting;if(exitBtn.visible){exitBtn.position.copy(panel.position);exitBtn.position.y-=.52;exitBtn.quaternion.copy(panel.quaternion)}}
 let btns=[],hov=-1;
 const F='Inter,system-ui,sans-serif';
 function wrap(t,w,font){px.font=font;const out=[];let line='';for(const word of t.split(' ')){const tt=line?line+' '+word:word;if(px.measureText(tt).width>w&&line){out.push(line);line=word}else line=tt}out.push(line);return out}
@@ -229,9 +236,9 @@ function restart(){for(const k in VIT)VIT[k]=null;stain.visible=false;STEPS.forE
 
 /* ---------- Interaksi ---------- */
 const ray=new THREE.Raycaster(),tm=new THREE.Matrix4();
-function targets(){const t=[panel];const s=STEPS[si];if(phase==='find'&&s.spot)t.push(spots[s.spot].hit);return t}
+function targets(){const t=exitBtn.visible?[panel,exitBtn]:[panel];const s=STEPS[si];if(phase==='find'&&s.spot)t.push(spots[s.spot].hit);return t}
 function btnAt(h){if(!h||h.object!==panel||!h.uv)return -1;const y=(1-h.uv.y)*1280,x=h.uv.x*1024;if(x<56||x>968)return -1;return btns.findIndex(b=>y>=b.y&&y<=b.y+b.h)}
-function act(h){if(!h)return;if(h.object===panel){const i=btnAt(h);if(i>=0)btns[i].fn()}else if(h.object.userData.spot)found()}
+function act(h){if(!h)return;if(h.object===exitBtn){if(sess)sess.end();return}if(h.object===panel){const i=btnAt(h);if(i>=0)btns[i].fn()}else if(h.object.userData.spot)found()}
 function pick(hs){return hs.find(h=>h.object.userData.spot)||hs[0]}
 function setHov(i){if(i!==hov){hov=i;draw()}}
 
@@ -267,7 +274,6 @@ function fit(){
 const ro=new ResizeObserver(fit);ro.observe(stage);fit();
 
 // tombol VR
-let sess=null;
 (async()=>{
   let ok=false;try{ok=!!navigator.xr&&await navigator.xr.isSessionSupported('immersive-vr')}catch(e){}
   if(!ok){vb.textContent='VR tidak tersedia di sini';return}
@@ -290,7 +296,7 @@ R.setAnimationLoop(()=>{
   torso.scale.y=1+.05*Math.sin(t*Math.PI*2*28/60);
   for(const k in spots){const g=spots[k].g;if(g.visible)g.userData.core.scale.setScalar(1+.18*Math.sin(t*5))}
   if(R.xr.isPresenting){let i=-1;for(const c of ctrls){const j=btnAt(ctrlHit(c));if(j>=0)i=j}setHov(i)}
-  R.render(S,cam);
+  placeExit();R.render(S,cam);
 });
 
 drawMon();draw();

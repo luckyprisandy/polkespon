@@ -56,6 +56,7 @@ body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(
   flushQueue();
 
   /* ---------- Scene ---------- */
+  let sess=null;
   const R=new THREE.WebGLRenderer({antialias:true});
   R.setPixelRatio(Math.min(devicePixelRatio,2.5));R.xr.enabled=true;R.xr.setFramebufferScaleFactor(cfg.xrScale||1.3);R.outputEncoding=THREE.sRGBEncoding;
   const ANI=R.capabilities.getMaxAnisotropy();
@@ -140,6 +141,12 @@ body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(
   const PC=document.createElement('canvas');PC.width=2048;PC.height=2560;const px=PC.getContext('2d');
   const PT=new THREE.CanvasTexture(PC);PT.encoding=THREE.sRGBEncoding;PT.anisotropy=ANI;
   const panel=new THREE.Mesh(new THREE.PlaneGeometry(.72,.9),new THREE.MeshBasicMaterial({map:PT,transparent:true}));S.add(panel);K.panel=panel;
+
+  /* ---------- Tombol keluar VR ---------- */
+const EXC=document.createElement('canvas');EXC.width=512;EXC.height=136;{const x=EXC.getContext('2d');x.fillStyle='#c62828';x.beginPath();if(x.roundRect)x.roundRect(4,4,504,128,64);else x.rect(4,4,504,128);x.fill();x.fillStyle='#fff';x.font='700 56px Inter,system-ui,sans-serif';x.textAlign='center';x.fillText('\u2715  Keluar VR',256,88)}
+const EXT=new THREE.CanvasTexture(EXC);EXT.encoding=THREE.sRGBEncoding;
+const exitBtn=new THREE.Mesh(new THREE.PlaneGeometry(.3,.08),new THREE.MeshBasicMaterial({map:EXT,transparent:true}));exitBtn.visible=false;S.add(exitBtn);
+function placeExit(){exitBtn.visible=R.xr.isPresenting;if(exitBtn.visible){exitBtn.position.copy(panel.position);exitBtn.position.y-=.52;exitBtn.quaternion.copy(panel.quaternion)}}
   let btns=[],hov=-1;
   function wrap(t,w,font){px.font=font;const out=[];let line='';for(const word of String(t).split(' ')){const tt=line?line+' '+word:word;if(px.measureText(tt).width>w&&line){out.push(line);line=word}else line=tt}out.push(line);return out}
   function rr(x,y,w,h,r){px.beginPath();if(px.roundRect)px.roundRect(x,y,w,h,r);else px.rect(x,y,w,h)}
@@ -190,7 +197,7 @@ body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(
   K.row=(...b)=>({row:b});
   const identLine=()=>K.id.nama?`Masuk sebagai ${K.id.nama} (${K.id.nim}).`:'Isi Nama & NIM lewat tombol Identitas di atas halaman sebelum ujian.';
   function homeView(){return{tag:cfg.tag,title:cfg.short||cfg.title,body:[cfg.intro,identLine()],
-    opts:[...(cfg.menu||[]).map(([t,m])=>({t,fn:()=>K.go(m)})),{t:'Latihan kuis (dengan pembahasan)',fn:()=>startQuiz(false)},{t:'Mode ujian (acak, berwaktu)',fn:()=>startQuiz(true)},...(cfg.homeRows?cfg.homeRows():[])]}}
+    opts:[...(cfg.menu||[]).map(([t,m])=>({t,fn:()=>K.go(m)})),{t:'Latihan kuis (dengan pembahasan)',fn:()=>startQuiz(false)},{t:'Mode ujian (acak, berwaktu)',fn:()=>startQuiz(true)},...(R.xr.isPresenting?[{t:'✕ Keluar dari VR',fn:()=>{if(sess)sess.end()}}]:[]),...(cfg.homeRows?cfg.homeRows():[])]}}
 
   /* ---------- Kuis & ujian ---------- */
   let Q=null;
@@ -232,11 +239,11 @@ body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(
   /* ---------- Interaksi ---------- */
   const ray=new THREE.Raycaster(),tm=new THREE.Matrix4(),wp=new THREE.Vector3();
   const pickOn=()=>{const m=modes[K.mode];return !!(m&&m.pick)};
-  function targets(){return pickOn()?[panel,...picks.filter(p=>p.visible&&visibleUp(p))]:[panel]}
+  function targets(){const b=exitBtn.visible?[panel,exitBtn]:[panel];return pickOn()?[...b,...picks.filter(p=>p.visible&&visibleUp(p))]:b}
   function visibleUp(o){while(o){if(!o.visible)return false;o=o.parent}return true}
   function btnAt(h){if(!h||h.object!==panel||!h.uv)return -1;const y=(1-h.uv.y)*1280,x=h.uv.x*1024;return btns.findIndex(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)}
   function choose(hs){const pr=hs.find(h=>h.object.userData.prio);return pr||hs[0]}
-  function act(h){if(!h)return;if(h.object===panel){const i=btnAt(h);if(i>=0)btns[i].fn();return}
+  function act(h){if(!h)return;if(h.object===exitBtn){if(sess)sess.end();return}if(h.object===panel){const i=btnAt(h);if(i>=0)btns[i].fn();return}
     const k=h.object.userData.key;if(k){const m=modes[K.mode];if(m&&m.onPick)m.onPick(k,h);else K.select(k)}}
   function setHov(i){if(i!==hov){hov=i;draw()}}
   const el=R.domElement,tip=document.getElementById('vk-tip');
@@ -270,14 +277,14 @@ body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(
   new ResizeObserver(fit).observe(stage);fit();
 
   /* ---------- Tombol VR ---------- */
-  const vb=document.getElementById('vk-vr');let sess=null;
+  const vb=document.getElementById('vk-vr');
   (async()=>{let ok=false;try{ok=!!navigator.xr&&await navigator.xr.isSessionSupported('immersive-vr')}catch(e){}
     if(!ok){vb.textContent='VR tidak tersedia di sini';return}
     vb.disabled=false;vb.textContent='Masuk VR';
     vb.addEventListener('click',async()=>{if(sess){sess.end();return}
       try{initAudio();sess=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','hand-tracking']});
-        rig.position.set(0,0,.85);cam.position.set(0,0,0);layout('land');R.xr.setReferenceSpaceType('local-floor');await R.xr.setSession(sess);vb.textContent='Keluar VR';
-        sess.addEventListener('end',()=>{sess=null;vb.textContent='Masuk VR';setTimeout(fit,50)})}
+        rig.position.set(0,0,.85);cam.position.set(0,0,0);layout('land');R.xr.setReferenceSpaceType('local-floor');await R.xr.setSession(sess);vb.textContent='Keluar VR';draw();
+        sess.addEventListener('end',()=>{sess=null;vb.textContent='Masuk VR';setTimeout(()=>{fit();draw()},50)})}
       catch(e){sess=null;vb.textContent='Gagal masuk VR — coba lagi'}})})();
 
   /* ---------- Audio ---------- */
@@ -292,7 +299,7 @@ body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(
   K.start=()=>{
     R.setAnimationLoop(()=>{const dt=Math.min(clk.getDelta(),.1);K.t+=dt;
       if(cfg.update)cfg.update(dt,K.t);const m=modes[K.mode];if(m&&m.update)m.update(dt,K.t);
-      examTick();
+      examTick();placeExit();
       if(grab){tq.copy(grab.c.quaternion).multiply(grab.q0);holder.quaternion.copy(tq).multiply(grab.h0)}
       if(R.xr.isPresenting){let i=-1;for(const c of ctrls){const j=btnAt(ctrlHit(c,[panel]));if(j>=0)i=j}setHov(i)}
       R.render(S,cam)});
