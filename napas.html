@@ -14,6 +14,34 @@
 <script src="vrkit.js"></script>
 <script>
 {
+const INFO={
+ hidung:['Rongga hidung','Menyaring partikel (bulu hidung, mukus), menghangatkan dan melembapkan udara. Konka memperluas permukaan mukosa yang kaya pembuluh darah.'],
+ faring:['Faring','Saluran bersama udara dan makanan: nasofaring, orofaring dan laringofaring.'],
+ laring:['Laring','Kotak suara dari tulang rawan tiroid ("jakun") dan krikoid. Berisi pita suara dan melindungi jalan napas bawah.'],
+ epiglotis:['Epiglotis','Katup tulang rawan elastis yang menutup pintu laring saat menelan, sehingga makanan masuk ke esofagus, bukan ke trakea.'],
+ trakea:['Trakea','Panjang ±10–12 cm dengan 16–20 cincin tulang rawan berbentuk huruf C yang terbuka ke belakang. Dilapisi epitel bersilia dan sel goblet (eskalator mukosilia). Bercabang di karina menjadi dua bronkus utama.'],
+ bronkus_utama:['Bronkus utama','Bronkus kanan lebih pendek, lebih lebar dan lebih vertikal daripada yang kiri, sehingga benda asing yang teraspirasi lebih sering masuk ke kanan.'],
+ bronkus_ka_atas:['Bronkus lobus atas kanan','Bercabang menjadi bronkus segmental apikal, posterior dan anterior.'],
+ bronkus_ka_tengah:['Bronkus lobus tengah kanan','Bercabang menjadi segmen medial dan lateral. Lobus tengah hanya ada di paru kanan.'],
+ bronkus_ka_bawah:['Bronkus lobus bawah kanan','Bercabang menjadi segmen superior dan basal. Lobus bawah paling sering terkena aspirasi saat posisi tegak.'],
+ bronkus_ki_atas:['Bronkus lobus atas kiri','Termasuk bronkus lingula (superior dan inferior), padanan lobus tengah kanan pada paru kiri.'],
+ bronkus_ki_bawah:['Bronkus lobus bawah kiri','Bercabang menjadi segmen superior dan basal.'],
+ a_pulmonalis:['Arteri pulmonalis','Membawa darah miskin O₂ dari ventrikel kanan ke paru. Cabang-cabangnya berjalan berdampingan dengan bronkus.'],
+ v_pulmonalis:['Vena pulmonalis','Membawa darah kaya O₂ dari paru ke atrium kiri. Berjalan di antara segmen paru.'],
+ paru_kanan:['Paru-paru kanan','Tiga lobus (atas, tengah, bawah) dipisahkan fisura horizontal dan oblik; sepuluh segmen. Lebih lebar dan lebih pendek karena hati di bawahnya. (Bentuk permukaan di model ini perkiraan.)'],
+ paru_kiri:['Paru-paru kiri','Dua lobus (atas dan bawah) dipisahkan fisura oblik. Memiliki takik jantung (incisura cardiaca) dan lingula. (Bentuk permukaan di model ini perkiraan.)'],
+ diafragma:['Diafragma','Otot inspirasi utama berbentuk kubah. Saat berkontraksi ia mendatar dan turun, volume rongga dada bertambah dan udara masuk.'],
+ rusuk:['Tulang rusuk','12 pasang. Bersama otot interkostal eksterna, rusuk terangkat saat inspirasi sehingga diameter dada bertambah.'],
+ kartilago_kosta:['Kartilago kosta','Menghubungkan rusuk ke sternum dan memberi kelenturan dinding dada.'],
+ sternum:['Sternum','Terdiri dari manubrium, korpus dan prosesus xifoideus. Kompresi RJP dilakukan pada setengah bawah sternum.'],
+ jantung:['Jantung','Terletak di mediastinum di antara kedua paru, sedikit ke kiri.'],
+ alveolus:['Alveolus','Kantong udara kecil berdinding sangat tipis. Paru dewasa memiliki ratusan juta alveolus dengan luas permukaan total sekitar 70 m².'],
+ sel1:['Pneumosit tipe I','Sel gepeng yang menutupi sebagian besar permukaan alveolus; bagian dari membran respirasi yang tipis untuk difusi gas.'],
+ sel2:['Pneumosit tipe II','Menghasilkan surfaktan yang menurunkan tegangan permukaan sehingga alveolus tidak kolaps. Bayi prematur sering kekurangan surfaktan (sindrom distres napas).'],
+ makrofag:['Makrofag alveolar','"Sel debu" yang memakan partikel dan mikroba yang lolos sampai alveolus.'],
+ kapiler:['Kapiler paru','Anyaman kapiler membungkus alveolus. Darah masuk miskin O₂ (biru) dan keluar kaya O₂ (merah).'],
+ bronkiolus:['Bronkiolus respiratorius','Saluran terkecil yang sudah ikut pertukaran gas, berlanjut ke duktus dan sakus alveolaris.']
+};
 const QUIZ=[
  ['Otot utama yang bekerja saat inspirasi tenang adalah…',['Diafragma dan interkostal eksterna','Interkostal interna dan otot perut','Sternokleidomastoideus saja','Otot trakealis'],'Inspirasi tenang adalah proses aktif oleh diafragma (±75%) dan interkostal eksterna.'],
  ['Ekspirasi tenang pada orang sehat bersifat…',['Pasif, karena daya lenting elastis paru dan dinding dada','Aktif oleh diafragma','Aktif oleh otot perut','Aktif oleh interkostal eksterna'],'Otot inspirasi relaksasi dan paru kembali mengecil karena elastisitasnya.'],
@@ -31,7 +59,7 @@ const QUIZ=[
 
 const K=VRKit.create({id:'m5-napas',title:'VR anatomi fisiologi · Mekanika napas',short:'Mekanika napas',subtitle:'Modul 5 · mekanisme pernapasan dan kapasitas vital paru · model 3D BodyParts3D © DBCLS, CC BY 4.0',
   tag:'Anatomi & fisiologi · Modul 5',intro:'Diafragma, rangka dada dan paru (BodyParts3D © DBCLS, CC BY 4.0) bergerak saat bernapas. Amati tekanan dan volume, lalu rekam spirometri.',accent:'#2f8fb8',
-  menu:[['Mekanika inspirasi & ekspirasi','mek'],['Spirometri: volume & kapasitas paru','spiro'],['Latihan interpretasi spirometri','kasus']],quiz:QUIZ,examCount:10,modes:{},update,pedestal:true});
+  menu:[['Anatomi otot & rangka napas (bisa dipecah)','anat'],['Mekanika inspirasi & ekspirasi','mek'],['Spirometri: volume & kapasitas paru','spiro'],['Latihan interpretasi spirometri','kasus']],quiz:QUIZ,examCount:10,modes:{},update,pedestal:true});
 const {V,holder}=K;
 const scr=K.screen(768,360,.66),mx=scr.ctx;
 
@@ -39,7 +67,7 @@ const scr=K.screen(768,360,.66),mx=scr.ctx;
 let wrap=null,parts={},loaded=false,loadMsg='Memuat model 3D…';
 const LUNG=['paru_kanan','paru_kiri','bronkus_ka_atas','bronkus_ka_tengah','bronkus_ka_bawah','bronkus_ki_atas','bronkus_ki_bawah','a_pulmonalis','v_pulmonalis'];
 const CHEST=['rusuk','kartilago_kosta','sternum'];
-K.loadModel('bp3d-respirasi.glb',{size:.66,explode:false,onProgress:f=>{loadMsg='Memuat model 3D… '+Math.round(f*100)+'%';K.draw()},onError:()=>{loadMsg='Model gagal dimuat. Buka lewat situs online.';K.draw()},
+K.loadModel('bp3d-respirasi.glb',{size:.66,onProgress:f=>{loadMsg='Memuat model 3D… '+Math.round(f*100)+'%';K.draw()},onError:()=>{loadMsg='Model gagal dimuat. Buka lewat situs online.';K.draw()},
   onLoad:(g,p)=>{wrap=g;parts=p;g.position.y=-.06;g.updateMatrixWorld(true);
     // titik pusat ekspansi paru: tengah-atas kedua paru (apeks relatif tetap)
     const b=new THREE.Box3();for(const k of['paru_kanan','paru_kiri'])(p[k]||[]).forEach(m=>b.expandByObject(m));
@@ -140,9 +168,16 @@ K.cfg.modes.kasus={explode:false,enter(){newCase();holder.rotation.set(0,.6,0)},
     const ok=cAns===cs.key;return{tag,title:ok?'Tepat':'Belum tepat',flag:ok?'#4fd18b':'#ff8a73',body:[(ok?'':'Jawaban tepat: '+PAT[cs.key].nama+'. ')+WHYC[cs.key],...spiroBody(cs.p)],opts:[{t:'Pasien berikutnya',fn:()=>{newCase();K.draw()}},K.menuBtn]}},
   update(dt){spUpdate(dt,cAns===null)}};
 
+/* ---------- Anatomi (bisa dipecah) ---------- */
+INFO.rusuk=['Tulang rusuk & otot interkostal','12 pasang rusuk. Otot interkostal eksterna mengangkat rusuk saat inspirasi (gerak "gagang pompa" pada rusuk atas dan "gagang ember" pada rusuk bawah); interkostal interna membantu ekspirasi paksa.'];
+INFO.diafragma=['Diafragma','Otot inspirasi utama berbentuk kubah, dipersarafi nervus frenikus (C3–C5). Saat berkontraksi kubahnya turun 1–2 cm pada napas tenang dan sampai ±10 cm pada napas dalam.'];
+K.cfg.modes.anat={pick:true,enter(){pose(0);holder.rotation.set(0,0,0)},exit(){K.exTarget=0},
+  view(){const i=INFO[K.sel||''];const b=i?{tag:'Anatomi otot & rangka napas',title:i[0],body:[i[1]]}:{tag:'Anatomi otot & rangka napas',title:loaded?'Ketuk atau pecah bagiannya':loadMsg,body:['Ketuk diafragma, rusuk, kartilago kosta, sternum, paru atau bronkus untuk melihat perannya dalam bernapas.',K.exHint]};
+    return Object.assign(b,{opts:[K.explodeRow(),K.menuBtn]})}};
+
 /* ---------- Animasi beranda ---------- */
 let ht=0;
-function update(dt){if(!loaded)return;if(K.mode==='home'||K.mode==='quiz'||K.mode==='exam'){ht+=dt;pose((1-Math.cos(ht*2*Math.PI/5))/2*.35);
+function update(dt){if(!loaded||K.exAmt>0||K.exTarget>0)return;if(K.mode==='home'||K.mode==='quiz'||K.mode==='exam'){ht+=dt;pose((1-Math.cos(ht*2*Math.PI/5))/2*.35);
     mx.fillStyle='#05090b';mx.fillRect(0,0,768,360);mx.fillStyle='#6fd3ff';mx.font='700 30px Inter,system-ui';mx.fillText('Monitor napas',30,60);mx.fillStyle='#aaa';mx.font='400 20px Inter,system-ui';mx.fillText('Pilih mode di panel untuk melihat grafik',30,100);scr.update()}}
 K.start();
 }
