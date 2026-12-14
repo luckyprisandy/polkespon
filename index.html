@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VR Polkespon</title>
+<meta name="claude:search" content="Menu utama kumpulan simulator realitas virtual untuk pendidikan kesehatan: simulator pengkajian awal keperawatan dan anatomi fisiologi jantung, dengan petunjuk membuka di headset Meta Quest. Tampil sebagai halaman portal dengan kartu modul besar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120d0e;--ink:#f3e8e8;--mut:#bfa9aa;--card:#22161a;--line:#3a2529;--red:#d0342c;--teal:#1aa39f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{max-width:1100px;margin:0 auto;padding:40px 20px 56px}
+</style>
+</head>
+<body>
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center;margin-bottom:36px}
+h1{font-size:clamp(36px,6vw,52px);line-height:1.05;margin:0 0 14px}
+.top p{margin:0;color:var(--mut);max-width:60ch}
+.art{aspect-ratio:4/3;width:100%}
+@media(max-width:720px){.top{grid-template-columns:1fr}.art{max-width:360px}}
+</style>
+<main>
+<section class="top">
+  <div>
+    <h1>VR Polkespon</h1>
+    <p>Simulator realitas virtual untuk praktik keperawatan dan anatomi fisiologi. Buka di browser laptop, HP, atau headset Meta Quest, lalu tekan <b>Masuk VR</b>.</p>
+  </div>
+  <svg class="art" viewBox="0 0 400 300" aria-hidden="true">
+    <rect x="40" y="70" width="320" height="150" rx="60" fill="#2a1d20"/>
+    <rect x="70" y="100" width="110" height="80" rx="34" fill="#d0342c"/>
+    <rect x="220" y="100" width="110" height="80" rx="34" fill="#1aa39f"/>
+    <path d="M125 128c-8-12-28-6-24 9 3 11 24 24 24 24s21-13 24-24c4-15-16-21-24-9z" fill="#fff"/>
+    <path d="M250 140h14l7-14 10 28 8-14h14" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="182" y="128" width="36" height="22" rx="8" fill="#2a1d20"/>
+  </svg>
+</section>
+</main>
+<style>
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;max-width:1100px;margin:-20px auto 0;padding:0 20px}
+.mod{display:block;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:24px;color:inherit;text-decoration:none;min-height:190px}
+.mod:hover,.mod:focus-visible{border-color:var(--c);outline:none}
+.mod b{display:block;font-size:24px;line-height:1.15;margin:10px 0 8px}
+.mod span{color:var(--mut);font-size:16px}
+.tag{display:inline-block;font-size:14px;font-weight:600;color:var(--c)}
+.soon{opacity:.55;pointer-events:none}
+</style>
+<section class="mods">
+  <a class="mod" href="keperawatan.html" style="--c:var(--teal)"><span class="tag">Keperawatan</span><b>Pengkajian awal A–E</b><span>Kasus pasien pasca operasi: keamanan, AVPU, airway, breathing, circulation, disability, exposure, lalu lapor SBAR. Dengan skor.</span></a>
+  <a class="mod" href="jantung.html" style="--c:var(--red)"><span class="tag">Anatomi fisiologi · Modul 1</span><b>Jantung</b><span>Model jantung realistis berdetak, aliran darah, konduksi listrik dengan EKG dan bunyi lub-dub, serta kuis.</span></a>
+  <div class="mod soon" style="--c:var(--mut)"><span class="tag">Anatomi fisiologi · Modul 2</span><b>Paru-paru</b><span>Segera hadir.</span></div>
+</section>
+<style>
+.how{max-width:1100px;margin:44px auto 0;padding:0 20px 56px}
+.how h2{font-size:26px;margin:0 0 14px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;padding:0;margin:0;list-style:none;counter-reset:s}
+.steps li{background:var(--card);border-radius:16px;padding:18px;color:var(--mut);font-size:15px}
+.steps li b{color:var(--ink);display:block;margin-bottom:4px;font-size:17px}
+.note{color:var(--mut);font-size:14px;margin-top:18px}
+</style>
+<section class="how">
+  <h2>Cara membuka di Meta Quest</h2>
+  <ol class="steps">
+    <li><b>Hosting folder ini</b>Seret folder situs ini ke app.netlify.com/drop dan simpan link https yang didapat.</li>
+    <li><b>Buka di Quest</b>Di headset, buka aplikasi Browser, ketik link tadi, lalu simpan sebagai bookmark.</li>
+    <li><b>Masuk VR</b>Pilih modul, tunggu sampai termuat, lalu tekan tombol Masuk VR.</li>
+    <li><b>Kontrol</b>Trigger untuk memilih, grip sambil memutar tangan untuk memutar model.</li>
+  </ol>
+  <p class="note">Isi kasus dan materi adalah prototipe untuk latihan. Tinjau bersama dosen sebelum dipakai di kelas, dan ikuti protokol institusi.</p>
+</section>
+</body>
+</html>
