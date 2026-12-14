@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VR sistem digesti</title>
+<meta name="claude:search" content="Modul VR anatomi fisiologi sistem pencernaan: model 3D nyata lidah, kelenjar submandibula, esofagus, lambung, duodenum, jejunum, ileum, sekum, apendiks, kolon, rektum, hati, kandung empedu dan pankreas, ditambah gigi, kelenjar parotis, sublingual dan faring skematis. Mahasiswa mengetuk dan memecah bagian, mengikuti perjalanan makanan dari mulut ke anus, melihat gerak peristaltik dan segmentasi, lalu mengerjakan kuis atau ujian. Berjalan di browser dan headset VR lewat WebXR.">
+</head>
+<body>
+<script src="three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="meshopt_decoder.js"></script>
+<script src="config.js"></script>
+<script src="vrkit.js"></script>
+<script>
+{
+const INFO={
+ gigi:['Gigi','Pencernaan mekanik: gigi seri memotong, taring merobek, premolar dan molar menggiling. Orang dewasa memiliki 32 gigi permanen.'],
+ lidah:['Lidah','Otot yang mencampur makanan dengan ludah, membentuk bolus dan mendorongnya ke faring saat menelan. Juga berisi kuncup pengecap.'],
+ parotis:['Kelenjar parotis','Kelenjar ludah terbesar di depan telinga; ludahnya serosa dan kaya enzim amilase. Peradangannya dikenal sebagai gondongan. (Ditampilkan skematis.)'],
+ kel_submandibula:['Kelenjar submandibula','Di bawah rahang bawah; ludahnya campuran serosa dan mukosa dan menyumbang sebagian besar ludah saat istirahat.'],
+ sublingual:['Kelenjar sublingual','Di bawah lidah; ludahnya terutama mukosa (lendir) yang melicinkan bolus. (Ditampilkan skematis.)'],
+ faring:['Faring','Saluran bersama udara dan makanan. Fase faringeal menelan berlangsung refleks: palatum mole menutup nasofaring dan epiglotis menutup laring. (Ditampilkan skematis.)'],
+ esofagus:['Esofagus','Tabung otot ±25 cm yang mendorong bolus ke lambung dengan gerak peristaltik. Sfingter esofagus bawah mencegah isi lambung naik (refluks).'],
+ lambung:['Lambung','Bagian kardia, fundus, korpus, antrum dan pilorus. Sel parietal menghasilkan HCl dan faktor intrinsik, sel chief menghasilkan pepsinogen. Makanan diaduk menjadi kimus selama ±2–4 jam.'],
+ duodenum:['Duodenum','Bagian pertama usus halus. Menerima empedu dan enzim pankreas melalui ampula Vater; bikarbonat menetralkan asam lambung.'],
+ jejunum:['Jejunum','Sekitar dua perlima usus halus. Lipatan sirkular dan vili paling banyak di sini, sehingga menjadi tempat utama penyerapan nutrisi.'],
+ ileum:['Ileum','Sekitar tiga perlima usus halus. Ileum terminal menyerap vitamin B12 dan garam empedu; banyak plak Peyer (jaringan limfoid).'],
+ sekum_apendiks:['Sekum & apendiks','Awal usus besar setelah katup ileosekal. Apendiks berisi jaringan limfoid; peradangannya disebut apendisitis.'],
+ kolon:['Kolon','Kolon asendens, transversum dan desendens (kolon sigmoid tidak tersedia di model). Menyerap air dan elektrolit; flora bakteri menghasilkan vitamin K dan sebagian vitamin B.'],
+ rektum_anus:['Rektum & sfingter ani','Rektum menampung feses dan memicu refleks defekasi. Sfingter ani interna bekerja involunter, sfingter eksterna di bawah kendali sadar.'],
+ hati:['Hati','Menghasilkan empedu untuk mengemulsi lemak, serta mengolah nutrisi yang datang lewat vena porta.'],
+ kandung_empedu:['Kandung empedu','Menyimpan dan memekatkan empedu, lalu berkontraksi saat dirangsang hormon CCK setelah makan berlemak.'],
+ saluran_empedu:['Saluran empedu','Duktus hepatikus dan duktus sistikus menyatu menjadi duktus koledokus yang bermuara ke duodenum.'],
+ pankreas:['Pankreas','Bagian eksokrin menghasilkan amilase, lipase, protease (tripsinogen) dan bikarbonat yang dialirkan ke duodenum.'],
+ otot_sirkular:['Otot sirkular','Lapisan otot dalam yang melingkar. Kontraksinya menyempitkan lumen di belakang bolus.'],
+ otot_longitudinal:['Otot longitudinal','Lapisan otot luar yang memanjang. Kontraksinya memendekkan segmen di depan bolus sehingga bolus mudah terdorong.']
+};
+const QUIZ=[
+ ['Enzim dalam ludah yang mulai mencerna karbohidrat adalah…',['Amilase (ptialin)','Pepsin','Lipase pankreas','Tripsin'],'Amilase ludah memecah amilum menjadi maltosa sejak di mulut.'],
+ ['Gerakan yang mendorong makanan sepanjang esofagus disebut…',['Peristaltik','Segmentasi','Defekasi','Emulsifikasi'],'Gelombang kontraksi otot sirkular di belakang bolus mendorongnya maju.'],
+ ['Sel lambung yang menghasilkan HCl adalah…',['Sel parietal','Sel chief','Sel goblet','Sel G'],'Sel parietal juga menghasilkan faktor intrinsik untuk penyerapan vitamin B12.'],
+ ['Tempat utama penyerapan nutrisi adalah…',['Usus halus (terutama jejunum)','Lambung','Kolon','Rektum'],'Lipatan sirkular, vili dan mikrovili memperluas permukaan penyerapan.'],
+ ['Vitamin B12 diserap di…',['Ileum terminal','Duodenum','Lambung','Kolon'],'B12 terikat faktor intrinsik dan diserap di ileum terminal.'],
+ ['Fungsi utama usus besar adalah…',['Menyerap air dan elektrolit serta membentuk feses','Mencerna protein','Menghasilkan empedu','Menyerap glukosa'],'Kolon memekatkan sisa makanan menjadi feses.'],
+ ['Empedu dan enzim pankreas masuk ke saluran cerna di…',['Duodenum','Jejunum','Lambung','Kolon'],'Keduanya bermuara di ampula Vater pada duodenum.'],
+ ['Sfingter yang mencegah isi lambung naik ke esofagus adalah…',['Sfingter esofagus bawah','Sfingter pilorus','Sfingter ani eksterna','Katup ileosekal'],'Melemahnya sfingter ini menyebabkan penyakit refluks gastroesofagus.'],
+ ['Katup antara ileum dan sekum disebut…',['Katup ileosekal','Pilorus','Kardia','Ampula Vater'],'Katup ini mencegah isi kolon kembali ke usus halus.'],
+ ['Gerak segmentasi di usus halus berfungsi untuk…',['Mencampur kimus dengan enzim dan mendekatkannya ke dinding usus','Mendorong feses keluar','Menelan bolus','Mengosongkan lambung'],'Segmentasi adalah kontraksi bergantian di titik-titik tetap yang mengaduk isi usus.'],
+ ['Sfingter ani yang dapat dikendalikan secara sadar adalah…',['Sfingter ani eksterna','Sfingter ani interna','Sfingter pilorus','Sfingter esofagus bawah'],'Sfingter ani eksterna adalah otot rangka (volunter).'],
+ ['Kelenjar ludah terbesar adalah…',['Kelenjar parotis','Kelenjar submandibula','Kelenjar sublingual','Pankreas'],'Parotis terletak di depan telinga dan menghasilkan ludah serosa.']
+];
+
+const K=VRKit.create({id:'m6-digesti',title:'VR anatomi fisiologi · Sistem digesti',short:'Sistem digesti',subtitle:'Modul 6 · mulut, kelenjar ludah, faring, lambung, usus halus, usus besar dan anus · model 3D BodyParts3D © DBCLS, CC BY 4.0',
+  tag:'Anatomi & fisiologi · Modul 6',intro:'Saluran cerna dari data anatomi nyata (BodyParts3D © DBCLS, CC BY 4.0). Gigi, kelenjar parotis, sublingual dan faring ditampilkan skematis.',accent:'#c9853a',
+  menu:[['Anatomi saluran cerna (bisa dipecah)','anat'],['Perjalanan makanan: mulut → anus','bolus'],['Gerak peristaltik & segmentasi','peri']],quiz:QUIZ,examCount:10,modes:{},update,pedestal:false});
+const {V,holder}=K;
+
+/* ---------- Model ---------- */
+let model=null,parts={},loaded=false,loadMsg='Memuat model 3D…';
+const box=k=>{const b=new THREE.Box3();(parts[k]||[]).forEach(m=>b.expandByObject(m));const a=holder.worldToLocal(b.min.clone()),c=holder.worldToLocal(b.max.clone());return new THREE.Box3(a.clone().min(c),a.max(c))};
+const ctr=k=>box(k).getCenter(new THREE.Vector3());
+const extra=new THREE.Group();holder.add(extra);
+K.loadModel('bp3d-digesti.glb',{size:.95,onProgress:f=>{loadMsg='Memuat model 3D… '+Math.round(f*100)+'%';K.draw()},onError:()=>{loadMsg='Model gagal dimuat. Buka lewat situs online.';K.draw()},
+  onLoad:(g,p)=>{model=g;parts=p;g.position.y=-.02;g.updateMatrixWorld(true);holder.updateMatrixWorld(true);buildMouth();buildPath();loaded=true;loadMsg='';K.draw()}});
+K.cfg.homeRows=()=>loaded?[]:[{t:loadMsg}];
+
+/* ---------- Mulut, kelenjar ludah & faring (skematis) ---------- */
+let T0=null;
+function buildMouth(){
+  const tb=box('lidah'),eb=box('esofagus');const tc=tb.getCenter(new THREE.Vector3());T0=tc;
+  const w=Math.max(.035,(tb.max.x-tb.min.x)/2+.01),front=tb.max.z+.005,back=tb.min.z;
+  // lengkung gigi atas & bawah
+  for(const [dy,col] of[[.018,0xf4efe2],[-.012,0xeee8da]])for(let i=0;i<16;i++){const a=Math.PI*(i+.5)/16;const t=K.mesh(new THREE.BoxGeometry(.008,.011,.008),K.mat(col),V(tc.x+Math.cos(a)*w,tc.y+dy,back+(front-back)*.15+Math.sin(a)*(front-back)*.95),extra);t.lookAt(tc.x,t.position.y,tc.z);K.pick(t,'gigi')}
+  for(const s of[-1,1]){const pa=K.mesh(new THREE.SphereGeometry(.02,18,12),K.mat(0xe9c27a),V(tc.x+s*(w+.03),tc.y+.03,back-.01),extra);pa.scale.set(.6,1.3,1);K.pick(pa,'parotis');
+    const sl=K.mesh(new THREE.SphereGeometry(.009,14,10),K.mat(0xf0d79a),V(tc.x+s*.012,tc.y-.02,front-.02),extra);sl.scale.set(1,.6,1.6);K.pick(sl,'sublingual')}
+  const top=V((eb.min.x+eb.max.x)/2,eb.max.y,(eb.min.z+eb.max.z)/2);
+  const ph=K.tube([V(tc.x,tc.y+.005,back-.005),V(tc.x,tc.y-.01,back-.025),top.clone().add(V(0,.04,-.01)),top],.012,K.mat(0xe7b0a4,{transparent:true,opacity:.8,depthWrite:false}),extra);K.pick(ph,'faring');
+  K.label('Gigi',V(tc.x,tc.y+.05,front+.01),extra,.022);K.label('Parotis',V(tc.x+w+.08,tc.y+.06,back),extra,.022);K.label('Faring',V(tc.x-.07,(tc.y+top.y)/2,back-.03),extra,.022);
+}
+
+/* ---------- Perjalanan makanan ---------- */
+let path=null,steps=[],bu=0,bi=-1,fast=false;
+const bolus=new THREE.Mesh(new THREE.SphereGeometry(.016,16,12),new THREE.MeshBasicMaterial({color:0xd9b38c,depthTest:false,transparent:true}));bolus.renderOrder=9;holder.add(bolus);bolus.visible=false;
+const STEP={mulut:'Mulut: dikunyah, amilase ludah mulai mencerna karbohidrat (detik–menit)',faring:'Faring: menelan (refleks), epiglotis menutup laring',esof:'Esofagus: peristaltik membawa bolus ke lambung (±5–8 detik)',
+  lamb:'Lambung: diaduk dengan HCl dan pepsin menjadi kimus (±2–4 jam)',duo:'Duodenum: empedu dan enzim pankreas bercampur dengan kimus',jej:'Jejunum: penyerapan utama karbohidrat, protein, lemak',
+  ile:'Ileum: penyerapan B12 dan garam empedu (usus halus total ±3–5 jam)',sek:'Sekum: melewati katup ileosekal masuk usus besar',kol:'Kolon: penyerapan air & elektrolit, feses terbentuk (±12–48 jam)',rek:'Rektum → anus: refleks defekasi'};
+function buildPath(){
+  const tb=box('lidah'),tc=T0,eb=box('esofagus'),sb=box('lambung'),kb=box('kolon'),rb=box('rektum_anus');
+  const ec=eb.getCenter(new THREE.Vector3()),sc=sb.getCenter(new THREE.Vector3()),cec=ctr('sekum_apendiks');
+  const X=(b,f)=>b.min.x+(b.max.x-b.min.x)*f,Y=(b,f)=>b.min.y+(b.max.y-b.min.y)*f,Zc=b=>(b.min.z+b.max.z)/2;
+  const pts=[[V(tc.x,tc.y+.01,tb.max.z),'mulut'],[V(tc.x,tc.y+.01,tb.min.z),'mulut'],[V(tc.x,tc.y-.02,tb.min.z-.025),'faring'],[V(ec.x,eb.max.y,ec.z),'esof'],[V(ec.x,Y(eb,.5),ec.z),'esof'],[V(ec.x,eb.min.y+.01,ec.z),'lamb'],
+    [V(sc.x+.01,sc.y+.01,sc.z),'lamb'],[V(X(sb,.25),Y(sb,.3),Zc(sb)),'lamb'],[ctr('duodenum'),'duo'],[ctr('jejunum'),'jej'],[ctr('jejunum').lerp(ctr('ileum'),.5),'ile'],[ctr('ileum'),'ile'],[cec,'sek'],
+    [V(X(kb,.08),Y(kb,.55),Zc(kb)),'kol'],[V(X(kb,.1),Y(kb,.95),Zc(kb)),'kol'],[V(X(kb,.5),Y(kb,.92),Zc(kb)+.01),'kol'],[V(X(kb,.9),Y(kb,.95),Zc(kb)),'kol'],[V(X(kb,.92),Y(kb,.3),Zc(kb)),'kol'],
+    [ctr('rektum_anus'),'rek'],[V((rb.min.x+rb.max.x)/2,rb.min.y,Zc(rb)),'rek']];
+  path=new THREE.CatmullRomCurve3(pts.map(p=>p[0]),false,'centripetal');path.lab=pts.map(p=>p[1]);path.n=pts.length-1;steps=[...new Set(path.lab)];
+}
+const BC={mulut:0xd9b38c,faring:0xd9b38c,esof:0xd9b38c,lamb:0xe8d27a,duo:0xe6c44f,jej:0xe6c44f,ile:0xd9b84a,sek:0xb08040,kol:0x8a5a2b,rek:0x6e4420};
+
+/* ---------- Peristaltik & segmentasi (perbesaran) ---------- */
+const peri=new THREE.Group();holder.add(peri);peri.visible=false;
+const SEG=44,L=.9,rings=[];
+for(let i=0;i<SEG;i++){const x=-L/2+L*i/(SEG-1);const r=K.mesh(new THREE.CylinderGeometry(.06,.06,L/SEG*1.05,28,1,true),K.mat(i%2?0xd98c7a:0xcf7f6e,{side:THREE.DoubleSide}),V(x,0,0),peri);r.rotation.z=Math.PI/2;K.pick(r,'otot_sirkular');rings.push(r)}
+for(let k=0;k<6;k++){const a=k/6*Math.PI*2;const st=K.mesh(new THREE.CylinderGeometry(.004,.004,L,6),K.mat(0xa85a4a),V(0,Math.cos(a)*.064,Math.sin(a)*.064),peri);st.rotation.z=Math.PI/2;K.pick(st,'otot_longitudinal');st.userData.a=a}
+const pb=K.mesh(new THREE.SphereGeometry(.045,20,14),K.mat(0xd9b38c),V(-L/2,0,0),peri);
+K.label('Otot sirkular',V(-.2,.13,0),peri,.026);K.label('Otot longitudinal',V(.2,.13,0),peri,.026);
+let pmode='peri',pt=0;
+
+/* ---------- Mode ---------- */
+const infoView=tag=>{const i=INFO[K.sel||''];return i?{tag,title:i[0],body:[i[1]]}:null};
+function modelOn(v){if(model)model.visible=v;extra.visible=v}
+K.cfg.modes.anat={pick:true,enter(){modelOn(true);peri.visible=false},exit(){K.exTarget=0},
+  view(){const b=infoView('Mode anatomi')||{tag:'Mode anatomi',title:loaded?'Ketuk atau pecah bagian saluran cerna':loadMsg,body:['Saluran cerna: mulut → faring → esofagus → lambung → usus halus (duodenum, jejunum, ileum) → usus besar → rektum → anus. Organ aksesori: kelenjar ludah, hati, kandung empedu, pankreas.',K.exHint]};
+    return Object.assign(b,{opts:[K.explodeRow(),K.row({t:'Putar 90°',fn:()=>{holder.rotation.y+=Math.PI/2}}),K.menuBtn]})}};
+K.cfg.modes.bolus={explode:false,enter(){modelOn(true);peri.visible=false;bu=0;bi=-1;bolus.visible=!!path;
+    for(const [k,arr] of Object.entries(parts))arr.forEach(m=>{m.userData.op0=m.userData.op0??m.material.opacity;if(k==='hati'||k==='pankreas'||k==='kandung_empedu'){m.material.transparent=true;m.material.opacity=.25;m.material.depthWrite=false}})},
+  exit(){bolus.visible=false;for(const arr of Object.values(parts))arr.forEach(m=>{if(m.userData.op0!==undefined){m.material.opacity=m.userData.op0;m.material.transparent=m.userData.op0<1;m.material.depthWrite=m.userData.op0>=1}})},
+  view(){if(!path)return{tag:'Perjalanan makanan',title:loadMsg||'Memuat…',opts:[K.menuBtn]};
+    return{tag:'Perjalanan makanan',title:'Ikuti sesuap makanan',body:steps.map((s,i)=>(i===bi?'>':'·')+STEP[s]),opts:[K.row({t:fast?'Cepat':'Lambat',fn:()=>{fast=!fast;K.draw()}},{t:'Lihat peristaltik →',fn:()=>K.go('peri')}),K.menuBtn]}},
+  update(dt){if(!path)return;bu+=dt*(fast?.05:.022);if(bu>1.08)bu=0;const u=Math.min(bu,1);bolus.position.copy(path.getPoint(u));bolus.visible=bu<=1;
+    const seg=Math.min(path.n-1,Math.floor(u*path.n)),k=path.lab[seg];bolus.material.color.setHex(BC[k]);const si=steps.indexOf(k);if(si!==bi){bi=si;K.draw()}}};
+K.cfg.modes.peri={pick:true,explode:false,enter(){modelOn(false);peri.visible=true;holder.rotation.set(0,0,0);pt=0},exit(){modelOn(true);peri.visible=false},
+  view(){const i=infoView(pmode==='peri'?'Peristaltik':'Segmentasi');if(i)return Object.assign(i,{opts:[K.menuBtn]});
+    return{tag:'Gerak saluran cerna · perbesaran',title:pmode==='peri'?'Peristaltik':'Segmentasi',
+      body:pmode==='peri'?['Otot sirkular berkontraksi di belakang bolus, otot longitudinal memendekkan segmen di depannya. Gelombang ini mendorong bolus satu arah (esofagus, lambung, usus).','Dikendalikan pleksus saraf enterik (mienterikus).']:['Kontraksi otot sirkular bergantian di titik-titik tetap, terutama di usus halus. Isi usus teraduk bolak-balik dengan enzim dan didekatkan ke dinding untuk diserap, dengan kemajuan yang sangat lambat.'],
+      opts:[K.row({t:(pmode==='peri'?'● ':'')+'Peristaltik',fn:()=>{pmode='peri';pt=0;K.draw()}},{t:(pmode==='seg'?'● ':'')+'Segmentasi',fn:()=>{pmode='seg';pt=0;K.draw()}}),K.menuBtn]}},
+  update(dt){pt+=dt;
+    if(pmode==='peri'){const T=6,u=(pt%T)/T,bx=-L/2+L*u;pb.position.set(bx,0,0);
+      rings.forEach(r=>{const d=r.position.x-bx;const s=1-.55*Math.exp(-((d+.11)**2)/.002)+.25*Math.exp(-((d)**2)/.003)-.05*Math.exp(-((d-.12)**2)/.004);r.scale.set(s,1,s)})}
+    else{const ph=Math.sin(pt*2.2);pb.position.set(.08*Math.sin(pt*2.2),0,0);
+      rings.forEach((r,i)=>{const node=Math.floor(i/6)%2;const s=1-.5*Math.max(0,node?ph:-ph)*((i%6===0||i%6===5)?1:.15);r.scale.set(s,1,s)})}}};
+
+function update(dt,t){
+  if(loaded)extra.position.copy(K.partOffset('lidah'));
+}
+K.start();
+}
+</script>
+</body>
+</html>
