@@ -112,7 +112,14 @@ body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(
     // podium bercahaya
     const pod=new THREE.Mesh(new THREE.CylinderGeometry(.75,.8,.08,48),std({color:0x22302f,roughness:.4}));pod.position.y=.04;env.add(pod);
     const ring=new THREE.Mesh(new THREE.TorusGeometry(.77,.012,8,64),new THREE.MeshBasicMaterial({color:acc}));ring.rotation.x=Math.PI/2;ring.position.y=.085;env.add(ring);
-    const ring2=new THREE.Mesh(new THREE.TorusGeometry(.25,.008,8,48),new THREE.MeshBasicMaterial({color:acc}));ring2.rotation.x=Math.PI/2;ring2.position.y=.905;env.add(ring2);K.ring2=ring2;
+    const ring2=new THREE.Mesh(new THREE.TorusGeometry(.25,.006,8,48),new THREE.MeshBasicMaterial({color:acc,transparent:true,opacity:.45}));ring2.rotation.x=Math.PI/2;ring2.position.y=.905;env.add(ring2);K.ring2=ring2;
+    S.add(pod,ring,ring2);
+    // studio tenang (bawaan)
+    const studio=new THREE.Group();S.add(studio);
+    const dome=new THREE.Mesh(new THREE.SphereGeometry(20,32,16),new THREE.MeshBasicMaterial({side:THREE.BackSide,map:ctex(16,512,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0e1717');g.addColorStop(.48,'#22302f');g.addColorStop(.52,'#1a2423');g.addColorStop(1,'#101716');c.fillStyle=g;c.fillRect(0,0,w,h)})}));studio.add(dome);
+    const sf=new THREE.Mesh(new THREE.CircleGeometry(6,64),new THREE.MeshBasicMaterial({transparent:true,map:ctex(512,512,(c,w,h)=>{const g=c.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);g.addColorStop(0,'rgba(58,78,76,1)');g.addColorStop(.35,'rgba(36,50,49,1)');g.addColorStop(1,'rgba(16,23,22,0)');c.fillStyle=g;c.fillRect(0,0,w,h)})}));sf.rotation.x=-Math.PI/2;sf.position.y=.002;studio.add(sf);
+    K.setEnv=lab=>{K.envLab=lab;env.visible=lab;studio.visible=!lab;S.background=lab?lin(0xcfe3ea):lin(0x101716);LS.set('vrp_env',lab?'lab':'studio')};
+    K.setEnv(LS.get('vrp_env','studio')==='lab');
   }
   const holder=new THREE.Group();holder.position.set(0,1.42,0);S.add(holder);
   Object.assign(K,{R,S,cam,rig,holder,ANI});
@@ -197,7 +204,7 @@ function placeExit(){exitBtn.visible=R.xr.isPresenting;if(exitBtn.visible){exitB
   K.row=(...b)=>({row:b});
   const identLine=()=>K.id.nama?`Masuk sebagai ${K.id.nama} (${K.id.nim}).`:'Isi Nama & NIM lewat tombol Identitas di atas halaman sebelum ujian.';
   function homeView(){return{tag:cfg.tag,title:cfg.short||cfg.title,body:[cfg.intro,identLine()],
-    opts:[...(cfg.menu||[]).map(([t,m])=>({t,fn:()=>K.go(m)})),{t:'Latihan kuis (dengan pembahasan)',fn:()=>startQuiz(false)},{t:'Mode ujian (acak, berwaktu)',fn:()=>startQuiz(true)},...(R.xr.isPresenting?[{t:'✕ Keluar dari VR',fn:()=>{if(sess)sess.end()}}]:[]),...(cfg.homeRows?cfg.homeRows():[])]}}
+    opts:[...(cfg.menu||[]).map(([t,m])=>({t,fn:()=>K.go(m)})),{t:'Latihan kuis (dengan pembahasan)',fn:()=>startQuiz(false)},{t:'Mode ujian (acak, berwaktu)',fn:()=>startQuiz(true)},...(R.xr.isPresenting?[{t:'✕ Keluar dari VR',fn:()=>{if(sess)sess.end()}}]:[]),K.row({t:'Latar: '+(K.envLab?'ruang lab':'studio tenang'),fn:()=>{K.setEnv(!K.envLab);draw()}}),...(cfg.homeRows?cfg.homeRows():[])]}}
 
   /* ---------- Kuis & ujian ---------- */
   let Q=null;
