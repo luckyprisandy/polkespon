@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VR mekanika napas</title>
+<meta name="claude:search" content="Modul VR fisiologi mekanisme pernapasan dan kapasitas vital: model 3D nyata paru, bronkus, diafragma dan rangka dada yang bergerak saat inspirasi dan ekspirasi, dengan grafik volume, tekanan alveolus dan tekanan intrapleura. Ada spirometer yang merekam volume tidal, cadangan inspirasi dan ekspirasi, volume residu, kapasitas vital dan FEV1/FVC untuk pola normal, obstruktif dan restriktif, latihan interpretasi spirometri, serta kuis dan ujian. Berjalan di browser dan headset VR lewat WebXR.">
+</head>
+<body>
+<script src="three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="meshopt_decoder.js"></script>
+<script src="config.js"></script>
+<script src="vrkit.js"></script>
+<script>
+{
+const QUIZ=[
+ ['Otot utama yang bekerja saat inspirasi tenang adalah…',['Diafragma dan interkostal eksterna','Interkostal interna dan otot perut','Sternokleidomastoideus saja','Otot trakealis'],'Inspirasi tenang adalah proses aktif oleh diafragma (±75%) dan interkostal eksterna.'],
+ ['Ekspirasi tenang pada orang sehat bersifat…',['Pasif, karena daya lenting elastis paru dan dinding dada','Aktif oleh diafragma','Aktif oleh otot perut','Aktif oleh interkostal eksterna'],'Otot inspirasi relaksasi dan paru kembali mengecil karena elastisitasnya.'],
+ ['Menurut hukum Boyle, saat volume rongga dada bertambah maka tekanan alveolus…',['Turun di bawah tekanan atmosfer sehingga udara masuk','Naik sehingga udara keluar','Tetap','Sama dengan tekanan intrapleura'],'P × V konstan pada suhu tetap: volume naik → tekanan turun.'],
+ ['Tekanan intrapleura pada akhir ekspirasi tenang normalnya…',['Negatif, sekitar −5 cmH₂O','Positif, sekitar +5 cmH₂O','Nol','Sama dengan tekanan atmosfer'],'Tekanan negatif ini menjaga paru tetap mengembang menempel pada dinding dada.'],
+ ['Volume tidal orang dewasa saat istirahat kira-kira…',['500 mL','150 mL','1.200 mL','3.000 mL'],'Sekitar 150 mL di antaranya tetap di ruang rugi anatomis.'],
+ ['Kapasitas vital adalah…',['Volume cadangan inspirasi + volume tidal + volume cadangan ekspirasi','Volume tidal + volume residu','Kapasitas paru total + volume residu','Volume cadangan ekspirasi + volume residu'],'Kapasitas vital = volume maksimal yang bisa dihembuskan setelah inspirasi maksimal.'],
+ ['Volume yang tidak dapat diukur dengan spirometer sederhana adalah…',['Volume residu','Volume tidal','Volume cadangan inspirasi','Kapasitas vital'],'Volume residu tetap di paru setelah ekspirasi maksimal, sehingga perlu metode lain (dilusi helium, pletismografi).'],
+ ['Kapasitas residu fungsional (KRF) adalah…',['Volume cadangan ekspirasi + volume residu','Volume tidal + cadangan inspirasi','Kapasitas vital − volume tidal','Volume residu saja'],'KRF = volume udara di paru pada akhir ekspirasi tenang.'],
+ ['Pola spirometri obstruktif (mis. asma, PPOK) ditandai dengan…',['FEV₁/FVC < 70%','FEV₁/FVC normal dengan FVC sangat rendah','Volume residu menurun','Volume tidal meningkat tajam'],'Hambatan aliran membuat udara sulit dihembuskan cepat; volume residu biasanya naik (air trapping).'],
+ ['Pola restriktif (mis. fibrosis paru) ditandai dengan…',['Semua volume paru menurun dengan FEV₁/FVC normal atau tinggi','FEV₁/FVC < 70%','Volume residu meningkat','Kapasitas vital meningkat'],'Paru kaku atau terbatas sehingga tidak bisa mengembang penuh.'],
+ ['Otot bantu napas yang dipakai saat inspirasi kuat adalah…',['Sternokleidomastoideus dan skalenus','Rektus abdominis','Interkostal interna','Otot trakealis'],'Otot-otot ini mengangkat sternum dan rusuk atas lebih tinggi.'],
+ ['Surfaktan berperan dalam mekanika napas karena…',['Menurunkan tegangan permukaan sehingga paru lebih mudah mengembang (komplians naik)','Menaikkan tekanan alveolus','Mengontraksikan bronkus','Menambah volume residu'],'Tanpa surfaktan kerja napas meningkat dan alveolus mudah kolaps.']
+];
+
+const K=VRKit.create({id:'m5-napas',title:'VR anatomi fisiologi · Mekanika napas',short:'Mekanika napas',subtitle:'Modul 5 · mekanisme pernapasan dan kapasitas vital paru · model 3D BodyParts3D © DBCLS, CC BY 4.0',
+  tag:'Anatomi & fisiologi · Modul 5',intro:'Diafragma, rangka dada dan paru (BodyParts3D © DBCLS, CC BY 4.0) bergerak saat bernapas. Amati tekanan dan volume, lalu rekam spirometri.',accent:'#2f8fb8',
+  menu:[['Mekanika inspirasi & ekspirasi','mek'],['Spirometri: volume & kapasitas paru','spiro'],['Latihan interpretasi spirometri','kasus']],quiz:QUIZ,examCount:10,modes:{},update,pedestal:true});
+const {V,holder}=K;
+const scr=K.screen(768,360,.66),mx=scr.ctx;
+
+/* ---------- Model & penggerak ---------- */
+let wrap=null,parts={},loaded=false,loadMsg='Memuat model 3D…';
+const LUNG=['paru_kanan','paru_kiri','bronkus_ka_atas','bronkus_ka_tengah','bronkus_ka_bawah','bronkus_ki_atas','bronkus_ki_bawah','a_pulmonalis','v_pulmonalis'];
+const CHEST=['rusuk','kartilago_kosta','sternum'];
+K.loadModel('bp3d-respirasi.glb',{size:.66,explode:false,onProgress:f=>{loadMsg='Memuat model 3D… '+Math.round(f*100)+'%';K.draw()},onError:()=>{loadMsg='Model gagal dimuat. Buka lewat situs online.';K.draw()},
+  onLoad:(g,p)=>{wrap=g;parts=p;g.position.y=-.06;g.updateMatrixWorld(true);
+    // titik pusat ekspansi paru: tengah-atas kedua paru (apeks relatif tetap)
+    const b=new THREE.Box3();for(const k of['paru_kanan','paru_kiri'])(p[k]||[]).forEach(m=>b.expandByObject(m));
+    const C=new THREE.Vector3((b.min.x+b.max.x)/2,b.max.y,(b.min.z+b.max.z)/2);const O=new THREE.Vector3();
+    const wv=v=>{const w0=g.localToWorld(O.clone()),w1=g.localToWorld(v.clone());return [w0,w1]};
+    for(const [k,arr] of Object.entries(p))arr.forEach(m=>{m.userData.p0=m.position.clone();m.userData.s0=m.scale.clone();const par=m.parent;
+      m.userData.C=par.worldToLocal(C.clone());
+      const [a0,a1]=wv(new THREE.Vector3(0,-.05,0));m.userData.down=par.worldToLocal(a1).sub(par.worldToLocal(a0));
+      const [b0,b1]=wv(new THREE.Vector3(0,.025,.03));m.userData.lift=par.worldToLocal(b1).sub(par.worldToLocal(b0))});
+    (p.jantung||[]).forEach(m=>{m.material.opacity=.35});
+    loaded=true;loadMsg='';K.draw()}});
+K.cfg.homeRows=()=>loaded?[]:[{t:loadMsg}];
+// pose(v): v = 0 (KRF/akhir ekspirasi tenang) … 1 (KPT/inspirasi maksimal), boleh negatif sampai −0,6 (volume residu)
+function pose(v){if(!loaded)return;
+  const s=1+.12*v;
+  for(const k of LUNG)(parts[k]||[]).forEach(m=>{const u=m.userData;m.scale.copy(u.s0).multiplyScalar(s);m.position.copy(u.C).add(u.p0.clone().sub(u.C).multiplyScalar(s))});
+  (parts.diafragma||[]).forEach(m=>{const u=m.userData;m.position.copy(u.p0).addScaledVector(u.down,v)});
+  for(const k of CHEST)(parts[k]||[]).forEach(m=>{const u=m.userData;m.position.copy(u.p0).addScaledVector(u.lift,v)})}
+
+/* ---------- Grafik ---------- */
+const hist=[];
+function plot(x,y,w,h,label,unit,lo,hi,arr,col,zero){mx.strokeStyle='rgba(255,255,255,.1)';mx.lineWidth=1;mx.strokeRect(x,y,w,h);
+  mx.fillStyle=col;mx.font='600 17px Inter,system-ui';mx.fillText(label,x+6,y+18);mx.fillStyle='#888';mx.font='400 14px Inter,system-ui';mx.fillText(hi+' '+unit,x+w-70,y+16);mx.fillText(lo+'',x+w-70,y+h-4);
+  if(zero!==undefined){const zy=y+h-(zero-lo)/(hi-lo)*h;mx.setLineDash([5,5]);mx.beginPath();mx.moveTo(x,zy);mx.lineTo(x+w,zy);mx.stroke();mx.setLineDash([])}
+  mx.strokeStyle=col;mx.lineWidth=3;mx.beginPath();arr.forEach((v,i)=>{const px=x+w*i/(arr.length-1||1),py=y+h-(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*h;i?mx.lineTo(px,py):mx.moveTo(px,py)});mx.stroke()}
+
+/* ---------- Mekanika ---------- */
+let mt=0,deep=false,slowM=true,mStep=-1;
+const MSTEPS=[
+ ['in','Diafragma berkontraksi dan turun; interkostal eksterna mengangkat rusuk'],['in','Volume rongga dada bertambah → tekanan intrapleura makin negatif'],['in','Tekanan alveolus turun di bawah atmosfer (−1 cmH₂O) → udara masuk'],
+ ['ex','Otot inspirasi relaksasi; paru dan dinding dada melenting kembali'],['ex','Volume berkurang → tekanan alveolus naik di atas atmosfer (+1 cmH₂O) → udara keluar'],['ex','Akhir ekspirasi: tekanan alveolus = atmosfer, intrapleura ±−5 cmH₂O']];
+function mech(t){const T=5,ph=(t%T)/T,ins=.4,amp=deep?2.5:.5;let vol,pa,u;
+  if(ph<ins){u=ph/ins;vol=amp*(1-Math.cos(Math.PI*u))/2;pa=-(deep?2.5:1)*Math.sin(Math.PI*u)}else{u=(ph-ins)/(1-ins);vol=amp*(1+Math.cos(Math.PI*u))/2;pa=(deep?2.5:1)*Math.sin(Math.PI*u)}
+  const ppl=-5-3*vol/.5;const step=ph<ins?Math.min(2,Math.floor(u*3)):3+Math.min(2,Math.floor(u*3));return{ph,vol,pa,ppl,step,v:vol/2.5*(deep?1:1)}}
+function drawMech(m){mx.fillStyle='#05090b';mx.fillRect(0,0,768,360);
+  mx.fillStyle='#fff';mx.font='700 24px Inter,system-ui';mx.fillText(m.ph<.4?'INSPIRASI':'EKSPIRASI',20,30);mx.fillStyle='#aaa';mx.font='400 17px Inter,system-ui';mx.fillText(deep?'Napas dalam':'Napas tenang',190,30);
+  plot(20,44,728,92,'Volume paru di atas KRF','L',0,deep?2.6:.6,hist.map(h=>h.vol),'#6fd3ff');
+  plot(20,146,728,92,'Tekanan alveolus','cmH₂O',deep?-3:-1.5,deep?3:1.5,hist.map(h=>h.pa),'#ffd34d',0);
+  plot(20,248,728,92,'Tekanan intrapleura','cmH₂O',deep?-22:-9,-3,hist.map(h=>h.ppl),'#ff8a73');scr.update()}
+K.cfg.modes.mek={explode:false,enter(){hist.length=0;mStep=-1;holder.rotation.set(0,.6,0)},exit(){pose(0)},
+  view(){if(!loaded)return{tag:'Mekanika napas',title:loadMsg,opts:[K.menuBtn]};
+    return{tag:'Mekanika napas · hukum Boyle',title:deep?'Napas dalam':'Napas tenang',body:[...MSTEPS.map((s,i)=>(i===mStep?'>':'·')+s[1]),...(deep?['§Napas dalam: otot bantu (sternokleidomastoideus, skalenus) ikut mengangkat dada; ekspirasi paksa memakai otot perut dan interkostal interna.']:[])],
+      opts:[K.row({t:deep?'Napas tenang':'Napas dalam',fn:()=>{deep=!deep;hist.length=0;K.draw()}},{t:slowM?'Lambat':'Normal',fn:()=>{slowM=!slowM;K.draw()}}),K.menuBtn]}},
+  update(dt){mt+=dt*(slowM?.6:1);const m=mech(mt);pose(deep?m.vol/2.5:m.vol/2.5*1.6);hist.push(m);if(hist.length>360)hist.shift();if(m.step!==mStep){mStep=m.step;K.draw()}drawMech(m)}};
+
+/* ---------- Spirometri ---------- */
+const PAT={
+ normal:{nama:'Normal',tv:.5,irv:3.0,erv:1.2,rv:1.2,ratio:.80},
+ obstruktif:{nama:'Obstruktif (mis. asma, PPOK)',tv:.5,irv:2.2,erv:.9,rv:2.6,ratio:.55},
+ restriktif:{nama:'Restriktif (mis. fibrosis paru)',tv:.45,irv:1.55,erv:.7,rv:.9,ratio:.88}};
+const PRED_VC=4.7;
+let pat=PAT.normal,st=0,trace=[],spDone=false;
+const vol=p=>{const frc=p.erv+p.rv,tlc=frc+p.tv+p.irv,vc=tlc-p.rv;return{frc,tlc,vc,ic:p.tv+p.irv}};
+// skrip rekaman: 3 napas tidal (12 dtk) → inspirasi maks (2) → tahan (.6) → ekspirasi paksa (6) → kembali ke KRF (2) → tidal (4)
+function script(p,t){const v=vol(p),frc=v.frc;
+  if(t<12){const u=(t%4)/4;return frc+p.tv*(u<.4?(1-Math.cos(Math.PI*u/.4))/2:(1+Math.cos(Math.PI*(u-.4)/.6))/2)}
+  t-=12;if(t<2)return frc+(v.tlc-frc)*(1-Math.cos(Math.PI*t/2))/2;
+  t-=2;if(t<.6)return v.tlc;
+  t-=.6;if(t<6){const k=-Math.log(1-p.ratio);return p.rv+v.vc*Math.exp(-k*t)}
+  t-=6;const end=p.rv+v.vc*(1-p.ratio)**6;if(t<2)return end+(frc-end)*(1-Math.cos(Math.PI*t/2))/2;
+  t-=2;const u=(t%4)/4;return frc+p.tv*(u<.4?(1-Math.cos(Math.PI*u/.4))/2:(1+Math.cos(Math.PI*(u-.4)/.6))/2)}
+const TOT=26.6;
+function measures(p){const v=vol(p);return{...v,fvc:v.vc*(1-(1-p.ratio)**6),fev1:v.vc*p.ratio}}
+function drawSpiro(p,hide){mx.fillStyle='#05090b';mx.fillRect(0,0,768,360);
+  const x0=60,y0=20,w=600,h=300,lo=0,hi=7,Y=v=>y0+h-(v-lo)/(hi-lo)*h;
+  mx.strokeStyle='rgba(255,255,255,.1)';mx.lineWidth=1;mx.fillStyle='#888';mx.font='400 14px Inter,system-ui';
+  for(let v=0;v<=7;v++){mx.beginPath();mx.moveTo(x0,Y(v));mx.lineTo(x0+w,Y(v));mx.stroke();mx.fillText(v+' L',18,Y(v)+5)}
+  const v=vol(p);mx.setLineDash([6,5]);mx.strokeStyle='#777';mx.beginPath();mx.moveTo(x0,Y(p.rv));mx.lineTo(x0+w,Y(p.rv));mx.stroke();mx.setLineDash([]);
+  mx.fillStyle='#777';mx.fillText('volume residu (tidak terukur spirometer)',x0+8,Y(p.rv)+18);
+  mx.strokeStyle='#6fd3ff';mx.lineWidth=3;mx.beginPath();trace.forEach((pt,i)=>{const px=x0+w*pt[0]/TOT,py=Y(pt[1]);i?mx.lineTo(px,py):mx.moveTo(px,py)});mx.stroke();
+  if(spDone&&!hide){const br=(x,a,b,t,c)=>{mx.strokeStyle=c;mx.fillStyle=c;mx.lineWidth=2;mx.beginPath();mx.moveTo(x,Y(a));mx.lineTo(x,Y(b));mx.moveTo(x-5,Y(a));mx.lineTo(x+5,Y(a));mx.moveTo(x-5,Y(b));mx.lineTo(x+5,Y(b));mx.stroke();mx.font='600 13px Inter,system-ui';mx.fillText(t,x+7,(Y(a)+Y(b))/2+4)};
+    br(670,v.frc,v.frc+p.tv,'VT','#6fd3ff');br(670,v.frc+p.tv,v.tlc,'VCI','#8fe3b9');br(670,p.rv,v.frc,'VCE','#ffd34d');br(670,0,p.rv,'VR','#aaa');br(718,p.rv,v.tlc,'KV','#ff8a73');br(742,0,v.tlc,'KPT','#c9a0e0')}
+  scr.update()}
+function spiroBody(p,hide){const m=measures(p);const r=(m.fev1/m.fvc*100).toFixed(0);
+  return hide?[`FVC ${m.fvc.toFixed(2)} L (${Math.round(m.fvc/PRED_VC*100)}% prediksi) · FEV₁ ${m.fev1.toFixed(2)} L · FEV₁/FVC ${r}%`]:
+   [`VT ${(p.tv*1000).toFixed(0)} mL · VCI ${p.irv.toFixed(1)} L · VCE ${p.erv.toFixed(1)} L · VR ${p.rv.toFixed(1)} L`,`KI ${m.ic.toFixed(1)} L · KRF ${m.frc.toFixed(1)} L · KV ${m.vc.toFixed(1)} L · KPT ${m.tlc.toFixed(1)} L`,
+    `FVC ${m.fvc.toFixed(2)} L (${Math.round(m.fvc/PRED_VC*100)}% prediksi) · FEV₁ ${m.fev1.toFixed(2)} L · FEV₁/FVC ${r}%`]}
+function startRec(p){pat=p;st=0;trace=[];spDone=false}
+K.cfg.modes.spiro={explode:false,enter(){startRec(pat);holder.rotation.set(0,.6,0)},exit(){pose(0)},
+  view(){if(!loaded)return{tag:'Spirometri',title:loadMsg,opts:[K.menuBtn]};
+    return{tag:'Spirometri · '+pat.nama,title:spDone?'Hasil rekaman':'Merekam… ikuti gerak paru',body:[...(spDone?spiroBody(pat):['3 napas tenang → inspirasi maksimal → ekspirasi paksa sekuat dan secepat mungkin → kembali bernapas biasa.']),
+      '§VT volume tidal · VCI/VCE volume cadangan inspirasi/ekspirasi · VR volume residu · KV kapasitas vital · KPT kapasitas paru total'],
+      opts:[K.row(...Object.entries(PAT).map(([k,p])=>({t:(p===pat?'● ':'')+p.nama.split(' (')[0],fn:()=>{startRec(p);K.draw()}}))),{t:'Ulangi rekaman',fn:()=>{startRec(pat);K.draw()}},K.menuBtn]}},
+  update(dt){spUpdate(dt,false)}};
+function spUpdate(dt,hide){if(!spDone){st+=dt*(slowM?1:1.6);if(st>=TOT){st=TOT;spDone=true;K.draw()}trace.push([st,script(pat,st)])}
+  const vNow=spDone?vol(pat).frc:script(pat,st),vv=vol(pat);pose((vNow-vv.frc)/(PAT.normal.irv+PAT.normal.tv));drawSpiro(pat,hide)}
+
+/* ---------- Latihan interpretasi ---------- */
+let cs=null,cAns=null,cN=0,cOk=0;
+function newCase(){const keys=Object.keys(PAT);const k=keys[Math.floor(Math.random()*3)];const b=PAT[k],j=x=>Math.round(x*(0.9+Math.random()*.2)*100)/100;
+  cs={key:k,p:{nama:'Pasien',tv:j(b.tv),irv:j(b.irv),erv:j(b.erv),rv:j(b.rv),ratio:Math.min(.95,Math.max(.4,b.ratio+(Math.random()-.5)*.08))}};cAns=null;startRec(cs.p)}
+const WHYC={normal:'FEV₁/FVC ≥ 70% dan FVC ≥ 80% prediksi.',obstruktif:'FEV₁/FVC < 70%: udara sulit dihembuskan cepat. Volume residu cenderung naik (air trapping).',restriktif:'FEV₁/FVC normal atau tinggi, tetapi FVC < 80% prediksi: semua volume paru kecil.'};
+K.cfg.modes.kasus={explode:false,enter(){newCase();holder.rotation.set(0,.6,0)},exit(){pose(0)},
+  view(){if(!loaded)return{tag:'Latihan interpretasi',title:loadMsg,opts:[K.menuBtn]};
+    const tag=`Latihan interpretasi · benar ${cOk}/${cN}`;
+    if(!spDone)return{tag,title:'Merekam spirometri pasien…',body:['Perhatikan kurva ekspirasi paksa: seberapa cepat udara keluar dan berapa total volumenya.'],opts:[K.menuBtn]};
+    if(cAns===null)return{tag,title:'Pola spirometri pasien ini?',body:spiroBody(cs.p,true),opts:[...['normal','obstruktif','restriktif'].map(k=>({t:PAT[k].nama,fn:()=>{cAns=k;cN++;if(k===cs.key)cOk++;K.draw()}})),K.menuBtn]};
+    const ok=cAns===cs.key;return{tag,title:ok?'Tepat':'Belum tepat',flag:ok?'#4fd18b':'#ff8a73',body:[(ok?'':'Jawaban tepat: '+PAT[cs.key].nama+'. ')+WHYC[cs.key],...spiroBody(cs.p)],opts:[{t:'Pasien berikutnya',fn:()=>{newCase();K.draw()}},K.menuBtn]}},
+  update(dt){spUpdate(dt,cAns===null)}};
+
+/* ---------- Animasi beranda ---------- */
+let ht=0;
+function update(dt){if(!loaded)return;if(K.mode==='home'||K.mode==='quiz'||K.mode==='exam'){ht+=dt;pose((1-Math.cos(ht*2*Math.PI/5))/2*.35);
+    mx.fillStyle='#05090b';mx.fillRect(0,0,768,360);mx.fillStyle='#6fd3ff';mx.font='700 30px Inter,system-ui';mx.fillText('Monitor napas',30,60);mx.fillStyle='#aaa';mx.font='400 20px Inter,system-ui';mx.fillText('Pilih mode di panel untuk melihat grafik',30,100);scr.update()}}
+K.start();
+}
+</script>
+</body>
+</html>
