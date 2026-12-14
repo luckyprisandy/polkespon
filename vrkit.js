@@ -133,6 +133,12 @@ body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(
   // K.loadModel('bp3d-respirasi.glb',{size:.7,onLoad:(g,parts)=>{...}}) -> bagian bernama bisa diketuk (userData.key = nama node)
   function dequant(g){const a=g.attributes.position;if(!a||!a.normalized||a.array instanceof Float32Array)return;const ar=a.array,d=ar instanceof Int16Array?32767:ar instanceof Uint16Array?65535:ar instanceof Int8Array?127:ar instanceof Uint8Array?255:1;
   const f=new Float32Array(a.count*3);for(let i=0;i<a.count;i++){f[i*3]=Math.max(-1,a.getX(i)/d);f[i*3+1]=Math.max(-1,a.getY(i)/d);f[i*3+2]=Math.max(-1,a.getZ(i)/d)}g.setAttribute('position',new THREE.BufferAttribute(f,3))}
+  const EXP=[];K.exAmt=0;K.exTarget=0;
+  K.exHint='Controller: A/X = pecah ↔ satukan · tuas analog naik/turun = atur jarak';
+  K.partOffset=k=>{for(const e of EXP)if(e.dirs[k])return e.dirs[k].clone().multiplyScalar(K.exAmt).add(e.wrap.position.clone().sub(e.wrap.position));return new THREE.Vector3()};
+  K.explodeRow=()=>({row:[{t:'◂ Satukan',w:1,fn:()=>{K.exTarget=Math.max(0,K.exTarget-.25);draw()}},{t:(K.exTarget>.5?'Satukan semua':'Pecah semua')+' (A/X)',w:1.7,fn:()=>{K.exTarget=K.exTarget>.5?0:1;draw()}},{t:'Pecah ▸',w:1,fn:()=>{K.exTarget=Math.min(1,K.exTarget+.25);draw()}}]});
+  function applyExplode(dt){const prev=K.exAmt;K.exAmt+=(K.exTarget-K.exAmt)*Math.min(1,dt*6);if(Math.abs(K.exAmt-K.exTarget)<.001)K.exAmt=K.exTarget;if(prev===K.exAmt)return;
+    for(const e of EXP)for(const m of e.meshes){m.position.copy(m.userData.ex0).addScaledVector(m.userData.exd,K.exAmt)}}
   K.loadModel=(url,o={})=>{
     if(!THREE.GLTFLoader){if(o.onError)o.onError('GLTFLoader tidak ada');return}
     const L=new THREE.GLTFLoader();if(window.MeshoptDecoder)L.setMeshoptDecoder(MeshoptDecoder);
@@ -141,6 +147,12 @@ body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(
       const b=new THREE.Box3();root.traverse(m=>{if(m.isMesh&&m.material.opacity>.4)b.expandByObject(m)});
       const c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3()),sc=(o.size||.7)/Math.max(sz.x,sz.y,sz.z);
       const wrap=new THREE.Group();root.position.sub(c);wrap.add(root);wrap.scale.setScalar(sc);(o.parent||holder).add(wrap);
+      if(o.explode!==false){wrap.updateMatrixWorld(true);const rad=Math.max(sz.x,sz.y,sz.z)/2,dirs={},meshes=[],O=new THREE.Vector3();
+        for(const [k,arr] of Object.entries(parts)){const bw=new THREE.Box3();arr.forEach(m=>bw.expandByObject(m));if(bw.isEmpty())continue;
+          const cc=wrap.worldToLocal(bw.getCenter(new THREE.Vector3()));const n=cc.lengthSq()>1e-8?cc.clone().normalize():new THREE.Vector3(0,1,0);
+          const dir=cc.clone().multiplyScalar(.5).add(n.multiplyScalar(.14*rad));dirs[k]=dir.clone().multiplyScalar(sc);
+          arr.forEach(m=>{m.userData.ex0=m.position.clone();const a0=m.parent.worldToLocal(wrap.localToWorld(O.clone())),b0=m.parent.worldToLocal(wrap.localToWorld(dir.clone()));m.userData.exd=b0.sub(a0);meshes.push(m)})}
+        EXP.push({wrap,dirs,meshes})}
       if(o.onLoad)o.onLoad(wrap,parts)},
       x=>{if(o.onProgress&&x.total)o.onProgress(x.loaded/x.total)},e=>{if(o.onError)o.onError(e)})};
 
@@ -214,7 +226,7 @@ function placeExit(){exitBtn.visible=R.xr.isPresenting;if(exitBtn.visible){exitB
 
   /* ---------- Mode ---------- */
   K.mode='home';const modes=cfg.modes||{};
-  K.go=m=>{const old=modes[K.mode];if(old&&old.exit)old.exit();K.mode=m;K.clearSel();hov=-1;const nw=modes[m];if(nw&&nw.enter)nw.enter();draw()};
+  K.go=m=>{const old=modes[K.mode];if(old&&old.exit)old.exit();K.mode=m;if(modes[m]&&modes[m].explode===false){K.exTarget=0}K.clearSel();hov=-1;const nw=modes[m];if(nw&&nw.enter)nw.enter();draw()};
   K.menuBtn={t:'Kembali ke menu modul',fn:()=>K.go('home')};
   K.row=(...b)=>({row:b});
   const identLine=()=>K.id.nama?`Masuk sebagai ${K.id.nama} (${K.id.nim}).`:'Isi Nama & NIM lewat tombol Identitas di atas halaman sebelum ujian.';
@@ -316,12 +328,20 @@ function placeExit(){exitBtn.visible=R.xr.isPresenting;if(exitBtn.visible){exitB
   K.thump=(f,dur,vol)=>{if(!AC||!K.sound)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.6,t+dur);
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.02)};
 
+  /* ---------- Controller Quest: A/X & tuas analog ---------- */
+  const prevA={};let padDraw=0;
+  const exOK=()=>{const m=modes[K.mode];return EXP.length&&!(m&&m.explode===false)&&K.mode!=='quiz'&&K.mode!=='exam'};
+  function readPads(dt){if(!R.xr.isPresenting||!sess)return;
+    for(const src of sess.inputSources){const gp=src.gamepad;if(!gp)continue;const id=src.handedness||'x';
+      const y=gp.axes.length>3?gp.axes[3]:0;if(Math.abs(y)>.45&&exOK()){K.exTarget=Math.max(0,Math.min(1,K.exTarget-y*dt*.9));padDraw+=dt;if(padDraw>.25){padDraw=0;draw()}}
+      const a=!!(gp.buttons[4]&&gp.buttons[4].pressed);if(a&&!prevA[id]&&exOK()){K.exTarget=K.exTarget>.5?0:1;draw()}prevA[id]=a}}
+
   /* ---------- Loop ---------- */
   const clk=new THREE.Clock(),tq=new THREE.Quaternion();K.t=0;
   K.start=()=>{
     R.setAnimationLoop(()=>{const dt=Math.min(clk.getDelta(),.1);K.t+=dt;
       if(cfg.update)cfg.update(dt,K.t);const m=modes[K.mode];if(m&&m.update)m.update(dt,K.t);
-      examTick();placeExit();
+      examTick();placeExit();applyExplode(dt);readPads(dt);
       if(grab){tq.copy(grab.c.quaternion).multiply(grab.q0);holder.quaternion.copy(tq).multiply(grab.h0)}
       if(R.xr.isPresenting){let i=-1;for(const c of ctrls){const j=btnAt(ctrlHit(c,[panel]));if(j>=0)i=j}setHov(i)}
       R.render(S,cam)});

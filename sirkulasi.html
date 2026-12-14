@@ -138,8 +138,8 @@ K.cfg.modes.sirk={pick:true,enter(){focus=null;if(body)body.visible=true;circFoc
   onPick(k){K.select(k)},
   view(){const iv=infoView('Mode sirkulasi');const base=iv||{tag:'Mode sirkulasi',title:loaded?'Dua sirkuit, satu jantung':loadMsg,
     body:['§Sirkulasi pulmonal (kecil)','Ventrikel kanan → arteri pulmonalis → kapiler paru → vena pulmonalis → atrium kiri.','§Sirkulasi sistemik (besar)','Ventrikel kiri → aorta → arteri → kapiler organ → vena → vena kava → atrium kanan.','Ketuk organ atau pembuluh untuk penjelasannya.']};
-    return Object.assign(base,{opts:[K.row({t:(focus==='p'?'● ':'')+'Pulmonal',fn:()=>{focus='p';circFocus('p');K.draw()}},{t:(focus==='s'?'● ':'')+'Sistemik',fn:()=>{focus='s';circFocus('s');K.draw()}},{t:(!focus?'● ':'')+'Semua',fn:()=>{focus=null;circFocus(null);K.draw()}}),K.menuBtn]})}};
-K.cfg.modes.ikuti={
+    if(!iv)base.body=[...base.body,K.exHint];return Object.assign(base,{opts:[K.explodeRow(),K.row({t:(focus==='p'?'● ':'')+'Pulmonal',fn:()=>{focus='p';circFocus('p');K.draw()}},{t:(focus==='s'?'● ':'')+'Sistemik',fn:()=>{focus='s';circFocus('s');K.draw()}},{t:(!focus?'● ':'')+'Semua',fn:()=>{focus=null;circFocus(null);K.draw()}}),K.menuBtn]})}};
+K.cfg.modes.ikuti={explode:false,
   enter(){route=null;cell.visible=false;if(body)body.visible=true;fadeAll((k,o0)=>k==='jantung'?.35:o0)},exit(){cell.visible=false;fadeAll((k,o0)=>o0)},
   view(){if(!loaded)return{tag:'Mode ikuti sel darah',title:loadMsg,opts:[K.menuBtn]};
     if(!route)return{tag:'Mode ikuti sel darah',title:'Pilih tujuan sel darah',body:['Sel darah mulai dari atrium kanan, melewati paru, lalu ke organ tujuan dan kembali ke jantung.'],
@@ -151,7 +151,7 @@ K.cfg.modes.ikuti={
     const sg=route.all[segI];cell.position.copy(sg.cv.getPointAt(Math.min(segU,1)));
     const c=sg.c;cell.material.color.copy(c==='o'?CO:c==='d'?CD:c==='d2o'?CD.clone().lerp(CO,segU):CO.clone().lerp(CD,segU));
     const si=route.steps.indexOf(sg.step);if(si!==stepIdx){stepIdx=si;K.draw()}}};
-K.cfg.modes.pembuluh={pick:true,enter(){if(body)body.visible=false;cross.visible=true;holder.rotation.set(0,0,0)},exit(){if(body)body.visible=true;cross.visible=false},
+K.cfg.modes.pembuluh={pick:true,explode:false,enter(){if(body)body.visible=false;cross.visible=true;holder.rotation.set(0,0,0)},exit(){if(body)body.visible=true;cross.visible=false},
   view(){const iv=infoView('Mode jenis pembuluh');const base=iv||{tag:'Mode jenis pembuluh',title:'Arteri, vena, kapiler',
     body:['• Arteri: tunika media tebal dan elastis, menahan tekanan tinggi.','• Vena: dinding tipis, lumen lebar, katup mencegah aliran balik.','• Kapiler: satu lapis endotel untuk pertukaran zat.','Ketuk tiap lapisan untuk penjelasannya.']};
     return Object.assign(base,{opts:[K.menuBtn]})}};

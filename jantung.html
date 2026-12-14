@@ -149,11 +149,11 @@ function drawMon(p){mx.fillStyle='#050708';mx.fillRect(0,0,768,360);
 /* ---------- Mode ---------- */
 const infoView=tag=>{const i=INFO[ik(K.sel||'')];return i?{tag,title:i[0],body:[i[1]]}:null};
 K.cfg.modes.anat={pick:true,enter(){applyMode()},exit(){setTransp(false)},
-  view(){const b=infoView('Mode anatomi')||{tag:'Mode anatomi',title:loaded?'Ketuk bagian jantung':loadMsg,body:['Ketuk ruang, katup, arteri koroner, vena jantung atau pembuluh besar.','Model ini berupa cetakan rongga jantung (tanpa dinding otot). Nyalakan Transparan untuk melihat katup dan otot papilaris di dalamnya.','Merah = darah kaya O₂, biru = darah miskin O₂ (konvensi atlas).']};
-    return Object.assign(b,{opts:[K.row({t:'Transparan: '+(transp?'ya':'tidak'),fn:()=>{setTransp(!transp);K.draw()}},{t:'Putar 90°',fn:()=>{holder.rotation.y+=Math.PI/2}}),K.menuBtn]})}};
-K.cfg.modes.flow={enter(){applyMode();cT=0;flowIdx=-1},exit(){applyMode()},
+  view(){const b=infoView('Mode anatomi')||{tag:'Mode anatomi',title:loaded?'Ketuk bagian jantung':loadMsg,body:['Ketuk ruang, katup, arteri koroner, vena jantung atau pembuluh besar.','Model berupa cetakan rongga jantung (tanpa dinding otot). Nyalakan Transparan atau Pecah untuk melihat katup dan otot papilaris.']};
+    if(!K.sel)b.body=[...b.body,K.exHint];return Object.assign(b,{opts:[K.explodeRow(),K.row({t:'Transparan: '+(transp?'ya':'tidak'),fn:()=>{setTransp(!transp);K.draw()}},{t:'Putar 90°',fn:()=>{holder.rotation.y+=Math.PI/2}}),K.menuBtn]})}};
+K.cfg.modes.flow={explode:false,enter(){applyMode();cT=0;flowIdx=-1},exit(){applyMode()},
   view(){return{tag:'Mode aliran darah · model skematis',title:'Ikuti satu sel darah',body:FLOW.map((f,i)=>(i===flowIdx?'>':'·')+f),opts:[K.row({t:slow?'Lambat 30 bpm':'Normal 72 bpm',fn:()=>{slow=!slow;K.draw()}}),K.menuBtn]}}};
-K.cfg.modes.elec={enter(){applyMode();elecIdx=-1},exit(){applyMode();for(const m of chambers)m.material.emissive.setRGB(0,0,0)},
+K.cfg.modes.elec={explode:false,enter(){applyMode();elecIdx=-1},exit(){applyMode();for(const m of chambers)m.material.emissive.setRGB(0,0,0)},
   view(){return{tag:'Mode listrik jantung · model skematis',title:'Konduksi & EKG',body:ELEC.map((e,i)=>(i===elecIdx?'>':'·')+e[2]),opts:[K.row({t:slow?'Lambat 30 bpm':'Normal 72 bpm',fn:()=>{slow=!slow;K.draw()}},{t:'Suara: '+(K.sound?'ya':'tidak'),fn:()=>{K.sound=!K.sound;K.draw()}}),K.menuBtn]}}};
 const _go=K.go;K.go=m=>{_go(m);applyMode()};
 

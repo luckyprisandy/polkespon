@@ -133,14 +133,14 @@ function modelOn(v){if(model)model.visible=v;upper.visible=v}
 K.cfg.homeRows=()=>loaded?[]:[{t:loadMsg}];
 K.cfg.modes.anat={pick:true,enter(){modelOn(true);alv.visible=false},
   view(){const b=infoView('Mode anatomi')||{tag:'Mode anatomi',title:loaded?'Ketuk bagian saluran napas':loadMsg,body:['Ketuk trakea, bronkus per lobus, pembuluh paru, paru, diafragma, rangka dada, atau saluran napas atas (hidung, faring, laring, epiglotis).','Matikan rangka atau pembuluh supaya pohon bronkus terlihat jelas.']};
-    return Object.assign(b,{opts:[K.row(tog('rangka','Rangka'),tog('pembuluh','Pembuluh')),K.row(tog('paru','Paru'),tog('jantung','Jantung')),K.menuBtn]})}};
-K.cfg.modes.udara={enter(){modelOn(true);alv.visible=false;airU=0;airI=-1;air.visible=!!path;show.rangka=false;applyShow();holder.rotation.set(0,.5,0)},exit(){air.visible=false;show.rangka=true;applyShow()},
+    if(!K.sel)b.body=[b.body[0],K.exHint];return Object.assign(b,{opts:[K.explodeRow(),K.row(tog('rangka','Rangka'),tog('pembuluh','Pembuluh')),K.row(tog('paru','Paru'),tog('jantung','Jantung')),K.menuBtn]})}};
+K.cfg.modes.udara={explode:false,enter(){modelOn(true);alv.visible=false;airU=0;airI=-1;air.visible=!!path;show.rangka=false;applyShow();holder.rotation.set(0,.5,0)},exit(){air.visible=false;show.rangka=true;applyShow()},
   view(){if(!path)return{tag:'Perjalanan udara',title:loadMsg||'Memuat…',opts:[K.menuBtn]};
     return{tag:'Perjalanan udara · inspirasi',title:'Ikuti molekul udara',body:steps.map((s,i)=>(i===airI?'>':'·')+s),
       opts:[K.row({t:fast?'Cepat':'Lambat',fn:()=>{fast=!fast;K.draw()}},{t:'Lihat alveolus →',fn:()=>K.go('alv')}),K.menuBtn]}},
   update(dt){if(!path)return;airU+=dt*(fast?.12:.05);if(airU>1.15)airU=0;const u=Math.min(airU,1);air.position.copy(path.getPoint(u));air.visible=airU<=1;
     const seg=Math.min(path.n-1,Math.floor(u*path.n));const si=steps.indexOf(path.lab[seg]);if(si!==airI){airI=si;K.draw()}}};
-K.cfg.modes.alv={pick:true,enter(){modelOn(false);alv.visible=true;holder.rotation.set(0,0,0)},exit(){modelOn(true);alv.visible=false},
+K.cfg.modes.alv={pick:true,explode:false,enter(){modelOn(false);alv.visible=true;holder.rotation.set(0,0,0)},exit(){modelOn(true);alv.visible=false},
   view(){const b=infoView('Alveolus · perbesaran ±1000×')||{tag:'Alveolus · perbesaran ±1000×',title:'Pertukaran gas',
     body:['• O₂ berdifusi dari alveolus (PO₂ ±100 mmHg) ke darah kapiler (PO₂ ±40 mmHg).','• CO₂ berdifusi sebaliknya (PCO₂ darah ±46 → alveolus ±40 mmHg).','• Membran respirasi sangat tipis (±0,5 µm), jadi difusi cepat.','Ketuk alveolus, sel tipe I/II, makrofag atau kapiler.']};
     return Object.assign(b,{opts:[K.menuBtn]})},
@@ -148,6 +148,7 @@ K.cfg.modes.alv={pick:true,enter(){modelOn(false);alv.visible=true;holder.rotati
     const cp=g.cv.getPoint(g.u);const a=g.o2?g.c:cp,b=g.o2?cp:g.c;g.m.position.lerpVectors(a,b,g.t)}}};
 
 function update(dt,t){
+  if(loaded)upper.position.copy(K.partOffset('trakea'));
   // napas pelan: diafragma & paru bergerak
   if(model&&loaded&&K.mode!=='alv'){const br=Math.sin(t*2*Math.PI/5);
     for(const k of['diafragma','paru_kanan','paru_kiri'])(parts[k]||[]).forEach(m=>{if(!m.userData.s0){m.userData.s0=m.scale.clone();m.userData.p0=m.position.clone()}
