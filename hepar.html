@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VR hepar, kandung empedu & pankreas</title>
+<meta name="claude:search" content="Modul VR anatomi fisiologi hepar, kandung empedu dan pankreas: model 3D nyata lobus hati, vena porta, arteri dan vena hepatika, saluran empedu, kandung empedu, pankreas dan duodenum. Mahasiswa memecah bagian, melihat aliran empedu saat puasa dan setelah makan berlemak, masuk ke lobulus hati dan sel-selnya, melihat asinus dan pulau Langerhans pankreas, lalu mengerjakan kuis atau ujian. Berjalan di browser dan headset VR lewat WebXR.">
+</head>
+<body>
+<script src="three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="meshopt_decoder.js"></script>
+<script src="config.js"></script>
+<script src="vrkit.js"></script>
+<script>
+{
+const INFO={
+ hati_kanan:['Lobus kanan hati','Bagian hati terbesar (segmen V–VIII menurut Couinaud). Hati menerima ±75% darahnya dari vena porta dan ±25% dari arteri hepatika.'],
+ hati_kiri:['Lobus kiri hati','Segmen II–IV. Dipisahkan dari lobus kanan oleh ligamentum falsiformis di depan.'],
+ lobus_kaudatus:['Lobus kaudatus','Segmen I di bagian belakang, dekat vena kava inferior; mendapat darah dari cabang porta kanan dan kiri.'],
+ v_porta:['Vena porta','Membawa darah kaya nutrisi dari lambung, usus, limpa dan pankreas ke hati untuk diolah sebelum masuk sirkulasi umum.'],
+ v_hepatika:['Vena hepatika','Mengalirkan darah yang telah melewati hati ke vena kava inferior.'],
+ a_hepatika:['Arteri hepatika','Cabang trunkus seliakus; membawa darah kaya oksigen ke hati dan saluran empedu.'],
+ empedu_intra:['Saluran empedu intrahepatik','Kanalikuli empedu di antara hepatosit bermuara ke duktulus, lalu ke duktus hepatikus kanan dan kiri.'],
+ duktus_hepatikus:['Duktus hepatikus & koledokus','Duktus hepatikus komunis bergabung dengan duktus sistikus menjadi duktus koledokus yang menuju duodenum.'],
+ duktus_sistikus:['Duktus sistikus','Saluran penghubung kandung empedu; empedu masuk saat puasa dan keluar saat kandung empedu berkontraksi.'],
+ kandung_empedu:['Kandung empedu','Menyimpan ±30–50 mL empedu dan memekatkannya 5–10 kali dengan menyerap air. Berkontraksi saat dirangsang CCK.'],
+ pankreas:['Pankreas','Kepala di lengkung duodenum, badan dan ekor ke arah limpa. ±98% eksokrin (asinus), ±1–2% endokrin (pulau Langerhans).'],
+ duktus_pankreas:['Duktus pankreatikus (Wirsung)','Membawa getah pankreas dan bergabung dengan duktus koledokus di ampula Vater, dijaga sfingter Oddi.'],
+ duodenum:['Duodenum','Tempat empedu dan getah pankreas bercampur dengan kimus dari lambung.'],
+ vena_kava:['Vena kava inferior','Menerima darah dari vena hepatika dan membawanya ke atrium kanan.'],
+ hepatosit:['Hepatosit','Sel utama hati: membuat empedu, protein plasma (albumin, faktor pembekuan), menyimpan glikogen, glukoneogenesis, detoksifikasi obat dan amonia menjadi urea.'],
+ v_sentral:['Vena sentral','Pusat lobulus; darah dari sinusoid berkumpul di sini lalu menuju vena hepatika.'],
+ triad:['Triad portal','Di sudut lobulus: cabang vena porta (ungu), arteri hepatika (merah) dan duktus empedu (hijau).'],
+ sinusoid:['Sinusoid','Kapiler lebar berpori tempat darah porta dan arteri bercampur dan mengalir ke vena sentral, bersentuhan langsung dengan hepatosit.'],
+ kupffer:['Sel Kupffer','Makrofag di dinding sinusoid; memakan bakteri dari usus dan sel darah merah tua.'],
+ asinus:['Sel asinus','Sel eksokrin berbentuk piramid yang menyimpan granula zimogen berisi enzim: amilase, lipase, tripsinogen, kimotripsinogen.'],
+ duktus_kecil:['Duktus interkalaris','Sel duktus menambahkan bikarbonat dan air (dirangsang sekretin) untuk menetralkan asam lambung.'],
+ beta:['Sel beta','±60–70% sel pulau Langerhans, di bagian tengah. Menghasilkan insulin yang menurunkan gula darah.'],
+ alfa:['Sel alfa','±20% sel, di tepi pulau. Menghasilkan glukagon yang menaikkan gula darah (glikogenolisis, glukoneogenesis).'],
+ delta:['Sel delta','Menghasilkan somatostatin yang menghambat sekresi insulin dan glukagon.'],
+ kapiler_islet:['Kapiler pulau Langerhans','Hormon dari pulau Langerhans masuk langsung ke darah (endokrin), lalu ke vena porta dan hati.']
+};
+const QUIZ=[
+ ['Sebagian besar darah yang masuk ke hati berasal dari…',['Vena porta','Arteri hepatika','Vena hepatika','Vena kava inferior'],'±75% dari vena porta (kaya nutrisi), ±25% dari arteri hepatika (kaya oksigen).'],
+ ['Darah dari sinusoid hati mengalir ke…',['Vena sentral','Duktus empedu','Arteri hepatika','Vena porta'],'Darah mengalir dari triad portal di tepi lobulus ke vena sentral di tengahnya.'],
+ ['Isi triad portal adalah…',['Cabang vena porta, arteri hepatika dan duktus empedu','Vena sentral, arteri dan saraf','Vena hepatika, limfe dan duktus pankreas','Sinusoid, sel Kupffer dan hepatosit'],'Ketiganya berjalan bersama di sudut lobulus hati.'],
+ ['Arah aliran empedu di dalam lobulus hati adalah…',['Dari tengah ke tepi (menuju triad portal)','Dari tepi ke vena sentral','Searah dengan darah','Tidak mengalir'],'Empedu mengalir berlawanan arah dengan darah, dari kanalikuli ke duktus di triad portal.'],
+ ['Hormon yang membuat kandung empedu berkontraksi adalah…',['Kolesistokinin (CCK)','Sekretin','Gastrin','Insulin'],'CCK dilepas duodenum saat ada lemak dan protein; juga merelaksasi sfingter Oddi.'],
+ ['Fungsi utama kandung empedu adalah…',['Menyimpan dan memekatkan empedu','Menghasilkan empedu','Mencerna lemak','Menghasilkan insulin'],'Empedu dibuat hepatosit; kandung empedu hanya menyimpan dan memekatkannya.'],
+ ['Fungsi garam empedu dalam pencernaan adalah…',['Mengemulsi lemak','Memecah protein','Menetralkan basa','Mencerna amilum'],'Emulsifikasi memperluas permukaan lemak agar lipase bekerja lebih efektif.'],
+ ['Duktus koledokus dan duktus pankreatikus bermuara di…',['Ampula Vater di duodenum','Lambung','Jejunum','Kandung empedu'],'Muaranya dijaga oleh sfingter Oddi.'],
+ ['Sekretin merangsang pankreas mengeluarkan…',['Bikarbonat dan air','Insulin','Tripsinogen saja','Glukagon'],'Bikarbonat menetralkan kimus asam yang masuk duodenum.'],
+ ['Sel pulau Langerhans yang menghasilkan insulin adalah…',['Sel beta','Sel alfa','Sel delta','Sel asinus'],'Insulin menurunkan kadar gula darah.'],
+ ['Glukagon dihasilkan oleh sel alfa dan berfungsi…',['Menaikkan gula darah','Menurunkan gula darah','Mencerna lemak','Mengemulsi lemak'],'Glukagon memicu glikogenolisis dan glukoneogenesis di hati.'],
+ ['Enzim pankreas yang disekresi dalam bentuk tidak aktif adalah…',['Tripsinogen','Amilase','Lipase','Bikarbonat'],'Tripsinogen diaktifkan enterokinase di duodenum menjadi tripsin, sehingga pankreas tidak mencerna dirinya sendiri.'],
+ ['Sel Kupffer di hati berfungsi sebagai…',['Makrofag yang memfagositosis bakteri dan eritrosit tua','Penghasil empedu','Penyimpan lemak','Penghasil albumin'],'Sel Kupffer melapisi sinusoid hati.']
+];
+
+const K=VRKit.create({id:'m7-hepar',title:'VR anatomi fisiologi · Hepar, kandung empedu & pankreas',short:'Hepar-pankreas',subtitle:'Modul 7 · anatomi, struktur sel dan sekresi hepar, kandung empedu dan pankreas · model 3D BodyParts3D © DBCLS, CC BY 4.0',
+  tag:'Anatomi & fisiologi · Modul 7',intro:'Hati, saluran empedu, kandung empedu dan pankreas dari data anatomi nyata (BodyParts3D © DBCLS, CC BY 4.0), lalu perbesaran lobulus hati, asinus dan pulau Langerhans.',accent:'#a8553a',
+  menu:[['Anatomi hepar-empedu-pankreas (bisa dipecah)','anat'],['Aliran empedu & getah pankreas','alir'],['Lobulus hati & sel-selnya','lob'],['Pankreas: asinus & pulau Langerhans','pank']],quiz:QUIZ,examCount:10,modes:{},update});
+const {V,holder}=K;
+
+/* ---------- Model ---------- */
+let model=null,parts={},loaded=false,loadMsg='Memuat model 3D…';
+const box=k=>{const b=new THREE.Box3();(parts[k]||[]).forEach(m=>b.expandByObject(m));const a=holder.worldToLocal(b.min.clone()),c=holder.worldToLocal(b.max.clone());return new THREE.Box3(a.clone().min(c),a.max(c))};
+const ctr=k=>box(k).getCenter(new THREE.Vector3());
+K.loadModel('bp3d-aksesori.glb',{size:.75,onProgress:f=>{loadMsg='Memuat model 3D… '+Math.round(f*100)+'%';K.draw()},onError:()=>{loadMsg='Model gagal dimuat. Buka lewat situs online.';K.draw()},
+  onLoad:(g,p)=>{model=g;parts=p;g.updateMatrixWorld(true);holder.updateMatrixWorld(true);buildFlow();loaded=true;loadMsg='';K.draw()}});
+K.cfg.homeRows=()=>loaded?[]:[{t:loadMsg}];
+const infoView=tag=>{const i=INFO[K.sel||''];return i?{tag,title:i[0],body:[i[1]]}:null};
+const scenes={};function show(n){if(model)model.visible=n==='model';for(const k in scenes)scenes[k].visible=k===n}
+function setOp(keys,op){for(const k of keys)(parts[k]||[]).forEach(m=>{const u=m.userData;if(u.op0===undefined)u.op0=m.material.opacity;const o=op===null?u.op0:op;m.material.opacity=o;m.material.transparent=o<1;m.material.depthWrite=o>=1})}
+const LIVER=['hati_kanan','hati_kiri','lobus_kaudatus'];
+
+/* ---------- Aliran empedu & getah pankreas ---------- */
+const PCOL={bile:0x4fbf5a,panc:0xf0d36a};
+let curves={},parts3=[],meal=false,cckT=0;
+function buildFlow(){
+  const hb=box('duktus_hepatikus'),db=box('duodenum'),pb=box('duktus_pankreas'),cb=box('duktus_sistikus');
+  const hc=hb.getCenter(V()),gc=ctr('kandung_empedu'),ic=ctr('empedu_intra'),cc=cb.getCenter(V());
+  const pmin=V(pb.min.x,(pb.min.y+pb.max.y)/2,(pb.min.z+pb.max.z)/2),pmax=V(pb.max.x,(pb.min.y+pb.max.y)/2,(pb.min.z+pb.max.z)/2);
+  const amp=V(Math.max(db.min.x+.012,pmin.x-.012),pmin.y-.005,(db.min.z+db.max.z)/2+.01);   // ampula Vater (perkiraan)
+  const top=V(hc.x,hb.max.y,hc.z),bot=V(hc.x,hb.min.y,hc.z);
+  curves.liver=new THREE.CatmullRomCurve3([ic,top,cc.clone().lerp(top,.5).setX(hc.x)]);
+  curves.toGB=new THREE.CatmullRomCurve3([V(hc.x,cc.y,hc.z),cc,gc]);
+  curves.fromGB=new THREE.CatmullRomCurve3([gc,cc,V(hc.x,cc.y,hc.z),bot,amp]);
+  curves.liverDown=new THREE.CatmullRomCurve3([ic,top,V(hc.x,cc.y,hc.z),bot,amp]);
+  curves.panc=new THREE.CatmullRomCurve3([pmax,pmin,amp]);
+  const al=K.label('Ampula Vater',amp.clone().add(V(-.09,-.03,.04)),holder,.022);al.userData.flow=1;flowLabels.push(al);
+  const gl=K.label('Kandung empedu',gc.clone().add(V(-.08,-.04,.05)),holder,.022);flowLabels.push(gl);
+  flowLabels.forEach(l=>l.visible=false);
+  for(let i=0;i<46;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.0045,8,6),new THREE.MeshBasicMaterial({color:PCOL.bile,depthTest:false,transparent:true}));p.renderOrder=9;p.visible=false;holder.add(p);p.userData.u=Math.random();p.userData.r=i;parts3.push(p)}
+}
+const flowLabels=[];
+function gbGlow(v){(parts.kandung_empedu||[]).forEach(m=>{m.material.emissive=m.material.emissive||new THREE.Color();m.material.emissive.setRGB(0,.25*v,.05*v)})}
+K.cfg.modes.alir={explode:false,enter(){show('model');setOp(LIVER,.15);setOp(['pankreas','duodenum'],.35);flowLabels.forEach(l=>l.visible=true);parts3.forEach(p=>p.visible=true);cckT=0},
+  exit(){setOp(LIVER,null);setOp(['pankreas','duodenum'],null);flowLabels.forEach(l=>l.visible=false);parts3.forEach(p=>p.visible=false);gbGlow(0)},
+  view(){if(!loaded)return{tag:'Aliran empedu',title:loadMsg,opts:[K.menuBtn]};
+    return{tag:'Aliran empedu & getah pankreas',title:meal?'Setelah makan berlemak':'Saat puasa',
+      body:meal?['>CCK dari duodenum: kandung empedu berkontraksi, sfingter Oddi relaksasi.','>Empedu (hijau) mengalir lewat duktus sistikus dan koledokus ke duodenum.','>Sekretin & CCK: getah pankreas (kuning) berisi bikarbonat dan enzim ikut keluar di ampula Vater.','Garam empedu mengemulsi lemak; ±95% diserap kembali di ileum (sirkulasi enterohepatik).']
+        :['>Hati terus membuat empedu (±600–1000 mL/hari).','>Sfingter Oddi menutup, sehingga empedu berbalik masuk duktus sistikus.','>Kandung empedu menyimpan dan memekatkan empedu.','Sekresi pankreas rendah.'],
+      opts:[K.row({t:(meal?'':'● ')+'Puasa',fn:()=>{meal=false;K.draw()}},{t:(meal?'● ':'')+'Makan berlemak',fn:()=>{meal=true;cckT=0;K.draw()}}),K.menuBtn]}},
+  update(dt,t){if(!loaded)return;cckT+=dt;gbGlow(meal?.6+.4*Math.sin(t*6):.5+.3*Math.sin(t*1.5));
+    parts3.forEach(p=>{const d=p.userData;d.u+=dt*(meal?.32:.2);if(d.u>1)d.u-=1;let c,u=d.u,col=PCOL.bile;p.visible=true;
+      if(meal){const k=d.r%3;c=k===0?curves.fromGB:k===1?curves.liverDown:curves.panc;if(k===2)col=PCOL.panc}
+      else if(d.r%5===4){c=curves.panc;col=PCOL.panc;p.visible=d.r%10===4}
+      else if(u<.5){c=curves.liver;u*=2}else{c=curves.toGB;u=(u-.5)*2}
+      p.position.copy(c.getPoint(u));p.material.color.setHex(col)})}};
+
+/* ---------- Lobulus hati ---------- */
+const lob=new THREE.Group();holder.add(lob);scenes.lob=lob;lob.visible=false;lob.position.y=-.02;lob.rotation.x=.75;
+const R=.26,H=.05,corner=i=>{const a=i/6*Math.PI*2+Math.PI/6;return V(Math.cos(a)*R,0,Math.sin(a)*R)};
+{const sh=new THREE.Shape();for(let i=0;i<6;i++){const c=corner(i);i?sh.lineTo(c.x,-c.z):sh.moveTo(c.x,-c.z)}sh.closePath();
+ const base=K.mesh(new THREE.ExtrudeGeometry(sh,{depth:.008,bevelEnabled:false}),K.mat(0x5a2620),V(0,-H/2,0),lob);base.rotation.x=-Math.PI/2;K.pick(base,'sinusoid')}
+const cv=K.mesh(new THREE.CylinderGeometry(.03,.03,H*1.6,24),K.mat(0x3a4fb0),V(0,0,0),lob);K.pick(cv,'v_sentral');
+for(let i=0;i<6;i++){const c=corner(i);const g=new THREE.Group();g.position.copy(c);lob.add(g);
+  [[0x7a5fd0,.017,-.018],[0xd2443a,.008,.016],[0x46b05a,.008,.0]].forEach(([col,r,o],j)=>{const m=K.mesh(new THREE.CylinderGeometry(r,r,H*1.5,14),K.mat(col),V(j===2?-.006:o*.0,0,j===2?.02:o),g);K.pick(m,'triad')})}
+// lempeng hepatosit (radial)
+const cords=[];
+for(let s=0;s<24;s++){const a=s/24*Math.PI*2;for(let k=0;k<7;k++){const r=.05+k*.028;if(r>R*.86*(1/Math.cos(((a-Math.PI/6)%(Math.PI/3)+Math.PI/3)%(Math.PI/3)-Math.PI/6)))continue;
+  const m=K.mesh(new THREE.BoxGeometry(.022,H,.012),K.mat(k%2?0xc98a62:0xd39a70),V(Math.cos(a)*r,0,Math.sin(a)*r),lob);m.rotation.y=-a;K.pick(m,'hepatosit');cords.push(m)}}
+for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2,r=.07+Math.random()*.15;const kc=K.mesh(new THREE.SphereGeometry(.009,10,8),K.mat(0x8fc0d8),V(Math.cos(a+.13)*r,H*.35,Math.sin(a+.13)*r),lob);K.pick(kc,'kupffer')}
+const lobP=[];for(let i=0;i<70;i++){const bile=i%4===0;const p=new THREE.Mesh(new THREE.SphereGeometry(bile?.006:.008,8,6),new THREE.MeshBasicMaterial({color:bile?0x4fe060:0xd2443a}));p.userData={bile,u:Math.random(),c:i%6,a:(Math.random()-.5)*.5};p.position.y=H*.62;lob.add(p);lobP.push(p)}
+K.label('Vena sentral',V(0,.07,0),lob,.026);K.label('Triad portal',corner(0).add(V(0,.07,0)),lob,.026);K.label('Hepatosit',V(.12,.07,-.05),lob,.024);
+const cA=new THREE.Color(0xd2443a),cB=new THREE.Color(0x5a5fd0);
+K.cfg.modes.lob={pick:true,explode:false,enter(){show('lob');holder.rotation.set(0,0,0)},exit(){show('model')},
+  view(){return infoView('Lobulus hati')||{tag:'Lobulus hati · perbesaran',title:'Unit fungsional hati',body:['Lobulus berbentuk heksagon: vena sentral di tengah, triad portal di sudut, lempeng hepatosit menjari di antaranya.','>Darah (merah → ungu) mengalir dari triad portal melalui sinusoid ke vena sentral.','>Empedu (hijau) mengalir berlawanan arah: dari kanalikuli menuju duktus empedu di triad portal.','Ketuk bagian untuk penjelasan.'],opts:[K.menuBtn]}},
+  update(dt){lobP.forEach(p=>{const d=p.userData;d.u+=dt*(d.bile?.12:.2);if(d.u>1){d.u-=1;d.c=Math.floor(Math.random()*6);d.a=(Math.random()-.5)*.5}
+    const c=corner(d.c).multiplyScalar(.95);const u=d.bile?d.u:1-d.u;const q=c.clone().multiplyScalar(u*.85+.12);q.applyAxisAngle(V(0,1,0),d.a*(1-u)*.4);p.position.x=q.x;p.position.z=q.z;
+    if(!d.bile)p.material.color.copy(cA).lerp(cB,1-u)})}};
+
+/* ---------- Pankreas: asinus & pulau Langerhans ---------- */
+const pk=new THREE.Group();holder.add(pk);scenes.pk=pk;pk.visible=false;pk.scale.setScalar(1.45);
+const ac=new THREE.Group();ac.position.set(-.2,.03,0);pk.add(ac);
+for(let i=0;i<9;i++){const a=i/9*Math.PI*2;const c=K.mesh(new THREE.ConeGeometry(.045,.11,6),K.mat(0xc78fd0),V(Math.cos(a)*.075,Math.sin(a)*.075,0),ac);c.rotation.z=a+Math.PI/2;K.pick(c,'asinus');
+  for(let g=0;g<4;g++){const z=K.mesh(new THREE.SphereGeometry(.007,8,6),K.mat(0xf2d36b,{emissive:0x4a3a00}),V(Math.cos(a)*(.04+g*.004),Math.sin(a)*(.04+g*.004),(g-1.5)*.012),ac)}}
+const duct=K.tube([V(0,0,0),V(.03,-.09,0),V(.1,-.18,0)],.014,K.mat(0x9fc4d8,{transparent:true,opacity:.55,depthWrite:false}),ac);K.pick(duct,'duktus_kecil');
+const isl=new THREE.Group();isl.position.set(.17,.02,0);pk.add(isl);
+const islCells=[];
+for(let i=0;i<46;i++){const v=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(Math.cbrt(Math.random())*.09);
+  const rr=v.length()/.09;const type=rr>.75?(i%5===0?'delta':'alfa'):(i%9===0?'delta':'beta');const col={beta:0x6fbf8a,alfa:0xe07a6a,delta:0x6a8fe0}[type];
+  const m=K.mesh(new THREE.SphereGeometry(.017,12,9),K.mat(col),v,isl);K.pick(m,type);m.userData.type=type;islCells.push(m)}
+const cap=K.tube([V(-.13,-.06,.03),V(-.08,.1,.05),V(.06,.12,-.02),V(.13,-.02,.04),V(.05,-.13,.02),V(-.1,-.12,-.03),V(-.14,.0,.0)],.01,K.mat(0xc8403a),isl);K.pick(cap,'kapiler_islet');
+K.label('Asinus (eksokrin)',V(-.2,.17,0),pk,.026);K.label('Pulau Langerhans (endokrin)',V(.17,.17,0),pk,.026);
+let fed=true;const sec=[],hor=[];
+for(let i=0;i<16;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.006,8,6),new THREE.MeshBasicMaterial({color:0xf2d36b}));p.userData.u=Math.random();ac.add(p);sec.push(p)}
+for(let i=0;i<22;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.005,8,6),new THREE.MeshBasicMaterial({color:0x6fdf8a}));p.userData={u:Math.random(),c:islCells[i%islCells.length]};isl.add(p);hor.push(p)}
+K.cfg.modes.pank={pick:true,explode:false,enter(){show('pk');holder.rotation.set(0,0,0)},exit(){show('model')},
+  view(){const i=infoView('Pankreas · perbesaran');if(i)return Object.assign(i,{opts:[K.row({t:(fed?'● ':'')+'Setelah makan',fn:()=>{fed=true;K.sel=null;K.draw()}},{t:(fed?'':'● ')+'Puasa',fn:()=>{fed=false;K.sel=null;K.draw()}}),K.menuBtn]});
+    return{tag:'Pankreas · perbesaran',title:fed?'Setelah makan':'Saat puasa',
+      body:fed?['§Eksokrin (kiri)','>Asinus melepas enzim (amilase, lipase, tripsinogen) ke duktus; sel duktus menambah bikarbonat.','§Endokrin (kanan)','>Gula darah naik: sel beta (hijau) melepas insulin ke kapiler.']
+        :['§Eksokrin (kiri)','·Sekresi enzim rendah, granula zimogen disimpan.','§Endokrin (kanan)','>Gula darah turun: sel alfa (merah) melepas glukagon ke kapiler.'],
+      opts:[K.row({t:(fed?'● ':'')+'Setelah makan',fn:()=>{fed=true;K.draw()}},{t:(fed?'':'● ')+'Puasa',fn:()=>{fed=false;K.draw()}}),K.menuBtn]}},
+  update(dt,t){const ct=duct.userData.curve;sec.forEach(p=>{p.userData.u+=dt*(fed?.35:.06);if(p.userData.u>1)p.userData.u-=1;p.position.copy(ct.getPoint(p.userData.u))});
+    const want=fed?'beta':'alfa',hc=fed?0x6fdf8a:0xff8a7a;
+    hor.forEach(p=>{const d=p.userData;if(d.c.userData.type!==want){d.c=islCells.find((c,j)=>c.userData.type===want&&Math.random()<.15)||d.c}
+      d.u+=dt*.4;if(d.u>1){d.u=0;d.c=islCells[Math.floor(Math.random()*islCells.length)]}
+      p.visible=d.c.userData.type===want;p.material.color.setHex(hc);const o=d.c.position;p.position.copy(o).multiplyScalar(1+d.u*.6)});
+    islCells.forEach(c=>{const on=c.userData.type===want;c.material.emissive.setRGB(on?.15+.1*Math.sin(t*4):0,on?.12:0,0)})}};
+
+/* ---------- Anatomi ---------- */
+K.cfg.modes.anat={pick:true,enter(){show('model')},exit(){K.exTarget=0},
+  view(){const b=infoView('Mode anatomi')||{tag:'Mode anatomi',title:loaded?'Ketuk atau pecah hepar, empedu & pankreas':loadMsg,body:['Hati tampil transparan supaya pembuluh dan saluran empedu di dalamnya terlihat. Vena porta (ungu), arteri hepatika (merah), vena hepatika (biru), saluran empedu (hijau).',K.exHint]};
+    return Object.assign(b,{opts:[K.explodeRow(),K.row({t:'Hati padat/transparan',fn:()=>{liverSolid=!liverSolid;setOp(LIVER,liverSolid?1:null)}},{t:'Putar 90°',fn:()=>{holder.rotation.y+=Math.PI/2}}),K.menuBtn]})}};
+let liverSolid=false;
+function update(){}
+K.start();
+}
+</script>
+</body>
+</html>
