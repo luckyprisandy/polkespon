@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VR digesti & absorpsi</title>
+<meta name="claude:search" content="Modul VR anatomi fisiologi digesti dan absorpsi karbohidrat, protein dan lemak: peta enzim pada model 3D saluran cerna, animasi pemecahan amilum, protein dan trigliserida menjadi monomer, serta vilus usus dengan kapiler dan lakteal tempat glukosa, asam amino dan kilomikron diserap. Dilengkapi kuis dan ujian. Berjalan di browser dan headset VR lewat WebXR.">
+</head>
+<body>
+<script src="three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="meshopt_decoder.js"></script>
+<script src="config.js"></script>
+<script src="vrkit.js"></script>
+<script>
+{
+const NUT={kh:'Karbohidrat',pro:'Protein',lem:'Lemak'};
+let nut='kh';
+/* tempat pencernaan per nutrien: [bagian model, judul, keterangan] */
+const SITES={
+ kh:[['lidah','Mulut','Amilase ludah (ptialin) memecah amilum menjadi maltosa dan dekstrin. Aktivitasnya berhenti di lambung karena pH asam.'],
+     ['kel_submandibula','Kelenjar ludah','Sumber amilase ludah.'],
+     ['pankreas','Pankreas','Amilase pankreas melanjutkan pemecahan amilum di duodenum menjadi maltosa, maltotriosa dan dekstrin α-limit.'],
+     ['duodenum','Duodenum','Tempat amilase pankreas bekerja.'],
+     ['jejunum','Jejunum (brush border)','Enzim brush border: maltase, sukrase, laktase, isomaltase menghasilkan glukosa, fruktosa, galaktosa yang langsung diserap.']],
+ pro:[['lambung','Lambung','HCl mendenaturasi protein dan mengaktifkan pepsinogen menjadi pepsin, yang memecah protein menjadi polipeptida.'],
+     ['pankreas','Pankreas','Tripsinogen diaktifkan enterokinase menjadi tripsin, yang mengaktifkan kimotripsinogen dan prokarboksipeptidase.'],
+     ['duodenum','Duodenum','Tripsin, kimotripsin dan karboksipeptidase memecah polipeptida menjadi peptida kecil dan asam amino.'],
+     ['jejunum','Jejunum (brush border)','Aminopeptidase dan dipeptidase; asam amino, dipeptida dan tripeptida diserap ke enterosit.'],
+     ['ileum','Ileum','Penyerapan asam amino berlanjut.']],
+ lem:[['lambung','Lambung','Lipase lingual dan gastrik mencerna sebagian kecil lemak; lambung mengaduk lemak menjadi butiran.'],
+     ['hati','Hati','Membuat empedu: garam empedu mengemulsi lemak menjadi butiran kecil.'],
+     ['kandung_empedu','Kandung empedu','Melepas empedu saat dirangsang CCK.'],
+     ['pankreas','Pankreas','Lipase pankreas (dibantu kolipase) memecah trigliserida menjadi monogliserida dan asam lemak bebas.'],
+     ['duodenum','Duodenum','Emulsifikasi, kerja lipase dan pembentukan misel.'],
+     ['jejunum','Jejunum','Misel membawa monogliserida dan asam lemak ke brush border untuk diserap; di enterosit dirakit menjadi kilomikron.'],
+     ['ileum','Ileum terminal','Garam empedu diserap kembali dan kembali ke hati (sirkulasi enterohepatik).']]};
+const INFO={
+ enterosit:['Enterosit','Sel penyerap di permukaan vilus. Sisi apikal (menghadap lumen) memiliki mikrovili dan transporter, sisi basolateral menghadap kapiler.'],
+ mikrovili:['Mikrovili (brush border)','Tonjolan halus pada enterosit yang memperluas permukaan sekitar 20 kali dan mengandung enzim brush border.'],
+ kapiler:['Kapiler vilus','Glukosa, asam amino, vitamin larut air dan mineral masuk ke darah, lalu lewat vena porta ke hati.'],
+ lakteal:['Lakteal','Pembuluh limfe di tengah vilus. Kilomikron (lemak) terlalu besar untuk kapiler sehingga masuk lakteal, lalu lewat duktus torasikus ke vena subklavia kiri.'],
+ goblet:['Sel goblet','Menghasilkan lendir yang melindungi permukaan usus.']
+};
+const QUIZ=[
+ ['Hasil akhir pencernaan karbohidrat yang diserap adalah…',['Monosakarida (glukosa, fruktosa, galaktosa)','Maltosa','Amilum','Dekstrin'],'Hanya monosakarida yang dapat diserap enterosit.'],
+ ['Glukosa dan galaktosa masuk ke enterosit melalui…',['SGLT1 bersama ion natrium','GLUT5','Difusi bebas lewat lipid membran','Lakteal'],'SGLT1 adalah kotransporter Na⁺–glukosa (transpor aktif sekunder). Fruktosa memakai GLUT5.'],
+ ['Monosakarida keluar dari enterosit ke kapiler melalui…',['GLUT2 di membran basolateral','SGLT1','PepT1','Misel'],'GLUT2 memindahkan glukosa, galaktosa dan fruktosa ke darah.'],
+ ['Pencernaan protein dimulai di…',['Lambung oleh pepsin','Mulut oleh amilase','Duodenum oleh lipase','Kolon oleh bakteri'],'HCl mendenaturasi protein dan mengaktifkan pepsinogen.'],
+ ['Enzim yang mengaktifkan tripsinogen menjadi tripsin adalah…',['Enterokinase (enteropeptidase)','Pepsin','Amilase','Lipase'],'Enterokinase dihasilkan brush border duodenum.'],
+ ['Pemecahan trigliserida oleh lipase pankreas menghasilkan…',['Monogliserida dan asam lemak bebas','Glukosa','Asam amino','Gliserol saja'],'Lipase memotong asam lemak posisi 1 dan 3.'],
+ ['Peran garam empedu dalam pencernaan lemak adalah…',['Emulsifikasi dan pembentukan misel','Memecah ikatan peptida','Mengaktifkan pepsin','Menyerap air'],'Garam empedu bukan enzim; ia memperluas permukaan lemak dan membawa hasilnya dalam misel.'],
+ ['Di dalam enterosit, lemak dirakit kembali dan dikemas menjadi…',['Kilomikron','Misel','Glikogen','Albumin'],'Kilomikron berisi trigliserida, kolesterol dan apoprotein.'],
+ ['Kilomikron diangkut dari vilus melalui…',['Lakteal (pembuluh limfe)','Kapiler darah langsung','Vena porta','Duktus koledokus'],'Ukurannya terlalu besar untuk menembus kapiler.'],
+ ['Glukosa dan asam amino yang diserap pertama kali dibawa ke…',['Hati melalui vena porta','Jantung melalui duktus torasikus','Ginjal','Paru'],'Hati mengolah nutrisi sebelum masuk sirkulasi umum.'],
+ ['Amilase ludah berhenti bekerja di lambung karena…',['pH lambung yang asam','Tidak ada amilum','Dihambat empedu','Suhu lambung'],'Amilase bekerja optimal pada pH mendekati netral.'],
+ ['Struktur yang paling memperluas permukaan penyerapan usus halus adalah…',['Lipatan sirkular, vili dan mikrovili','Sel goblet','Plak Peyer','Kripta Lieberkühn saja'],'Ketiganya bersama memperluas permukaan ratusan kali.']
+];
+
+const K=VRKit.create({id:'m8-absorpsi',title:'VR anatomi fisiologi · Digesti & absorpsi',short:'Digesti & absorpsi',subtitle:'Modul 8 · digesti dan absorpsi karbohidrat, lemak dan protein · model 3D BodyParts3D © DBCLS, CC BY 4.0',
+  tag:'Anatomi & fisiologi · Modul 8',intro:'Ke mana karbohidrat, protein dan lemak dicerna, bagaimana molekulnya dipecah, dan bagaimana diserap di vilus usus. Model saluran cerna: BodyParts3D © DBCLS, CC BY 4.0.',accent:'#b8862e',
+  menu:[['Peta enzim pencernaan (bisa dipecah)','peta'],['Pemecahan molekul','mol'],['Vilus & penyerapan','vil']],quiz:QUIZ,examCount:10,modes:{},update});
+const {V,holder}=K;
+const nutRow=()=>K.row(...Object.keys(NUT).map(k=>({t:(nut===k?'● ':'')+NUT[k],fn:()=>{nut=k;K.sel=null;const m=K.cfg.modes[K.mode];if(m&&m.onNut)m.onNut();K.draw()}})));
+const infoView=tag=>{const i=INFO[K.sel||''];return i?{tag,title:i[0],body:[i[1]]}:null};
+const scenes={};function show(n){if(model)model.visible=n==='model';for(const k in scenes)scenes[k].visible=k===n}
+
+/* ---------- Peta enzim (model) ---------- */
+let model=null,parts={},loaded=false,loadMsg='Memuat model 3D…';
+K.loadModel('bp3d-digesti.glb',{size:.95,onProgress:f=>{loadMsg='Memuat model 3D… '+Math.round(f*100)+'%';K.draw()},onError:()=>{loadMsg='Model gagal dimuat. Buka lewat situs online.';K.draw()},
+  onLoad:(g,p)=>{model=g;parts=p;g.position.y=-.02;loaded=true;loadMsg='';if(K.mode==='peta')K.cfg.modes.peta.onNut();else show(K.mode==='mol'?'mol':K.mode==='vil'?'vil':'model');K.draw()}});
+K.cfg.homeRows=()=>loaded?[]:[{t:loadMsg}];
+function paint(on){for(const [k,arr] of Object.entries(parts)){const hit=on&&SITES[nut].some(s=>s[0]===k);arr.forEach(m=>{const u=m.userData;if(u.op0===undefined){u.op0=m.material.opacity;u.c0=m.material.color.clone()}
+  const dim=on&&!hit;const o=dim?.18:u.op0;m.material.opacity=o;m.material.transparent=o<1;m.material.depthWrite=o>=1;u.hit=hit;if(!hit)m.material.emissive.setRGB(0,0,0)})}}
+K.cfg.modes.peta={pick:true,enter(){show('model');this.onNut()},exit(){paint(false);K.exTarget=0},onNut(){if(loaded)paint(true)},
+  view(){const s=SITES[nut].find(x=>x[0]===K.sel);
+    if(s)return{tag:'Peta enzim · '+NUT[nut],title:s[1],body:[s[2]],opts:[nutRow(),K.explodeRow(),K.menuBtn]};
+    return{tag:'Peta enzim pencernaan',title:loaded?'Di mana '+NUT[nut].toLowerCase()+' dicerna?':loadMsg,body:[...SITES[nut].filter((x,i,a)=>a.findIndex(y=>y[1]===x[1])===i).map(x=>'>'+x[1]+': '+x[2].split('. ')[0].replace(/\.$/,'')+'.'),'Organ yang menyala bisa diketuk. '+K.exHint],opts:[nutRow(),K.explodeRow(),K.menuBtn]}},
+  update(dt,t){for(const arr of Object.values(parts))arr.forEach(m=>{if(m.userData.hit)m.material.emissive.setRGB(.28+.12*Math.sin(t*3),.18,.02)})}};
+
+/* ---------- Pemecahan molekul ---------- */
+const mol=new THREE.Group();holder.add(mol);scenes.mol=mol;mol.visible=false;mol.position.y=.05;
+const G={glc:new THREE.CylinderGeometry(.022,.022,.016,6),ball:new THREE.SphereGeometry(.02,16,12),gly:new THREE.SphereGeometry(.026,16,12),fa:new THREE.CylinderGeometry(.011,.011,.09,10)};
+const MOL={
+ kh:{beads:[...Array(12).fill(['glc',0x7fb8f0]),['glc',0x7fb8f0],['glc',0xf0a05a],['glc',0x7fb8f0],['glc',0xd890e0]],sp:.05,
+   stages:[
+    {t:'Bahan makanan',d:['Amilum (polisakarida, rantai glukosa) dan disakarida: sukrosa (glukosa + fruktosa), laktosa (glukosa + galaktosa).'],f:[[0,1,2,3,4,5,6,7,8,9,10,11],[12,13],[14,15]]},
+    {t:'Amilase ludah & pankreas',d:['Amilase memotong ikatan α-1,4 sehingga amilum menjadi maltosa (2), maltotriosa (3) dan dekstrin α-limit.','Tempat: mulut, lalu duodenum.'],f:[[0,1],[2,3,4],[5,6],[7,8,9,10,11],[12,13],[14,15]],cut:1},
+    {t:'Enzim brush border',d:['Maltase, isomaltase (α-dekstrinase), sukrase dan laktase menghasilkan monosakarida.','Biru: glukosa · oranye: fruktosa · ungu: galaktosa.'],f:'single',cut:1},
+    {t:'Penyerapan',d:['Glukosa & galaktosa: SGLT1 (bersama Na⁺). Fruktosa: GLUT5. Keluar ke kapiler lewat GLUT2, lalu ke vena porta.'],f:'single',absorb:1}]},
+ pro:{beads:[0xe06a6a,0x6ac0e0,0xe0c060,0x8ae06a,0xc08ae0,0xe09a5a,0x6ae0b8,0xe06aa8,0x9a9ae0,0xc0e06a,0xe0806a,0x6a9ae0,0xe0d08a,0x8ad0c0].map(c=>['ball',c]),sp:.044,
+   stages:[
+    {t:'Protein',d:['Rantai panjang asam amino yang dihubungkan ikatan peptida.'],f:[[0,1,2,3,4,5,6,7,8,9,10,11,12,13]]},
+    {t:'Lambung: HCl & pepsin',d:['HCl mendenaturasi protein dan mengubah pepsinogen menjadi pepsin, yang memotong menjadi polipeptida.'],f:[[0,1,2,3,4],[5,6,7,8,9],[10,11,12,13]],cut:1},
+    {t:'Duodenum: protease pankreas',d:['Tripsin, kimotripsin (endopeptidase) dan karboksipeptidase (eksopeptidase) menghasilkan oligopeptida dan asam amino.'],f:[[0,1,2],[3,4],[5,6],[7,8,9],[10,11],[12],[13]],cut:1},
+    {t:'Brush border & enterosit',d:['Aminopeptidase dan dipeptidase menghasilkan asam amino. Asam amino masuk bersama Na⁺; di- dan tripeptida lewat PepT1 lalu dipecah di dalam sel.'],f:'single',cut:1},
+    {t:'Penyerapan',d:['Asam amino keluar ke kapiler, lalu lewat vena porta ke hati.'],f:'single',absorb:1}]},
+ lem:{beads:[['gly',0xf2d36b],['fa',0xe8a040],['fa',0xe8a040],['fa',0xe8a040],['gly',0xf2d36b],['fa',0xe8a040],['fa',0xe8a040],['fa',0xe8a040],['gly',0xf2d36b],['fa',0xe8a040],['fa',0xe8a040],['fa',0xe8a040]],sp:.04,
+   stages:[
+    {t:'Gumpalan lemak',d:['Trigliserida (gliserol + 3 asam lemak) tidak larut air dan berkumpul menjadi butiran besar.'],f:[[0,1,2,3,4,5,6,7,8,9,10,11]],halo:0xf2e0a0},
+    {t:'Emulsifikasi oleh garam empedu',d:['Garam empedu (hijau) memecah butiran besar menjadi butiran kecil sehingga permukaan untuk lipase jauh lebih luas.','Ini proses fisik, bukan enzimatik.'],f:[[0,1,2,3],[4,5,6,7],[8,9,10,11]],halo:0x7fd08a},
+    {t:'Lipase pankreas + kolipase',d:['Asam lemak posisi 1 dan 3 dipotong, menghasilkan 2-monogliserida dan 2 asam lemak bebas.'],f:[[0,2],[1],[3],[4,6],[5],[7],[8,10],[9],[11]],cut:1},
+    {t:'Misel',d:['Monogliserida dan asam lemak dibungkus garam empedu menjadi misel, lalu dibawa ke brush border dan masuk enterosit dengan difusi.'],f:[[0,2,1,3],[4,6,5,7],[8,10,9,11]],halo:0x7fd08a},
+    {t:'Kilomikron',d:['Di retikulum endoplasma enterosit dirakit kembali menjadi trigliserida, dibungkus protein (apolipoprotein) menjadi kilomikron, lalu masuk lakteal.'],f:[[0,1,2,3,4,5,6,7,8,9,10,11]],halo:0xf8f0e0,absorb:1}]}};
+const beads=[],halos=[];let stage=0,tr=1,from=[],to=[],haloFrom=[],haloTo=[];
+for(let i=0;i<4;i++){const h=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.22,depthWrite:false,roughness:.3}));h.visible=false;mol.add(h);halos.push(h)}
+const scissors=K.mesh(new THREE.TorusGeometry(.03,.008,8,20,Math.PI*1.5),K.mat(0xc04040,{emissive:0x501010}),V(0,.12,0),mol);scissors.visible=false;
+const zone=K.mesh(new THREE.BoxGeometry(.9,.012,.12),K.mat(0x7a4a5a,{transparent:true,opacity:.5}),V(0,-.12,0),mol);zone.visible=false;
+const molLabel=K.label('Enterosit',V(.38,-.17,0),mol,.022);molLabel.visible=false;
+function buildMol(){beads.forEach(b=>mol.remove(b));beads.length=0;const M=MOL[nut];
+  M.beads.forEach(([g,c])=>{const m=new THREE.Mesh(G[g],K.mat(c));if(g==='glc')m.rotation.x=Math.PI/2;if(g==='fa')m.rotation.z=Math.PI/2;mol.add(m);beads.push(m)});stage=0;layout(true)}
+function frags(){const M=MOL[nut],s=M.stages[stage];return s.f==='single'?M.beads.map((b,i)=>[i]):s.f}
+function layout(snap){const M=MOL[nut],s=M.stages[stage],F=frags();const gap=M.sp*1.2;let w=F.reduce((a,f)=>a+f.length*M.sp,0)+gap*(F.length-1);
+  if(w>.8){M._k=.8/w}else M._k=1;const k=M._k;let x=-w*k/2;to=[];haloTo=[];
+  F.forEach((f,fi)=>{const rows=f.length>6&&nut==='lem'?3:1;const per=Math.ceil(f.length/rows);const fw=per*M.sp*k;const cx=x+fw/2;
+    f.forEach((bi,j)=>{const r=Math.floor(j/per),c=j%per;to[bi]=V(x+(c+.5)*M.sp*k,(r-(rows-1)/2)*.05+(s.absorb?-.12:0),(fi%2?.02:-.02))});
+    if(s.halo&&fi<4)haloTo[fi]={p:V(cx,s.absorb?-.12:0,0),r:Math.max(fw,.05*rows)*.62+.03,c:s.halo};x+=fw+gap*k});
+  from=beads.map(b=>b.position.clone());haloFrom=halos.map(h=>({p:h.position.clone(),r:h.scale.x}));tr=snap?1:0;
+  halos.forEach((h,i)=>{const d=haloTo[i];if(d){h.material.color.setHex(d.c);if(!h.visible||snap){h.position.copy(d.p);h.scale.setScalar(snap?d.r:.001)}h.visible=true}});
+  zone.visible=molLabel.visible=!!s.absorb;if(snap)beads.forEach((b,i)=>b.position.copy(to[i]))}
+K.cfg.modes.mol={explode:false,enter(){show('mol');holder.rotation.set(0,0,0);buildMol()},onNut(){buildMol()},
+  view(){const M=MOL[nut],s=M.stages[stage];return{tag:'Pemecahan '+NUT[nut].toLowerCase()+' · langkah '+(stage+1)+'/'+M.stages.length,title:s.t,body:s.d.map((x,i)=>i?x:'>'+x),
+    opts:[nutRow(),K.row({t:'◂ Sebelumnya',fn:()=>{if(stage>0){stage--;layout()}K.draw()}},{t:stage<M.stages.length-1?'Langkah berikut ▸':'Ulangi ↺',fn:()=>{stage=stage<M.stages.length-1?stage+1:0;layout(stage===0);K.draw()}}),K.menuBtn]}},
+  update(dt,t){if(tr<1){tr=Math.min(1,tr+dt*1.2);const e=tr<.5?2*tr*tr:1-Math.pow(-2*tr+2,2)/2;beads.forEach((b,i)=>b.position.lerpVectors(from[i],to[i],e));
+      halos.forEach((h,i)=>{const d=haloTo[i];if(!d){h.scale.setScalar(Math.max(.001,haloFrom[i].r*(1-e)));if(e>=1)h.visible=false;return}h.position.lerpVectors(haloFrom[i].p,d.p,e);h.scale.setScalar(haloFrom[i].r+(d.r-haloFrom[i].r)*e)})}
+    const s=MOL[nut].stages[stage];scissors.visible=!!s.cut&&tr<1;if(scissors.visible){scissors.position.x=-.45+.9*tr;scissors.rotation.z=t*8}
+    beads.forEach((b,i)=>{b.position.y+=Math.sin(t*2+i)*.00015})}};
+
+/* ---------- Vilus & penyerapan ---------- */
+const vil=new THREE.Group();holder.add(vil);scenes.vil=vil;vil.visible=false;vil.position.y=-.22;
+const VH=.42,VR=.075;
+function villus(x,z,s,main){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);vil.add(g);
+  const sh=K.mesh(new THREE.CylinderGeometry(VR,VR*1.1,VH,32,1,true),K.mat(0xe8a8a0,{transparent:true,opacity:main?.35:.85,side:THREE.DoubleSide,depthWrite:!main}),V(0,VH/2,0),g);
+  const cap=K.mesh(new THREE.SphereGeometry(VR,32,16,0,Math.PI*2,0,Math.PI/2),sh.material,V(0,VH,0),g);
+  if(main){K.pick(sh,'enterosit');K.pick(cap,'enterosit');
+    const mv=new THREE.InstancedMesh(new THREE.CylinderGeometry(.0025,.0025,.014,4),K.mat(0xf4d0c8),260);const o=new THREE.Object3D();
+    for(let i=0;i<260;i++){const a=Math.random()*Math.PI*2,h=Math.random()*1.25;let p,n;
+      if(h<1){p=V(Math.cos(a)*VR*1.04,h*VH,Math.sin(a)*VR*1.04);n=V(Math.cos(a),0,Math.sin(a))}else{const el=Math.random()*Math.PI/2;n=V(Math.cos(a)*Math.cos(el),Math.sin(el),Math.sin(a)*Math.cos(el));p=n.clone().multiplyScalar(VR*1.04).add(V(0,VH,0))}
+      o.position.copy(p);o.quaternion.setFromUnitVectors(V(0,1,0),n);o.updateMatrix();mv.setMatrixAt(i,o.matrix)}g.add(mv);K.pick(mv,'mikrovili');
+    for(let i=0;i<6;i++){const a=i*1.1,h=.08+i*.05;const gb=K.mesh(new THREE.SphereGeometry(.011,10,8),K.mat(0xe8e8f4),V(Math.cos(a)*VR*1.02,h,Math.sin(a)*VR*1.02),g);gb.scale.set(1,1.5,1);K.pick(gb,'goblet')}
+    const art=[],ven=[];for(let i=0;i<=24;i++){const u=i/24,a=u*Math.PI*6;art.push(V(Math.cos(a)*VR*.72,u*VH*.95,Math.sin(a)*VR*.72));ven.push(V(Math.cos(a+Math.PI)*VR*.6,(1-u)*VH*.95,Math.sin(a+Math.PI)*VR*.6))}
+    const a1=K.tube([V(-.03,-.06,0),...art],.006,K.mat(0xd2443a),g);K.pick(a1,'kapiler');const v1=K.tube([...ven,V(.03,-.06,0)],.006,K.mat(0x5a5fd0),g);K.pick(v1,'kapiler');
+    const lac=K.tube([V(0,-.06,0),V(0,VH*.9,0)],.014,K.mat(0xf6f0d8,{transparent:true,opacity:.85}),g);K.pick(lac,'lakteal');
+    g.userData={art:a1.userData.curve,ven:v1.userData.curve,lac:lac.userData.curve}}
+  return g}
+const mainV=villus(0,0,1,true);[[-.2,-.08,.85],[.2,-.06,.9],[-.12,-.2,.75],[.13,-.2,.8]].forEach(a=>villus(...a,false));
+K.mesh(new THREE.CylinderGeometry(.32,.32,.03,40),K.mat(0xc07870),V(0,-.015,0),vil);
+K.label('Kapiler (ke vena porta)',V(-.2,-.08,.12),vil,.022);K.label('Lakteal (ke limfe)',V(.18,-.08,.12),vil,.022);K.label('Lumen usus',V(0,VH+.12,0),vil,.024);
+const vp=[];for(let i=0;i<40;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.007,8,6),new THREE.MeshBasicMaterial({color:0xffffff,depthTest:false,transparent:true}));p.renderOrder=9;p.userData={u:Math.random(),a:Math.random()*Math.PI*2,h:.2+Math.random()*.75};vil.add(p);vp.push(p)}
+const VCOL={kh:[0x7fb8f0,0xf0a05a,0xd890e0],pro:[0xe06a6a,0x6ac0e0,0xe0c060,0x8ae06a],lem:[0xf2d36b]};
+const VTXT={kh:['>Monosakarida masuk enterosit: glukosa & galaktosa lewat SGLT1 (bersama Na⁺), fruktosa lewat GLUT5.','>Keluar lewat GLUT2 ke kapiler, lalu ke vena porta.','Pompa Na⁺/K⁺-ATPase basolateral menjaga gradien Na⁺.'],
+  pro:['>Asam amino masuk bersama Na⁺; di- dan tripeptida lewat PepT1 (bersama H⁺), lalu dipecah peptidase sitosol.','>Asam amino ke kapiler, lalu ke vena porta.'],
+  lem:['>Misel melepas monogliserida dan asam lemak yang berdifusi ke enterosit.','>Di retikulum endoplasma dirakit kembali menjadi trigliserida dan dikemas sebagai kilomikron.','>Kilomikron masuk lakteal, ke duktus torasikus, lalu vena subklavia kiri.']};
+K.cfg.modes.vil={pick:true,explode:false,enter(){show('vil');holder.rotation.set(0,0,0)},onNut(){},
+  view(){const i=infoView('Vilus usus');if(i)return Object.assign(i,{opts:[nutRow(),K.menuBtn]});
+    return{tag:'Vilus usus halus · perbesaran',title:'Penyerapan '+NUT[nut].toLowerCase(),body:[...VTXT[nut],'Ketuk enterosit, mikrovili, kapiler, lakteal atau sel goblet.'],opts:[nutRow(),K.menuBtn]}},
+  update(dt){const C=mainV.userData,cols=VCOL[nut],fat=nut==='lem';
+    vp.forEach((p,i)=>{const d=p.userData;d.u+=dt*.18;if(d.u>1){d.u=0;d.a=Math.random()*Math.PI*2;d.h=.2+Math.random()*.75}
+      p.material.color.setHex(cols[i%cols.length]);p.scale.setScalar(fat&&d.u>.4?1.8:1);
+      const sp=V(Math.cos(d.a)*VR*1.6,d.h*VH,Math.sin(d.a)*VR*1.6),wall=V(Math.cos(d.a)*VR*.9,d.h*VH,Math.sin(d.a)*VR*.9);
+      let q;if(d.u<.25)q=sp.lerp(wall,d.u/.25);else if(d.u<.4){const tgt=fat?V(0,d.h*VH*.9,0):C.ven.getPoint(1-d.h);q=wall.lerp(tgt,(d.u-.25)/.15)}
+      else{const w=(d.u-.4)/.6;q=fat?V(0,d.h*VH*.9*(1-w)-.06*w,0):C.ven.getPoint(Math.min(1,(1-d.h)+w*d.h))}
+      p.position.copy(q).add(mainV.position)})}};
+
+function update(){}
+K.start();
+}
+</script>
+</body>
+</html>
