@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VR sistem endokrin</title>
+<meta name="claude:search" content="Modul VR anatomi fisiologi sistem endokrin: model 3D nyata hipotalamus, hipofisis, pineal, timus, adrenal dan pankreas dalam siluet tubuh, ditambah tiroid, paratiroid, ovarium dan testis skematis. Mahasiswa memecah bagian, mengikuti hormon dari sumbu hipotalamus–hipofisis ke organ target, dan mencoba simulasi umpan balik gula darah, tiroid dan kalsium, lalu mengerjakan kuis atau ujian. Berjalan di browser dan headset VR lewat WebXR.">
+</head>
+<body>
+<script src="three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="meshopt_decoder.js"></script>
+<script src="config.js"></script>
+<script src="vrkit.js"></script>
+<script>
+{
+const INFO={
+ hipotalamus:['Hipotalamus','Penghubung sistem saraf dan endokrin. Menghasilkan hormon pelepas dan penghambat (TRH, CRH, GnRH, GHRH, somatostatin, dopamin) serta ADH dan oksitosin.'],
+ hipofisis:['Hipofisis','"Kelenjar induk". Anterior (adenohipofisis): TSH, ACTH, FSH, LH, GH, prolaktin. Posterior (neurohipofisis): menyimpan dan melepas ADH dan oksitosin.'],
+ pineal:['Kelenjar pineal','Menghasilkan melatonin saat gelap; mengatur ritme sirkadian (siklus tidur–bangun).'],
+ timus:['Timus','Hormon timosin membantu pematangan limfosit T. Besar pada anak, mengecil (involusi) setelah pubertas.'],
+ adrenal:['Kelenjar adrenal','Korteks: aldosteron (Na⁺/K⁺), kortisol (stres, gula darah, antiinflamasi), androgen. Medula: adrenalin dan noradrenalin (respons "lawan atau lari").'],
+ pankreas:['Pankreas (pulau Langerhans)','Sel beta: insulin (menurunkan gula darah). Sel alfa: glukagon (menaikkan gula darah). Sel delta: somatostatin.'],
+ ginjal:['Ginjal (konteks)','Juga bersifat endokrin: eritropoietin, renin, dan aktivasi vitamin D (kalsitriol).'],
+ otak:['Otak (konteks)','Ditampilkan transparan untuk menunjukkan letak hipotalamus, hipofisis dan pineal.'],
+ kulit:['Siluet tubuh','Konteks letak kelenjar.'],
+ tiroid:['Kelenjar tiroid','Sel folikel: T3 dan T4 (perlu yodium) yang mengatur laju metabolisme, suhu dan pertumbuhan. Sel parafolikel (C): kalsitonin yang menurunkan kalsium darah. (Skematis)'],
+ paratiroid:['Kelenjar paratiroid','Empat kelenjar kecil di belakang tiroid; PTH menaikkan kalsium darah (tulang, ginjal, vitamin D). (Skematis)'],
+ ovarium:['Ovarium','Estrogen dan progesteron: siklus menstruasi, ciri kelamin sekunder, kehamilan. (Skematis)'],
+ testis:['Testis','Sel Leydig menghasilkan testosteron: spermatogenesis, massa otot, ciri kelamin sekunder. (Skematis)']
+};
+const QUIZ=[
+ ['Kelenjar yang disebut "kelenjar induk" adalah…',['Hipofisis','Tiroid','Adrenal','Pineal'],'Hipofisis anterior mengatur tiroid, adrenal dan gonad, tetapi ia sendiri dikendalikan hipotalamus.'],
+ ['Hormon yang disimpan dan dilepas hipofisis posterior adalah…',['ADH dan oksitosin','TSH dan ACTH','GH dan prolaktin','FSH dan LH'],'Keduanya dibuat di hipotalamus lalu dibawa akson ke hipofisis posterior.'],
+ ['Hormon hipotalamus mencapai hipofisis anterior melalui…',['Sistem portal hipotalamus–hipofisis','Akson saraf','Saluran limfe','Cairan serebrospinal'],'Hormon pelepas masuk kapiler primer lalu vena portal ke kapiler sekunder.'],
+ ['Kekurangan yodium menyebabkan gondok karena…',['T4 rendah sehingga TSH naik dan merangsang tiroid membesar','TSH turun','T4 terlalu tinggi','Kalsitonin naik'],'Umpan balik negatif berkurang sehingga TSH tinggi terus-menerus.'],
+ ['Hormon yang menurunkan kadar gula darah adalah…',['Insulin','Glukagon','Kortisol','Adrenalin'],'Insulin memasukkan glukosa ke sel dan menyimpannya sebagai glikogen.'],
+ ['PTH bekerja untuk…',['Menaikkan kadar kalsium darah','Menurunkan kalsium darah','Menurunkan gula darah','Menaikkan Na⁺'],'Kalsitonin dari tiroid bekerja sebaliknya.'],
+ ['Hormon korteks adrenal yang mengatur natrium dan kalium adalah…',['Aldosteron','Kortisol','Adrenalin','Melatonin'],'Aldosteron meningkatkan reabsorpsi Na⁺ dan sekresi K⁺ di ginjal.'],
+ ['Melatonin dihasilkan oleh…',['Kelenjar pineal','Hipofisis','Timus','Tiroid'],'Melatonin meningkat saat gelap.'],
+ ['ACTH merangsang…',['Korteks adrenal mengeluarkan kortisol','Tiroid mengeluarkan T4','Ovarium mengeluarkan estrogen','Ginjal menahan air'],'ACTH (kortikotropin) dilepas atas rangsangan CRH.'],
+ ['Mekanisme kontrol hormon yang paling umum adalah…',['Umpan balik negatif','Umpan balik positif','Kontrol saraf saja','Tidak ada kontrol'],'Hasil akhir menghambat rangsangannya sendiri. Contoh umpan balik positif: oksitosin saat persalinan.'],
+ ['Oksitosin berfungsi…',['Kontraksi uterus saat persalinan dan pengeluaran ASI','Produksi ASI','Reabsorpsi air','Menaikkan gula darah'],'Produksi ASI dirangsang prolaktin; oksitosin mengeluarkannya.'],
+ ['Pada diabetes melitus tipe 1 terjadi…',['Kerusakan sel beta sehingga insulin tidak ada','Kelebihan insulin','Kekurangan glukagon','Resistensi ADH'],'Penderita membutuhkan insulin dari luar.'],
+ ['Hormon pertumbuhan (GH) dihasilkan oleh…',['Hipofisis anterior','Hipofisis posterior','Tiroid','Timus'],'GH dirangsang GHRH dan dihambat somatostatin.']
+];
+
+const K=VRKit.create({id:'m10-endokrin',title:'VR anatomi fisiologi · Sistem endokrin',short:'Sistem endokrin',subtitle:'Modul 10 · anatomi fisiologi sistem endokrin · model 3D BodyParts3D © DBCLS, CC BY 4.0',
+  tag:'Anatomi & fisiologi · Modul 10',intro:'Kelenjar endokrin dalam siluet tubuh (BodyParts3D © DBCLS, CC BY 4.0; tiroid, paratiroid dan gonad ditampilkan skematis), sumbu hipotalamus–hipofisis, dan simulasi umpan balik hormon.',accent:'#8a5ac0',
+  menu:[['Anatomi kelenjar endokrin (bisa dipecah)','anat'],['Sumbu hipotalamus–hipofisis','hh'],['Simulasi umpan balik hormon','fb']],quiz:QUIZ,examCount:10,modes:{},update,pedestal:false});
+const {V,holder}=K;
+const infoView=tag=>{const i=INFO[K.sel||''];return i?{tag,title:i[0],body:[i[1]]}:null};
+const scenes={};function show(n){if(model)model.visible=n==='model';extra.visible=n==='model';for(const k in scenes)scenes[k].visible=k===n;scr.g.visible=n==='fb'}
+
+/* ---------- Anatomi ---------- */
+let model=null,parts={},loaded=false,loadMsg='Memuat model 3D…',female=false;
+const box=k=>{const b=new THREE.Box3();(parts[k]||[]).forEach(m=>b.expandByObject(m));const a=holder.worldToLocal(b.min.clone()),c=holder.worldToLocal(b.max.clone());return new THREE.Box3(a.clone().min(c),a.max(c))};
+const extra=new THREE.Group(),neck=new THREE.Group(),gon=new THREE.Group();holder.add(extra);extra.add(neck,gon);
+const mGon=new THREE.Group(),fGon=new THREE.Group();gon.add(mGon,fGon);fGon.visible=false;
+K.loadModel('bp3d-endokrin.glb',{size:.78,onProgress:f=>{loadMsg='Memuat model 3D… '+Math.round(f*100)+'%';K.draw()},onError:()=>{loadMsg='Model gagal dimuat. Buka lewat situs online.';K.draw()},
+  onLoad:(g,p)=>{model=g;parts=p;g.position.y=-.05;g.updateMatrixWorld(true);holder.updateMatrixWorld(true);buildExtra();loaded=true;loadMsg='';show(K.mode==='hh'?'hh':K.mode==='fb'?'fb':'model');K.draw()}});
+K.cfg.homeRows=()=>loaded?[]:[{t:loadMsg}];
+function buildExtra(){
+  const hc=box('hipofisis').getCenter(V()),tc=box('timus').getCenter(V()),ac=box('adrenal').getCenter(V());const k=(hc.y-tc.y)/.235;
+  const th=V(hc.x,hc.y+(tc.y-hc.y)*.66,tc.z+.005*k);
+  for(const s of[-1,1]){const l=K.mesh(new THREE.SphereGeometry(1,20,14),K.mat(0xb8464a),th.clone().add(V(s*.018*k,0,0)),neck);l.scale.set(.011*k,.022*k,.01*k);K.pick(l,'tiroid');
+    for(const dy of[-1,1]){const pt=K.mesh(new THREE.SphereGeometry(.0035*k,10,8),K.mat(0xe0b040),th.clone().add(V(s*.02*k,dy*.012*k,-.01*k)),neck);K.pick(pt,'paratiroid')}}
+  const is=K.mesh(new THREE.BoxGeometry(.02*k,.008*k,.006*k),K.mat(0xb8464a),th.clone().add(V(0,-.008*k,.004*k)),neck);K.pick(is,'tiroid');
+  neck.userData.th=th;
+  for(const s of[-1,1]){const o=K.mesh(new THREE.SphereGeometry(1,14,10),K.mat(0xf0c8a0),V(ac.x+s*.06*k,ac.y-.21*k,ac.z),fGon);o.scale.set(.015*k,.009*k,.009*k);K.pick(o,'ovarium');
+    const t=K.mesh(new THREE.SphereGeometry(1,14,10),K.mat(0xe8c0b0),V(ac.x+s*.016*k,ac.y-.37*k,ac.z+.06*k),mGon);t.scale.set(.012*k,.018*k,.013*k);K.pick(t,'testis')}
+  K.label('Tiroid & paratiroid',th.clone().add(V(.09,0,.02)),neck,.022);
+}
+function setFemale(f){female=f;mGon.visible=!f;fGon.visible=f}
+K.cfg.modes.anat={pick:true,enter(){show('model')},exit(){K.exTarget=0},
+  view(){const b=infoView('Mode anatomi')||{tag:'Mode anatomi',title:loaded?'Ketuk atau pecah kelenjar endokrin':loadMsg,body:['Kelenjar endokrin melepas hormon langsung ke darah (tanpa saluran). Hipotalamus, hipofisis, pineal, timus, adrenal dan pankreas dari model nyata; tiroid, paratiroid dan gonad skematis.',K.exHint]};
+    return Object.assign(b,{opts:[K.explodeRow(),K.row({t:(female?'':'● ')+'Pria',fn:()=>{setFemale(false);K.draw()}},{t:(female?'● ':'')+'Wanita',fn:()=>{setFemale(true);K.draw()}},{t:'Putar 90°',fn:()=>{holder.rotation.y+=Math.PI/2}}),K.menuBtn]})}};
+
+/* ---------- Sumbu hipotalamus–hipofisis ---------- */
+const hh=new THREE.Group();holder.add(hh);scenes.hh=hh;hh.visible=false;hh.position.y=.05;
+const hyp=K.mesh(new THREE.SphereGeometry(.13,32,20,0,Math.PI*2,0,Math.PI/2),K.mat(0xe8b0c0,{transparent:true,opacity:.45,depthWrite:false,side:THREE.DoubleSide}),V(0,.2,0),hh);hyp.scale.set(1.4,.8,.8);hyp.rotation.x=Math.PI;K.pick(hyp,'hipotalamus');
+const ant=K.mesh(new THREE.SphereGeometry(.07,24,16),K.mat(0xe0905a),V(-.055,-.08,0),hh);ant.scale.set(1,.85,.9);K.pick(ant,'hipofisis');
+const post=K.mesh(new THREE.SphereGeometry(.05,24,16),K.mat(0xf0e0c8),V(.06,-.07,0),hh);K.pick(post,'hipofisis');
+const stalk=K.mesh(new THREE.CylinderGeometry(.025,.035,.16,16),K.mat(0xe8c0b8,{transparent:true,opacity:.5,depthWrite:false}),V(.02,.04,0),hh);
+K.label('Hipotalamus',V(-.24,.22,0),hh,.026);K.label('Hipofisis anterior',V(-.2,-.15,.04),hh,.024);K.label('Hipofisis posterior',V(.21,-.13,.04),hh,.024);
+// neuron magnoseluler -> posterior
+const magno=[[V(.08,.17,.02),'SON'],[V(.13,.15,-.02),'PVN']].map(([p])=>{const s=K.mesh(new THREE.SphereGeometry(.014,12,10),K.mat(0x8a5ac0),p,hh);
+  const ax=K.tube([p,V(.05,.08,0),V(.04,0,0),V(.06,-.06,0)],.003,K.mat(0x8a5ac0),hh);return ax.userData.curve});
+// neuron parvoseluler -> eminensia mediana -> portal
+const parvo=[V(-.08,.17,.02),V(-.12,.15,-.02),V(-.04,.16,.03)].map(p=>{K.mesh(new THREE.SphereGeometry(.012,12,10),K.mat(0x5ab08a),p,hh);return K.tube([p,V(-.02,.1,0),V(0,.085,0)],.0025,K.mat(0x5ab08a),hh).userData.curve});
+const portal=K.tube([V(.0,.085,0),V(-.01,.03,.0),V(-.04,-.03,0),V(-.055,-.08,0)],.006,K.mat(0x9a5aa0),hh).userData.curve;
+K.label('Sistem portal',V(-.13,.04,.03),hh,.02);
+const TG={tiroid:V(-.42,-.38,0),adrenal:V(-.26,-.38,0),gonad:V(-.1,-.38,0),hati:V(.06,-.38,0),payudara:V(.22,-.38,0),ginjal:V(.38,-.38,0)};
+const TGL={tiroid:'Tiroid',adrenal:'Korteks adrenal',gonad:'Ovarium/testis',hati:'Hati, tulang, otot',payudara:'Payudara / uterus',ginjal:'Ginjal'};
+for(const k in TG){K.mesh(new THREE.SphereGeometry(.022,16,12),K.mat(0x6a7a8a),TG[k],hh);K.label(TGL[k],TG[k].clone().add(V(0,-.05,0)),hh,.02)}
+const HOR={
+ TSH:{rh:'TRH',src:'ant',t:['tiroid'],c:0xe05a5a,d:'TRH dari hipotalamus merangsang TSH; TSH merangsang tiroid membuat T3/T4. T3/T4 menghambat kembali TRH dan TSH.'},
+ ACTH:{rh:'CRH',src:'ant',t:['adrenal'],c:0xe0b040,d:'CRH merangsang ACTH; ACTH merangsang korteks adrenal mengeluarkan kortisol (stres, gula darah). Kortisol menghambat CRH dan ACTH.'},
+ 'FSH/LH':{rh:'GnRH',src:'ant',t:['gonad'],c:0xe07ab0,d:'GnRH merangsang FSH dan LH: pematangan folikel/ovulasi pada wanita, spermatogenesis dan testosteron pada pria.'},
+ GH:{rh:'GHRH',src:'ant',t:['hati'],c:0x5ab0e0,d:'GHRH merangsang dan somatostatin menghambat GH. GH memicu hati membuat IGF-1 untuk pertumbuhan tulang dan otot.'},
+ PRL:{rh:'dopamin (hambat)',src:'ant',t:['payudara'],c:0xf0e0f0,d:'Prolaktin merangsang produksi ASI; dihambat dopamin dari hipotalamus. Isapan bayi menurunkan dopamin.'},
+ ADH:{src:'post',t:['ginjal'],c:0x5a8af0,d:'Dibuat di nukleus supraoptik, dilepas hipofisis posterior saat plasma pekat atau volume darah turun; ginjal menahan air.'},
+ Oksitosin:{src:'post',t:['payudara'],c:0xf0a0c0,d:'Dibuat di nukleus paraventrikular; kontraksi uterus saat persalinan (umpan balik positif) dan pengeluaran ASI.'}};
+let hsel='TSH';
+const hp=[];for(let i=0;i<40;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.007,8,6),new THREE.MeshBasicMaterial({depthTest:false,transparent:true}));p.renderOrder=9;p.userData={u:Math.random(),i};hh.add(p);hp.push(p)}
+K.cfg.modes.hh={pick:true,explode:false,enter(){show('hh');holder.rotation.set(0,0,0)},
+  view(){const h=HOR[hsel];const rows=[K.row(...['TSH','ACTH','FSH/LH','GH'].map(k=>({t:(hsel===k?'● ':'')+k,fn:()=>{hsel=k;K.sel=null;K.draw()}}))),K.row(...['PRL','ADH','Oksitosin'].map(k=>({t:(hsel===k?'● ':'')+k,fn:()=>{hsel=k;K.sel=null;K.draw()}}))),K.menuBtn];
+    const i=infoView('Sumbu hipotalamus–hipofisis');if(i)return Object.assign(i,{opts:rows});
+    return{tag:'Sumbu hipotalamus–hipofisis',title:hsel+(h.src==='ant'?' · hipofisis anterior':' · hipofisis posterior'),
+      body:[h.src==='ant'?'>Jalur: neuron hipotalamus → '+h.rh+' → sistem portal → hipofisis anterior → '+hsel+' → darah → '+TGL[h.t[0]]+'.':'>Jalur: neuron hipotalamus → akson → hipofisis posterior → '+hsel+' → darah → '+TGL[h.t[0]]+'.',h.d],opts:rows}},
+  update(dt,t){const h=HOR[hsel];const src=h.src==='ant'?ant:post;const tgt=TG[h.t[0]];
+    hp.forEach(p=>{const d=p.userData;d.u+=dt*.3;if(d.u>1)d.u-=1;const u=d.u;let q,c=h.c;
+      if(u<.45){const w=u/.45;if(h.src==='ant'){q=w<.5?parvo[d.i%3].getPoint(w*2):portal.getPoint((w-.5)*2);c=0x6ad09a}else{q=magno[h.rh?0:(hsel==='ADH'?0:1)].getPoint(w);c=0xb08ae0}}
+      else{const w=(u-.45)/.55;q=src.position.clone().lerp(tgt,w);q.y-=Math.sin(w*Math.PI)*.04;q.x+=Math.sin(d.i*1.7)*.02*(1-w)}
+      p.position.copy(q);p.material.color.setHex(c)});
+    ant.material.emissive.setRGB(h.src==='ant'?.18+.1*Math.sin(t*4):0,h.src==='ant'?.06:0,0);post.material.emissive.setRGB(h.src==='post'?.15+.1*Math.sin(t*4):0,h.src==='post'?.1:0,h.src==='post'?.05:0);
+    hh.children.forEach(m=>{if(m.geometry&&m.geometry.parameters&&m.geometry.parameters.radius===.022){const on=m.position.equals(tgt);m.material.color.setHex(on?h.c:0x6a7a8a)}})}};
+
+/* ---------- Umpan balik ---------- */
+const scr=K.screen(768,360,.64),mx=scr.ctx;scr.g.visible=false;
+const fb=new THREE.Group();holder.add(fb);scenes.fb=fb;fb.visible=false;
+const SYS={
+ glu:{t:'Gula darah',nodes:[['Gula darah',V(0,.2,0),0xf0f0f0],['Pankreas sel beta',V(-.25,0,0),0x6fbf8a],['Pankreas sel alfa',V(.25,0,0),0xe07a6a],['Hati, otot, lemak',V(0,-.2,0),0xb0704a]],
+   arrows:[[0,1,'naik → insulin'],[1,3,'insulin'],[0,2,'turun → glukagon'],[2,3,'glukagon'],[3,0,'simpan/lepas glukosa']],
+   sc:[['Normal','normal'],['Makan','meal'],['Olahraga','ex'],['Diabetes tipe 1','dm']],y:[[40,250,'mg/dL']],
+   lines:[['Glukosa','#f2d860',0,40,250],['Insulin','#6fdf8a',1,0,1],['Glukagon','#ff8a7a',2,0,1]]},
+ tir:{t:'Tiroid',nodes:[['Hipotalamus (TRH)',V(-.25,.2,0),0xe8b0c0],['Hipofisis (TSH)',V(.25,.2,0),0xe0905a],['Tiroid (T3/T4)',V(.25,-.18,0),0xb8464a],['Sel tubuh: metabolisme',V(-.25,-.18,0),0xb0b0b0]],
+   arrows:[[0,1,'TRH'],[1,2,'TSH'],[2,3,'T3/T4'],[2,0,'− umpan balik',1]],
+   sc:[['Normal','normal'],['Dingin/stres','cold'],['Kurang yodium','iod'],['Graves','graves']],
+   lines:[['T4','#e05a5a',2,0,3],['TSH','#e0a05a',1,0,4],['TRH','#e8b0c0',0,0,3]]},
+ ca:{t:'Kalsium',nodes:[['Kalsium darah',V(0,.2,0),0xf0f0f0],['Paratiroid (PTH)',V(-.25,0,0),0xe0b040],['Tiroid sel C (kalsitonin)',V(.25,0,0),0xb8464a],['Tulang, ginjal, usus',V(0,-.2,0),0xd0d0c0]],
+   arrows:[[0,1,'turun → PTH'],[1,3,'PTH'],[0,2,'naik → kalsitonin'],[2,3,'kalsitonin'],[3,0,'lepas/simpan Ca²⁺']],
+   sc:[['Normal','normal'],['Diet rendah Ca','low'],['Infus kalsium','high']],
+   lines:[['Ca²⁺','#f0f0f0',0,7,11],['PTH','#e0b040',1,0,3],['Kalsitonin','#e07a6a',2,0,3]]}};
+let sys='glu',scen='normal',S={},hist=[],simT=0,evT=0;
+const nodeM=[],arrowC=[],labs=[];const fp=[];
+for(let i=0;i<36;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.008,8,6),new THREE.MeshBasicMaterial({depthTest:false,transparent:true}));p.renderOrder=9;p.userData={u:Math.random(),a:i};fb.add(p);fp.push(p)}
+function buildSys(){[...nodeM,...labs].forEach(m=>fb.remove(m));arrowC.forEach(a=>fb.remove(a.m));nodeM.length=arrowC.length=labs.length=0;const Y=SYS[sys];
+  Y.nodes.forEach(([t,p,c])=>{const m=K.mesh(new THREE.SphereGeometry(.05,20,14),K.mat(c,{emissive:0}),p,fb);nodeM.push(m);labs.push(K.label(t,p.clone().add(V(0,.08,0)),fb,.024))});
+  Y.arrows.forEach(([a,b,t,neg])=>{const A=Y.nodes[a][1],B=Y.nodes[b][1];const mid=A.clone().lerp(B,.5);const off=V(-(B.y-A.y),B.x-A.x,0).normalize().multiplyScalar(neg?.08:.04);mid.add(off).add(V(0,0,.03));
+    const cv=new THREE.QuadraticBezierCurve3(A,mid,B);const m=new THREE.Mesh(new THREE.TubeGeometry(cv,24,.004,6,false),new THREE.MeshBasicMaterial({color:neg?0xff5050:0x8aa0b0}));fb.add(m);arrowC.push({cv,m,neg});
+    labs.push(K.label(t,cv.getPoint(.5).add(V(0,.03,.02)),fb,.018))});
+  reset()}
+function reset(){S=sys==='glu'?{G:90,I:.15,Gn:.15,gut:0,dm:0}:sys==='tir'?{TRH:1,TSH:1,T4:1,io:1,drive:0,auto:0}:{Ca:9.5,PTH:1,CT:1,in:0};hist=[];simT=0;evT=0}
+function applyScen(k){scen=k;if(sys==='glu'){if(k==='meal')S.gut+=60;S.dm=k==='dm'?1:0;if(k==='dm')S.gut+=60}
+  if(sys==='tir'){S.io=k==='iod'?.3:1;S.drive=k==='cold'?1:0;S.auto=k==='graves'?2.2:0}
+  if(sys==='ca'){S.in=k==='low'?-.5:k==='high'?.6:0}}
+function step(dt){simT+=dt;
+  if(sys==='glu'){const abs=Math.min(S.gut,25*dt);S.gut-=abs;const use=(scen==='ex'?1.6:.8)*dt*(S.G/90);
+    const tI=S.dm?0:Math.max(0,(S.G-80)/60),tGn=Math.max(0,(95-S.G)/25);S.I+=(Math.min(1,tI)-S.I)*dt*.8;S.Gn+=(Math.min(1,tGn)-S.Gn)*dt*.8;
+    S.G+=abs*1.2-use-S.I*dt*6*(S.G/90)+S.Gn*dt*4+.8*dt;S.G=Math.max(40,Math.min(320,S.G));if(scen==='meal'&&simT>25)scen='normal';return[S.G,S.I,S.Gn,[S.G>140||S.G<70?.3:0,S.I,S.Gn,.15]]}
+  if(sys==='tir'){const tTRH=Math.max(0,1+1.4*(1-S.T4)+S.drive);S.TRH+=(Math.min(3,tTRH)-S.TRH)*dt*.6;const tTSH=Math.max(0,S.TRH*(1+1.5*(1-S.T4)));S.TSH+=(Math.min(4,tTSH)-S.TSH)*dt*.5;
+    const prod=S.TSH*S.io+S.auto;S.T4+=(prod-S.T4)*dt*.25;S.T4=Math.max(0,Math.min(3,S.T4));return[S.TRH,S.TSH,S.T4,[S.TRH/3,S.TSH/4,S.T4/3,S.T4/3]]}
+  const tP=Math.max(0,1+(9.5-S.Ca)*1.5),tC=Math.max(0,1+(S.Ca-9.5)*1.5);S.PTH+=(Math.min(3,tP)-S.PTH)*dt*.8;S.CT+=(Math.min(3,tC)-S.CT)*dt*.8;
+  S.Ca+=(S.in+(S.PTH-S.CT)*.5-(S.Ca-9.5)*.1)*dt*.35;S.Ca=Math.max(7,Math.min(11,S.Ca));return[S.Ca,S.PTH,S.CT,[.2,S.PTH/3,S.CT/3,.2]]}
+function drawGraph(){const Y=SYS[sys];mx.fillStyle='#0d1414';mx.fillRect(0,0,768,360);mx.font='600 20px Inter,system-ui';mx.fillStyle='#cfe';mx.fillText(Y.t+' · '+Y.sc.find(s=>s[1]===scen||(scen==='normal'&&s[1]==='normal'))?.[0],20,32);
+  const x0=60,x1=740,y0=320,y1=60;mx.strokeStyle='#2a3a3a';mx.lineWidth=1;for(let i=0;i<=4;i++){const y=y0-(y0-y1)*i/4;mx.beginPath();mx.moveTo(x0,y);mx.lineTo(x1,y);mx.stroke()}
+  Y.lines.forEach(([n,col,idx,lo,hi],li)=>{mx.strokeStyle=col;mx.lineWidth=li?2:3.5;mx.beginPath();hist.forEach((h,i)=>{const x=x1-(hist.length-1-i)*(x1-x0)/300,y=y0-(y0-y1)*Math.max(0,Math.min(1,(h[idx]-lo)/(hi-lo)));i?mx.lineTo(x,y):mx.moveTo(x,y)});mx.stroke();
+    const last=hist[hist.length-1];mx.fillStyle=col;mx.font='600 17px Inter,system-ui';mx.fillText(n+(last?': '+(idx===0&&sys!=='tir'?last[idx].toFixed(sys==='ca'?1:0)+(sys==='glu'?' mg/dL':' mg/dL'):last[idx].toFixed(2)):''),x0+li*200,y0+30)});
+  if(sys==='glu'){[[70,'#555'],[140,'#555']].forEach(([v])=>{const y=y0-(y0-y1)*(v-40)/210;mx.strokeStyle='#5a4a2a';mx.setLineDash([6,6]);mx.beginPath();mx.moveTo(x0,y);mx.lineTo(x1,y);mx.stroke();mx.setLineDash([])})}
+  scr.update()}
+const SCTXT={glu:{normal:'Gula darah stabil sekitar 70–110 mg/dL.',meal:'Setelah makan glukosa naik, sel beta melepas insulin, glukosa masuk ke sel dan disimpan sebagai glikogen, lalu kadar kembali normal.',ex:'Otot memakai glukosa, kadar turun, sel alfa melepas glukagon, hati melepas glukosa dari glikogen.',dm:'Tanpa insulin glukosa tetap tinggi setelah makan (hiperglikemia), meskipun glukagon sudah turun.'},
+  tir:{normal:'T4 normal menekan TRH dan TSH (umpan balik negatif).',cold:'Dingin atau stres menaikkan TRH, lalu TSH dan T4; metabolisme meningkat.',iod:'Yodium kurang: T4 tidak bisa dibuat cukup, umpan balik lemah, TSH tinggi terus, tiroid membesar (gondok).',graves:'Antibodi merangsang tiroid tanpa TSH: T4 tinggi, TSH dan TRH tertekan (hipertiroid).'},
+  ca:{normal:'Kalsium darah dijaga sekitar 8,5–10,5 mg/dL.',low:'Asupan kalsium kurang: PTH naik, kalsium dilepas dari tulang, ginjal menahan kalsium, vitamin D aktif menambah penyerapan usus.',high:'Kalsium tinggi: kalsitonin naik dan PTH turun, kalsium disimpan di tulang.'}};
+K.cfg.modes.fb={explode:false,enter(){show('fb');holder.rotation.set(0,0,0);buildSys()},
+  view(){const Y=SYS[sys];return{tag:'Simulasi umpan balik',title:Y.t,body:['>'+SCTXT[sys][scen==='meal'||SCTXT[sys][scen]?scen:'normal'],'Panah merah: umpan balik negatif. Grafik di monitor kiri.'],
+    opts:[K.row(...Object.keys(SYS).map(k=>({t:(sys===k?'● ':'')+SYS[k].t,fn:()=>{sys=k;scen='normal';buildSys();K.draw()}}))),K.row(...Y.sc.map(([t,k])=>({t:(scen===k?'● ':'')+t,fn:()=>{applyScen(k);K.draw()}}))),K.row({t:'Mulai ulang',fn:()=>{scen='normal';reset();K.draw()}}),K.menuBtn]}},
+  update(dt,t){const sp=Math.min(dt,.1)*2;const r=step(sp);hist.push(r);if(hist.length>301)hist.shift();evT+=dt;if(evT>.1){evT=0;drawGraph()}
+    const lv=r[3];nodeM.forEach((m,i)=>{const v=Math.max(0,Math.min(1,lv[i]||0));m.material.emissive.setRGB(v*.5,v*.4,v*.2);m.scale.setScalar(sys==='tir'&&i===2?1+Math.max(0,S.TSH-1.2)*.25:1)});
+    fp.forEach(p=>{const d=p.userData;const a=arrowC[d.a%arrowC.length];if(!a)return;const src=SYS[sys].arrows[d.a%arrowC.length][0];d.u+=dt*(.15+.6*Math.max(.05,lv[src]||0));if(d.u>1)d.u-=1;p.position.copy(a.cv.getPoint(d.u));p.material.color.setHex(a.neg?0xff6060:SYS[sys].nodes[src][2])})}};
+
+function update(){if(loaded&&K.mode==='anat'){neck.position.copy(K.partOffset('timus'));gon.position.copy(K.partOffset('adrenal'))}}
+K.start();
+}
+</script>
+</body>
+</html>
