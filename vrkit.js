@@ -65,7 +65,7 @@ body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(
   stage.prepend(R.domElement);
   const S=new THREE.Scene();S.background=new THREE.Color(cfg.bg||0x141b1b);
   const cam=new THREE.PerspectiveCamera(60,1,.03,60);
-  const rig=new THREE.Group();rig.add(cam);S.add(rig);
+  const rig=new THREE.Group();rig.add(cam);S.add(rig);K.S=S;K.cam=cam;K.rig=rig;
   S.add(new THREE.HemisphereLight(0xffffff,0x334444,.85));
   const d1=new THREE.DirectionalLight(0xffffff,.8);d1.position.set(1,2,2);S.add(d1);
   const d2=new THREE.DirectionalLight(0xcfe8ff,.3);d2.position.set(-2,-1,-1);S.add(d2);
@@ -234,7 +234,7 @@ function placeExit(){exitBtn.visible=R.xr.isPresenting;if(exitBtn.visible){exitB
   K.row=(...b)=>({row:b});
   const identLine=()=>K.id.nama?`Masuk sebagai ${K.id.nama} (${K.id.nim}).`:'Isi Nama & NIM lewat tombol Identitas di atas halaman sebelum ujian.';
   function homeView(){return{tag:cfg.tag,title:cfg.short||cfg.title,body:[cfg.intro,identLine()],
-    opts:[...(cfg.menu||[]).map(([t,m])=>({t,fn:()=>K.go(m)})),{t:'Latihan kuis (dengan pembahasan)',fn:()=>startQuiz(false)},{t:'Mode ujian (acak, berwaktu)',fn:()=>startQuiz(true)},...(R.xr.isPresenting?[{t:'✕ Keluar dari VR',fn:()=>{if(sess)sess.end()}}]:[]),K.row({t:'Latar: '+(K.envLab?'ruang lab':'studio tenang'),fn:()=>{K.setEnv(!K.envLab);draw()}}),...(cfg.homeRows?cfg.homeRows():[])]}}
+    opts:[...(cfg.menu||[]).map(([t,m])=>({t,fn:()=>K.go(m)})),{t:'Latihan kuis (dengan pembahasan)',fn:()=>startQuiz(false)},{t:'Mode ujian (acak, berwaktu)',fn:()=>startQuiz(true)},...(K.homeExtra?K.homeExtra():[]),...(R.xr.isPresenting?[{t:'✕ Keluar dari VR',fn:()=>{if(sess)sess.end()}}]:[]),K.row({t:'Latar: '+(K.envLab?'ruang lab':'studio tenang'),fn:()=>{K.setEnv(!K.envLab);draw()}}),...(cfg.homeRows?cfg.homeRows():[])]}}
 
   /* ---------- Kuis & ujian ---------- */
   let Q=null;
@@ -298,7 +298,7 @@ function placeExit(){exitBtn.visible=R.xr.isPresenting;if(exitBtn.visible){exitB
     const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0,0,0),V(0,0,-1)]),new THREE.LineBasicMaterial({color:0xbff1ec}));line.scale.z=3;c.add(line);
     c.addEventListener('select',()=>{initAudio();act(ctrlHit(c))});
     c.addEventListener('squeezestart',()=>{if(cfg.rotate!==false)grab={c,q0:c.quaternion.clone().invert(),h0:holder.quaternion.clone()}});
-    c.addEventListener('squeezeend',()=>{if(grab&&grab.c===c)grab=null});rig.add(c);return c});
+    c.addEventListener('squeezeend',()=>{if(grab&&grab.c===c)grab=null});rig.add(c);return c});K.ctrls=ctrls;K.R=R;K.hooks=[];
   function ctrlHit(c,only){tm.identity().extractRotation(c.matrixWorld);ray.ray.origin.setFromMatrixPosition(c.matrixWorld);ray.ray.direction.set(0,0,-1).applyMatrix4(tm);return choose(ray.intersectObjects(only||targets(),false))}
 
   /* ---------- Tata letak ---------- */
@@ -347,7 +347,8 @@ function placeExit(){exitBtn.visible=R.xr.isPresenting;if(exitBtn.visible){exitB
       examTick();placeExit();applyExplode(dt);readPads(dt);
       if(grab){tq.copy(grab.c.quaternion).multiply(grab.q0);holder.quaternion.copy(tq).multiply(grab.h0)}
       if(R.xr.isPresenting){let i=-1;for(const c of ctrls){const j=btnAt(ctrlHit(c,[panel]));if(j>=0)i=j}setHov(i)}
-      R.render(S,cam)});
+      R.render(S,cam);for(const f of K.hooks)f(dt)});
+    window.__VRK=K;if(!window.__ruang){window.__ruang=1;const sc=document.createElement('script');sc.src='ruang.js';document.body.appendChild(sc)}
     draw();if(document.fonts)document.fonts.load(`700 50px Inter`).then(draw).catch(()=>{});
   };
   return K;
