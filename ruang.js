@@ -191,7 +191,7 @@ K.hooks.push(dt=>{
   poseT+=dt;if(poseT>=1/15){poseT=0;const me=myPose();
     if(st.role==='host'){const list=[{id:'host',...me}];for(const r of st.roster){if(r.id==='host')continue;const p=st.poses.get(r.id);if(p)list.push({id:r.id,head:p.head,hands:p.hands,ptr:p.ptr})}st.net.broadcast({t:'poses',list});sendState(false);
       chk+=1/15;if(chk>2){chk=0;const now=performance.now();let ch=false;for(const r of [...st.roster])if(r.id!=='host'&&now-(st.lastSeen.get(r.id)||now)>12000){st.roster=st.roster.filter(x=>x.id!==r.id);st.poses.delete(r.id);ch=true}if(ch){sendRoster();refresh()}}}
-    else st.net.send('host',{t:'pose',...me})}
+    else st.net.send('host',{t:'pose',...me,page:PAGE,mode:K.mode,vr:K.R.xr.isPresenting})}
   drawAvatars(K.t)});
 
 /* ---------- Lanjutkan ruang setelah pindah halaman ---------- */

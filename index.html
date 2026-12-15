@@ -91,6 +91,7 @@ section.blk{padding:52px 0 8px;scroll-margin-top:84px}
 .rbox select:focus,.rbox input:focus{border-color:var(--teal);outline:none}
 .rbox .btn{justify-content:center;cursor:pointer;font-family:inherit}
 .btn.dark{background:var(--teal-d);color:#fff}
+.btn.line2{border-color:var(--teal-d);color:var(--teal-d);justify-content:center;font-size:16px;padding:12px 20px}
 .small{font-size:13.5px;color:var(--mut)}
 @media(max-width:900px){.room{grid-template-columns:1fr}}
 /* panduan */
@@ -228,7 +229,9 @@ dialog input:focus{border-color:var(--teal);outline:none}
       <b>Dosen / pemandu</b>
       <label>Mulai dari modul<select id="rMod"><option value="jantung.html">Modul 1 · Jantung</option><option value="sirkulasi.html">Modul 2 · Peredaran darah</option><option value="tekanan.html">Modul 3 · Tekanan darah</option><option value="respirasi.html">Modul 4 · Respirasi</option><option value="napas.html">Modul 5 · Mekanika napas</option><option value="digesti.html">Modul 6 · Sistem digesti</option><option value="hepar.html">Modul 7 · Hepar, empedu &amp; pankreas</option><option value="absorpsi.html">Modul 8 · Digesti &amp; absorpsi</option><option value="ginjal.html">Modul 9 · Uro-genital &amp; ginjal</option><option value="endokrin.html">Modul 10 · Sistem endokrin</option></select></label>
       <button class="btn lime" type="submit">Buat ruang</button>
-      <span class="small">Kode 4 angka akan muncul di atas halaman modul.</span>
+      <span class="small">Kode 4 angka akan muncul di atas halaman modul. Cocok bila dosen memimpin dari dalam headset.</span>
+      <a class="btn line2" href="dosen.html">Buka Dasbor Dosen →</a>
+      <span class="small">Untuk laptop atau proyektor: kode besar, daftar mahasiswa, dan tombol memindahkan semua peserta.</span>
     </form>
     <form class="rbox" id="fJoin">
       <b>Mahasiswa / peserta</b>

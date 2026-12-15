@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AVATAR · Dasbor Dosen</title>
+<meta name="claude:search" content="Dasbor dosen AVATAR untuk memimpin kelas VR bersama: sekali klik membuat ruang dengan kode 4 angka untuk ditampilkan di proyektor, melihat daftar mahasiswa yang bergabung beserta modul dan mode yang sedang mereka buka, lalu memindahkan semua peserta ke modul dan mode tertentu, memecah, menyatukan dan memutar model.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#023f4e;--teal:#08b3a6;--teal-d:#05706f;--lime:#bcdc12;--ink:#0b3a3f;--mut:#3f6366;--bg:#f4fbfa;--line:#d4ebe8;--red:#c8433a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
+button{font-family:inherit;cursor:pointer}
+.top{background:var(--deep);color:#fff}
+.top .w{max-width:1320px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.top img{height:42px;width:auto}
+.top h1{font-size:20px;margin:0;font-weight:700;padding-left:18px;border-left:2px solid rgba(255,255,255,.2)}
+.top a{color:#cfeeea;margin-left:auto;text-decoration:none;font-weight:600}
+main{max-width:1320px;margin:0 auto;padding:24px}
+.start{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center;background:linear-gradient(135deg,#023f4e,#028a90);color:#fff;border-radius:26px;padding:40px}
+.start h2{font-size:clamp(28px,3.4vw,42px);line-height:1.1;margin:0 0 14px;font-weight:800}
+.start p{color:#d4efec;margin:0 0 10px;font-size:17px}
+.go{display:grid;gap:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:24px}
+.go label{display:grid;gap:6px;font-weight:600;font-size:14px;color:#cfeeea}
+select{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+.big{border:0;border-radius:999px;padding:18px 30px;font-size:21px;font-weight:800;background:var(--lime);color:#06323a}
+.big:hover,.big:focus-visible{filter:brightness(1.06);outline:none}
+.err{color:#ffd2cc;font-size:14px;min-height:1.2em;margin:0}
+.live{display:none;grid-template-columns:minmax(0,.95fr) minmax(0,1.4fr);gap:22px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px}
+.card h3{margin:0 0 14px;font-size:19px;display:flex;align-items:center;gap:10px}
+.codecard{background:linear-gradient(135deg,#023f4e,#036a77);color:#fff;border:0;text-align:center}
+.codecard .lbl{color:#bfe6e1;font-weight:600;letter-spacing:.04em}
+.code{font-size:clamp(64px,9vw,120px);font-weight:800;letter-spacing:.12em;line-height:1;margin:10px 0 6px;color:var(--lime)}
+.codecard p{margin:6px 0;color:#d4efec;font-size:15px}
+.codecard .url{font-weight:700;color:#fff;word-break:break-all}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.b{border:2px solid var(--teal-d);background:#fff;color:var(--teal-d);font-weight:700;font-size:15px;padding:10px 18px;border-radius:999px}
+.b:hover,.b:focus-visible{background:#e6f6f4;outline:none}
+.b.on{background:var(--teal-d);color:#fff}
+.b.ghost{background:transparent;border-color:rgba(255,255,255,.6);color:#fff}
+.b.red{border-color:var(--red);color:var(--red)}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+.state{font-size:14px;color:var(--mut);font-weight:600}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mod{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:8px;text-align:left;border:2px solid var(--line);background:#f4fbfa;border-radius:14px;padding:8px 10px;font-weight:700;font-size:14px;color:var(--ink);line-height:1.2}
+.mod img{width:44px;height:44px;object-fit:contain}
+.mod small{display:block;color:var(--mut);font-weight:600;font-size:11.5px}
+.mod.on{border-color:var(--teal);background:#d9f3ef;box-shadow:0 0 0 2px var(--teal) inset}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.sep{height:1px;background:var(--line);margin:18px 0}
+ul.ppl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ul.ppl li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px}
+ul.ppl b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ul.ppl span{font-size:13px;color:var(--mut)}
+.tag{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:#e6f6f4;color:var(--teal-d);white-space:nowrap}
+.tag.vr{background:#eef8c8;color:#4b5a00}
+.tag.warn{background:#ffe9e5;color:#9a2b22}
+.empty{color:var(--mut);font-size:15px}
+.proj{position:fixed;inset:0;z-index:50;background:linear-gradient(135deg,#023f4e,#028a90);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4vh 4vw}
+.proj img{height:9vh;width:auto;margin-bottom:4vh}
+.proj .code{font-size:26vh;margin:2vh 0}
+.proj p{font-size:3.2vh;margin:1vh 0;color:#d4efec}
+.proj .n{font-size:4vh;font-weight:800;color:#fff;margin-top:3vh}
+.proj button{position:absolute;top:2vh;right:2vw}
+@media(max-width:980px){.start,.live{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="w"><img src="avatar-logo-terang.png" width="1400" height="301" alt="AVATAR"><h1>Dasbor Dosen · Ruang Bersama</h1><a href="index.html">← Beranda</a></div></header>
+<main>
+  <section class="start" id="start">
+    <div>
+      <h2>Pimpin kelas VR dari satu layar</h2>
+      <p>Tekan <b>Mulai kelas</b>. Kode ruang muncul besar untuk ditampilkan di proyektor. Mahasiswa bergabung dari headset atau laptop dengan kode itu.</p>
+      <p>Dari dasbor ini Anda memindahkan semua peserta ke modul dan mode yang sama, memecah, menyatukan dan memutar model, serta melihat siapa saja yang sudah masuk.</p>
+    </div>
+    <div class="go">
+      <label>Modul pembuka<select id="first"></select></label>
+      <button class="big" id="mulai">Mulai kelas</button>
+      <p class="err" id="err" role="status"></p>
+    </div>
+  </section>
+
+  <section class="live" id="live">
+    <div style="display:grid;gap:22px">
+      <div class="card codecard">
+        <div class="lbl">KODE RUANG</div>
+        <div class="code" id="code">----</div>
+        <p>Mahasiswa: buka <span class="url" id="url"></span>, pilih <b>Ruang Bersama</b>, lalu <b>Gabung</b> dengan kode ini.</p>
+        <p class="state" style="color:#bfe6e1" id="stat">Menyiapkan…</p>
+        <div class="row"><button class="b ghost" id="projBtn">Tampilan proyektor</button><button class="b ghost" id="akhiri">Akhiri kelas</button></div>
+      </div>
+      <div class="card">
+        <h3>Peserta <span class="tag" id="cnt">0</span></h3>
+        <ul class="ppl" id="ppl"></ul>
+        <p class="empty" id="kosong">Belum ada mahasiswa yang bergabung.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Kendali kelas</h3>
+      <div class="state">Modul untuk semua peserta</div>
+      <div class="mods" id="mods" style="margin-top:8px"></div>
+      <div class="sep"></div>
+      <div class="state" id="modeLbl">Mode</div>
+      <div class="modes" id="modes"></div>
+      <div class="sep"></div>
+      <div class="state">Model 3D</div>
+      <div class="modes">
+        <button class="b" id="pecah">Pecah bagian</button><button class="b" id="satukan">Satukan</button>
+        <button class="b" id="putarK">⟲ Putar 90°</button><button class="b" id="putarN">Putar 90° ⟳</button><button class="b" id="depan">Hadap depan</button>
+      </div>
+      <p class="state" style="margin:16px 0 0;font-weight:500">Peserta yang mematikan "Ikuti pemandu", atau sedang mengerjakan kuis atau ujian, tidak ikut dipindahkan.</p>
+    </div>
+  </section>
+</main>
+
+<div class="proj" id="proj" role="dialog" aria-label="Kode ruang untuk proyektor">
+  <button class="b ghost" id="projX">Tutup</button>
+  <img src="avatar-logo-terang.png" alt="AVATAR">
+  <p>Ruang Bersama · kode ruang</p>
+  <div class="code" id="pcode">----</div>
+  <p>Buka <b id="purl"></b> → <b>Ruang Bersama</b> → <b>Gabung</b></p>
+  <div class="n" id="pn">0 mahasiswa bergabung</div>
+</div>
+
+<script src="peerjs.min.js"></script>
+<script>
+(()=>{
+const MODS=[
+ ['jantung','Jantung','Modul 1',[['Anatomi','anat'],['Aliran darah','flow'],['Listrik & EKG','elec']]],
+ ['sirkulasi','Peredaran darah','Modul 2',[['Pulmonal & sistemik','sirk'],['Ikuti sel darah','ikuti'],['Jenis pembuluh','pembuluh']]],
+ ['tekanan','Tekanan darah','Modul 3',[['Simulator faktor','sim'],['Mengukur tensi','tensi']]],
+ ['respirasi','Respirasi','Modul 4',[['Anatomi','anat'],['Perjalanan udara','udara'],['Alveolus','alv']]],
+ ['napas','Mekanika napas','Modul 5',[['Anatomi','anat'],['Inspirasi & ekspirasi','mek'],['Spirometri','spiro'],['Interpretasi','kasus']]],
+ ['digesti','Sistem digesti','Modul 6',[['Anatomi','anat'],['Perjalanan makanan','bolus'],['Peristaltik','peri']]],
+ ['hepar','Hepar & pankreas','Modul 7',[['Anatomi','anat'],['Aliran empedu','alir'],['Lobulus hati','lob'],['Pankreas','pank']]],
+ ['absorpsi','Digesti & absorpsi','Modul 8',[['Peta enzim','peta'],['Pemecahan molekul','mol'],['Vilus','vil']]],
+ ['ginjal','Uro-genital & ginjal','Modul 9',[['Anatomi','anat'],['Penampang ginjal','pen'],['Nefron','nef']]],
+ ['endokrin','Sistem endokrin','Modul 10',[['Anatomi','anat'],['Sumbu hipotalamus–hipofisis','hh'],['Umpan balik','fb']]]];
+const COLORS=['#bcdc12','#08b3a6','#f0a04a','#e0607a','#7a8af0','#d8c040','#60c0f0','#c080e0'];
+const LOCAL=new URLSearchParams(location.search).get('ruang')==='lokal';
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const modName=p=>{const m=MODS.find(m=>m[0]+'.html'===p);return m?m[2]+' · '+m[1]:p};
+const modeName=(p,mo)=>{if(mo==='home')return'Menu modul';if(mo==='quiz')return'Latihan kuis';if(mo==='exam')return'Ujian';if(mo==='needid')return'Mengisi identitas';if(mo==='ruang')return'Menu ruang bersama';
+  const m=MODS.find(m=>m[0]+'.html'===p);const x=m&&m[3].find(x=>x[1]===mo);return x?x[0]:mo};
+const site=location.href.replace(/dosen\.html.*$/,'').replace(/^https?:\/\//,'');
+$('url').textContent=site;$('purl').textContent=site;
+$('first').innerHTML=MODS.map(m=>`<option value="${m[0]}.html">${esc(m[2]+' · '+m[1])}</option>`).join('');
+
+/* ---------- status kelas ---------- */
+const S={code:'',net:null,roster:[],poses:new Map(),seen:new Map(),info:new Map(),seq:0,state:{page:'jantung.html',mode:'home',sel:null,ex:0,q:[0,0,0,1]},ang:0,tries:0};
+const save=()=>{try{sessionStorage.setItem('avatar_dosen',JSON.stringify({code:S.code,state:S.state,ang:S.ang}))}catch(e){}};
+
+function localNet(code,cb){const id='host';const bc=new BroadcastChannel('avatar-ruang-'+code);
+  bc.onmessage=e=>{const d=e.data;if(d.from===id||(d.to&&d.to!==id))return;if(d.kind==='join'){cb.join(d.from);return}if(d.kind==='bye'){cb.leave(d.from);return}if(d.msg)cb.msg(d.from,d.msg)};
+  setTimeout(()=>{cb.open(id);bc.postMessage({from:id,kind:'hostup'})},60);
+  return{send:(to,msg)=>bc.postMessage({from:id,to,msg}),broadcast:msg=>bc.postMessage({from:id,msg}),close:()=>{try{bc.postMessage({from:id,kind:'bye'});bc.close()}catch(e){}}}}
+function peerNet(code,cb){const opts={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
+  const conns=new Map();let dead=false;const peer=new Peer('avatar-pk-'+code,opts);
+  peer.on('open',id=>cb.open(id));
+  peer.on('connection',c=>{c.on('open',()=>{conns.set(c.peer,c);cb.join(c.peer)});c.on('data',d=>cb.msg(c.peer,d));c.on('close',()=>{conns.delete(c.peer);if(!dead)cb.leave(c.peer)});c.on('error',()=>{})});
+  peer.on('error',e=>cb.err(e&&e.type||'error'));peer.on('disconnected',()=>{if(!dead)try{peer.reconnect()}catch(e){}});
+  return{send:(to,m)=>{const c=conns.get(to);if(c&&c.open)c.send(m)},broadcast:m=>{for(const c of conns.values())if(c.open)c.send(m)},close:()=>{dead=true;try{peer.destroy()}catch(e){}}}}
+
+function begin(code,resume){
+  S.code=code;$('start').style.display='none';$('live').style.display='grid';$('code').textContent=code;$('pcode').textContent=code;setStat('Menghubungkan ke layanan sambungan…');
+  if(S.net)try{S.net.close()}catch(e){}
+  S.roster=[{id:'host',name:'Dosen (dasbor)',seat:0,role:'host'}];
+  const cb={open:()=>{S.tries=0;S.ok=true;sendRoster();sendState()},
+    join:()=>{},
+    leave:id=>{drop(id)},
+    msg:(from,m)=>{if(m.t==='hello'){let seat=1;const used=new Set(S.roster.map(r=>r.seat));while(used.has(seat)&&seat<7)seat++;
+        S.roster=S.roster.filter(r=>r.id!==from);S.roster.push({id:from,name:String(m.name||'Peserta').slice(0,24),seat,role:'guest'});S.seen.set(from,performance.now());
+        S.net.send(from,{t:'welcome',id:from,seat});sendRoster();sendState();render()}
+      else if(m.t==='pose'){S.poses.set(from,m);S.seen.set(from,performance.now());S.info.set(from,{page:m.page,mode:m.mode,vr:m.vr})}},
+    err:t=>{if(t==='unavailable-id'){if(resume&&S.tries<10){S.tries++;setStat('Menunggu kode '+code+' tersedia lagi…');setTimeout(()=>begin(code,true),3000)}else{setStat('Kode '+code+' sedang dipakai, membuat kode baru…');setTimeout(()=>begin(newCode(),false),800)}}
+      else if(t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed'){setStat('Tidak bisa terhubung ke layanan sambungan. Periksa internet. Mencoba lagi…');if(S.tries++<20)setTimeout(()=>begin(code,true),4000)}
+      else setStat('Gangguan sambungan ('+t+').')}};
+  S.net=LOCAL?localNet(code,cb):peerNet(code,cb);save();render()}
+const newCode=()=>String(1000+Math.floor(Math.random()*9000));
+function setStat(t){S.ok=false;$('stat').textContent=t}
+function drop(id){S.roster=S.roster.filter(r=>r.id!==id);S.poses.delete(id);S.info.delete(id);sendRoster();render()}
+function sendRoster(){if(S.net)S.net.broadcast({t:'roster',list:S.roster})}
+let last=0;
+function sendState(){if(!S.net)return;S.net.broadcast(Object.assign({t:'state',seq:S.seq},S.state));last=performance.now()}
+function command(patch){Object.assign(S.state,patch);S.seq++;sendState();save();render()}
+setInterval(()=>{if(!S.net)return;
+  const list=[];for(const r of S.roster){if(r.id==='host')continue;const p=S.poses.get(r.id);if(p)list.push({id:r.id,head:p.head,hands:p.hands,ptr:p.ptr})}
+  S.net.broadcast({t:'poses',list});if(performance.now()-last>2000)sendState()},1000/15);
+setInterval(()=>{const now=performance.now();for(const r of [...S.roster])if(r.id!=='host'&&now-(S.seen.get(r.id)||now)>12000)drop(r.id);render()},2000);
+
+/* ---------- tampilan ---------- */
+function render(){
+  const g=S.roster.filter(r=>r.role!=='host');if(S.ok)$('stat').textContent=g.length?'Ruang aktif · '+g.length+' mahasiswa tersambung':'Ruang aktif. Menunggu mahasiswa…';$('cnt').textContent=g.length;$('pn').textContent=g.length+' mahasiswa bergabung';$('kosong').style.display=g.length?'none':'';
+  $('ppl').innerHTML=g.map(r=>{const i=S.info.get(r.id)||{};const off=i.page&&i.page!==S.state.page;const ex=i.mode==='quiz'||i.mode==='exam';
+    return `<li><i class="dot" style="background:${COLORS[r.seat%COLORS.length]}"></i><div><b>${esc(r.name)}</b><span>${i.page?esc(modName(i.page)+' · '+modeName(i.page,i.mode)):'Menyambung…'}</span></div><span class="tag ${ex||off?'warn':i.vr?'vr':''}">${ex?'Kuis/ujian':off?'Modul lain':i.vr?'Di VR':'Laptop/HP'}</span></li>`}).join('');
+  $('mods').innerHTML=MODS.map(m=>`<button class="mod${S.state.page===m[0]+'.html'?' on':''}" data-p="${m[0]}.html"><img src="img/m-${m[0]}.png" alt=""><span>${esc(m[1])}<small>${m[2]}</small></span></button>`).join('');
+  const cur=MODS.find(m=>m[0]+'.html'===S.state.page);$('modeLbl').textContent='Mode di '+(cur?cur[1]:'modul');
+  $('modes').innerHTML=[['Menu modul','home'],...(cur?cur[3]:[])].map(([t,k])=>`<button class="b${S.state.mode===k?' on':''}" data-m="${k}">${esc(t)}</button>`).join('');
+  $('pecah').classList.toggle('on',S.state.ex>=.5);$('satukan').classList.toggle('on',S.state.ex<.5)}
+$('mods').addEventListener('click',e=>{const b=e.target.closest('.mod');if(b)command({page:b.dataset.p,mode:'home',sel:null,ex:0,q:[0,0,0,1]}),S.ang=0});
+$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)command({mode:b.dataset.m,sel:null})});
+$('pecah').onclick=()=>command({ex:1});$('satukan').onclick=()=>command({ex:0});
+const rot=d=>{S.ang+=d;command({q:[0,+Math.sin(S.ang/2).toFixed(4),0,+Math.cos(S.ang/2).toFixed(4)]})};
+$('putarK').onclick=()=>rot(-Math.PI/2);$('putarN').onclick=()=>rot(Math.PI/2);$('depan').onclick=()=>{S.ang=0;command({q:[0,0,0,1]})};
+$('mulai').onclick=()=>{S.state={page:$('first').value,mode:'home',sel:null,ex:0,q:[0,0,0,1]};S.ang=0;S.seq=1;begin(newCode(),false)};
+$('akhiri').onclick=()=>{if(S.net)try{S.net.close()}catch(e){}S.net=null;try{sessionStorage.removeItem('avatar_dosen')}catch(e){}location.reload()};
+$('projBtn').onclick=()=>{$('proj').style.display='flex';try{document.documentElement.requestFullscreen()}catch(e){}};
+$('projX').onclick=()=>{$('proj').style.display='none';try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}};
+addEventListener('keydown',e=>{if(e.key==='Escape')$('proj').style.display='none'});
+/* lanjutkan setelah halaman dimuat ulang */
+try{const v=JSON.parse(sessionStorage.getItem('avatar_dosen'));if(v&&/^\d{4}$/.test(v.code)){S.state=v.state||S.state;S.ang=v.ang||0;S.seq=1;begin(v.code,true)}}catch(e){}
+})();
+</script>
+</body>
+</html>
