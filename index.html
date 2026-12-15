@@ -81,6 +81,18 @@ section.blk{padding:52px 0 8px;scroll-margin-top:84px}
 .go svg{width:20px;height:20px}
 .card>img,.card>svg{align-self:center}
 .card img{width:100%;height:178px;object-fit:contain;object-position:center;padding:10px 10px 10px 0;filter:drop-shadow(0 10px 14px rgba(0,60,70,.18))}
+.room{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:stretch}
+.rintro{background:linear-gradient(135deg,#035664,#028a90);color:#e6f7f5;border-radius:20px;padding:24px}
+.rintro p{margin:0 0 12px}.rintro .small{color:#bfe6e1}
+.rbox{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.rbox b{font-size:19px}
+.rbox label{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--mut)}
+.rbox select,.rbox input{font:inherit;font-size:16px;padding:11px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.rbox select:focus,.rbox input:focus{border-color:var(--teal);outline:none}
+.rbox .btn{justify-content:center;cursor:pointer;font-family:inherit}
+.btn.dark{background:var(--teal-d);color:#fff}
+.small{font-size:13.5px;color:var(--mut)}
+@media(max-width:900px){.room{grid-template-columns:1fr}}
 /* panduan */
 .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;counter-reset:s}
 .steps li{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;counter-increment:s;color:var(--mut);font-size:15px}
@@ -116,6 +128,7 @@ dialog input:focus{border-color:var(--teal);outline:none}
       <a class="on" href="#beranda"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="currentColor"/></svg>Beranda</a>
       <a href="#modul"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 21 8 12 13 3 8z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg>Modul</a>
       <a href="#simulasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>Simulasi VR</a>
+      <a href="#ruang"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.4" fill="currentColor"/><circle cx="16.5" cy="9" r="2.8" fill="currentColor"/><path d="M1.5 20c.5-3.8 3.1-6 6.5-6s6 2.2 6.5 6z" fill="currentColor"/><path d="M15 14.3c3.2-.4 6.6 1.3 7.3 5.7h-6" fill="currentColor"/></svg>Ruang Bersama</a>
       <a href="#panduan"><svg viewBox="0 0 24 24"><path d="M2 5c3-1 6-1 9 1v15c-3-2-6-2-9-1zM22 5c-3-1-6-1-9 1v15c3-2 6-2 9-1z" fill="currentColor"/></svg>Panduan</a>
       <a href="#tentang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.3" fill="currentColor" stroke="none"/></svg>Tentang</a>
     </nav>
@@ -204,6 +217,28 @@ dialog input:focus{border-color:var(--teal);outline:none}
 
 
 
+<section class="blk wrap" id="ruang">
+  <div class="hd"><h2>Ruang Bersama</h2></div>
+  <div class="room">
+    <div class="rintro">
+      <p>Dosen dan mahasiswa masuk ke ruang VR yang sama dari headset atau laptop masing-masing. Semua melihat model yang sama, avatar peserta lain, dan sinar penunjuk ke bagian organ. Mahasiswa otomatis mengikuti saat dosen pindah modul, memilih bagian, memecah atau memutar model.</p>
+      <p class="small">Semua perangkat cukup tersambung ke Wi-Fi yang ada internetnya. Isi nama lewat tombol Masuk agar tampil di avatar.</p>
+    </div>
+    <form class="rbox" id="fHost">
+      <b>Dosen / pemandu</b>
+      <label>Mulai dari modul<select id="rMod"><option value="jantung.html">Modul 1 · Jantung</option><option value="sirkulasi.html">Modul 2 · Peredaran darah</option><option value="tekanan.html">Modul 3 · Tekanan darah</option><option value="respirasi.html">Modul 4 · Respirasi</option><option value="napas.html">Modul 5 · Mekanika napas</option><option value="digesti.html">Modul 6 · Sistem digesti</option><option value="hepar.html">Modul 7 · Hepar, empedu &amp; pankreas</option><option value="absorpsi.html">Modul 8 · Digesti &amp; absorpsi</option><option value="ginjal.html">Modul 9 · Uro-genital &amp; ginjal</option><option value="endokrin.html">Modul 10 · Sistem endokrin</option></select></label>
+      <button class="btn lime" type="submit">Buat ruang</button>
+      <span class="small">Kode 4 angka akan muncul di atas halaman modul.</span>
+    </form>
+    <form class="rbox" id="fJoin">
+      <b>Mahasiswa / peserta</b>
+      <label>Kode ruang dari dosen<input id="rCode" inputmode="numeric" maxlength="4" placeholder="contoh: 6262" required pattern="[0-9]{4}"></label>
+      <button class="btn dark" type="submit">Gabung</button>
+      <span class="small">Anda otomatis dibawa ke modul yang sedang dibuka dosen.</span>
+    </form>
+  </div>
+</section>
+
 <section class="blk wrap" id="panduan">
   <div class="hd"><h2>Panduan Memakai di Meta Quest</h2></div>
   <ol class="steps">
@@ -247,6 +282,8 @@ const dlg=document.getElementById('dlg'),txt=document.getElementById('loginTxt')
 const show=()=>{const v=get();txt.textContent=v.nama?v.nama.split(' ')[0]:'Masuk'};show();
 document.getElementById('login').onclick=()=>{const v=get();nama.value=v.nama||'';nim.value=v.nim||'';if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','')};
 dlg.addEventListener('close',()=>{if(dlg.returnValue==='simpan'&&nama.value.trim()&&nim.value.trim()){try{localStorage.setItem('vrp_id',JSON.stringify({nama:nama.value.trim(),nim:nim.value.trim()}))}catch(e){}show()}});
+document.getElementById('fHost').addEventListener('submit',e=>{e.preventDefault();location.href=document.getElementById('rMod').value+'?ruang=buat'});
+document.getElementById('fJoin').addEventListener('submit',e=>{e.preventDefault();const c=document.getElementById('rCode').value.replace(/\D/g,'');if(c.length===4)location.href='jantung.html?gabung='+c});
 const links=[...document.querySelectorAll('.links a')],secs=links.map(a=>document.querySelector(a.getAttribute('href')));
 const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-40% 0px -55% 0px'});secs.forEach(s=>s&&io.observe(s))})();
 </script>

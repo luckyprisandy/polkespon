@@ -195,6 +195,9 @@ K.hooks.push(dt=>{
   drawAvatars(K.t)});
 
 /* ---------- Lanjutkan ruang setelah pindah halaman ---------- */
-const saved=store.get();if(saved&&saved.code&&/^\d{4}$/.test(saved.code)&&(saved.role==='host'||saved.role==='guest'))start(saved.role,saved.code,true);
+const qs=new URLSearchParams(location.search),qJoin=(qs.get('gabung')||'').replace(/\D/g,''),qMake=qs.get('ruang')==='buat';
+if(qMake||qJoin.length===4){history.replaceState(null,'',location.pathname+(LOCAL?'?ruang=lokal':''));if(dom)dom.style.display='flex';
+  if(qMake)start('host',String(1000+Math.floor(Math.random()*9000)));else start('guest',qJoin)}
+else{const saved=store.get();if(saved&&saved.code&&/^\d{4}$/.test(saved.code)&&(saved.role==='host'||saved.role==='guest')){if(dom)dom.style.display='flex';start(saved.role,saved.code,true)}}
 refresh();
 })();
