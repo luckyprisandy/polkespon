@@ -211,9 +211,12 @@ function placeExit(){exitBtn.visible=R.xr.isPresenting;if(exitBtn.visible){exitB
       px.fillStyle=col;for(const l of wrap(b,968-ind,font)){px.fillText(l,ind,y);y+=lh}y+=8;
     }
     y+=20;btns=[];let i=0;
-    for(const o of (v.opts||[])){
-      if(o.row){const n=o.row.length,ws=o.row.map(b=>b.w||1),sw=ws.reduce((a,c)=>a+c,0),free=912-(n-1)*12;let x=56;o.row.forEach((b,j)=>{const w=free*ws[j]/sw;btn(x,y,w,72,[b.t],`600 ${n>3||w<300?23:26}px ${F}`,b.fn?i++:-9,b.fn,!b.fn);x+=w+12});y+=86;continue}
-      const ls=wrap(o.t,850,`600 30px ${F}`),h=ls.length*40+36;btn(56,y,912,h,ls,`600 30px ${F}`,i++,o.fn);y+=h+16;
+    /* rapatkan tombol bila tidak muat di panel */
+    const OP=v.opts||[];let need=0;for(const o of OP)need+=o.row?86:wrap(o.t,850,`600 30px ${F}`).length*40+52;
+    const room=1252-y,k=need>room?Math.max(.55,room/need):1,fs=Math.round(30*Math.max(.8,k));
+    for(const o of OP){
+      if(o.row){const n=o.row.length,ws=o.row.map(b=>b.w||1),sw=ws.reduce((a,c)=>a+c,0),free=912-(n-1)*12;let x=56;const rh=Math.round(72*k);o.row.forEach((b,j)=>{const w=free*ws[j]/sw;btn(x,y,w,rh,[b.t],`600 ${Math.round((n>3||w<300?23:26)*Math.max(.85,k))}px ${F}`,b.fn?i++:-9,b.fn,!b.fn);x+=w+12});y+=Math.round(86*k);continue}
+      const ls=wrap(o.t,850,`600 ${fs}px ${F}`),h=Math.round((ls.length*40+36)*k);btn(56,y,912,h,ls,`600 ${fs}px ${F}`,i++,o.fn);y+=h+Math.round(16*k);
     }
     PT.needsUpdate=true;
   }
