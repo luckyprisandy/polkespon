@@ -1,0 +1,32 @@
+# Laporan pengujian — vertical slice (16 Des 2026)
+
+Jenis pengujian dibedakan tegas:
+- **Otomatis** = Playwright + Chrome headless, GPU perangkat lunak (SwiftShader), di workspace Claude.
+- **Simulasi browser** = tidak ada emulator WebXR yang dijalankan.
+- **Perangkat fisik (Meta Quest 2)** = **BELUM dilakukan.** Harus dilakukan bersama pemilik proyek.
+
+## Hasil otomatis
+| Uji | Hasil |
+|---|---|
+| Functional: alur Center → Briefing → Scene 02 → 03 → 04 → Laporan, mode Guided, Practice, Assessment | Lulus. 13 checkpoint; 3 dijawab salah dengan sengaja → laporan 10/13 (77) dan 3 topik ulang yang benar di ketiga mode |
+| Mode Explore | Lulus: tanpa misi, tombol lanjut langsung tersedia |
+| Klik mouse sungguhan pada tombol panel | Lulus |
+| Physiology Control Center: Hb 10, SaO₂ 0,90 → CaO₂-bound 12,1 mL/dL | Lulus (1,34×10×0,90 = 12,06) |
+| Scene transition + memory leak: 6 putaran semua scene | Lulus: geometri 49, tekstur 19, objek sentuh 37 stabil setiap putaran |
+| Error JavaScript (semua scene, desktop & ponsel) | 0 |
+| Integrasi: kartu Modul 12 di beranda | Lulus, kartu modul gigi & triase baru tetap ada |
+| Regresi: index, Modul 1–10, keperawatan, bankdata, triase (D1 + bus/motor/mobil), gigi, dosen | Semua dimuat tanpa error JS (dibandingkan baseline main) |
+| Ponsel (emulasi Pixel 7, sentuh) | Dimuat tanpa error; panel ditata di tengah untuk layar tegak |
+
+## Performa (SwiftShader, desktop 1280×760; BUKAN angka Quest)
+| Scene | Draw call | Segitiga |
+|---|---|---|
+| Journey Center | 47 | ±227 rb |
+| 02 Vena kecil | 10 | ±162 rb (240 eritrosit instanced) |
+| 03 Jantung kanan | 28 | ±157 rb |
+| 04 Kapiler paru | 30 | ±42 rb |
+Teknik: instancing (sel, molekul), pooling (sel didaur ulang), dispose per scene, lazy-load model per scene, 3 lampu, tanpa bayangan, fog. Kualitas Rendah/Sedang/Tinggi mengatur resolusi, skala framebuffer VR, dan jumlah sel/molekul. **Auto tidak dibuat** (belum bisa diuji benar).
+FPS nyata di headset dapat dibaca langsung: Kenyamanan → FPS (tampil di HUD) dan halaman Laporan → Performa (rata-rata & minimum per scene).
+
+## Belum diuji / wajib di Quest 2
+WebXR immersive-vr, kontroler (pemicu, stik kanan belok, B/Y jeda), tombol Keluar VR, mode duduk, teleport, kenyamanan gerak sel di sekitar kepala, bunyi posisional, narasi, target 72 FPS, ketajaman teks panel.
