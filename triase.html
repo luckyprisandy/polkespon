@@ -287,7 +287,7 @@ function goTo(x,z,lookX,lookZ,pitch=-.5){const yawWant=Math.atan2(-(lookX-x),-(l
 function goVictim(v){const p=v.root.position;const d=V(p.x-rig.position.x,0,p.z-rig.position.z);let a=Math.atan2(d.z,d.x);const r=v.pose==='walk'||v.pose==='sit'?1.1:1.35;
   goTo(p.x-Math.cos(a)*r,p.z-Math.sin(a)*r,p.x,p.z)}
 K.walk=d=>{cam.getWorldDirection(fwd);fwd.y=0;fwd.normalize();rig.position.addScaledVector(fwd,d)};
-const PANEL_OFF=()=>K.R.xr.isPresenting?V(.42,-.28,-.85):V(.95,-.08,-1.75);
+const PANEL_OFF=()=>K.R.xr.isPresenting?V(.34,-.24,-.62):V(.58,-.34,-1.15);
 let uiYaw=null;
 K.placeUI=force=>{const p=K.panel;if(!p)return;cam.getWorldPosition(head);const yaw=headYaw();
   if(force||uiYaw===null||Math.abs(((yaw-uiYaw+Math.PI*3)%(Math.PI*2))-Math.PI)>.65)uiYaw=yaw;
