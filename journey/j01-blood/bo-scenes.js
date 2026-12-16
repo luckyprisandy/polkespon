@@ -19,7 +19,8 @@ function sceneUI(ctx,o){if(!HJ.run)HJ.startRun('J01',HJ.settings.mode);
     view(){if(st.sel){const v=info(st.sel);if(v)return v}
       const canNext=st.done||explore();
       return{tag:`Journey 01 · Scene ${o.n} · mode ${HJ.MODES[HJ.run.mode][0]}`,title:o.title,body:[...o.intro,...(canNext&&!explore()?['✓ Misi scene ini selesai.']:[])],
-        opts:[...(!explore()&&!st.done?[{t:'▶ Mulai misi & knowledge checkpoint',fn:()=>HJ.startTasks(TASKS()[o.id],()=>{st.done=true})}]:[]),
+        opts:[...(!explore()&&!st.done?[{t:'▶ Mulai misi & knowledge checkpoint',fn:()=>HJ.startTasks(TASKS()[o.id].concat(HJ.pathoTasks?HJ.pathoTasks(o.id):[]),()=>{st.done=true;HJ.run.pdone[o.id+':'+HJ.patho]=true})}]:[]),
+          ...(!explore()&&st.done&&HJ.patho&&HJ.pathoTasks(o.id).length&&!HJ.run.pdone[o.id+':'+HJ.patho]?[{t:'▶ Checkpoint patologi: '+HJ.pathoDef().short,fn:()=>HJ.startTasks(HJ.pathoTasks(o.id),()=>{HJ.run.pdone[o.id+':'+HJ.patho]=true})}]:[]),
           ...(o.extra?o.extra():[]),
           ...(ctx.viewpoints&&ctx.viewpoints.length>1?[K.row(...ctx.viewpoints.map((vp,i)=>({t:'⌖ '+vp.name,fn:()=>HJ.teleport(vp)})))]:[]),
           canNext?{t:o.next.label+' ›',fn:goNext}:K.row({t:'Selesaikan misi untuk melanjutkan'}),HJ.globalRow()]}},
@@ -47,11 +48,13 @@ HJ.registerScene('bo-mini',{journey:'J01',title:'Di dalam vena kecil',build(ctx)
   const wall=new THREE.Mesh(wg,new THREE.MeshStandardMaterial({map:tex,bumpMap:tex,bumpScale:.08,roughness:.55,metalness:0,side:THREE.BackSide,emissive:lin(0x2a0606)}));
   wall.rotation.z=Math.PI/2;wall.position.y=AX;g.add(wall);ctx.pick(wall,'wall');
   /* eritrosit (instancing + pooling: sel yang keluar ujung didaur ulang ke awal) */
-  const NR=Math.round(240*q.cells),rg=rbcGeometry(16,10);rg.scale(.78,.78,.78);
+  const PV=HJ.pathoVis?HJ.pathoVis():{count:1,scale:1,pale:0,sickle:0};const NR=Math.round(240*q.cells*PV.count),rg=rbcGeometry(16,10);rg.scale(.78*PV.scale,.78*PV.scale,.78*PV.scale);
+  const PALE=lin(0xe7a3a0),NS=Math.round(NR*PV.sickle);let sk=null;
   const rm=new THREE.MeshStandardMaterial({roughness:.42,metalness:0,emissive:lin(0x1a0204)});
   const rbc=new THREE.InstancedMesh(rg,rm,NR);rbc.frustumCulled=false;g.add(rbc);ctx.pick(rbc,'rbc');
+  if(NS){const sg=HJ.sickleGeometry();sg.scale(.78,.78,.78);sk=new THREE.InstancedMesh(sg,rm,NS);sk.frustumCulled=false;g.add(sk);ctx.pick(sk,'rbc_sabit')}
   const cells=[];for(let i=0;i<NR;i++){const r=Math.sqrt(rnd())*(R-.9),a=rnd()*Math.PI*2;cells.push({x:(rnd()-.5)*L*.5,r,a,rx:rnd()*6,ry:rnd()*6,sx:(rnd()-.5)*.8,sy:(rnd()-.5)*.8,c:.85+rnd()*.25});
-    rbc.setColorAt(i,bloodCol(.74,C).multiplyScalar(cells[i].c))}
+    rbc.setColorAt(i,bloodCol(HJ.phys.svo2,C).multiplyScalar(cells[i].c))}
   /* trombosit: cenderung di tepi (marginasi) */
   const NP=Math.round(45*q.cells),pg=blobGeometry(.13,1,.18,4,1,.35,1,3),pmat=new THREE.MeshStandardMaterial({color:lin(0xd8c39a),roughness:.6});
   const plt=new THREE.InstancedMesh(pg,pmat,NP);plt.frustumCulled=false;g.add(plt);ctx.pick(plt,'plt');
@@ -93,7 +96,8 @@ HJ.registerScene('bo-mini',{journey:'J01',title:'Di dalam vena kecil',build(ctx)
       '·Aliran diperlambat dan kepadatan sel dikurangi agar mudah diamati. Profil kecepatan: tercepat di tengah, lambat di tepi (aliran laminar).'],
     next:{id:'bo-rheart',label:'Lanjut: menuju jantung kanan',text:['Mengikuti aliran vena…','vena kecil → vena besar → vena kava → atrium kanan']},inspect,
     extra:()=>[K.row({t:'Label: '+(HJ.settings.labels?'tampil':'sembunyi'),fn:()=>{HJ.labelsVisible(!HJ.settings.labels);K.draw()}},{t:'Warna: '+(HJ.settings.bloodColor==='conv'?'konvensi biru':'realistis'),fn:()=>{HJ.settings.bloodColor=HJ.settings.bloodColor==='conv'?'real':'conv';HJ.saveSettings();recolor();K.draw()}})]});
-  function recolor(){for(let i=0;i<NR;i++)rbc.setColorAt(i,bloodCol(.74,C).multiplyScalar(cells[i].c));rbc.instanceColor.needsUpdate=true}
+  function recolor(){for(let i=0;i<NR;i++){bloodCol(HJ.phys.svo2,C).multiplyScalar(cells[i].c).lerp(PALE,PV.pale);rbc.setColorAt(i,C);if(sk&&i<NS)sk.setColorAt(i,C)}rbc.instanceColor.needsUpdate=true;if(sk)sk.instanceColor.needsUpdate=true}
+  recolor();
   const headP=V();
   return{ambient:'vessel',spawn:vps[0],place:'Vena kecil (venula) · skala ×100.000',view:ui.view,onPick:ui.onPick,
     status:()=>`Arah aliran → menuju jantung · eritrosit ${vis.rbc?NR:0} · trombosit ${vis.plt?NP:0} · leukosit ${vis.wbc?3:0} (jumlah dikurangi)`,
@@ -104,7 +108,7 @@ HJ.registerScene('bo-mini',{journey:'J01',title:'Di dalam vena kecil',build(ctx)
       for(let i=0;i<NR;i++){const c=cells[i],vel=1-(c.r/R)**2;c.x+=flow*vel;if(c.x>L*.25)c.x-=L*.5;c.rx+=c.sx*sdt;c.ry+=c.sy*sdt;
         let y=AX+Math.sin(c.a)*c.r,z=Math.cos(c.a)*c.r;const dx=c.x-headP.x,dy=y-headP.y,dz=z-headP.z,d=Math.hypot(dx,dy,dz);let px=c.x;
         if(d<1.6&&d>1e-3){const k=(1.6-d)/d;px+=dx*k;y+=dy*k;z+=dz*k}
-        D.position.set(px,y,z);D.rotation.set(c.rx,c.ry,0);D.scale.setScalar(1);D.updateMatrix();rbc.setMatrixAt(i,D.matrix)}rbc.instanceMatrix.needsUpdate=true;
+        D.position.set(px,y,z);D.rotation.set(c.rx,c.ry,0);D.scale.setScalar(1);D.updateMatrix();if(i<NS){sk.setMatrixAt(i,D.matrix);D.scale.setScalar(0);D.updateMatrix()}rbc.setMatrixAt(i,D.matrix)}rbc.instanceMatrix.needsUpdate=true;if(sk){sk.instanceMatrix.needsUpdate=true;sk.visible=v.rbc}
       for(let i=0;i<NP;i++){const c=pls[i],vel=1-(c.r/R)**2;c.x+=flow*vel*1.4+flow*.05;if(c.x>L*.25)c.x-=L*.5;c.rx+=sdt*.7;D.position.set(c.x,AX+Math.sin(c.a)*c.r,Math.cos(c.a)*c.r);D.rotation.set(c.rx,c.a,0);D.scale.setScalar(c.s);D.updateMatrix();plt.setMatrixAt(i,D.matrix)}plt.instanceMatrix.needsUpdate=true;
       for(const w of wbcs){w.x+=flow*.12;if(w.x>L*.45)w.x-=L*.9;const rr=R-.66;w.w.position.set(w.x,AX+Math.sin(w.a)*rr,-Math.cos(w.a)*rr);w.w.rotation.z-=flow*.12/.62}
       const pa=plg.attributes.position;for(let i=0;i<NPL;i++){let x=pa.array[i*3]+flow*.8;if(x>L*.45)x-=L*.9;pa.array[i*3]=x}pa.needsUpdate=true;
@@ -185,8 +189,8 @@ function heartScene(side){const S=SIDES[side];return{journey:'J01',title:S.title
       Object.assign(vps[1],{x:at.x-.05,z:at.z+.05,headY:at.y,yaw:Math.atan2(-(av.x-at.x),-(av.z-at.z))});Object.assign(vps[2],{x:ve.x,z:ve.z+.05,headY:ve.y,yaw:Math.atan2(-(sl.x-ve.x),-(sl.z-ve.z))});
       flow.visible=true;st.loaded=true;st.msg='';K.draw()}});
   function recolor(){const conv=HJ.settings.bloodColor==='conv'&&side==='right',col=conv?0x2b4fa8:S.col;for(const k of S.main)if(mats[k])mats[k].color.copy(lin(col));if(mats.vci)mats.vci.color.copy(lin(col));
-    for(let i=0;i<NF;i++)flow.setColorAt(i,bloodCol(S.sat,C));flow.instanceColor.needsUpdate=true}
-  for(let i=0;i<NF;i++)flow.setColorAt(i,bloodCol(S.sat,C));
+    for(let i=0;i<NF;i++)flow.setColorAt(i,bloodCol(S.sat>.9?HJ.phys.sao2:HJ.phys.svo2,C));flow.instanceColor.needsUpdate=true}
+  for(let i=0;i<NF;i++)flow.setColorAt(i,bloodCol(S.sat>.9?HJ.phys.sao2:HJ.phys.svo2,C));
   let hl=null;
   const ui=sceneUI(ctx,{id:S.id,n:S.n,title:S.title,intro:[],next:S.next,
     extra:()=>[K.row({t:'Lambat 0,25×',fn:()=>{HJ.vis.speed=.25;K.draw()}},{t:'0,5×',fn:()=>{HJ.vis.speed=.5;K.draw()}},{t:'Normal 1×',fn:()=>{HJ.vis.speed=1;K.draw()}},{t:HJ.paused?'Lanjut':'Jeda',fn:()=>{HJ.paused=!HJ.paused;K.draw()}}),
@@ -292,7 +296,7 @@ HJ.registerScene('bo-lung',{journey:'J01',title:'Kapiler paru',build(ctx){
     return baseView()};
   const head=V(),tmp=V(),rwp=V();
   return{ambient:'lung',spawn:vps[0],place:'Alveolus & kapiler paru · skala ×100.000',view:()=>ui.view(),onPick:ui.onPick,highlight:k=>{hl=k},
-    status:()=>`PO₂ alveolus 104 · darah masuk 40 mmHg | SaO₂ ${Math.round(SV()*100)}% → ${Math.round(SA()*100)}% · CaO₂-bound keluar ${HJ.num(HJ.cao2Bound())} mL/dL`,
+    status:()=>`${HJ.patho==='hipoks'?'Sebagian alveolus berisi cairan · PaO₂ keluar ±55 mmHg':'PO₂ alveolus 104 · darah masuk 40 mmHg'} | SaO₂ ${Math.round(SV()*100)}% → ${Math.round(SA()*100)}% · CaO₂-bound keluar ${HJ.num(HJ.cao2Bound())} mL/dL`,
     update(dt,sdt,t){const task=HJ.T&&HJ.T.active?HJ.T.list[HJ.T.i]:null;const sd=!!(task&&task.type==='dir');aIn.visible=aOut.visible=tA.visible=tB.visible=sd;
       const pulse=.5+.5*Math.sin(t*5);aIn.userData.mat.emissiveIntensity=hl==='dir:o2in'?.4+.6*pulse:.5;
       const v=(HJ.settings.reduceMotion?.4:1)*.9*sdt;rbc.visible=HJ.vis.rbc;

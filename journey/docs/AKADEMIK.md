@@ -40,3 +40,20 @@ CaO₂-bound (mL O₂/dL) = 1,34 × Hb (g/dL) × SaO₂ (fraksi). Tidak memasukk
 | `img/m-journey.png` | Tangkapan layar Scene 02 | Milik proyek |
 | three.js r128 | mrdoob/three.js | MIT |
 Tidak ada aset berbayar atau unduhan pihak ketiga baru.
+
+## Pathology Mode (Fase 5)
+Tiga kondisi edukatif; angka adalah contoh kasus khas (perkiraan), bukan nilai diagnostik. Dipilih di Mission Briefing atau Physiology Control Center → Pathology Mode.
+
+| Kondisi | HR | Hb (g/dL) | SaO₂ | SvO₂ | PaO₂ (mmHg) | CaO₂-bound (mL/dL) | Perubahan tampilan | Rujukan |
+|---|---|---|---|---|---|---|---|---|
+| Normal | 75 | 15 | 98% | 75% | 95 | 19,7 | — | R1, R5 |
+| Anemia defisiensi besi | 100 | 8 | 98% | 62% | 95 | 10,5 | eritrosit lebih kecil (×0,85), lebih pucat, jumlah ×0,55 | R1 (18.3), R5 |
+| Hipoksemia (mis. pneumonia) | 95 | 15 | 88% | 63% | 55 | 17,7 | darah arteri & vena lebih gelap (tetap merah) | R4, R5, R6 |
+| Anemia sel sabit (HbS) | 100 | 8 | 95% | 60% | 90 | 10,2 | ±35% eritrosit sabit di vena kecil; 3 sel sabit tersangkut di kapiler jaringan; aliran kapiler ×0,5 | R1 (18.3), R5 |
+
+Penyederhanaan & hal yang perlu divalidasi dosen:
+- SvO₂ pada anemia & hipoksemia diperkirakan dari ekstraksi O₂ ±4–5 mL/dL; nilai nyata bergantung pada curah jantung dan kebutuhan jaringan.
+- Hipoksemia: alveolus di scene 04 tidak digambar berisi cairan; hanya saturasi & status yang berubah.
+- Sel sabit: bentuk sabit skematis (busur meruncing). Proporsi sel sabit dan PaO₂ 90 mmHg adalah perkiraan. Hemolisis hanya dijelaskan di teks/checkpoint.
+- Hipokromia ditampilkan sebagai warna lebih pucat, bukan pucat sentral yang membesar.
+- 10 checkpoint patologi (MCQ) ditambahkan ke scene terkait saat kondisi aktif; topik laporan: "Patologi: <kondisi>".

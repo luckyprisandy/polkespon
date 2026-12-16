@@ -14,7 +14,7 @@ const DEF={mode:'guided',stance:'stand',turn:30,reduceMotion:false,quality:'medi
 HJ.settings=Object.assign({},DEF,LS.get('hj_settings',{}));
 HJ.saveSettings=()=>LS.set('hj_settings',HJ.settings);
 /* Parameter FISIOLOGI (model) dipisah dari parameter VISUALISASI (tampilan). */
-HJ.phys={hr:75,hb:15,sao2:.98,svo2:.75};
+HJ.phys={hr:75,hb:15,sao2:.98,svo2:.75,pao2:95};
 HJ.vis={speed:.5,rbc:true,wbc:true,plt:true,opacity:1};
 HJ.QUALITY={low:{name:'Rendah',pr:1,xr:1.0,cells:.55,mol:.55},medium:{name:'Sedang',pr:1.5,xr:1.2,cells:1,mol:1},high:{name:'Tinggi',pr:2,xr:1.4,cells:1.5,mol:1.4}};
 HJ.q=()=>HJ.QUALITY[HJ.settings.quality]||HJ.QUALITY.medium;
@@ -154,7 +154,7 @@ HJ.update=(dt,t)=>{fadeTick(dt);HJ.readPads(dt);HJ.K.placeUI(false);fpsTick(dt);
 HJ.hudText=null;
 function hudTick(){const c=HJ.cur;let l1=c?(c.place||c.def.title):'',l2=c&&c.status?c.status():'';
   if(HJ.paused)l2='⏸ Dijeda · tekan Lanjutkan (atau tombol B/Y)';
-  if(HJ.settings.showFps)l1+=`   ·   ${HJ.fps.now} FPS`;
+  if(HJ.patho)l1='⚠ '+HJ.PATHO[HJ.patho].short+' · '+l1;if(HJ.settings.showFps)l1+=`   ·   ${HJ.fps.now} FPS`;
   const s=l1+'|'+l2;if(s===HJ._hud.last)return;HJ._hud.last=s;HJ._hud.mesh.userData.redraw([l1,l2],{align:'left'})}
 
 /* ---------- FPS (diukur nyata, termasuk saat di headset) ---------- */
@@ -179,16 +179,17 @@ HJ.togglePause=()=>{HJ.paused=!HJ.paused;if(HJ.paused)HJ.open('control');else HJ
 const row=(...b)=>({row:b});
 HJ.globalRow=()=>row({t:'⏸ Jeda / Kendali',fn:()=>{HJ.paused=true;HJ.open('control')}},{t:'⚙ Kenyamanan',fn:()=>HJ.open('comfort')},{t:'🗺 Peta',fn:()=>HJ.open('map')});
 
-function pageView(p){const s=HJ.settings,K=HJ.K;
+function pageView(p){const s=HJ.settings,K=HJ.K;if(HJ.pageViews&&HJ.pageViews[p.kind])return HJ.pageViews[p.kind](p);
   if(p.kind==='control'){const ph=HJ.phys,vi=HJ.vis,c=HJ.cur;const cao=HJ.cao2Bound();
     const step=(o,k,d,a,b)=>{o[k]=Math.round(clamp(o[k]+d,a,b)*100)/100;K.draw()};
     return{tag:'Physiology Control Center · '+(c?c.def.title:''),title:HJ.paused?'Dijeda':'Berjalan',
       body:['§Parameter fisiologi (model)',`• Denyut jantung ${ph.hr} kali/menit · Hb ${ph.hb} g/dL · SaO₂ ${Math.round(ph.sao2*100)}%`,
         `• CaO₂ terikat Hb = 1,34 × ${ph.hb} × ${HJ.num(ph.sao2,2)} = ${HJ.num(cao)} mL O₂/dL darah`,
-        '·Rumus hanya O₂ yang terikat hemoglobin; O₂ terlarut plasma (±1,5%) tidak dihitung. Nilai di luar rentang normal tidak memicu simulasi penyakit (Fase Patologi belum dibangun).',
+        '·Rumus hanya O₂ yang terikat hemoglobin; O₂ terlarut plasma (±1,5%) tidak dihitung. Mengubah angka di sini tidak mengubah tampilan sel; untuk itu pilih kondisi di Pathology Mode.',`• Kondisi: ${HJ.pathoName?HJ.pathoName():'Normal'}`,
         '§Parameter visualisasi (tampilan, bukan pengukuran klinis)',`• Kecepatan animasi ${vi.speed}× · transparansi struktur ${Math.round(vi.opacity*100)}% · eritrosit ${vi.rbc?'tampil':'sembunyi'} · leukosit ${vi.wbc?'tampil':'sembunyi'} · trombosit ${vi.plt?'tampil':'sembunyi'}`],
       opts:[row({t:'HR −5',fn:()=>step(ph,'hr',-5,40,180)},{t:'HR +5',fn:()=>step(ph,'hr',5,40,180)},{t:'Hb −1',fn:()=>step(ph,'hb',-1,6,20)},{t:'Hb +1',fn:()=>step(ph,'hb',1,6,20)}),
-        row({t:'SaO₂ −2%',fn:()=>step(ph,'sao2',-.02,.7,1)},{t:'SaO₂ +2%',fn:()=>step(ph,'sao2',.02,.7,1)},{t:'Normal',fn:()=>{Object.assign(ph,{hr:75,hb:15,sao2:.98});K.draw()}}),
+        row({t:'SaO₂ −2%',fn:()=>step(ph,'sao2',-.02,.7,1)},{t:'SaO₂ +2%',fn:()=>step(ph,'sao2',.02,.7,1)},{t:'Normal',fn:()=>{if(HJ.patho)HJ.setPatho(null);else{Object.assign(ph,{hr:75,hb:15,sao2:.98,svo2:.75});K.draw()}}}),
+        ...(HJ.PATHO?[row({t:'⚠ Pathology Mode: '+(HJ.patho?HJ.PATHO[HJ.patho].short:'Normal')+' ›',fn:()=>HJ.open('patho')})]:[]),
         row({t:'Animasi −',fn:()=>step(vi,'speed',-.25,.25,1.5)},{t:'Animasi +',fn:()=>step(vi,'speed',.25,.25,1.5)},{t:'Transparan −',fn:()=>{step(vi,'opacity',-.2,.2,1);HJ.cur&&HJ.cur.onVis&&HJ.cur.onVis()}},{t:'Transparan +',fn:()=>{step(vi,'opacity',.2,.2,1);HJ.cur&&HJ.cur.onVis&&HJ.cur.onVis()}}),
         row({t:'Eritrosit',fn:()=>{vi.rbc=!vi.rbc;HJ.cur&&HJ.cur.onVis&&HJ.cur.onVis();K.draw()}},{t:'Leukosit',fn:()=>{vi.wbc=!vi.wbc;HJ.cur&&HJ.cur.onVis&&HJ.cur.onVis();K.draw()}},{t:'Trombosit',fn:()=>{vi.plt=!vi.plt;HJ.cur&&HJ.cur.onVis&&HJ.cur.onVis();K.draw()}}),
         row({t:HJ.paused?'▶ Lanjutkan':'⏸ Jeda',fn:()=>{HJ.paused=!HJ.paused;K.draw()}},{t:'↺ Ulang scene',fn:()=>{const id=HJ.cur.def.id;HJ.go(id)}},{t:'🗺 Peta',fn:()=>HJ.open('map')}),
@@ -253,7 +254,7 @@ HJ.audio=(function(){let AC=null,master=null,amb=null,ambKind=null,pulse=0;
    MISI & KNOWLEDGE CHECKPOINT
    tipe: info | mcq | pick | dir | seq     (lihat journey/docs/ARSITEKTUR.md)
    ====================================================================== */
-HJ.startRun=(journeyId,mode)=>{HJ.run={journey:journeyId,mode,t0:performance.now(),items:[],visited:{},done:{},sceneNow:null};HJ.settings.mode=mode;HJ.saveSettings()};
+HJ.startRun=(journeyId,mode)=>{HJ.run={journey:journeyId,mode,patho:HJ.patho||null,pdone:{},t0:performance.now(),items:[],visited:{},done:{},sceneNow:null};HJ.settings.mode=mode;HJ.saveSettings()};
 HJ.startTasks=(list,onDone)=>{const mode=HJ.run?HJ.run.mode:'explore';
   const L=list.filter(t=>mode==='guided'?true:t.type!=='info');
   if(mode==='explore'||!L.length){onDone&&onDone();return}
@@ -293,7 +294,7 @@ HJ.report=()=>{const r=HJ.run;if(!r)return null;const items=r.items,ok=items.fil
   const topics=[...new Set(items.filter(i=>!i.ok).map(i=>i.topic))];
   return{mode:r.mode,score:ok,total:tot,nilai:tot?Math.round(ok/tot*100):null,dur:Math.round((performance.now()-r.t0)/1000),items,topics,visited:Object.keys(r.visited),fps:HJ.fps.per}};
 HJ.submitReport=()=>{const rep=HJ.report(),K=HJ.K;if(!rep||!rep.total)return Promise.resolve('none');
-  const rec={waktu:new Date().toISOString(),nama:K.id.nama,nim:K.id.nim,modul:'m12-human-journey/'+HJ.run.journey,judul:'Human Journey · The Blood Odyssey',mode:rep.mode,skor:rep.score,total:rep.total,nilai:rep.nilai,durasi_detik:rep.dur,
+  const rec={waktu:new Date().toISOString(),nama:K.id.nama,nim:K.id.nim,modul:'m12-human-journey/'+HJ.run.journey,judul:'Human Journey · The Blood Odyssey'+(HJ.run.patho?' · patologi: '+HJ.PATHO[HJ.run.patho].name:''),kondisi:HJ.run.patho||'normal',mode:rep.mode,skor:rep.score,total:rep.total,nilai:rep.nilai,durasi_detik:rep.dur,
     jawaban:rep.items.map((it,i)=>`${i+1}:${it.ok?'B':'S'}`).join(' ')};
   const hist=LS.get('hj_reports',[]);hist.push(Object.assign({},rec,{topik_ulang:rep.topics}));LS.set('hj_reports',hist.slice(-50));
   return VRKit.submit(rec)};

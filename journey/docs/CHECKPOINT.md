@@ -1,7 +1,7 @@
 # Session checkpoint — Human Journey
 
 ## Status
-Fase 1–2 (vertical slice) dideploy di main e1df47f. **Fase 3 (Scene 05–08) selesai di cabang `hj-fase3`, belum dideploy — menunggu persetujuan.**
+Fase 1–2 (vertical slice) dideploy di main e1df47f. Fase 3 (Scene 05–08) dideploy di main fce3e0e. **Fase 5 (Pathology Mode: anemia defisiensi besi, hipoksemia, sel sabit) selesai di cabang `hj-quest`, belum dideploy — menunggu persetujuan.** Quest 2 masih belum diuji.
 Vertical slice: Dasar: `main` 602a470. Titik balik Git: tag lokal `checkpoint-sebelum-human-journey` (6d6fa95) + cabang `hj-human-journey`.
 
 ## Sudah ada
@@ -9,7 +9,7 @@ Fase 3: Scene 05 jantung kiri (mitral, aorta, penampang dinding VKi vs VKa), 06 
 Journey Center (lab, hologram 7 sistem, 8 kartu, portal), Scene 01–04, 4 mode, misi & 13 checkpoint, smart hotspot, inspeksi spesimen (putar, penampang), Physiology Control Center, peta, laporan + kirim ke rekap dosen, kenyamanan (berdiri/duduk, belok patah 30/45/mati, reset arah, kurangi gerak, fade, teleport titik pandang), kualitas 3 tingkat, FPS.
 
 ## Belum (sengaja)
-Mode perjalanan kontinu, kualitas Auto, Pathology Mode (Fase 5), Journey 02–08 (Fase 6), suara narasi rekaman.
+Mode perjalanan kontinu, kualitas Auto, Journey 02–08 (Fase 6), suara narasi rekaman.
 
 ## Temuan & selisih spesifikasi
 - Penomoran: situs punya Modul 1–10 + D1 (bencana) + G1 (gigi); **tidak ada "Modul 11"**. Spesifikasi menyebut Modul 11 = Disaster Simulation (di situs = D1). Kartu baru diberi label Modul 12 sesuai spesifikasi.

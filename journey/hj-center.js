@@ -148,8 +148,9 @@ function hubScene(kind){return{journey:kind==='center'?null:'J01',title:kind==='
   function briefView(s){const i=s.brief,n=B.length;const nav=K.row({t:'‹ Sebelumnya',fn:i>0?()=>{s.brief--;K.draw()}:null},{t:i<n?'Berikutnya ›':'',fn:i<n?()=>{s.brief++;K.draw()}:null});
     if(i<n){const p=B[i];if(HJ.settings.narration)HJ.say(p.title+'. '+p.body.join(' '));return{tag:`Scene 01 · Mission Briefing · ${i+1}/${n+1}`,title:p.title,body:p.body,opts:[nav,{t:'Lewati ke pilihan mode ›',fn:()=>{s.brief=n;K.draw()}},{t:'Keluar ke Journey Center',fn:()=>HJ.exitToCenter()}]}}
     const cur=HJ.settings.mode;
-    return{tag:`Scene 01 · Mission Briefing · ${n+1}/${n+1}`,title:'Pilih mode belajar',body:Object.entries(HJ.MODES).map(([k,[nm,d]])=>(k===cur?'>':'·')+`${nm}: ${d}`).concat(['·Penilaian hanya pada mode Practice & Assessment dan bukan sertifikasi kompetensi klinis.']),
+    return{tag:`Scene 01 · Mission Briefing · ${n+1}/${n+1}`,title:'Pilih mode belajar',body:Object.entries(HJ.MODES).map(([k,[nm,d]])=>(k===cur?'>':'·')+`${nm}: ${d}`).concat(['·Penilaian hanya pada mode Practice & Assessment dan bukan sertifikasi kompetensi klinis.',`§Kondisi tubuh (Pathology Mode): ${HJ.pathoName?HJ.pathoName():'Normal'}`,'·Normal = fisiologi sehat. Kondisi patologi mengubah nilai fisiologi dan tampilan sel, serta menambah checkpoint patologi.']),
       opts:[K.row(...Object.entries(HJ.MODES).map(([k,[nm]])=>({t:(k===cur?'● ':'')+nm,fn:()=>{HJ.settings.mode=k;HJ.saveSettings();K.draw()}}))),
+        ...(HJ.PATHO?[K.row(...[null,...Object.keys(HJ.PATHO)].map(id=>({t:(HJ.patho===id?'● ':'')+(id?HJ.PATHO[id].short:'Normal'),fn:()=>{HJ.setPatho(id,{rebuild:false});K.draw()}})))]:[]),
         K.row({t:'⚙ Kenyamanan',fn:()=>HJ.open('comfort')},{t:'‹ Sebelumnya',fn:()=>{s.brief--;K.draw()}}),{t:'▶ Mulai perjalanan (atau masuki portal)',fn:startJourney}]}}
   /* ---------- Laporan akhir perjalanan ---------- */
   function reportView(s){const R=HJ.report(),run=HJ.run;
@@ -159,7 +160,7 @@ function hubScene(kind){return{journey:kind==='center'?null:'J01',title:kind==='
     const end=[K.row({t:'↺ Ulangi perjalanan',fn:()=>HJ.go('bo-brief')},{t:'Journey Center',fn:()=>HJ.go('center')})];
     if(pg==='ringkas')return{tag:`Laporan · The Blood Odyssey · mode ${HJ.MODES[R.mode][0]}`,title:R.total?`Skor ${R.nilai} (${R.score}/${R.total} benar pada percobaan pertama)`:'Mode Explore — tanpa penilaian',
       body:[`${K.id.nama?K.id.nama+' · '+K.id.nim+' · ':''}durasi ${Math.floor(R.dur/60)} menit ${R.dur%60} detik (informasi tambahan, tidak dinilai)`,run.sent||'',
-        `• Scene dilewati: ${R.visited.length} dari 8`,...(R.topics.length?['§Materi yang perlu dipelajari ulang',...R.topics.map(t=>'· '+t)]:R.total?['✓ Semua checkpoint benar pada percobaan pertama.']:[]),
+        `• Scene dilewati: ${R.visited.length} dari 8`,`• Kondisi: ${run.patho&&HJ.PATHO?HJ.PATHO[run.patho].name:'Normal'}`,...(R.topics.length?['§Materi yang perlu dipelajari ulang',...R.topics.map(t=>'· '+t)]:R.total?['✓ Semua checkpoint benar pada percobaan pertama.']:[]),
         '·Skor modul adalah umpan balik belajar, bukan sertifikasi kompetensi klinis.'],opts:[nav,...end]};
     if(pg==='salah'){const k=s.w||0,it=wrong[k];if(!it)return{tag:'Laporan · kesalahan',title:'Tidak ada kesalahan',body:['✓ Semua jawaban benar pada percobaan pertama.'],opts:[nav,...end]};
       return{tag:`Kesalahan ${k+1}/${wrong.length} · ${it.sceneTitle}`,title:it.q,flag:'#ffab97',body:[`✗ Jawaban Anda: ${it.wrong.join(' · ')||'(tidak lengkap)'}`,`✓ Jawaban tepat: ${it.correct}`,it.why,`·Topik: ${it.topic}${it.ref?' · Sumber: '+it.ref:''}`],

@@ -5,6 +5,16 @@ Jenis pengujian dibedakan tegas:
 - **Simulasi browser** = tidak ada emulator WebXR yang dijalankan.
 - **Perangkat fisik (Meta Quest 2)** = **BELUM dilakukan.** Harus dilakukan bersama pemilik proyek.
 
+## Fase 5 (Pathology Mode), otomatis
+| Uji | Hasil |
+|---|---|
+| Alur penuh mode Assessment dengan kondisi anemia / hipoksemia / sel sabit | Lulus: checkpoint patologi muncul di scene yang tepat (4/3/3 soal), total 35/34/34, judul & kondisi tercatat di laporan |
+| Alur normal (Practice) setelah perubahan | Lulus: 31 checkpoint, tanpa soal patologi |
+| Ganti kondisi di tengah perjalanan | Lulus: scene dimuat ulang, tombol "Checkpoint patologi" muncul pada scene yang misinya sudah selesai |
+| Memori 6 putaran 8 scene setelah kondisi patologi | Stabil (geometri 49, tekstur 19) |
+| Error JS | 0 |
+| Scene 06 setelah penggabungan geometri | 71 → 34 draw call, tampilan sama |
+
 ## Fase 3 (Scene 05–08), otomatis
 | Uji | Hasil |
 |---|---|

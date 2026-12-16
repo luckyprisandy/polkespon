@@ -1,6 +1,6 @@
 /* The Blood Odyssey — Scene 06 (sirkulasi sistemik), 07 (pertukaran di kapiler jaringan), 08 (kembali ke atrium kanan). */
 (function(){
-const {V,lin,rbcGeometry,blobGeometry,o2Geometry,co2Geometry,endotheliumTexture,tissueTexture,textPlane,canvasTex,rnd}=HJBio;
+const {V,lin,merge,rbcGeometry,blobGeometry,o2Geometry,co2Geometry,endotheliumTexture,tissueTexture,textPlane,canvasTex,rnd}=HJBio;
 const {sceneUI,tpMarkers,arrow,bloodCol,cycle}=HJ.BO_UI;
 const INFO=()=>HJ.BO_INFO;const D=new THREE.Object3D(),C=new THREE.Color();
 const F='Inter,system-ui,sans-serif';
@@ -14,20 +14,22 @@ HJ.registerScene('bo-sys',{journey:'J01',title:'Sirkulasi sistemik',build(ctx){
   const back=new THREE.Mesh(new THREE.SphereGeometry(11,32,16),new THREE.MeshBasicMaterial({map:tissueTexture('#24080b','#3a1016',256,256,.03),side:THREE.BackSide}));g.add(back);
   const pad=new THREE.Mesh(new THREE.RingGeometry(.35,.42,48),new THREE.MeshBasicMaterial({color:0x46e6ff,transparent:true,opacity:.5,side:THREE.DoubleSide}));pad.rotation.x=-Math.PI/2;pad.position.y=.01;g.add(pad);
   const Z=-3.4,P=(x,y,dz=0)=>V(x,y,Z+dz);
-  const segs=[];const mat=(c,e)=>new THREE.MeshStandardMaterial({color:lin(c),roughness:.42,emissive:lin(e||0x1a0204)});
-  const mA=mat(0xb3141c,0x2a0305),mC=mat(0x8a1a26),mV=mat(0x5e0f17);
-  const tube=(pts,r,m,key)=>{const cv=new THREE.CatmullRomCurve3(pts);const t=new THREE.Mesh(new THREE.TubeGeometry(cv,Math.max(20,pts.length*14),r,12,false),m);g.add(t);ctx.pick(t,key);return cv};
+  /* semua tabung & cincin digabung per kunci (1 draw call per jenis pembuluh) */
+  const bins={};const mat=(c,e)=>({c,e:e===undefined?0x1a0204:e});const bin=(key,geo,m,mx)=>{(bins[key]=bins[key]||{e:m.e,list:[]}).list.push({g:geo,color:m.c,m:mx})};
+  const mA=mat(0xb3141c,0x2a0305),mC=mat(0x8a1a26),mV=mat(0x5e0f17),ringM=mat(0xc98a7a,0);
+  const tube=(pts,r,m,key)=>{const cv=new THREE.CatmullRomCurve3(pts);bin(key,new THREE.TubeGeometry(cv,Math.max(20,pts.length*14),r,12,false),m);return cv};
   tube([P(-4.4,2.75,-.3),P(-3.5,2.3),P(-2.6,1.85)],.3,mA,'aorta_s');
   tube([P(-2.6,1.85),P(-1.95,1.7,.05),P(-1.3,1.6)],.14,mA,'arteri_s');
   const ys=[2.05,1.6,1.15],paths=[];
   ys.forEach((y,k)=>{const aP=[P(-1.3,1.6),P(-.95,(1.6+y)/2,.05),P(-.55,y)];const cv=tube(aP,.055,mA,'arteriol_s');
-    for(let i=1;i<=6;i++){const p=cv.getPoint(i/7);const ring=new THREE.Mesh(new THREE.TorusGeometry(.062,.011,6,20),mat(0xc98a7a,0x000000));ring.position.copy(p);ring.lookAt(cv.getPoint(Math.min(1,i/7+.02)));g.add(ring);ctx.pick(ring,'arteriol_s')}
+    for(let i=1;i<=6;i++){const p=cv.getPoint(i/7);D.position.copy(p);D.scale.setScalar(1);D.lookAt(cv.getPoint(Math.min(1,i/7+.02)));D.updateMatrix();bin('arteriol_s',new THREE.TorusGeometry(.062,.011,6,20),ringM,D.matrix.clone())}
     const cP=[P(-.55,y),P(-.3,y+.12,.12),P(-.05,y-.1,-.1),P(.2,y+.1,.1),P(.55,y)];tube(cP,.024,mC,'kapiler_s');
     tube([P(-.55,y),P(-.25,y-.14,-.12),P(.05,y+.12,.1),P(.3,y-.12,-.05),P(.55,y)],.022,mC,'kapiler_s');
     const vP=[P(.55,y),P(.95,(1.6+y)/2,-.05),P(1.3,1.6)];tube(vP,.07,mV,'venula_s');
     paths.push([P(-4.4,2.75,-.3),P(-3.5,2.3),P(-2.6,1.85),P(-1.95,1.7,.05),P(-1.3,1.6),...aP.slice(1),...cP.slice(1),...vP.slice(1),P(2.1,1.72),P(2.9,2.05),P(4.4,2.7,-.3)])});
   for(let i=0;i<10;i++){const y=1.1+rnd()*1.0,x=-.4+rnd()*.8;tube([P(x,y),P(x+.15,y+(rnd()-.5)*.4,(rnd()-.5)*.2),P(x+.3,y+(rnd()-.5)*.3)],.018,mC,'kapiler_s')}
   tube([P(1.3,1.6),P(2.1,1.72),P(2.9,2.05),P(4.4,2.7,-.3)],.22,mV,'vena_s');
+  for(const [key,b] of Object.entries(bins)){const m=new THREE.Mesh(merge(b.list),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.42,emissive:lin(b.e)}));g.add(m);ctx.pick(m,key)}
   /* batas segmen pada tiap jalur (indeks titik) → kecepatan relatif (kualitatif): kapiler paling lambat */
   const curves=paths.map(p=>new THREE.CatmullRomCurve3(p));const lens=curves.map(c=>c.getLength());const nP=paths[0].length-1;
   const segAt=u=>{const i=u*nP;return i<2?'aorta':i<4?'arteri':i<6?'arteriol':i<10?'kapiler':i<12?'venula':'vena'};
@@ -68,7 +70,7 @@ HJ.registerScene('bo-sys',{journey:'J01',title:'Sirkulasi sistemik',build(ctx){
       const s=(HJ.settings.reduceMotion?.5:1)*sdt;
       for(let i=0;i<NF;i++){const p=pts[i],sg=segAt(p.u);let v=SPEED[sg];if(sg==='aorta'||sg==='arteri')v*=surge;else if(sg==='arteriol')v*=.85+.15*surge;
         p.u+=s*v/lens[p.k]*3.2;if(p.u>=1){p.u=0;p.k=(p.k+1)%3}const pos=curves[p.k].getPoint(p.u);
-        const sat=p.u<10/nP*.6?.98:p.u<10/nP?(.98-.23*((p.u*nP-6)/4)):.75;flow.setColorAt(i,bloodCol(Math.max(.75,Math.min(.98,sat)),C));
+        const SA=HJ.phys.sao2,SV=HJ.phys.svo2,sat=p.u<10/nP*.6?SA:p.u<10/nP?(SA-(SA-SV)*((p.u*nP-6)/4)):SV;flow.setColorAt(i,bloodCol(sat,C));
         p.ro+=sdt*2;D.position.copy(pos).add(p.j);D.rotation.set(p.ro,p.ro*.6,0);D.scale.setScalar(1);D.updateMatrix();flow.setMatrixAt(i,D.matrix)}
       flow.instanceMatrix.needsUpdate=true;flow.instanceColor.needsUpdate=true;
       const pl=.5+.5*Math.sin(t*5);arts.forEach(o=>{o.material.emissive.setRGB(hl==='arteriol_s'?.4*pl:.1,hl==='arteriol_s'?.3*pl:.01,.01)})}}}});
@@ -104,6 +106,8 @@ HJ.registerScene('bo-cell',{journey:'J01',title:'Kapiler jaringan',build(ctx){
   big.mitos.forEach(m=>{for(let k=-2;k<=2;k++){const cr=new THREE.Mesh(new THREE.BoxGeometry(.006,.03,.03),new THREE.MeshStandardMaterial({color:lin(0xffd2a8)}));cr.position.set(k*.016,0,0);m.add(cr)}});
   const bigL=textPlane(['Sel diperbesar (skematis)','mitokondria dengan krista'],{w:512,h:150,ww:.36});bigL.position.set(0,.45,0);big.c.add(bigL);
   /* eritrosit: saturasi turun sepanjang kapiler */
+  if(HJ.pathoVis&&HJ.pathoVis().sickle){const sg=HJ.sickleGeometry();const sm=new THREE.MeshStandardMaterial({color:lin(0x5a0f16),roughness:.45});[[-.45,.24,-.12,.3],[-.2,.22,-.2,-.4],[-.7,.2,-.22,1.1]].forEach(([x,y,z,r])=>{const m=new THREE.Mesh(sg,sm);m.position.set(x,y,z);m.rotation.set(r,r*.7,Math.PI/2);m.scale.set(.75,1.1,.75);cap.add(m);ctx.pick(m,'rbc_sabit')});
+    ctx.label('Sel sabit tersangkut di dinding (vaso-oklusi parsial, skematis)',V(-.45,CY+.7,CZ+.1),g,.045)}
   const NR=9,rbc=new THREE.InstancedMesh(rbcGeometry(24,14),new THREE.MeshStandardMaterial({roughness:.42,emissive:lin(0x140203)}),NR);rbc.frustumCulled=false;cap.add(rbc);ctx.pick(rbc,'eritrosit_j');
   const rx=[];for(let i=0;i<NR;i++)rx.push(-LEN/2+i*LEN/NR);const SA=()=>HJ.phys.sao2,SV=()=>HJ.phys.svo2;const satAt=x=>SA()-(SA()-SV())*((x+LEN/2)/LEN);
   /* O2 keluar ke mitokondria; CO2 dari mitokondria ke darah */
@@ -120,7 +124,7 @@ HJ.registerScene('bo-cell',{journey:'J01',title:'Kapiler jaringan',build(ctx){
   let rbcSel=null,hl=null;
   const ui=sceneUI(ctx,{id:'bo-cell',n:'07',title:'Pertukaran di kapiler jaringan',
     intro:['Anda berada di ruang interstisial jaringan (diperbesar ±100.000×; sel jaringan diperkecil agar muat). Darah kaya O₂ mengalir di kapiler dari kiri ke kanan.',
-      '• PO₂ darah ±95 mmHg → cairan interstisial ±40 → dalam sel ±23 mmHg: O₂ keluar ke sel. CO₂ (±46 mmHg di sel) masuk ke darah (±40 mmHg).',
+      `• PO₂ darah arteri ±${HJ.phys.pao2||95} mmHg → cairan interstisial ±40 → dalam sel ±23 mmHg: O₂ keluar ke sel. CO₂ (±46 mmHg di sel) masuk ke darah (±40 mmHg).`,
       `• Saturasi Hb turun dari ±${Math.round(HJ.phys.sao2*100)}% ke ±${Math.round(HJ.phys.svo2*100)}% (saat istirahat). Ketuk eritrosit untuk melihat kandungan O₂-nya.`,
       '·Ukuran molekul diperbesar; jumlah molekul simbolik. Mitokondria menggunakan O₂ dan menghasilkan CO₂.'],
     next:{id:'bo-return',label:'Lanjut: kembali ke jantung',text:['Darah miskin O₂ meninggalkan jaringan…','kapiler → venula → vena']},
@@ -130,12 +134,12 @@ HJ.registerScene('bo-cell',{journey:'J01',title:'Kapiler jaringan',build(ctx){
       body:[`Posisi: ${pos}% panjang kapiler. Saturasi turun saat O₂ dilepas ke jaringan.`,`CaO₂-bound = 1,34 × Hb ${HJ.phys.hb} g/dL × ${HJ.num(s,2)} = ${HJ.num(HJ.cao2Bound(HJ.phys.hb,s))} mL O₂/dL darah.`,'·Penurunan saturasi digambarkan linier sepanjang kapiler (penyederhanaan). O₂ terlarut tidak dihitung.','·Sumber: '+HJ.REFS.R5],
       opts:[{t:'Tutup',fn:()=>{ui.st.sel=null;K.draw()}}]}}return bv()};
   return{ambient:'lung',spawn:vps[0],place:'Kapiler jaringan & sel · skala ×100.000',view:()=>ui.view(),onPick:ui.onPick,highlight:k=>{hl=Array.isArray(k)?k[0]:k},
-    status:()=>`PO₂ darah 95 → interstisial 40 → sel 23 mmHg | SaO₂ ${Math.round(SA()*100)}% → SvO₂ ${Math.round(SV()*100)}%`,
+    status:()=>`PO₂ darah ${HJ.phys.pao2||95} → interstisial 40 → sel 23 mmHg | SaO₂ ${Math.round(SA()*100)}% → SvO₂ ${Math.round(SV()*100)}%`,
     update(dt,sdt,t){const task=HJ.T&&HJ.T.active?HJ.T.list[HJ.T.i]:null;const sd=!!(task&&task.type==='dir');aOut.visible=aIn.visible=tA.visible=tB.visible=sd;
       if(task&&task.id==='ce-mito'&&HJ.run.mode==='guided')big.c.visible=true;
       const pl=.5+.5*Math.sin(t*5);aOut.userData.mat.emissiveIntensity=hl==='dir:o2out'?.4+.6*pl:.5;
       for(const m of allM.concat(big.mitos))m.material.emissive.setRGB(hl==='mito'?.5*pl:.16,hl==='mito'?.25*pl:.05,0);
-      const v=(HJ.settings.reduceMotion?.4:1)*.9*sdt;rbc.visible=HJ.vis.rbc;
+      const v=(HJ.settings.reduceMotion?.4:1)*(HJ.patho==='sabit'?.5:.9)*sdt;rbc.visible=HJ.vis.rbc;
       for(let i=0;i<NR;i++){rx[i]+=v;if(rx[i]>LEN/2)rx[i]-=LEN;D.position.set(rx[i],0,0);D.rotation.set(0,0,Math.PI/2);D.scale.set(.6,1.25,.6);D.updateMatrix();rbc.setMatrixAt(i,D.matrix);rbc.setColorAt(i,bloodCol(satAt(rx[i]),C))}
       rbc.instanceMatrix.needsUpdate=true;rbc.instanceColor.needsUpdate=true;
       om.forEach((o,oi)=>{o.w-=sdt;if(o.s===0){if(o.w<=0){const k=Math.floor(rnd()*NR);o.p.set(rx[k],CY,CZ);o.s=1;o.tg=V(rx[k],CY+.47,CZ-.15);o.mi=Math.floor(rnd()*allM.length)}else o.p.set(0,-5,0)}
@@ -176,7 +180,7 @@ HJ.registerScene('bo-return',{journey:'J01',title:'Kembali ke jantung',build(ctx
   const board=textPlane(['Jalur kembali',steps.join('  →  ')],{w:1024,h:150,ww:1.1,fs:38,fs2:30});board.position.set(2.0,2.2,-1.9);board.lookAt(0,1.6,0);g.add(board);ctx.pick(board,'rute_kembali');
   /* penanda darah di vena */
   const NF=Math.round(46*q.cells),fg=rbcGeometry(12,8);fg.scale(.1,.1,.1);const flow=new THREE.InstancedMesh(fg,new THREE.MeshStandardMaterial({roughness:.45,emissive:lin(0x1a0204)}),NF);flow.frustumCulled=false;g.add(flow);
-  const pts=[];for(let i=0;i<NF;i++){const a=rnd()*Math.PI,r=rnd()*R*.7;pts.push({y:rnd()*H,x:Math.cos(a)*r,z:-Math.sin(a)*r*.8,ro:rnd()*6});flow.setColorAt(i,bloodCol(.74,C))}
+  const pts=[];for(let i=0;i<NF;i++){const a=rnd()*Math.PI,r=rnd()*R*.7;pts.push({y:rnd()*H,x:Math.cos(a)*r,z:-Math.sin(a)*r*.8,ro:rnd()*6});flow.setColorAt(i,bloodCol(HJ.phys.svo2,C))}
   let pump=0,auto=true,since=0,hl=null;
   const vps=[{name:'Depan vena',x:0,z:0,yaw:0},{name:'Dekat katup',x:0,z:-1.4,yaw:0}];ctx.viewpoints=vps;tpMarkers(ctx,vps,0);
   const ui=sceneUI(ctx,{id:'bo-return',n:'08',title:'Kembali ke atrium kanan',
