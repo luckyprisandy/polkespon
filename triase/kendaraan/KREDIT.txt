@@ -1,0 +1,28 @@
+AVATAR - Modul D1 Triase Kecelakaan Beruntun
+Kredit aset pihak ketiga
+
+MODEL 3D KENDARAAN (Sketchfab, lisensi Creative Commons Attribution 4.0 - CC BY 4.0)
+- "Indonesia Ecolin Bus" oleh Aditya Voxel (@Adityakm)
+  https://sketchfab.com/3d-models/indonesia-ecolin-bus-08d4c1b35f82404e9f6b50e970baadb9
+- "[Poor Model] '09 Aznava 1.5 S" oleh untitled.vvti (@iwak.rebus)
+  https://sketchfab.com/3d-models/e592e92bc25c413db82597da46f9e947
+- "Crashed Abandoned Car - Game Ready" oleh Rashad Ibrahimli (@rashad-brahimli)
+  https://sketchfab.com/3d-models/66ef51a84c9843dda53bf0b4b9020011
+- "Low-Poly scooter" oleh supakorn.pim (@supakorn.pim)
+  https://sketchfab.com/3d-models/a7854d4c90f743baa75e3f4a7a333357
+Perubahan: diubah ukuran, warna, posisi, dan kompresi tekstur untuk VR.
+Lisensi: https://creativecommons.org/licenses/by/4.0/
+
+SUARA (Freesound.org, lisensi Creative Commons 0 - domain publik)
+- Sirene ambulans: "Ambulance - Siren" oleh Filmscore (#865752)
+- Api: #370938
+- Batuk pria: #383783
+- Napas sesak wanita: #534474
+- Rintihan wanita: #384214
+- Rintihan pria: #867172, erangan #867174
+- Napas tersengal: #877938
+- Teriakan "Help": #457961
+Semua dipotong dan dinormalkan volumenya.
+
+KARAKTER: Microsoft Rocketbox Avatar Library (MIT License)
+Suara ucapan berbahasa Indonesia dibacakan oleh mesin suara (text-to-speech) perangkat pengguna, bila tersedia.
