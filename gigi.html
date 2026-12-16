@@ -97,7 +97,7 @@ const TD={U:{1:['I',8.5,7,10.5,13],2:['I',6.5,6,9,13],3:['C',7.5,8,10,17],4:['P'
 const ARCH={U:[[0,0,0],[8,0,2.5],[15,0,7.5],[20.5,0,14],[23.5,0,21],[25.5,0,29],[27,0,38],[28,0,47],[28.5,0,56],[28.8,0,62]],
             L:[[0,0,0],[6,0,1.8],[11.5,0,5.5],[16,0,11],[19,0,18],[21,0,26],[22.5,0,35],[23.5,0,44],[24,0,53],[24.3,0,60]]};
 const TG={};
-function toothGeo(kind,w,d,h,r,stump){const key=[kind,w,d,h,r,stump].join();if(TG[key])return TG[key];
+function toothGeo(kind,w,d,h,r,stump){r=Math.min(r,5.5);const key=[kind,w,d,h,r,stump].join();if(TG[key])return TG[key];
   const root=[[.03,-r],[.14,-r*.8],[.24,-r*.5],[.31,-r*.22],[.36,0]];let P;
   if(stump)P=[...root,[.4,1],[.39,1.9],[.3,2.3],[.15,2.1],[.001,2]];
   else if(kind==='I')P=[...root,[.43,h*.15],[.49,h*.4],[.5,h*.7],[.47,h*.93],[.3,h],[.001,h]];
@@ -144,7 +144,7 @@ function buildJaw(jaw,opt={}){const g=new THREE.Group(),teeth={},parts=[],deps=[
       if(opt.calc&&CALC.includes(fdi)){const m=add(lumpGeo(fdi),M.calc,w*.36,1.3,.95,0,1.15,d*.42);deps.push({m,fdi,sub:false,hp:3,s0:m.scale.clone()})}
       if(opt.sub&&fdi===41){const m=add(lumpGeo(7),M.sub,w*.3,.9,.6,0,-.9,d*.4);m.visible=false;deps.push({m,fdi,sub:true,hp:3,s0:m.scale.clone()})}
       const gc=opt.ging&&GING.includes(fdi)?GUM_RED:c==='mis'?GUM_HEAL:GUM_OK;
-      const cm=new THREE.Matrix4().compose(V(0,c==='mis'?-4.6:opt.ging&&GING.includes(fdi)?-3.3:-3.6,0),new THREE.Quaternion(),V(w*.62,5,d*.68));
+      const cm=new THREE.Matrix4().compose(V(0,c==='mis'?-3.9:opt.ging&&GING.includes(fdi)?-2.65:-2.9,0),new THREE.Quaternion(),V(w*.74,4,d*.66));
       parts.push({geo:SPH,m:tg.matrix.clone().multiply(cm),c:gc})}}
   const gum=new THREE.Mesh(mergeColored(parts),new THREE.MeshPhongMaterial({vertexColors:true,shininess:35,specular:lin(0x553333)}));g.add(gum);
   return{g,teeth,gum,deps}}
@@ -211,13 +211,16 @@ function mouthPoint(){const p=V(CHAIR.x+.12,1.2,CHAIR.z);if(pHead){pHead.getWorl
 
 /* ---------- Model rahang Ibu Sari (perbesaran) untuk odontogram ---------- */
 const disp=new THREE.Group();clinic.add(disp);
-{const ped=new THREE.Mesh(new THREE.CylinderGeometry(.45,.5,.78,32),LAM(0x31414a));ped.position.set(0,.39,-.25);disp.add(ped);
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(.46,.01,8,48),new THREE.MeshBasicMaterial({color:lin(0x2b9bc9)}));ring.rotation.x=Math.PI/2;ring.position.set(0,.785,-.25);disp.add(ring)}
-const SCL=.0145;
+{const dark=LAM(0x31414a);const bd=new THREE.Mesh(new THREE.BoxGeometry(1.0,1.6,.04),dark);bd.position.set(0,1.33,-.55);bd.rotation.x=-.12;disp.add(bd);
+  const leg=new THREE.Mesh(new THREE.BoxGeometry(.1,.62,.06),dark);leg.position.set(0,.31,-.44);disp.add(leg);
+  const foot=new THREE.Mesh(new THREE.BoxGeometry(.6,.04,.5),dark);foot.position.set(0,.02,-.4);disp.add(foot);
+  const ln=new THREE.Mesh(new THREE.BoxGeometry(.9,.008,.01),new THREE.MeshBasicMaterial({color:lin(0x2b9bc9)}));ln.position.set(0,1.33,-.52);ln.rotation.x=-.12;disp.add(ln);
+  const tx=(t,y)=>K.label(t,V(-.33,y,-.5),disp,.034);tx('Rahang atas',2.0);tx('Rahang bawah',.66)}
+const SCL=.0098;
 const lowC=buildJaw('L',{pick:'t',ging:true,calc:true,plaque:true}),upC=buildJaw('U',{pick:'t'});
-{const a=new THREE.Group();a.position.set(0,.98,-.02);a.rotation.set(.5,Math.PI,0);a.add(lowC.g);lowC.g.scale.setScalar(SCL);disp.add(a);
-  const b=new THREE.Group();b.position.set(0,1.5,-.6);b.rotation.set(-1.85,Math.PI,0,'XYZ');b.add(upC.g);upC.g.scale.setScalar(SCL);disp.add(b)}
-const dispLabel=K.label('Model rahang Ibu Sari · perbesaran 14×',V(0,.86,.32),disp,.045);
+{const a=new THREE.Group();a.position.set(0,.74,-.3);a.rotation.set(1.1,Math.PI,0);a.add(lowC.g);lowC.g.scale.setScalar(SCL);disp.add(a);
+  const b=new THREE.Group();b.position.set(0,1.93,-.47);b.rotation.set(-2.04,Math.PI,0,'XYZ');b.add(upC.g);upC.g.scale.setScalar(SCL);disp.add(b)}
+const dispLabel=K.label('Model rahang Ibu Sari · perbesaran 10×',V(0,.45,-.3),disp,.045);
 
 /* ---------- Segmen anterior bawah untuk skaling ---------- */
 const segWrap=new THREE.Group();segWrap.visible=false;clinic.add(segWrap);
@@ -326,7 +329,7 @@ function keyboard(dt){if(K.R.xr.isPresenting)return;const run=keys.shift?2:1;
   if(f||side){cam.getWorldDirection(fwd);fwd.y=0;fwd.normalize();const right=V(-fwd.z,0,fwd.x);rig.position.addScaledVector(fwd,f*1.6*run*dt).addScaledVector(right,side*1.6*run*dt);clampRig()}
   if(keys.pageup)cam.rotation.x=Math.min(1.2,cam.rotation.x+dt);if(keys.pagedown)cam.rotation.x=Math.max(-1.2,cam.rotation.x-dt)}
 {const tip=document.getElementById('vk-tip');if(tip)tip.innerHTML='<b>Laptop:</b> panah / W A S D = jalan &amp; belok · Q / E = geser · seret mouse = menoleh · PageUp/PageDown = lihat atas/bawah · klik gigi, penanda, atau tombol panel';}
-const POS={start:()=>goTo(0,1.55,0,-.25,-.42),odonto:()=>goTo(.12,1.2,-.1,-.25,-.4),seg:()=>goTo(0,.62,0,-.32,-.5)};
+const POS={start:()=>goTo(0,1.55,0,-.25,-.42),odonto:()=>goTo(.15,1.25,-.05,-.45,-.1),seg:()=>goTo(0,.62,0,-.32,-.5)};
 
 /* ================= Rekap nilai ================= */
 const RES={};
@@ -412,7 +415,7 @@ K.cfg.modes.odonto={pick:true,explode:false,
         opts:[{row:CODES.slice(0,4).map(cb)},{row:CODES.slice(4).map(cb)},K.row({t:'◂ Gigi '+ORDER[(i+31)%32],fn:()=>{selTooth(ORDER[(i+31)%32]);K.draw()}},{t:'Gigi '+ORDER[(i+1)%32]+' ▸',fn:()=>{selTooth(ORDER[(i+1)%32]);K.draw()}}),
           K.row({t:'Daftar & selesai',fn:()=>{OD.cur=null;K.clearSel();drawChart();K.draw()}})]}}
     return{tag:'Tahap 2 · odontogram · '+fmt(tt),title:(32-s.empty)+' dari 32 gigi tercatat',
-      body:['Model rahang Ibu Sari diperbesar di depan Anda: rahang bawah menghadap ke atas, rahang atas dibuka ke belakang. Odontogram tampil di layar sebelah kiri.','Tunjuk setiap gigi, baca hasil pemeriksaannya, lalu pilih kodenya. Gigi 46 tidak ada: tunjuk celah gusinya.','>Nomor FDI: kuadran 1 kanan atas, 2 kiri atas, 3 kiri bawah, 4 kanan bawah.'],
+      body:['Model rahang Ibu Sari diperbesar di depan Anda, dilihat dari permukaan kunyah: rahang atas di bagian atas, rahang bawah di bagian bawah, sama seperti susunan odontogram. Odontogram tampil di layar sebelah kiri.','Tunjuk setiap gigi, baca hasil pemeriksaannya, lalu pilih kodenya. Gigi 46 tidak ada: tunjuk celah gusinya.','>Nomor FDI: kuadran 1 kanan atas, 2 kiri atas, 3 kiri bawah, 4 kanan bawah.'],
       opts:[{t:'Mulai dari gigi 18',fn:()=>{selTooth(18);K.draw()}},{t:'Tandai gigi yang belum terisi sebagai sou',fn:()=>{for(const f of ORDER)if(!OD.code[f])OD.code[f]='sou';drawChart();K.draw()}},K.row({t:'Panduan kode',fn:()=>K.go('guide')},{t:'Selesai & nilai',fn:finishOdonto}),K.menuBtn]}}};
 
 /* ================= Tahap 3: skaling ================= */
