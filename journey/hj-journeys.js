@@ -3,13 +3,13 @@
    Menambah journey baru: ubah status menjadi 'available', isi scenes[], lalu buat folder journey/jXX-nama/ yang memanggil HJ.registerScene. */
 (function(){
 const J=(o)=>HJ.registerJourney(o);
-J({id:'J01',n:'01',name:'The Blood Odyssey',materi:'Sirkulasi darah',status:'available',dur:'10–15 menit (target; vertical slice ±6–8 menit)',
+J({id:'J01',n:'01',name:'The Blood Odyssey',materi:'Sirkulasi darah',status:'available',dur:'10–15 menit',
   color:'#c8372d',systems:['kardio','respirasi'],entry:'bo-brief',route:'Vena → jantung kanan → paru → jantung kiri → aorta → kapiler jaringan → kembali',
   desc:'Ikuti sebuah sel darah merah melalui sirkulasi pulmonal dan sistemik: dari vena, jantung kanan, kapiler paru, jantung kiri, hingga jaringan dan kembali.',
   goals:['Menjelaskan komponen darah dan fungsi eritrosit','Menelusuri jalur darah di jantung kanan beserta katupnya','Menjelaskan difusi O₂/CO₂ di membran alveolus-kapiler','Menghitung O₂ terikat Hb (CaO₂-bound)','Membedakan sirkulasi pulmonal dan sistemik'],
   scenes:[{id:'bo-brief',n:'01',name:'Mission Briefing (Journey Center)'},{id:'bo-mini',n:'02',name:'Miniaturisasi: di dalam pembuluh vena kecil'},{id:'bo-rheart',n:'03',name:'Jantung kanan'},
-    {id:'bo-lung',n:'04',name:'Oksigenasi di kapiler paru'},{id:'bo-lheart',n:'05',name:'Jantung kiri',locked:true},{id:'bo-sys',n:'06',name:'Sirkulasi sistemik',locked:true},
-    {id:'bo-cell',n:'07',name:'Pertukaran di kapiler jaringan',locked:true},{id:'bo-return',n:'08',name:'Kembali ke atrium kanan & laporan',locked:true}]});
+    {id:'bo-lung',n:'04',name:'Oksigenasi di kapiler paru'},{id:'bo-lheart',n:'05',name:'Jantung kiri'},{id:'bo-sys',n:'06',name:'Sirkulasi sistemik'},
+    {id:'bo-cell',n:'07',name:'Pertukaran di kapiler jaringan'},{id:'bo-return',n:'08',name:'Kembali ke atrium kanan & laporan'}]});
 J({id:'J02',n:'02',name:'The Oxygen Mission',materi:'Transportasi oksigen',status:'soon',dur:'±12 menit (rencana)',color:'#3f8fd8',systems:['respirasi','kardio'],
   desc:'Ikuti molekul O₂ dari udara luar, saluran napas, alveolus, hemoglobin, hingga mitokondria.',goals:['Kurva disosiasi oksihemoglobin','Faktor yang menggeser kurva (Bohr)','Rantai transpor O₂ ke sel']});
 J({id:'J03',n:'03',name:'The Nutrient Adventure',materi:'Pencernaan dan absorpsi zat gizi',status:'soon',dur:'±15 menit (rencana)',color:'#d98c3a',systems:['digesti'],

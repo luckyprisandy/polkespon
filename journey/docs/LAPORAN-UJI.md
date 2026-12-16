@@ -1,11 +1,28 @@
-# Laporan pengujian — vertical slice (16 Des 2026)
+# Laporan pengujian — Journey 01 lengkap (16 Des 2026)
 
 Jenis pengujian dibedakan tegas:
 - **Otomatis** = Playwright + Chrome headless, GPU perangkat lunak (SwiftShader), di workspace Claude.
 - **Simulasi browser** = tidak ada emulator WebXR yang dijalankan.
 - **Perangkat fisik (Meta Quest 2)** = **BELUM dilakukan.** Harus dilakukan bersama pemilik proyek.
 
-## Hasil otomatis
+## Fase 3 (Scene 05–08), otomatis
+| Uji | Hasil |
+|---|---|
+| Alur penuh Center → Briefing → Scene 02–08 → Laporan, mode Guided, Practice, Assessment | Lulus. 31 checkpoint; 5 dijawab salah sengaja → 26/31 (84) dan 5 topik ulang yang tepat |
+| Mode Explore 02–08 | Lulus, tanpa penilaian |
+| Memori: 6 putaran 8 scene | Stabil (geometri 49, tekstur 19, objek sentuh 37) |
+| Error JS desktop & Pixel 7 | 0 |
+| Regresi index, jantung, sirkulasi, journey | Lulus (file di luar journey tidak diubah) |
+
+| Scene | Draw call | Segitiga |
+|---|---|---|
+| 05 Jantung kiri | 29 | ±158 rb |
+| 06 Sirkulasi sistemik | 71 | ±78 rb |
+| 07 Kapiler jaringan | 54 | ±46 rb |
+| 08 Vena tungkai | 20 | ±20 rb |
+Scene 06 punya draw call terbanyak (banyak tabung & cincin otot polos); kandidat penggabungan geometri jika FPS Quest kurang.
+
+## Hasil otomatis vertical slice
 | Uji | Hasil |
 |---|---|
 | Functional: alur Center → Briefing → Scene 02 → 03 → 04 → Laporan, mode Guided, Practice, Assessment | Lulus. 13 checkpoint; 3 dijawab salah dengan sengaja → laporan 10/13 (77) dan 3 topik ulang yang benar di ketiga mode |

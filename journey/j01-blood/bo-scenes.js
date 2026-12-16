@@ -1,5 +1,5 @@
 /* The Blood Odyssey — Scene 02 (miniaturisasi/vena kecil), 03 (jantung kanan), 04 (kapiler paru).
-   Scene 05–08 SENGAJA belum didaftarkan: peta menampilkannya sebagai "belum dibangun" sampai vertical slice disetujui. */
+   Scene 05 (jantung kiri) memakai pabrik heartScene; scene 06–08 ada di bo-scenes2.js. */
 (function(){
 const {V,lin,rbcGeometry,rbcHalfGeometry,blobGeometry,merge,o2Geometry,co2Geometry,endotheliumTexture,tissueTexture,textPlane,glowTexture,rnd}=HJBio;
 const INFO=()=>HJ.BO_INFO,TASKS=()=>HJ.BO_TASKS;
@@ -126,82 +126,100 @@ function cycle(phi,T){const k=Math.sqrt(T/.8),Ta=.1*k,Tic=.05*k,Tej=.22*k,Tir=.0
   const u=(tt-Ta-Tic-Tej-Tir)/(T-Ta-Tic-Tej-Tir);return{n:'Pengisian ventrikel (diastol)',av:1,sl:0,ven:.85*Math.sin(Math.min(1,u*1.4)*Math.PI/2),atr:0}}
 HJ.cardiacCycle=cycle;
 
-HJ.registerScene('bo-rheart',{journey:'J01',title:'Jantung kanan',build(ctx){
+/* Satu pabrik untuk Scene 03 (jantung kanan) dan Scene 05 (jantung kiri). */
+const SIDES={
+ right:{id:'bo-rheart',n:'03',title:'Jantung kanan',main:['atrium_kanan','ventrikel_kanan','vena_kava_superior','trunkus_pulmonalis'],faded:LEFT,fadedKey:'sisi_kiri',
+  atr:'atrium_kanan',ven:'ventrikel_kanan',av:'katup_trikuspid',sl:'katup_pulmonal',avN:'Katup trikuspid',slN:'Katup pulmonal',sat:.74,col:0x761520,emis:0x1c0306,
+  path:'vena kava → atrium kanan → katup trikuspid → ventrikel kanan → katup pulmonal → arteri pulmonalis',
+  next:{id:'bo-lung',label:'Lanjut: ke kapiler paru',text:['Keluar melalui arteri pulmonalis…','trunkus pulmonalis → arteri pulmonalis → arteriol → kapiler alveolus']},
+  vpN:['Dalam atrium kanan','Dalam ventrikel kanan'],tagOff:[V(-.15,-.32,.45),V(.35,.18,.45)]},
+ left:{id:'bo-lheart',n:'05',title:'Jantung kiri',main:['atrium_kiri','ventrikel_kiri','vena_pulmonalis','aorta'],faded:['atrium_kanan','ventrikel_kanan','vena_kava_superior','trunkus_pulmonalis','katup_trikuspid','katup_pulmonal'],fadedKey:'sisi_kanan',
+  atr:'atrium_kiri',ven:'ventrikel_kiri',av:'katup_mitral',sl:'katup_aorta',avN:'Katup mitral',slN:'Katup aorta',sat:.98,col:0xa3121c,emis:0x2a0305,
+  path:'vena pulmonalis → atrium kiri → katup mitral → ventrikel kiri → katup aorta → aorta',
+  next:{id:'bo-sys',label:'Lanjut: ke sirkulasi sistemik',text:['Keluar melalui aorta…','aorta → arteri → arteriol → kapiler jaringan']},
+  vpN:['Dalam atrium kiri','Dalam ventrikel kiri'],tagOff:[V(.25,-.3,.45),V(-.05,.3,.45)]}};
+function heartScene(side){const S=SIDES[side];return{journey:'J01',title:S.title,build(ctx){
   const g=ctx.group,K=HJ.K,q=HJ.q();
   HJ.setLights({sky:0xffe4dc,ground:0x3a0a0a,hemi:.9,key:0xfff0e8,dir:1.0,dir2:.45,keyPos:[1,3,3],bg:0x0d0304,fog:[0x0d0304,.035]});
   const dome=new THREE.Mesh(new THREE.SphereGeometry(10,32,16),new THREE.MeshBasicMaterial({map:tissueTexture('#2a0709','#47101a',256,256,.03),side:THREE.BackSide}));g.add(dome);
   const pad=new THREE.Mesh(new THREE.RingGeometry(.35,.42,48),new THREE.MeshBasicMaterial({color:0x46e6ff,transparent:true,opacity:.5,side:THREE.DoubleSide}));pad.rotation.x=-Math.PI/2;pad.position.y=.01;g.add(pad);
   const fill=new THREE.PointLight(0xffd8cc,1.2,10);fill.position.set(-1.2,2.4,-.6);g.add(fill);
   const hg=new THREE.Group();hg.position.set(0,1.5,-3.1);g.add(hg);
-  const st={loaded:false,msg:'Memuat model jantung (BodyParts3D)…',phi:0,ph:null,av:1,sl:0,tri:1,pul:0,parts:null,c:{},inside:0};
+  const st={loaded:false,msg:'Memuat model jantung (BodyParts3D)…',phi:0,ph:null,tri:1,pul:0,parts:null,c:{}};
   const mats={};
   const mk=(k,col,op,o={})=>{const m=new THREE.MeshStandardMaterial(Object.assign({color:lin(col),roughness:.5,metalness:0,transparent:op<1,opacity:op,depthWrite:op>=.99,side:THREE.DoubleSide},o));mats[k]=m;return m};
-  /* aliran: penanda eritrosit kecil (tidak sesuai skala) */
   const NF=Math.round(70*q.cells),fg=rbcGeometry(14,8);fg.scale(.06,.06,.06);const fm=new THREE.MeshStandardMaterial({roughness:.45,emissive:lin(0x220304)});
   const flow=new THREE.InstancedMesh(fg,fm,NF);flow.frustumCulled=false;flow.visible=false;g.add(flow);
   const pts=[];for(let i=0;i<NF;i++)pts.push({b:i%3===0?1:0,u:rnd(),seg:rnd()<.5?0:1,ro:rnd()*6,j:V((rnd()-.5)*.12,(rnd()-.5)*.12,(rnd()-.5)*.12)});
-  let curA,curB,curC,LA,LB,LC;
-  const valveTag={};
+  let curA,curB,curC,LA,LB,LC;const valveTag={};
+  const vps=[{name:'Depan jantung',x:0,z:0,yaw:0},{name:S.vpN[0],x:0,z:-2,yaw:0,noMarker:true},{name:S.vpN[1],x:0,z:-2,yaw:0,noMarker:true}];ctx.viewpoints=vps;
   K.loadModel('bp3d-jantung.glb',{parent:hg,size:2.7,pick:false,explode:false,onProgress:f=>{st.msg='Memuat model jantung… '+Math.round(f*100)+'%';K.draw()},onError:()=>{st.msg='Model gagal dimuat. Buka lewat situs online atau server lokal.';K.draw()},
     onLoad:(wrap,parts)=>{if(!g.parent)return;st.parts=parts;wrap.traverse(o=>{if(o.isMesh&&!o.geometry.attributes.normal)o.geometry.computeVertexNormals()});wrap.updateMatrixWorld(true);
       for(const [k,arr] of Object.entries(parts)){
-        const right=RIGHT.includes(k),valve=VALV.includes(k),left=LEFT.includes(k),cor=COR.includes(k),pap=k==='otot_papilaris';
-        const m=valve?mk(k,0xe9dcae,1,{roughness:.6,emissive:lin(0x000000)}):pap?mk(k,0xb85a50,1):right?mk(k,0x761520,.92,{emissive:lin(0x1c0306),roughness:.38}):left?mk(k,0xa8262c,.12):cor?mk(k,0x8a2a25,.22):mk(k,0x7a2a25,.3);
+        const main=S.main.includes(k),valve=k===S.av||k===S.sl,faded=S.faded.includes(k),cor=COR.includes(k),pap=k==='otot_papilaris';
+        const m=valve?mk(k,0xe9dcae,1,{roughness:.6,emissive:lin(0x000000)}):pap?mk(k,0xb85a50,1):main?mk(k,S.col,.92,{emissive:lin(S.emis),roughness:.38}):faded?mk(k,side==='left'?0x5a1620:0xa8262c,.12):cor?mk(k,0x8a2a25,.22):mk(k,0x7a2a25,.3);
         arr.forEach(me=>{me.material.dispose();me.material=m;me.userData.p0=me.position.clone();me.userData.s0=me.scale.clone();me.geometry.computeBoundingBox();
           const c=me.geometry.boundingBox.getCenter(V());me.updateMatrix();c.applyMatrix4(me.matrix);me.userData.c=c;
-          if(right||valve||pap)ctx.pick(me,k);else if(left)ctx.pick(me,'sisi_kiri')});
+          if(main||valve||pap)ctx.pick(me,k);else if(faded)ctx.pick(me,S.fadedKey)});
         const bb=new THREE.Box3();arr.forEach(me=>bb.expandByObject(me));st.c[k]={c:bb.getCenter(V()),b:bb}}
       recolor();
-      const c=st.c,ra=c.atrium_kanan.c,rv=c.ventrikel_kanan.c,tri=c.katup_trikuspid.c,pul=c.katup_pulmonal.c,pt=c.trunkus_pulmonalis.c,svc=c.vena_kava_superior;
-      const svcTop=V(svc.c.x,svc.b.max.y-.05,svc.c.z),ptTop=V(pt.x+(pt.x-pul.x)*.6,c.trunkus_pulmonalis.b.max.y-.05,pt.z+(pt.z-pul.z)*.3);
-      const ivcS=V(ra.x+.05,ra.y-1.25,ra.z-.15);
-      curA=new THREE.CatmullRomCurve3([svcTop,svc.c,ra]);curB=new THREE.CatmullRomCurve3([ivcS,V(ra.x+.03,ra.y-.6,ra.z-.08),ra]);curC=new THREE.CatmullRomCurve3([ra,tri,rv,pul,pt,ptTop]);
+      const c=st.c,at=c[S.atr].c,ve=c[S.ven].c,av=c[S.av].c,sl=c[S.sl].c;const L=(t,p)=>ctx.label(t,p.clone().add(V(0,0,.35)),g,.075);
+      if(side==='right'){const pt=c.trunkus_pulmonalis.c,svc=c.vena_kava_superior;
+        const svcTop=V(svc.c.x,svc.b.max.y-.05,svc.c.z),ptTop=V(pt.x+(pt.x-sl.x)*.6,c.trunkus_pulmonalis.b.max.y-.05,pt.z+(pt.z-sl.z)*.3),ivcS=V(at.x+.05,at.y-1.25,at.z-.15);
+        curA=new THREE.CatmullRomCurve3([svcTop,svc.c,at]);curB=new THREE.CatmullRomCurve3([ivcS,V(at.x+.03,at.y-.6,at.z-.08),at]);curC=new THREE.CatmullRomCurve3([at,av,ve,sl,pt,ptTop]);
+        const ivc=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([ivcS.clone().add(V(0,-.3,0)),ivcS,V(at.x+.03,at.y-.6,at.z-.08),at]),24,.17,14,false),mk('vci',S.col,.55,{emissive:lin(S.emis)}));g.add(ivc);ctx.pick(ivc,'vci');
+        L('Atrium kanan',at.clone().add(V(-.55,.1,0)));L('Ventrikel kanan',ve.clone().add(V(0,-.35,.2)));L('Vena kava superior',svcTop.clone().add(V(-.3,.1,0)));L('Vena kava inferior (skematis)',ivcS.clone().add(V(-.5,-.1,0)));L('Trunkus pulmonalis',ptTop.clone().add(V(.35,0,0)))}
+      else{const vp=c.vena_pulmonalis,ao=c.aorta;const inL=V(vp.b.min.x+.05,vp.c.y,vp.c.z),inR=V(vp.b.max.x-.05,vp.c.y,vp.c.z);
+        const aoUp=sl.clone().add(V(0,.35,.05)),aoTop=V(ao.c.x,ao.b.max.y-.08,ao.c.z),aoEnd=V(ao.b.max.x-.1,ao.b.max.y-.35,ao.c.z-.1);
+        curA=new THREE.CatmullRomCurve3([inL,at]);curB=new THREE.CatmullRomCurve3([inR,at]);curC=new THREE.CatmullRomCurve3([at,av,ve,sl,aoUp,aoTop,aoEnd]);
+        L('Atrium kiri',at.clone().add(V(.5,.15,0)));L('Ventrikel kiri',ve.clone().add(V(.15,-.4,.2)));L('Vena pulmonalis',inR.clone().add(V(.35,.1,0)));L('Aorta',aoTop.clone().add(V(0,.15,0)));
+        /* penampang melintang skematis: dinding ventrikel kiri vs kanan */
+        const sec=new THREE.Group();sec.position.set(1.45,.95,-2.2);sec.lookAt(0,1.4,0);g.add(sec);
+        const lvS=new THREE.Shape();lvS.absarc(0,0,.27,0,Math.PI*2,false);const h=new THREE.Path();h.absarc(0,0,.15,0,Math.PI*2,true);lvS.holes.push(h);
+        const rvS=new THREE.Shape();rvS.absarc(-.2,.0,.36,Math.PI*.42,Math.PI*1.58,false);rvS.absarc(-.2,.0,.31,Math.PI*1.58,Math.PI*.42,true);
+        const ex={depth:.06,bevelEnabled:false,curveSegments:32};const mus=new THREE.MeshStandardMaterial({color:lin(0x9c3a3a),roughness:.6});
+        const lv=new THREE.Mesh(new THREE.ExtrudeGeometry(lvS,ex),mus);sec.add(lv);ctx.pick(lv,'dinding_vki');const rv=new THREE.Mesh(new THREE.ExtrudeGeometry(rvS,ex),mus);rv.position.x=-.12;sec.add(rv);ctx.pick(rv,'dinding_vki');
+        const t=textPlane(['Penampang melintang (skematis)','kiri: VKa tipis · kanan: VKi tebal'],{w:768,h:150,ww:.6,fs:34,fs2:26});t.position.set(-.1,.42,0);sec.add(t);ctx.pick(t,'dinding_vki')}
       LA=curA.getLength();LB=curB.getLength();LC=curC.getLength();
-      const ivc=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([ivcS.clone().add(V(0,-.3,0)),ivcS,V(ra.x+.03,ra.y-.6,ra.z-.08),ra]),24,.17,14,false),mk('vci',0x8e1d27,.55,{emissive:lin(0x2a0508)}));g.add(ivc);ctx.pick(ivc,'vci');
-      /* label & tag katup */
-      const L=(t,p)=>ctx.label(t,p.clone().add(V(0,.0,.35)),g,.075);
-      L('Atrium kanan',ra.clone().add(V(-.55,.1,0)));L('Ventrikel kanan',rv.clone().add(V(0,-.35,.2)));L('Vena kava superior',svcTop.clone().add(V(-.3,.1,0)));L('Vena kava inferior (skematis)',ivcS.clone().add(V(-.5,-.1,0)));L('Trunkus pulmonalis',ptTop.clone().add(V(.35,0,0)));
-      for(const [k,nm,off] of[['katup_trikuspid','Trikuspid',V(-.15,-.32,.45)],['katup_pulmonal','Pulmonal',V(.35,.18,.45)]]){const tp=textPlane([nm,''],{w:512,h:140,ww:.4,fs:38,fs2:30});tp.position.copy(c[k].c).add(off);tp.lookAt(0,1.6,0);g.add(tp);valveTag[k]=tp;ctx.pick(tp,k)}
-      /* titik pandang di dalam rongga */
-      ctx.viewpoints[1]=Object.assign(ctx.viewpoints[1],{x:ra.x-.05,z:ra.z+.05,headY:ra.y,yaw:Math.atan2(-(tri.x-ra.x),-(tri.z-ra.z))});
-      ctx.viewpoints[2]=Object.assign(ctx.viewpoints[2],{x:rv.x,z:rv.z+.05,headY:rv.y,yaw:Math.atan2(-(pul.x-rv.x),-(pul.z-rv.z))});
+      for(const [k,nm,off] of[[S.av,S.avN,S.tagOff[0]],[S.sl,S.slN,S.tagOff[1]]]){const tp=textPlane([nm,''],{w:512,h:140,ww:.4,fs:38,fs2:30});tp.position.copy(c[k].c).add(off);tp.lookAt(0,1.6,0);g.add(tp);valveTag[k]=tp;ctx.pick(tp,k)}
+      Object.assign(vps[1],{x:at.x-.05,z:at.z+.05,headY:at.y,yaw:Math.atan2(-(av.x-at.x),-(av.z-at.z))});Object.assign(vps[2],{x:ve.x,z:ve.z+.05,headY:ve.y,yaw:Math.atan2(-(sl.x-ve.x),-(sl.z-ve.z))});
       flow.visible=true;st.loaded=true;st.msg='';K.draw()}});
-  function recolor(){const conv=HJ.settings.bloodColor==='conv',col=conv?0x2b4fa8:0x761520;for(const k of RIGHT)if(mats[k])mats[k].color.copy(lin(col));if(mats.vci)mats.vci.color.copy(lin(col));
-    for(let i=0;i<NF;i++)flow.setColorAt(i,bloodCol(.74,C));flow.instanceColor.needsUpdate=true}
-  for(let i=0;i<NF;i++)flow.setColorAt(i,bloodCol(.74,C));
-  const vps=[{name:'Depan jantung',x:0,z:0,yaw:0},{name:'Dalam atrium kanan',x:0,z:-2,yaw:0,noMarker:true},{name:'Dalam ventrikel kanan',x:0,z:-2,yaw:0,noMarker:true}];ctx.viewpoints=vps;
+  function recolor(){const conv=HJ.settings.bloodColor==='conv'&&side==='right',col=conv?0x2b4fa8:S.col;for(const k of S.main)if(mats[k])mats[k].color.copy(lin(col));if(mats.vci)mats.vci.color.copy(lin(col));
+    for(let i=0;i<NF;i++)flow.setColorAt(i,bloodCol(S.sat,C));flow.instanceColor.needsUpdate=true}
+  for(let i=0;i<NF;i++)flow.setColorAt(i,bloodCol(S.sat,C));
   let hl=null;
-  const ui=sceneUI(ctx,{id:'bo-rheart',n:'03',title:'Jantung kanan',
-    intro:[],next:{id:'bo-lung',label:'Lanjut: ke kapiler paru',text:['Keluar melalui arteri pulmonalis…','trunkus pulmonalis → arteri pulmonalis → arteriol → kapiler alveolus']},
+  const ui=sceneUI(ctx,{id:S.id,n:S.n,title:S.title,intro:[],next:S.next,
     extra:()=>[K.row({t:'Lambat 0,25×',fn:()=>{HJ.vis.speed=.25;K.draw()}},{t:'0,5×',fn:()=>{HJ.vis.speed=.5;K.draw()}},{t:'Normal 1×',fn:()=>{HJ.vis.speed=1;K.draw()}},{t:HJ.paused?'Lanjut':'Jeda',fn:()=>{HJ.paused=!HJ.paused;K.draw()}}),
-      K.row({t:'Label: '+(HJ.settings.labels?'tampil':'sembunyi'),fn:()=>{HJ.labelsVisible(!HJ.settings.labels);K.draw()}},{t:'Warna: '+(HJ.settings.bloodColor==='conv'?'konvensi biru':'realistis'),fn:()=>{HJ.settings.bloodColor=HJ.settings.bloodColor==='conv'?'real':'conv';HJ.saveSettings();recolor();K.draw()}})]});
+      K.row({t:'Label: '+(HJ.settings.labels?'tampil':'sembunyi'),fn:()=>{HJ.labelsVisible(!HJ.settings.labels);K.draw()}},...(side==='right'?[{t:'Warna: '+(HJ.settings.bloodColor==='conv'?'konvensi biru':'realistis'),fn:()=>{HJ.settings.bloodColor=HJ.settings.bloodColor==='conv'?'real':'conv';HJ.saveSettings();recolor();K.draw()}}]:[]))]});
   const baseView=ui.view;
-  ui.view=()=>{const v=baseView();if(!ui.st.sel){v.body=[st.loaded?'Model BodyParts3D (cetakan rongga = volume darah) diperbesar ±19×. Sisi kanan ditonjolkan; sisi kiri dipudarkan.':st.msg,
-      `Jalur: vena kava → atrium kanan → katup trikuspid → ventrikel kanan → katup pulmonal → arteri pulmonalis. Titik merah = penanda aliran darah (tidak sesuai skala).`,
-      `·Denyut ${HJ.phys.hr} kali/menit; animasi ${String(HJ.vis.speed).replace('.',',')}× (tampilan, bukan aliran klinis). Bunyi S1 saat katup AV menutup, S2 saat katup semilunar menutup. Warna darah gelap = miskin O₂.`,...v.body.filter(b=>b[0]==='✓')]}return v};
+  ui.view=()=>{const v=baseView();if(!ui.st.sel){v.body=[st.loaded?`Model BodyParts3D (cetakan rongga = volume darah) diperbesar ±19×. ${S.title} ditonjolkan; sisi lain dipudarkan.`:st.msg,
+      `Jalur: ${S.path}. Titik merah = penanda aliran darah (tidak sesuai skala).`,
+      ...(side==='left'?['Darah di sisi kiri kaya O₂ (merah terang). Ventrikel kiri memompa ke seluruh tubuh dengan tekanan jauh lebih tinggi daripada ventrikel kanan, sehingga dindingnya jauh lebih tebal (lihat penampang di kanan).']:[]),
+      `·Denyut ${HJ.phys.hr} kali/menit; animasi ${String(HJ.vis.speed).replace('.',',')}× (tampilan, bukan aliran klinis). S1 saat katup AV menutup, S2 saat katup semilunar menutup.`,...v.body.filter(b=>b[0]==='✓')]}return v};
   const tmp=V();let lastAV=1,lastSL=0;
   function applyScale(k,s){const arr=st.parts&&st.parts[k];if(!arr)return;for(const me of arr){const c=me.userData.c,p0=me.userData.p0;me.scale.copy(me.userData.s0).multiplyScalar(s);me.position.copy(c).add(tmp.copy(p0).sub(c).multiplyScalar(s))}}
-  return{ambient:'heart',spawn:vps[0],place:'Jantung kanan · model diperbesar ±19×',view:()=>ui.view(),onPick:ui.onPick,highlight:k=>{hl=k},
-    status:()=>st.ph?`${st.ph.n} · trikuspid ${st.ph.av?'TERBUKA':'TERTUTUP'} · pulmonal ${st.ph.sl?'TERBUKA':'TERTUTUP'} · HR ${HJ.phys.hr}`:st.msg,
-    onVis:()=>{for(const k of RIGHT)if(mats[k]){const o=Math.min(.92,HJ.vis.opacity);mats[k].opacity=o;mats[k].transparent=o<1;mats[k].depthWrite=o>.9}},
+  return{ambient:'heart',spawn:vps[0],place:S.title+' · model diperbesar ±19×',view:()=>ui.view(),onPick:ui.onPick,highlight:k=>{hl=k},
+    status:()=>st.ph?`${st.ph.n} · ${S.avN.replace('Katup ','')} ${st.ph.av?'TERBUKA':'TERTUTUP'} · ${S.slN.replace('Katup ','')} ${st.ph.sl?'TERBUKA':'TERTUTUP'} · HR ${HJ.phys.hr}`:st.msg,
+    onVis:()=>{for(const k of S.main)if(mats[k]){const o=Math.min(.92,HJ.vis.opacity);mats[k].opacity=o;mats[k].transparent=o<1;mats[k].depthWrite=o>.9}},
     update(dt,sdt,t){if(!st.loaded)return;const T=60/HJ.phys.hr;st.phi=(st.phi+sdt/T)%1;const ph=cycle(st.phi,T);st.ph=ph;
       const insideNow=HJ.spawnNow&&HJ.spawnNow!==vps[0];const amp=(insideNow||HJ.settings.reduceMotion)?.3:1;
-      applyScale('ventrikel_kanan',1-.1*amp*(1-ph.ven));applyScale('atrium_kanan',1-.07*amp*ph.atr);applyScale('ventrikel_kiri',1-.1*amp*(1-ph.ven));applyScale('atrium_kiri',1-.07*amp*ph.atr);applyScale('otot_papilaris',1-.08*amp*(1-ph.ven));
-      st.tri+=((ph.av?.45:1)-st.tri)*Math.min(1,dt*14*Math.max(.25,HJ.vis.speed));st.pul+=((ph.sl?.45:1)-st.pul)*Math.min(1,dt*14*Math.max(.25,HJ.vis.speed));
-      applyScale('katup_trikuspid',st.tri);applyScale('katup_pulmonal',st.pul);
-      if(lastAV&&!ph.av){HJ.audio.heart('S1',st.c.katup_trikuspid.c.clone().applyMatrix4(hg.matrixWorld));HJ.audio.pulse()}
-      if(lastSL&&!ph.sl)HJ.audio.heart('S2',st.c.katup_pulmonal.c.clone().applyMatrix4(hg.matrixWorld));lastAV=ph.av;lastSL=ph.sl;
-      for(const [k,open] of[['katup_trikuspid',ph.av],['katup_pulmonal',ph.sl]]){const tg=valveTag[k];if(tg&&tg.userData.o!==open){tg.userData.o=open;tg.userData.redraw([k==='katup_trikuspid'?'Katup trikuspid':'Katup pulmonal',open?'TERBUKA':'TERTUTUP'],{border:open?'#4fd18b':'#ff8a73',sub:open?'#8fe3b9':'#ffab97'})}
+      for(const k of['ventrikel_kanan','ventrikel_kiri'])applyScale(k,1-.1*amp*(1-ph.ven));for(const k of['atrium_kanan','atrium_kiri'])applyScale(k,1-.07*amp*ph.atr);applyScale('otot_papilaris',1-.08*amp*(1-ph.ven));
+      const sp=Math.min(1,dt*14*Math.max(.25,HJ.vis.speed));st.tri+=((ph.av?.45:1)-st.tri)*sp;st.pul+=((ph.sl?.45:1)-st.pul)*sp;
+      applyScale(S.av,st.tri);applyScale(S.sl,st.pul);
+      if(lastAV&&!ph.av){HJ.audio.heart('S1',st.c[S.av].c.clone().applyMatrix4(hg.matrixWorld));HJ.audio.pulse()}
+      if(lastSL&&!ph.sl)HJ.audio.heart('S2',st.c[S.sl].c.clone().applyMatrix4(hg.matrixWorld));lastAV=ph.av;lastSL=ph.sl;
+      for(const [k,open] of[[S.av,ph.av],[S.sl,ph.sl]]){const tg=valveTag[k];if(tg&&tg.userData.o!==open){tg.userData.o=open;tg.userData.redraw([k===S.av?S.avN:S.slN,open?'TERBUKA':'TERTUTUP'],{border:open?'#4fd18b':'#ff8a73',sub:open?'#8fe3b9':'#ffab97'})}
         const m=mats[k];if(m){const p=hl===k?.5+.5*Math.sin(t*6):0;m.emissive.setRGB(.35*p,.3*p,0)}}
-      /* partikel aliran dengan gerbang katup */
-      hg.updateMatrixWorld();const mw=hg.matrixWorld,sp=(HJ.settings.reduceMotion?.5:1)*sdt;
+      hg.updateMatrixWorld();const mw=hg.matrixWorld,spd=(HJ.settings.reduceMotion?.5:1)*sdt;
       for(let i=0;i<NF;i++){const p=pts[i];let pos;
-        if(p.seg===0){p.u+=sp*.35/(p.b?LB:LA);if(p.u>=1){p.seg=1;p.u=0}pos=(p.b?curB:curA).getPoint(Math.min(1,p.u))}
-        else{const gTri=.2,gPul=.6;let v=.25;if(p.u<gTri)v=ph.av?.7:.12;else if(p.u<gPul)v=ph.sl?1.6:(ph.av?.3:.05);else v=.9;
-          let nu=p.u+sp*v/LC;if(p.u<gTri&&nu>=gTri&&!ph.av)nu=gTri-.004-rnd()*.01;if(p.u<gPul&&nu>=gPul&&!ph.sl)nu=gPul-.004-rnd()*.02;p.u=nu;
-          if(p.u>=1){p.seg=0;p.u=0;p.b=rnd()<.35?1:0}pos=curC.getPoint(Math.min(1,p.u))}
+        if(p.seg===0){p.u+=spd*.35/(p.b?LB:LA);if(p.u>=1){p.seg=1;p.u=0}pos=(p.b?curB:curA).getPoint(Math.min(1,p.u))}
+        else{const nC=curC.points.length-1,gA=1/nC,gS=3/nC;let v=.25;if(p.u<gA)v=ph.av?.7:.12;else if(p.u<gS)v=ph.sl?1.6:(ph.av?.3:.05);else v=.9;
+          let nu=p.u+spd*v/LC;if(p.u<gA&&nu>=gA&&!ph.av)nu=gA-.004-rnd()*.01;if(p.u<gS&&nu>=gS&&!ph.sl)nu=gS-.004-rnd()*.02;p.u=nu;
+          if(p.u>=1){p.seg=0;p.u=0;p.b=rnd()<.4?1:0}pos=curC.getPoint(Math.min(1,p.u))}
         tmp.copy(pos).add(p.j).applyMatrix4(mw);p.ro+=sdt*2;D.position.copy(tmp);D.rotation.set(p.ro,p.ro*.7,0);D.scale.setScalar(1);D.updateMatrix();flow.setMatrixAt(i,D.matrix)}
-      flow.instanceMatrix.needsUpdate=true}}}});
+      flow.instanceMatrix.needsUpdate=true}}}}}
+HJ.registerScene('bo-rheart',heartScene('right'));
+HJ.registerScene('bo-lheart',heartScene('left'));
 
 /* ======================================================================
    SCENE 04 — OKSIGENASI DI KAPILER PARU (di dalam alveolus)
@@ -263,7 +281,7 @@ HJ.registerScene('bo-lung',{journey:'J01',title:'Kapiler paru',build(ctx){
       `• PO₂ alveolus ±104 mmHg; darah datang PO₂ ±40 mmHg, PCO₂ ±45 mmHg; PCO₂ alveolus ±40 mmHg. O₂ masuk ke darah, CO₂ keluar ke alveolus.`,
       `• Saturasi Hb naik dari ±${Math.round(HJ.phys.svo2*100)}% ke ±${Math.round(HJ.phys.sao2*100)}% (warna merah gelap → merah terang). Ketuk eritrosit untuk melihat kandungan O₂-nya.`,
       '·Molekul diperbesar jutaan kali; jumlah molekul simbolik. Pewarnaan molekul mengikuti konvensi kimia (O merah, C abu-abu).'],
-    next:{id:'bo-report',label:'Akhiri vertical slice: lihat laporan',text:['Akhir vertical slice','Scene 05–08 belum dibangun · menuju laporan']},
+    next:{id:'bo-lheart',label:'Lanjut: kembali ke jantung kiri',text:['Darah kaya O₂ kembali ke jantung…','kapiler paru → venula → vena pulmonalis → atrium kiri']},
     extra:()=>[K.row({t:'🌬 Tarik napas',fn:()=>{breath=1;K.draw()}},{t:'Lihat hemoglobin',fn:()=>{hb.visible=true;ui.st.sel='hb';K.draw()}},{t:'Label',fn:()=>{HJ.labelsVisible(!HJ.settings.labels);K.draw()}})],
     pick:(k,h)=>{if(k==='eritrosit_paru'&&h&&h.instanceId!==undefined){rbcSel=h.instanceId;ui.st.sel='rbcx';K.draw();return true}if(k==='hb'){hb.visible=true;ui.st.sel='hb';K.draw();return true}return false}});
   const baseView=ui.view;ui.view=()=>{if(ui.st.sel==='hb')return hbView();
@@ -299,4 +317,5 @@ HJ.registerScene('bo-lung',{journey:'J01',title:'Kapiler paru',build(ctx){
         c.ro+=sdt;D.position.copy(c.s===0?V(0,-5,0):c.p);D.rotation.set(c.ro,c.ro*.4,0);D.scale.setScalar(1);D.updateMatrix();co2.setMatrixAt(i,D.matrix)}
       co2.instanceMatrix.needsUpdate=true;
       if(hb.visible){hb.rotation.y+=dt*.4;if(hbT>0&&hbN<4){hbT+=dt;const need=[1.6,.9,.5,.3][hbN];if(hbT>need){hbO[hbN].visible=true;hbN++;hbT=1e-3;K.draw();if(hbN>=4)hbT=0}}}}}}});
+HJ.BO_UI={sceneUI,tpMarkers,arrow,bloodCol,cycle};
 })();

@@ -87,7 +87,7 @@ function drawMap(x,w,h,run){x.fillStyle='#04161b';x.fillRect(0,0,w,h);x.fillStyl
   x.lineWidth=6;for(let i=0;i<pts.length;i++){const [a,b]=pts[i],[c,d]=pts[(i+1)%pts.length];const done=run&&run.visited[j.scenes[i].id]&&run.visited[j.scenes[(i+1)%pts.length].id];x.strokeStyle=done?'#bcdc12':'rgba(127,214,207,.25)';x.setLineDash(done?[]:[12,10]);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke()}x.setLineDash([]);
   j.scenes.forEach((s,i)=>{const [a,b]=pts[i],v=run&&run.visited[s.id];x.fillStyle=v?'#08b3a6':s.locked?'#26363a':'#0b3a40';x.beginPath();x.arc(a,b,34,0,7);x.fill();x.fillStyle='#fff';x.font=`800 28px ${F}`;x.textAlign='center';x.fillText(s.n,a,b+10);
     x.font=`500 21px ${F}`;x.fillStyle=v?'#e9fffb':'#7f9a9a';const lbl=s.name.split(':')[0].replace('Mission Briefing (Journey Center)','Briefing');x.fillText(lbl.length>26?lbl.slice(0,25)+'…':lbl,a,b+(b<cy?-46:62));x.textAlign='left'});
-  x.fillStyle='#7fd6cf';x.font=`500 22px ${F}`;x.fillText('● dilewati   ○ belum   - - - belum dibangun (menunggu persetujuan)',40,h-30)}
+  x.fillStyle='#7fd6cf';x.font=`500 22px ${F}`;x.fillText('● dilewati   ○ belum   - - - belum dibangun',40,h-30)}
 
 /* =================== SCENE: Journey Center =================== */
 function hubScene(kind){return{journey:kind==='center'?null:'J01',title:kind==='bo-brief'?'Mission Briefing':kind==='bo-report'?'Laporan perjalanan':'Human Journey Center',
@@ -123,7 +123,7 @@ function hubScene(kind){return{journey:kind==='center'?null:'J01',title:kind==='
   const back={t:'‹ Kembali',fn:()=>{st.sub={home:1};K.draw()}};
   function view(){const s=st.sub;
     if(s.home)return{tag:'Modul 12 · Human Journey Center',title:'Selamat datang di Human Journey',body:['Anda berada di laboratorium virtual. Pilih kartu perjalanan di kiri-kanan, atau ketuk nama sistem tubuh di samping hologram untuk melihat perjalanan terkait.',
-        '·Journey 01 The Blood Odyssey tersedia sebagai vertical slice (scene 01–04). Journey 02–08 belum dibangun dan ditandai Segera Hadir.',holo&&holo.msg?'·'+holo.msg:''].filter(Boolean),
+        '·Journey 01 The Blood Odyssey tersedia lengkap (scene 01–08). Journey 02–08 belum dibangun dan ditandai Segera Hadir.',holo&&holo.msg?'·'+holo.msg:''].filter(Boolean),
       opts:[{t:'▶ Journey 01 · The Blood Odyssey',fn:()=>selectJ(HJ.journeyOf('J01'))},{t:'Daftar 8 perjalanan',fn:()=>{st.sub={list:1};K.draw()}},
         K.row({t:'⚙ Kenyamanan & kualitas',fn:()=>HJ.open('comfort')},{t:'Tentang & sumber',fn:()=>{st.sub={about:0};K.draw()}}),
         ...(HJ.LS.get('hj_reports',[]).length?[{t:'Laporan terakhir',fn:()=>{st.sub={last:1};K.draw()}}]:[]),
@@ -151,7 +151,7 @@ function hubScene(kind){return{journey:kind==='center'?null:'J01',title:kind==='
     return{tag:`Scene 01 · Mission Briefing · ${n+1}/${n+1}`,title:'Pilih mode belajar',body:Object.entries(HJ.MODES).map(([k,[nm,d]])=>(k===cur?'>':'·')+`${nm}: ${d}`).concat(['·Penilaian hanya pada mode Practice & Assessment dan bukan sertifikasi kompetensi klinis.']),
       opts:[K.row(...Object.entries(HJ.MODES).map(([k,[nm]])=>({t:(k===cur?'● ':'')+nm,fn:()=>{HJ.settings.mode=k;HJ.saveSettings();K.draw()}}))),
         K.row({t:'⚙ Kenyamanan',fn:()=>HJ.open('comfort')},{t:'‹ Sebelumnya',fn:()=>{s.brief--;K.draw()}}),{t:'▶ Mulai perjalanan (atau masuki portal)',fn:startJourney}]}}
-  /* ---------- Laporan (Scene 08 sementara: ringkasan vertical slice) ---------- */
+  /* ---------- Laporan akhir perjalanan ---------- */
   function reportView(s){const R=HJ.report(),run=HJ.run;
     if(!R)return{tag:'Laporan',title:'Belum ada perjalanan',body:['Mulai The Blood Odyssey dari Journey Center.'],opts:[{t:'Journey Center',fn:()=>HJ.go('center')}]};
     const wrong=R.items.filter(i=>!i.ok),pages=['ringkas','salah','fps'];const pg=pages[s.report%3];
@@ -159,7 +159,7 @@ function hubScene(kind){return{journey:kind==='center'?null:'J01',title:kind==='
     const end=[K.row({t:'↺ Ulangi perjalanan',fn:()=>HJ.go('bo-brief')},{t:'Journey Center',fn:()=>HJ.go('center')})];
     if(pg==='ringkas')return{tag:`Laporan · The Blood Odyssey · mode ${HJ.MODES[R.mode][0]}`,title:R.total?`Skor ${R.nilai} (${R.score}/${R.total} benar pada percobaan pertama)`:'Mode Explore — tanpa penilaian',
       body:[`${K.id.nama?K.id.nama+' · '+K.id.nim+' · ':''}durasi ${Math.floor(R.dur/60)} menit ${R.dur%60} detik (informasi tambahan, tidak dinilai)`,run.sent||'',
-        `• Scene dilewati: ${R.visited.length} dari 8 (vertical slice: 01–04)`,...(R.topics.length?['§Materi yang perlu dipelajari ulang',...R.topics.map(t=>'· '+t)]:R.total?['✓ Semua checkpoint benar pada percobaan pertama.']:[]),
+        `• Scene dilewati: ${R.visited.length} dari 8`,...(R.topics.length?['§Materi yang perlu dipelajari ulang',...R.topics.map(t=>'· '+t)]:R.total?['✓ Semua checkpoint benar pada percobaan pertama.']:[]),
         '·Skor modul adalah umpan balik belajar, bukan sertifikasi kompetensi klinis.'],opts:[nav,...end]};
     if(pg==='salah'){const k=s.w||0,it=wrong[k];if(!it)return{tag:'Laporan · kesalahan',title:'Tidak ada kesalahan',body:['✓ Semua jawaban benar pada percobaan pertama.'],opts:[nav,...end]};
       return{tag:`Kesalahan ${k+1}/${wrong.length} · ${it.sceneTitle}`,title:it.q,flag:'#ffab97',body:[`✗ Jawaban Anda: ${it.wrong.join(' · ')||'(tidak lengkap)'}`,`✓ Jawaban tepat: ${it.correct}`,it.why,`·Topik: ${it.topic}${it.ref?' · Sumber: '+it.ref:''}`],
@@ -168,7 +168,7 @@ function hubScene(kind){return{journey:kind==='center'?null:'J01',title:kind==='
       '·Angka ini diukur di perangkat yang sedang dipakai. Target uji yang diusulkan untuk Quest 2: stabil 72 FPS. Catat hasil dari headset fisik ke laporan pengujian.'],opts:[nav,...end]}}
 
   return{ambient:'hub',spawn:{x:0,z:0,yaw:0},place:kind==='bo-brief'?'Human Journey Center · Mission Briefing':kind==='bo-report'?'Human Journey Center · Laporan':'Human Journey Center',
-    status:()=>kind==='bo-brief'?'Journey 01 · The Blood Odyssey · scene 01/08':kind==='bo-report'?'Perjalanan selesai (vertical slice)':st.selJ?`Dipilih: Journey ${st.selJ.n} · ${st.selJ.name}`:'Pilih perjalanan atau sistem tubuh',
+    status:()=>kind==='bo-brief'?'Journey 01 · The Blood Odyssey · scene 01/08':kind==='bo-report'?'Perjalanan selesai':st.selJ?`Dipilih: Journey ${st.selJ.n} · ${st.selJ.name}`:'Pilih perjalanan atau sistem tubuh',
     view,onPick:(k)=>{if(k==='holo'){st.sub={system:st.sys};K.draw()}},
     update(dt,sdt,t){if(holo)holo.tick(dt,t);if(portal)portal.material.uniforms.uT.value=t;lab.dust.rotation.y+=dt*.01;lab.beam.material.opacity=.38+.08*Math.sin(t*1.3)}}}}}
 HJ.registerScene('center',hubScene('center'));

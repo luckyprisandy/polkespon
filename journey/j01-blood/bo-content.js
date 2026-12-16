@@ -14,8 +14,8 @@ HJ.REFS=R;
 
 HJ.BO_BRIEF=[
  {title:'The Blood Odyssey',body:['Anda akan mengikuti perjalanan sebuah sel darah merah (eritrosit) melalui sirkulasi pulmonal dan sistemik.',
-   '§Rute vertical slice ini','• 02 Pembuluh vena kecil: mengenal komponen darah','• 03 Jantung kanan: vena kava → atrium kanan → katup trikuspid → ventrikel kanan → katup pulmonal → arteri pulmonalis','• 04 Kapiler paru: difusi O₂ dan CO₂, pengikatan O₂ oleh hemoglobin',
-   '·Scene 05–08 (jantung kiri, sirkulasi sistemik, kapiler jaringan, kembali) dibangun setelah vertical slice disetujui.']},
+   '§Rute perjalanan','• 02 Pembuluh vena kecil: mengenal komponen darah','• 03 Jantung kanan: vena kava → atrium kanan → katup trikuspid → ventrikel kanan → katup pulmonal → arteri pulmonalis','• 04 Kapiler paru: difusi O₂ dan CO₂, pengikatan O₂ oleh hemoglobin',
+   '• 05 Jantung kiri → aorta · 06 Sirkulasi sistemik · 07 Kapiler jaringan & sel · 08 Kembali ke atrium kanan']},
  {title:'Eritrosit: pengangkut oksigen',body:['Eritrosit berbentuk cakram bikonkaf berdiameter sekitar 7–8 µm. Eritrosit matang tidak memiliki inti dan mitokondria, dan sebagian besar isinya hemoglobin.',
    'Satu molekul hemoglobin dapat mengikat hingga 4 molekul O₂. Bentuk bikonkaf memperluas permukaan untuk difusi gas dan membuat sel lentur saat melewati kapiler yang sempit. Umur eritrosit sekitar 120 hari.',
    '·Sumber: '+R.R1]},
@@ -78,7 +78,7 @@ HJ.BO_TASKS={
 
 /* ---------- halaman "Tentang & sumber" ---------- */
 HJ.aboutView=(s,redraw,back)=>{const P=[
-  {title:'Tentang Human Journey',body:['AVATAR Human Journey (Modul 12) adalah pengalaman VR untuk menjelajahi tubuh dari perspektif mikroskopis. Versi ini adalah vertical slice Journey 01 untuk ditinjau.',
+  {title:'Tentang Human Journey',body:['AVATAR Human Journey (Modul 12) adalah pengalaman VR untuk menjelajahi tubuh dari perspektif mikroskopis. Versi ini memuat Journey 01 lengkap (8 scene) untuk ditinjau dosen.',
     'Seluruh materi perlu divalidasi dosen sebelum dipakai resmi. AVATAR adalah media pembelajaran, bukan perangkat diagnosis atau pengambilan keputusan klinis.']},
   {title:'Rujukan ilmiah',body:Object.entries(R).map(([k,v])=>`• [${k}] ${v}`)},
   {title:'Aset & lisensi',body:['• Model anatomi: Bank Data Model 3D AVATAR dari BodyParts3D © DBCLS, CC BY 4.0 (jantung, sirkulasi, respirasi, digesti, endokrin, urogenital).',

@@ -31,7 +31,7 @@ HJ.registerScene=(id,def)=>{def.id=id;HJ.scenes[id]=def;return def};
 
 HJ.init=function(){
   const K=VRKit.create({id:'m12-human-journey',title:'AVATAR Human Journey',short:'Human Journey',
-    subtitle:'Modul 12 · An Immersive Journey Inside the Human Body · prototipe vertical slice (menunggu validasi dosen)',
+    subtitle:'Modul 12 · An Immersive Journey Inside the Human Body · Journey 01 lengkap (menunggu validasi dosen)',
     tag:'Human Journey',intro:'',accent:'#08b3a6',world:true,env:false,pedestal:false,rotate:false,bg:0x031014,
     quiz:[],examCount:0,modes:{hj:{pick:true,explode:false,view:()=>HJ.view(),onPick:(k,h)=>HJ.onPick(k,h),update:(dt,t)=>HJ.update(dt,t)}}});
   HJ.K=K;const {S,cam,rig,R}=K;
@@ -214,7 +214,7 @@ function pageView(p){const s=HJ.settings,K=HJ.K;
 HJ.mapView=()=>{const j=HJ.journeyOf(HJ.cur&&HJ.cur.def.journey)||HJ.journeys[0],run=HJ.run;
   return{tag:'Peta perjalanan · '+j.name,title:j.route||'Rute',body:j.scenes.map(sc=>{const d=HJ.scenes[sc.id],now=HJ.cur&&HJ.cur.def.id===sc.id;
     const done=run&&run.done[sc.id];const avail=!!d&&d.build&&!sc.locked;
-    return (now?'>':avail?(done?'✓ ':'·'):'·')+`${sc.n} ${sc.name}${avail?'':' — belum dibangun (menunggu persetujuan vertical slice)'}`}),
+    return (now?'>':avail?(done?'✓ ':'·'):'·')+`${sc.n} ${sc.name}${avail?'':' — belum dibangun'}`}),
     opts:[{t:'Tutup',fn:()=>HJ.close()}]}};
 HJ.journeyOf=id=>HJ.journeys.find(j=>j.id===id);
 
@@ -293,7 +293,7 @@ HJ.report=()=>{const r=HJ.run;if(!r)return null;const items=r.items,ok=items.fil
   const topics=[...new Set(items.filter(i=>!i.ok).map(i=>i.topic))];
   return{mode:r.mode,score:ok,total:tot,nilai:tot?Math.round(ok/tot*100):null,dur:Math.round((performance.now()-r.t0)/1000),items,topics,visited:Object.keys(r.visited),fps:HJ.fps.per}};
 HJ.submitReport=()=>{const rep=HJ.report(),K=HJ.K;if(!rep||!rep.total)return Promise.resolve('none');
-  const rec={waktu:new Date().toISOString(),nama:K.id.nama,nim:K.id.nim,modul:'m12-human-journey/'+HJ.run.journey,judul:'Human Journey · The Blood Odyssey (vertical slice)',mode:rep.mode,skor:rep.score,total:rep.total,nilai:rep.nilai,durasi_detik:rep.dur,
+  const rec={waktu:new Date().toISOString(),nama:K.id.nama,nim:K.id.nim,modul:'m12-human-journey/'+HJ.run.journey,judul:'Human Journey · The Blood Odyssey',mode:rep.mode,skor:rep.score,total:rep.total,nilai:rep.nilai,durasi_detik:rep.dur,
     jawaban:rep.items.map((it,i)=>`${i+1}:${it.ok?'B':'S'}`).join(' ')};
   const hist=LS.get('hj_reports',[]);hist.push(Object.assign({},rec,{topik_ulang:rep.topics}));LS.set('hj_reports',hist.slice(-50));
   return VRKit.submit(rec)};

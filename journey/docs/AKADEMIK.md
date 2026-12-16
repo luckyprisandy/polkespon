@@ -1,4 +1,4 @@
-# Dokumentasi akademik & lisensi — The Blood Odyssey (vertical slice)
+# Dokumentasi akademik & lisensi — The Blood Odyssey (Scene 01–08)
 
 > Semua materi wajib ditinjau dan divalidasi dosen sebelum dipakai resmi. AVATAR adalah media pembelajaran, bukan alat diagnosis atau pengambilan keputusan klinis.
 
@@ -10,6 +10,7 @@
 - R5 Hall JE, Hall ME. Guyton and Hall Textbook of Medical Physiology, ed. 14 (2021) — 1,34 mL O₂/g Hb; tekanan sistolik VKa ±25 vs VKi ±120 mmHg; SvO₂ ±75%.
 - R6 West JB, Luks AM. West's Respiratory Physiology: The Essentials, ed. 11 (2020) — waktu lintas kapiler ±0,75 s, PO₂ setara alveolus dalam ±1/3 pertama.
 - R7 Evans E, Fung YC. Improved measurements of the erythrocyte geometry. Microvasc Res. 1972;4:335-347 — persamaan bentuk eritrosit.
+- R9 OpenStax A&P 2e, Bab 20 (20.2 tekanan & aliran) dan Bab 24 (metabolisme seluler) — penurunan tekanan terbesar di arteriol, kecepatan paling lambat di kapiler, katup vena & pompa otot rangka/pernapasan; mitokondria memakai O₂ dan menghasilkan CO₂.
 - R8 BodyParts3D © DBCLS (Mitsuhashi N dkk., Nucleic Acids Res. 2009;37:D782-5).
 
 Nomor halaman/subbab belum dicocokkan satu per satu: **mohon dosen memverifikasi angka terhadap edisi yang dipakai di kampus.**
@@ -24,6 +25,10 @@ CaO₂-bound (mL O₂/dL) = 1,34 × Hb (g/dL) × SaO₂ (fraksi). Tidak memasukk
 - Siklus jantung: pada 75/menit sistol atrium 0,10 s, kontraksi isovolumetrik 0,05 s, ejeksi 0,22 s, relaksasi isovolumetrik 0,06 s, sisanya pengisian. Pada HR lain, interval sistolik diskalakan √(T/0,8) (perkiraan; diastol memendek lebih banyak).
 - Saturasi sepanjang kapiler paru: SvO₂ + (SaO₂ − SvO₂)(1 − e^(−x/λ)), mencapai ±95% kenaikan di sepertiga pertama (kualitatif, sesuai R6).
 - Warna: darah miskin O₂ merah gelap (default). "Warna konvensi" biru tersedia sebagai opsi dan diberi keterangan. Inti leukosit ungu = konvensi pewarnaan. Molekul memakai warna CPK.
+- Scene 06: pohon pembuluh skematis (tidak berskala). Grafik tekanan rata-rata perkiraan dewasa istirahat: aorta ±93, arteri ±90, arteriol turun ke ±35, kapiler 35→18, venula ±12, vena ±6, vena kava ±0–5 mmHg; denyut digambar teredam di arteriol. Kecepatan titik relatif (aorta tercepat, kapiler terlambat) kualitatif, bukan cm/s. Penampang dinding (tunika) skematis.
+- Scene 07: PO₂ darah arteri ±95, interstisial ±40, intrasel ±23 mmHg; PCO₂ sel ±46 vs darah ±40 (R5). Saturasi turun linier SaO₂→SvO₂ sepanjang kapiler (penyederhanaan). Sel jaringan diperkecil agar muat; mitokondria & krista skematis.
+- Scene 05: dinding VKi vs VKa ditunjukkan sebagai penampang skematis (bukan dari model).
+- Scene 08: vena tungkai dipotong memanjang, dua katup bikuspid skematis; siklus langkah ±2,4 s (tampilan). Pompa pernapasan hanya disebut di teks.
 - Bunyi S1/S2 disintesis (bukan rekaman auskultasi).
 
 ## Aset & lisensi
