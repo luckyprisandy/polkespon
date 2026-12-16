@@ -375,10 +375,15 @@ function listView(){const n=G.vs.filter(s=>s.tag).length;
 function selectVictim(v){if(!G||G.done)return;G.cur=v.id;K.sel='v'+v.id;goVictim(v);victimVoice(v);K.draw()}
 function finish(){if(!G||G.done)return;G.done=true;G.t1=performance.now();K.draw()}
 function resultView(){const ok=G.vs.filter(s=>s.tag===VIC.find(v=>v.id===s.id).tag).length;const tt=elapsed();
+  const wrong=VIC.filter(v=>vsOf(v.id).tag!==v.tag);const pg=G.page||0;
+  if(pg>0){const v=wrong[pg-1];const s=vsOf(v.id);
+    return{tag:'Pembahasan '+pg+' dari '+wrong.length,title:'Korban '+v.id+': seharusnya '+TAGS[v.tag][0],flag:TAGS[v.tag][1],
+      body:['Label Anda: '+(s.tag?TAGS[s.tag][0]:'tanpa label')+'.',v.why],
+      opts:[K.row({t:'◂ Sebelumnya',fn:()=>{G.page=pg-1;K.draw()}},...(pg<wrong.length?[{t:'Berikutnya ▸',fn:()=>{G.page=pg+1;K.draw()}}]:[{t:'Ringkasan',fn:()=>{G.page=0;K.draw()}}])),K.menuBtn]}}
   return{tag:'Hasil triase · waktu '+fmt(tt),title:'Tepat '+ok+' dari '+VIC.length+(ok===VIC.length?' — sempurna!':''),flag:ok===VIC.length?'#8fe3b9':ok>=5?'#ffd27a':'#ffab97',
-    body:[...VIC.map(v=>{const s=vsOf(v.id);const good=s.tag===v.tag;return(good?'✓ ':'✗ ')+'Korban '+v.id+': '+(s.tag?TAGS[s.tag][0]:'tanpa label')+(good?'':' → seharusnya '+TAGS[v.tag][0])+'. '+v.why}),
-      'Rata-rata '+Math.round(tt/VIC.length)+' detik per korban (target kurang dari 60 detik).'],
-    opts:[K.row({t:'Ulangi triase',fn:()=>{newGame();goTo(0,10.5,2,0,-.1);K.go('tri')}},{t:'Panduan START',fn:()=>K.go('guide')}),K.menuBtn]}}
+    body:[...VIC.map(v=>{const s=vsOf(v.id);const good=s.tag===v.tag;return(good?'✓ ':'✗ ')+'Korban '+v.id+': '+(s.tag?TAGS[s.tag][0]:'tanpa label')+(good?'':' → '+TAGS[v.tag][0])}),
+      '>Rata-rata '+Math.round(tt/VIC.length)+' detik per korban (target < 60 detik).'],
+    opts:[...(wrong.length?[{t:'Pembahasan yang keliru ('+wrong.length+')',fn:()=>{G.page=1;K.draw()}}]:[]),K.row({t:'Ulangi triase',fn:()=>{newGame();goTo(0,10.5,2,0,-.1);K.go('tri')}},{t:'Panduan START',fn:()=>K.go('guide')}),K.menuBtn]}}
 K.cfg.modes.brief={explode:false,enter(){goTo(0,10.5,2,0,-.1)},view(){return{tag:'Keperawatan bencana · Triase',title:'Kecelakaan beruntun di jalan raya',
   body:['Pukul 18.10. Bus pariwisata terguling setelah ditabrak dari belakang, disusul tabrakan tiga mobil dan tiga motor. Api kecil menyala di bus, mobil perak dan satu motor.','>Polisi sudah menutup jalan dan pemadam dalam perjalanan. Jauhi titik api.','>Anda petugas kesehatan pertama di lokasi. Lakukan triase START pada semua korban, lalu beri label.',ready?'Tujuh korban siap.':'Memuat korban… '+loaded+'/'+VIC.length],
   opts:[...(ready?[{t:'Mulai triase (waktu berjalan)',fn:()=>{newGame();K.go('tri')}}]:[]),{t:'Panduan triase START',fn:()=>K.go('guide')},K.menuBtn]}}};
