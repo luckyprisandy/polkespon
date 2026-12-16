@@ -131,8 +131,8 @@ function drawAvatars(t){
   list.forEach((r,k)=>{const p=st.poses.get(r.id);let a=avs.get(r.id);if(a&&a.key!==r.name+r.seat+r.role){avRoot.remove(a.g);avs.delete(r.id);a=null}
     if(!a){a=makeAv(r);avs.set(r.id,a)}
     if(!p||!p.head){a.g.visible=false;return}a.g.visible=true;
-    yq.setFromAxisAngle(up,Math.PI+SLOT[k%SLOT.length]);
-    place(p.head,0,tp,tq);shift.set(tp.x-piv.x,0,tp.z-piv.z);const hd0=shift.length();if(hd0>RMAX)shift.multiplyScalar(RMAX/hd0-1);else shift.set(0,0,0);tp.add(shift);if(tp.y<piv.y-.2)tp.y=piv.y+.1;a.head.position.lerp(tp,.5);a.head.quaternion.slerp(tq,.5);
+    yq.setFromAxisAngle(up,K.cfg.world?0:Math.PI+SLOT[k%SLOT.length]);
+    place(p.head,0,tp,tq);shift.set(tp.x-piv.x,0,tp.z-piv.z);const hd0=shift.length();if(hd0>RMAX&&!K.cfg.world)shift.multiplyScalar(RMAX/hd0-1);else shift.set(0,0,0);tp.add(shift);if(tp.y<piv.y-.2)tp.y=piv.y+.1;a.head.position.lerp(tp,.5);a.head.quaternion.slerp(tq,.5);
     a.body.position.set(a.head.position.x,a.head.position.y-.36,a.head.position.z);a.lab.position.set(a.head.position.x,a.head.position.y+.19,a.head.position.z);
     a.hands.forEach((H,i)=>{const hd=p.hands&&p.hands[i];H.h.visible=H.line.visible=H.dot.visible=!!hd;if(!hd)return;
       place(hd.p,0,tp,tq);tp.add(shift);H.h.position.lerp(tp,.5);let end;

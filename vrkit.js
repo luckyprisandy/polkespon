@@ -122,6 +122,7 @@ body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(
     const sf=new THREE.Mesh(new THREE.CircleGeometry(6,64),new THREE.MeshBasicMaterial({transparent:true,map:ctex(512,512,(c,w,h)=>{const g=c.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);g.addColorStop(0,'rgba(58,78,76,1)');g.addColorStop(.35,'rgba(36,50,49,1)');g.addColorStop(1,'rgba(16,23,22,0)');c.fillStyle=g;c.fillRect(0,0,w,h)})}));sf.rotation.x=-Math.PI/2;sf.position.y=.002;studio.add(sf);
     K.setEnv=lab=>{K.envLab=lab;env.visible=lab;studio.visible=!lab;S.background=lab?lin(0xcfe3ea):lin(0x101716);LS.set('vrp_env',lab?'lab':'studio')};
     K.setEnv(LS.get('vrp_env','studio')==='lab');
+    if(cfg.world){env.visible=false;studio.visible=false;pod.visible=ring.visible=ring2.visible=false;K.setEnv=()=>{}}
   }
   const holder=new THREE.Group();holder.position.set(0,1.42,0);S.add(holder);
   Object.assign(K,{R,S,cam,rig,holder,ANI});
@@ -237,7 +238,7 @@ function placeExit(){exitBtn.visible=R.xr.isPresenting;if(exitBtn.visible){exitB
   K.row=(...b)=>({row:b});
   const identLine=()=>K.id.nama?`Masuk sebagai ${K.id.nama} (${K.id.nim}).`:'Isi Nama & NIM lewat tombol Identitas di atas halaman sebelum ujian.';
   function homeView(){return{tag:cfg.tag,title:cfg.short||cfg.title,body:[cfg.intro,identLine()],
-    opts:[...(cfg.menu||[]).map(([t,m])=>({t,fn:()=>K.go(m)})),{t:'Latihan kuis (dengan pembahasan)',fn:()=>startQuiz(false)},{t:'Mode ujian (acak, berwaktu)',fn:()=>startQuiz(true)},...(K.homeExtra?K.homeExtra():[]),...(R.xr.isPresenting?[{t:'✕ Keluar dari VR',fn:()=>{if(sess)sess.end()}}]:[]),K.row({t:'Latar: '+(K.envLab?'ruang lab':'studio tenang'),fn:()=>{K.setEnv(!K.envLab);draw()}}),...(cfg.homeRows?cfg.homeRows():[])]}}
+    opts:[...(cfg.menu||[]).map(([t,m])=>({t,fn:()=>K.go(m)})),{t:'Latihan kuis (dengan pembahasan)',fn:()=>startQuiz(false)},{t:'Mode ujian (acak, berwaktu)',fn:()=>startQuiz(true)},...(K.homeExtra?K.homeExtra():[]),...(R.xr.isPresenting?[{t:'✕ Keluar dari VR',fn:()=>{if(sess)sess.end()}}]:[]),...(cfg.world?[]:[K.row({t:'Latar: '+(K.envLab?'ruang lab':'studio tenang'),fn:()=>{K.setEnv(!K.envLab);draw()}})]),...(cfg.homeRows?cfg.homeRows():[])]}}
 
   /* ---------- Kuis & ujian ---------- */
   let Q=null;
@@ -289,13 +290,13 @@ function placeExit(){exitBtn.visible=R.xr.isPresenting;if(exitBtn.visible){exitB
   const el=R.domElement,tip=document.getElementById('vk-tip');
   function camHit(e,only){const r=el.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},cam);return choose(ray.intersectObjects(only||targets(),false))}
   let down=null,zoom=1;
-  el.addEventListener('pointerdown',e=>{tip.style.display='none';down={x:e.clientX,y:e.clientY,ry:holder.rotation.y,rx:holder.rotation.x,moved:false};el.setPointerCapture(e.pointerId)});
+  el.addEventListener('pointerdown',e=>{tip.style.display='none';down={x:e.clientX,y:e.clientY,ry:holder.rotation.y,rx:holder.rotation.x,yaw:rig.rotation.y,pitch:cam.rotation.x,moved:false};el.setPointerCapture(e.pointerId)});
   el.addEventListener('pointermove',e=>{
     if(R.xr.isPresenting)return;
-    if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.hypot(dx,dy)>6)down.moved=true;if(down.moved&&cfg.rotate!==false){holder.rotation.y=down.ry+dx*.008;holder.rotation.x=Math.max(-1.2,Math.min(1.2,down.rx+dy*.008))}}
+    if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.hypot(dx,dy)>6)down.moved=true;if(down.moved&&cfg.world){rig.rotation.y=down.yaw+dx*.005;cam.rotation.x=Math.max(-1.2,Math.min(1,down.pitch+dy*.004))}else if(down.moved&&cfg.rotate!==false){holder.rotation.y=down.ry+dx*.008;holder.rotation.x=Math.max(-1.2,Math.min(1.2,down.rx+dy*.008))}}
     else if(e.pointerType==='mouse'){const h=camHit(e,[panel]);setHov(btnAt(h));el.style.cursor=btnAt(h)>=0?'pointer':'grab'}});
   el.addEventListener('pointerup',e=>{if(down&&!down.moved&&!R.xr.isPresenting){initAudio();act(camHit(e))}down=null});
-  el.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.45,Math.min(1.6,zoom*(e.deltaY>0?1.08:.93)));fit()},{passive:false});
+  el.addEventListener('wheel',e=>{e.preventDefault();if(cfg.world){K.walk&&K.walk(e.deltaY>0?-.6:.6);return}zoom=Math.max(.45,Math.min(1.6,zoom*(e.deltaY>0?1.08:.93)));fit()},{passive:false});
   let grab=null;
   const ctrls=[0,1].map(i=>{const c=R.xr.getController(i);
     const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0,0,0),V(0,0,-1)]),new THREE.LineBasicMaterial({color:0xbff1ec}));line.scale.z=3;c.add(line);
@@ -306,11 +307,11 @@ function placeExit(){exitBtn.visible=R.xr.isPresenting;if(exitBtn.visible){exitB
 
   /* ---------- Tata letak ---------- */
   let lastKind='land';
-  function layout(kind){lastKind=kind;ped.visible=cfg.pedestal!==false&&kind!=='portrait';if(K.ring2)K.ring2.visible=ped.visible;
+  function layout(kind){lastKind=kind;if(cfg.world){K.placeUI&&K.placeUI(true);return}ped.visible=cfg.pedestal!==false&&kind!=='portrait';if(K.ring2)K.ring2.visible=ped.visible;
     if(kind==='portrait'){panel.position.set(0,.5,.3);panel.rotation.set(-.15,0,0);if(screen){screen.g.position.set(0,2.14,0);screen.g.rotation.set(.12,0,0)}}
     else{panel.position.set(.8,1.4,.08);const eye=V(0,1.5,rig.position.z);panel.lookAt(eye);if(screen){screen.g.position.set(-.82,1.5,.05);screen.g.lookAt(eye)}}}
   function fit(){if(R.xr.isPresenting)return;const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
-    R.setSize(w,h,false);cam.aspect=w/h;cam.fov=60;cam.updateProjectionMatrix();
+    R.setSize(w,h,false);cam.aspect=w/h;cam.fov=cfg.world?70:60;cam.updateProjectionMatrix();if(cfg.world){if(!K._wInit){K._wInit=1;cam.position.set(0,1.6,0);cam.rotation.order='YXZ'}layout('land');return}
     const portrait=w/h<.9,t=Math.tan(cam.fov*Math.PI/360);
     const d=Math.max((portrait?.95:2.75)/(2*t*cam.aspect),(portrait?2.2:1.1)/(2*t))*zoom+.15;
     rig.position.set(0,0,d);cam.position.set(0,portrait?1.33:1.42,0);cam.rotation.set(0,0,0);layout(portrait?'portrait':'land')}
@@ -323,8 +324,8 @@ function placeExit(){exitBtn.visible=R.xr.isPresenting;if(exitBtn.visible){exitB
     vb.disabled=false;vb.textContent='Masuk VR';
     vb.addEventListener('click',async()=>{if(sess){sess.end();return}
       try{initAudio();sess=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','hand-tracking']});
-        rig.position.set(0,0,.85);cam.position.set(0,0,0);layout('land');R.xr.setReferenceSpaceType('local-floor');await R.xr.setSession(sess);vb.textContent='Keluar VR';draw();
-        sess.addEventListener('end',()=>{sess=null;vb.textContent='Masuk VR';setTimeout(()=>{fit();draw()},50)})}
+        if(!cfg.world)rig.position.set(0,0,.85);K._camDesk=cam.rotation.x;cam.position.set(0,0,0);cam.rotation.set(0,0,0);layout('land');R.xr.setReferenceSpaceType('local-floor');await R.xr.setSession(sess);vb.textContent='Keluar VR';draw();
+        sess.addEventListener('end',()=>{sess=null;vb.textContent='Masuk VR';if(cfg.world){cam.position.set(0,1.6,0);cam.rotation.set(0,0,0)}setTimeout(()=>{fit();draw()},50)})}
       catch(e){sess=null;vb.textContent='Gagal masuk VR — coba lagi'}})})();
 
   /* ---------- Audio ---------- */
