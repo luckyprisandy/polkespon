@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AVATAR · Triase motor beruntun</title>
+<meta name="claude:search" content="Modul VR keperawatan bencana AVATAR: tabrakan beruntun lima sepeda motor pada malam hari di jalan basah, satu motor terbakar. Mahasiswa melakukan triase START pada tujuh pengendara dan pembonceng, lalu memasang label hijau, kuning, merah atau hitam, dengan waktu dan skor.">
+</head>
+<body>
+<script src="three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="config.js"></script>
+<script src="vrkit.js"></script>
+<script>
+/* Skenario 3: tabrakan beruntun sepeda motor pada malam hari. Mesin ada di triase.js. */
+window.TRIASE={id:'d1-triase-motor',title:'VR keperawatan bencana · Triase motor beruntun',short:'Triase motor beruntun',place:'tabrakan beruntun sepeda motor',
+ intro:'Malam hari, jalan basah: tabrakan beruntun lima sepeda motor. Tujuh korban menunggu. Lakukan triase START secepat dan setepat mungkin.',
+ briefTitle:'Tabrakan beruntun sepeda motor',
+ brief:['Pukul 21.15, jalan basah setelah hujan. Sebuah mobil mengerem mendadak dan lima sepeda motor di belakangnya bertabrakan beruntun. Satu motor terbakar di tengah jalan.','>Polisi sudah menutup jalur, tetapi lokasi gelap dan licin. Jauhi motor yang terbakar.','>Anda petugas kesehatan pertama di lokasi. Lakukan triase START pada semua korban, lalu beri label.'],
+ env:{bg:0x0c1018,fog:[0x141a24,10,32],sky:[[0,'#05070d'],[.4,'#0d1322'],[.5,'#1c2234'],[.53,'#151720'],[1,'#0b0b0d']],
+  hemi:[0x5a6a90,0x1a1610,.6],sun:[0x8fa0d0,.35,[20,30,10]],lampLights:1.4,wet:true,asphalt:'#2e2f33',tree:0x141c14,grass:'#2e3020'},
+ cars:[{k:'mpv',p:[9.6,-2.0],ry:0,c:0xb8bcc0,crush:-.2}],
+ motors:[{p:[6.7,-1.7],ry:.9,c:0x1d4fa8},{p:[4.6,-2.8],ry:-.5,c:0x202020},{p:[3.0,.4],ry:2.2,c:0xb52020},{p:[.4,-1.4],ry:.3,c:0xe0e0e0},{p:[-2.4,1.1],ry:-1.1,c:0x2a7a3a}],
+ helmets:[[0x202020,5.0,1.9],[0xd8d8d8,-.6,-2.6],[0xc02020,1.6,3.4],[0x1d4fa8,8.4,-4.4]],
+ fires:[{p:[3.0,.45,.4],r:.35,k:.6}],
+ skids:[[7,1,[2,-1.8],.1,1],[6,1,[-1,.3],-.25,1],[5,1,[5,-1],.3,1],[8,1.2,[-5,-1.2],.05,1]],
+ pools:[[2,1.3,[4.2,-2.2]]],blood:[[1.2,[6.6,-3.7]],[1.2,[.8,-4.3]]],
+ shards:[[8,-2.2],[3.5,-1]],
+ bags:[[0x333333,1.8,-.4,.7],[0x6b4a2a,-3.8,2.4,.8]],
+ shoutAt:[12,1.5,5],
+ vic:[
+  {id:1,av:'Male_Adult_06',pose:'walk',anim:'m_idle_cough_01',p:[11.2,0,3.4],r:-.7,desc:'Pria ±25 tahun, pembonceng motor. Berdiri di tepi jalan, celana di lutut robek dan lecet.',
+   walk:true,br:true,rr:20,radial:true,crt:1.5,obey:true,tag:'H',why:'Dapat berjalan sendiri ke titik kumpul, sehingga langsung HIJAU tanpa pemeriksaan lanjut.'},
+  {id:2,av:'Male_Adult_16',pose:'back',p:[5.6,0,.8],r:1.6,head:.4,desc:'Pria ±30 tahun, pengendara motor. Helmnya retak, tergeletak tidak bergerak.',
+   walk:false,br:true,rr:12,radial:true,crt:1.6,obey:false,noObey:'Tidak membuka mata dan tidak menggenggam. Hanya mengerang saat dipanggil keras.',tag:'M',why:'Napas 12 kali/menit dan perfusi baik, tetapi tidak dapat mengikuti perintah (penurunan kesadaran setelah benturan kepala), sehingga MERAH.'},
+  {id:3,av:'Male_Adult_17',pose:'prone',p:[.6,0,-3.4],r:.2,desc:'Pria ±20 tahun, pengendara motor tanpa helm, terlempar ke tepi jalan. Tidak bergerak.',
+   walk:false,br:false,airway:false,tag:'X',why:'Tidak bernapas, dan tetap tidak bernapas setelah jalan napas dibuka, sehingga HITAM.'},
+  {id:4,av:'Female_Adult_08',pose:'side',p:[-1.2,0,3.1],r:-.3,desc:'Wanita ±22 tahun, pembonceng motor. Berbaring miring, gelisah, napas cepat.',
+   walk:false,br:true,rr:32,radial:true,crt:1.6,obey:true,tag:'M',why:'Tidak dapat berjalan dan napas 32 kali/menit (lebih dari 30), sehingga MERAH.'},
+  {id:5,av:'Male_Adult_09',pose:'sit',anim:'m_sit_chair_breathe_01',p:[-3.6,0,6.05],r:Math.PI,desc:'Pria ±45 tahun, pengendara ojek. Duduk di pembatas jalan, pergelangan kaki kanan bengkak dan bengkok.',
+   walk:false,br:true,rr:20,radial:true,crt:1.5,obey:true,tag:'K',why:'Tidak dapat berjalan karena cedera kaki. Napas 20 kali/menit, nadi radial teraba (CRT 1,5 detik), dan mengikuti perintah, sehingga KUNING.'},
+  {id:6,av:'Female_Adult_06',pose:'walk',anim:'f_idle_cough_01',p:[8.6,0,4.6],r:-.3,desc:'Wanita ±35 tahun, pembonceng ojek. Berdiri, lengan kiri berdarah karena tergores aspal.',
+   walk:true,br:true,rr:22,radial:true,crt:1.5,obey:true,tag:'H',why:'Dapat berjalan sendiri ke titik kumpul, sehingga HIJAU walaupun lukanya tampak berdarah. Luka lecet dirawat di titik kumpul.'},
+  {id:7,av:'Male_Adult_05',pose:'back',p:[6.9,0,-3.7],r:1.5,desc:'Pria ±50 tahun, pengendara motor pertama yang menabrak bagian belakang mobil. Terlentang, perut memar.',
+   walk:false,br:true,rr:28,radial:false,crt:3.5,obey:true,tag:'M',why:'Napas 28 kali/menit, tetapi nadi radial tidak teraba dan CRT 3,5 detik (perfusi buruk, curiga perdarahan dalam), sehingga MERAH.'}],
+ voice:{1:{help:1,f:'korban1_batuk',say:'Uhuk... saya bisa jalan, Sus. Teman saya yang bawa motor masih tergeletak!',look:'Berdiri, batuk, lutut lecet. Masih memakai helm.',g:'m'},
+   2:{f:'korban4_tersengal',say:null,look:'Terlentang, helm retak masih terpasang, napas berbunyi. Tidak menjawab saat dipanggil.'},
+   3:{f:null,say:null,look:'Telungkup tanpa helm, darah di sekitar kepala. Tidak bergerak dan tidak bersuara.'},
+   4:{help:1,f:'korban2_sesak',say:'Tolong... napas saya... sesak... dada sakit...',look:'Berbaring miring, napas cepat dan pendek, memegangi dada kanan.',g:'f'},
+   5:{help:1,f:'korban6_rintih',say:'Aduh... kaki saya... tidak bisa dipijakkan...',look:'Duduk, kaki kanan diluruskan, pergelangan kaki bengkak dan bengkok. Sadar penuh.',g:'m'},
+   6:{f:null,say:'Lengan saya perih sekali... tapi saya bisa jalan.',look:'Berdiri, lengan kiri lecet berdarah. Bicara jelas.',g:'f'},
+   7:{help:1,f:'korban7_erang',say:'Perut saya... sakit... haus... dingin...',look:'Terlentang, memegangi perut yang memar. Kulit pucat, dingin, dan basah.',g:'m'}},
+ quiz:[
+  ['Pengendara motor tidak sadar masih memakai helm. Saat triase START, helm sebaiknya…',['Dibiarkan, kecuali menghalangi pembukaan jalan napas','Selalu dilepas agar kepala dapat diperiksa','Dilepas oleh satu orang secepatnya','Diganti dengan bantal'],'Melepas helm berisiko bagi tulang leher dan perlu dua penolong. Saat triase, helm dilepas hanya bila menghalangi jalan napas.'],
+  ['Pembonceng tidak dapat berjalan dan bernapas 32 kali/menit. Labelnya…',['MERAH','KUNING','HIJAU','HITAM'],'Frekuensi napas lebih dari 30 kali/menit adalah kriteria MERAH.'],
+  ['Lokasi kecelakaan malam hari di jalan basah. Hal pertama yang dilakukan penolong adalah…',['Memastikan keamanan: jalur ditutup, lampu dan rompi reflektif, jauhi api','Langsung berlari ke korban terdekat','Memindahkan motor yang terbakar','Memeriksa korban tanpa penerangan'],'Keselamatan penolong adalah prioritas pertama, terutama saat gelap dan licin.']]};
+</script>
+<script src="triase.js"></script>
+</body>
+</html>

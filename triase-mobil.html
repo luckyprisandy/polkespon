@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AVATAR · Triase mobil beruntun</title>
+<meta name="claude:search" content="Modul VR keperawatan bencana AVATAR: tabrakan beruntun lima mobil di jalan tol pada siang hari, satu mesin terbakar. Mahasiswa melakukan triase START pada tujuh pengemudi dan penumpang, lalu memasang label hijau, kuning, merah atau hitam, dengan waktu dan skor.">
+</head>
+<body>
+<script src="three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="config.js"></script>
+<script src="vrkit.js"></script>
+<script>
+/* Skenario 4: tabrakan beruntun lima mobil di jalan tol pada siang hari. Mesin ada di triase.js. */
+window.TRIASE={id:'d1-triase-mobil',title:'VR keperawatan bencana · Triase mobil beruntun',short:'Triase mobil beruntun',place:'tabrakan beruntun mobil',
+ intro:'Siang hari di jalan tol: lima mobil bertabrakan beruntun. Tujuh korban menunggu. Lakukan triase START secepat dan setepat mungkin.',
+ briefTitle:'Tabrakan beruntun lima mobil',
+ brief:['Pukul 13.20, cuaca terik. Mobil paling depan mengerem mendadak, empat mobil di belakangnya tidak sempat berhenti. Mesin mobil perak terbakar dan mobil biru berasap.','>Petugas tol sudah menutup lajur dan memasang kerucut. Jauhi mobil yang terbakar dan bocoran bahan bakar.','>Anda petugas kesehatan pertama di lokasi. Lakukan triase START pada semua korban, lalu beri label.'],
+ env:{bg:0x9cc4e4,fog:[0xc8d6e2,22,60],sky:[[0,'#3d7fc4'],[.35,'#79b2e2'],[.49,'#cfe4f2'],[.52,'#b8c4b0'],[1,'#6a7258']],
+  hemi:[0xe4f0ff,0x6a5a40,1.0],sun:[0xfff6e6,1.0,[10,25,12]],lampsOn:false,grass:'#5a6a34',tree:0x2e4a26,asphalt:'#45454a'},
+ cars:[{k:'mpv',p:[12.2,-2.0],ry:.04,c:0xeeeeea,crush:-.3},{k:'ringsek',p:[7.6,-2.1],ry:-.15,c:0xa9adb2,crush:.45},{k:'mpv',p:[3.0,-2.0],ry:.22,c:0x8e1d1d,crush:.3},
+  {k:'mpv',p:[-1.6,-2.2],ry:-.08,c:0x2a4a8a,crush:.4},{k:'mpv',p:[5.0,2.2],ry:1.3,c:0x222428,crush:.2}],
+ fires:[{p:[9.4,1.0,-2.2],r:.5,k:.9},{p:[.3,.9,-2.2],r:.3,k:.5,smoke:true}],
+ skids:[[10,1.8,[-8,-2],0],[6,1.8,[1,1.2],.5]],
+ pools:[[3,2,[8.4,-.6]],[2,1.4,[-.4,-.8]]],blood:[[1.2,[-4.3,-.1]],[.9,[1.0,-4.6]]],
+ shards:[[10,-2],[5.4,-2],[.6,-2],[5,2]],
+ bags:[[0x2a3d6b,6.0,.6],[0x333333,-3,1.2,.8]],
+ shoutAt:[10,1.5,5],
+ vic:[
+  {id:1,av:'Male_Adult_06',pose:'walk',anim:'m_idle_cough_01',p:[13.6,0,3.4],r:-.4,desc:'Pria ±40 tahun, pengemudi mobil putih paling depan. Berdiri sambil memegangi leher belakang.',
+   walk:true,br:true,rr:20,radial:true,crt:1.5,obey:true,tag:'H',why:'Dapat berjalan sendiri ke titik kumpul, sehingga HIJAU. Keluhan nyeri leher (cedera whiplash) dikaji ulang di titik kumpul.'},
+  {id:2,av:'Female_Adult_06',pose:'sit',anim:'f_sit_chair_breathe_01',p:[7.6,0,6.05],r:Math.PI,desc:'Wanita ±30 tahun, penumpang depan mobil perak yang ringsek. Duduk di pembatas jalan, dada terbentur sabuk pengaman, lutut nyeri dan tidak kuat berdiri.',
+   walk:false,br:true,rr:24,radial:true,crt:1.5,obey:true,tag:'K',why:'Tidak dapat berjalan. Napas 24 kali/menit, nadi radial teraba (CRT 1,5 detik), dan mengikuti perintah, sehingga KUNING.'},
+  {id:3,av:'Male_Adult_09',pose:'back',p:[8.2,0,.1],r:1.57,head:.4,desc:'Pria ±35 tahun, pengemudi mobil perak yang ringsek. Dikeluarkan dari mobil oleh warga, terlentang di aspal.',
+   walk:false,br:true,rr:36,radial:true,crt:1.8,obey:true,tag:'M',why:'Tidak dapat berjalan dan napas 36 kali/menit (lebih dari 30), sehingga MERAH. Curigai cedera dada akibat benturan setir.'},
+  {id:4,av:'Male_Adult_17',pose:'back',p:[.8,0,-4.7],r:1.57,desc:'Pria ±25 tahun, pengemudi mobil biru. Tidak memakai sabuk pengaman, terlempar lewat kaca depan. Tidak bergerak.',
+   walk:false,br:false,airway:true,rr:9,radial:true,crt:2.2,obey:false,tag:'M',why:'Tidak bernapas, tetapi napas spontan muncul setelah jalan napas dibuka, sehingga MERAH. Pertahankan posisi jalan napas.'},
+  {id:5,av:'Female_Adult_08',pose:'side',p:[1.5,0,4.4],r:.2,desc:'Wanita ±50 tahun, penumpang mobil hitam yang berputar. Berbaring miring, pusing berputar dan mual sehingga tidak bisa berdiri.',
+   walk:false,br:true,rr:20,radial:true,crt:1.5,obey:true,tag:'K',why:'Tidak dapat berjalan. Napas 20 kali/menit, nadi radial teraba (CRT 1,5 detik), dan mengikuti perintah, sehingga KUNING.'},
+  {id:6,av:'Male_Adult_16',pose:'prone',p:[-4.4,0,0],r:2.0,desc:'Pria ±40 tahun, penumpang mobil biru. Telungkup di aspal, kulit kepala robek dan darah membasahi wajah.',
+   walk:false,br:true,rr:22,radial:true,crt:1.8,obey:true,bleed:true,bleedTxt:'Luka kepala ditekan dengan kasa, perdarahan berkurang.',tag:'K',why:'Darah di kepala tampak banyak, tetapi napas 22 kali/menit, nadi radial teraba (CRT 1,8 detik), dan mengikuti perintah, sehingga KUNING. Luka kulit kepala memang mudah berdarah banyak.'},
+  {id:7,av:'Male_Adult_05',pose:'back',p:[10.6,0,-4.9],r:1.57,desc:'Pria ±60 tahun, penumpang belakang mobil putih. Terlentang di bahu jalan setelah dikeluarkan warga. Tidak bergerak.',
+   walk:false,br:false,airway:false,tag:'X',why:'Tidak bernapas, dan tetap tidak bernapas setelah jalan napas dibuka, sehingga HITAM.'}],
+ voice:{1:{help:1,f:'korban1_batuk',say:'Leher saya kaku sekali, Sus... mobil saya ditabrak dari belakang.',look:'Berdiri, memegangi leher belakang, batuk-batuk karena asap.',g:'m'},
+   2:{help:1,f:'korban5_rintih',say:'Dada saya nyeri kena sabuk... lutut saya juga sakit, tidak kuat berdiri...',look:'Duduk, memegangi dada dan lutut. Sadar dan menjawab.',g:'f'},
+   3:{help:1,f:'korban4_tersengal',say:'Sesak... dada... kena setir...',look:'Terlentang, napas cepat dan dangkal, dada kiri tampak memar.',g:'m'},
+   4:{f:'korban4_tersengal',after:true,say:null,look:'Terlentang di tepi jalan, serpihan kaca di wajah. Tidak bergerak dan tidak bersuara.'},
+   5:{f:null,say:'Kepala saya pusing sekali... semua berputar... mau muntah...',look:'Berbaring miring, mata terpejam menahan pusing. Menjawab dengan pelan.',g:'f'},
+   6:{help:1,f:'korban6_rintih',say:'Kepala saya... darahnya banyak sekali... tolong...',look:'Telungkup, wajah dan rambut berlumuran darah. Menjawab dengan jelas.',g:'m'},
+   7:{f:null,say:null,look:'Terlentang, bibir kebiruan, dada tidak naik turun.'}},
+ quiz:[
+  ['Korban dengan kulit kepala robek berdarah banyak, napas 22 kali/menit, nadi radial teraba, CRT 1,8 detik, mengikuti perintah, dan tidak dapat berjalan. Labelnya…',['KUNING','MERAH','HIJAU','HITAM'],'Tampilan luka tidak menentukan label START. Semua kriteria baik, sehingga KUNING.'],
+  ['Pengemudi yang dapat berjalan tetapi mengeluh nyeri leher setelah ditabrak dari belakang diberi label…',['HIJAU, lalu dikaji ulang di titik kumpul','MERAH','KUNING','HITAM'],'Pada START, korban yang dapat berjalan adalah HIJAU. Keluhan leher dicatat dan dikaji ulang.'],
+  ['Setelah semua korban diberi label, langkah selanjutnya adalah…',['Melakukan triase ulang secara berkala karena kondisi korban dapat berubah','Meninggalkan lokasi karena triase selesai','Melepas label korban HIJAU','Memulai RJP pada korban HITAM'],'Triase ulang penting karena kondisi korban dapat memburuk atau membaik.']]};
+</script>
+<script src="triase.js"></script>
+</body>
+</html>

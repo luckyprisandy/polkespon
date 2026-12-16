@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AVATAR · Perjalanan ke dalam mulut</title>
+<meta name="claude:search" content="Modul VR kesehatan gigi AVATAR: pasien virtual Ibu Sari di klinik gigi. Mahasiswa mengecil dan masuk ke rongga mulut untuk mengenali plak, karies, karang gigi, gingivitis, sisa akar dan tumpatan amalgam dari dekat, lalu mengisi odontogram dengan nomor FDI dan kode sou, car, amf, cof, rrx, mis, dan melakukan skaling karang gigi supragingiva dan subgingiva dengan sickle scaler dan kuret. Nilai tiap tahap dikirim ke rekap dosen.">
+</head>
+<body>
+<script src="three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="config.js"></script>
+<script src="vrkit.js"></script>
+<script>
+{
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const lin=c=>new THREE.Color(c).convertSRGBToLinear();
+const LAM=(c,o={})=>new THREE.MeshLambertMaterial(Object.assign({color:lin(c)},o));
+const PH=(c,o={})=>new THREE.MeshPhongMaterial(Object.assign({color:lin(c),shininess:60,specular:lin(0x555555)},o));
+function ctex(w,h,f,rep){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t}
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ================= Data kasus: Ibu Sari, 34 tahun ================= */
+const SITE={1:'kanan atas',2:'kiri atas',3:'kiri bawah',4:'kanan bawah'};
+const NAME={1:'insisivus sentral',2:'insisivus lateral',3:'kaninus',4:'premolar pertama',5:'premolar kedua',6:'molar pertama',7:'molar kedua',8:'molar ketiga'};
+const toothName=f=>NAME[f%10]+' '+SITE[Math.floor(f/10)];
+const COND={16:'amf',26:'rrx',36:'car',46:'mis',11:'cof',24:'car'};
+const CALC=[33,32,31,41,42,43],GING=[33,32,31,41,42,43],PLAQ=[36,37,47];
+const CODES=[['sou','Sehat, normal'],['car','Karies'],['amf','Tumpatan amalgam'],['cof','Tumpatan komposit'],['rrx','Sisa akar'],['mis','Gigi hilang'],['nvt','Non-vital'],['une','Belum erupsi']];
+const OBS={
+ 16:'Permukaan kunyah tertutup bahan tambal abu-abu keperakan, tepinya rapat. Sonde tidak tersangkut.',
+ 26:'Mahkota sudah tidak ada. Tampak akar kecokelatan setinggi gusi. Pasien: "Giginya patah sedikit-sedikit, sudah dua tahun."',
+ 36:'Lubang cokelat kehitaman di permukaan kunyah. Sonde tersangkut dan dasar lubang terasa lunak. Ngilu saat minum dingin.',
+ 46:'Tidak tampak gigi. Gusi di daerah itu rata dan sudah sembuh. Pasien: "Dicabut tiga tahun lalu."',
+ 11:'Ada tambalan sewarna gigi di sudut mesio-insisal permukaan labial, kilaunya sedikit berbeda dari email di sekitarnya.',
+ 24:'Bercak cokelat dengan lubang kecil di permukaan kunyah. Sonde tersangkut.'};
+const OBS_OK='Email utuh, warna normal, sonde tidak tersangkut di pit dan fisur. Tidak goyang.';
+const OBS_CALC=' Ada karang gigi di lingual dan gusi kemerahan (dicatat di status periodontal, bukan kode odontogram).';
+const ORDER=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28,38,37,36,35,34,33,32,31,41,42,43,44,45,46,47,48];
+
+const FIND=[
+ {fdi:47,at:'plak',title:'Lapisan di leher gigi',q:'Lapisan lunak putih kekuningan di dekat gusi, penuh titik-titik yang bergerak. Ini adalah…',o:['Plak gigi (biofilm bakteri)','Karang gigi (kalkulus)','Karies email','Sisa makanan biasa'],
+  why:'Plak adalah biofilm lunak berisi koloni bakteri yang menempel di gigi, terutama dekat gusi. Plak lepas dengan sikat gigi, tetapi tidak dengan berkumur. Bila dibiarkan, plak mengeras menjadi karang gigi.'},
+ {fdi:36,at:'top',title:'Bercak gelap di gigi 36',q:'Bercak cokelat kehitaman berlubang di permukaan kunyah gigi 36. Ini adalah…',o:['Karies yang sudah membentuk lubang (kavitas)','Pewarnaan karena kopi atau teh','Tumpatan amalgam','Fisur normal'],
+  why:'Bakteri plak mengubah gula menjadi asam yang melarutkan email sampai berlubang. Karies yang sudah sampai dentin menimbulkan ngilu saat minum dingin, sesuai keluhan Ibu Sari.'},
+ {fdi:41,at:'calc',title:'Endapan di balik gigi depan',q:'Endapan keras kuning kecokelatan di permukaan lingual gigi depan bawah. Ini adalah…',o:['Karang gigi (kalkulus) supragingiva','Plak lunak','Email yang menebal','Karies'],
+  why:'Kalkulus adalah plak yang mengeras karena kalsium dan fosfat dari air ludah. Lingual gigi depan bawah dekat dengan muara kelenjar ludah, sehingga paling sering berkarang. Kalkulus hanya bisa dibersihkan dengan skaling.'},
+ {fdi:42,at:'gum',title:'Gusi gigi depan bawah',q:'Gusi di sekitar gigi depan bawah merah, bengkak, dan mudah berdarah. Ini adalah…',o:['Gingivitis (radang gusi)','Gusi sehat','Periodontitis berat dengan gigi goyang','Sariawan (stomatitis aftosa)'],
+  why:'Gingivitis adalah radang gusi akibat plak dan karang gigi. Gusi sehat berwarna merah muda, kencang, dan tidak berdarah. Gingivitis dapat sembuh setelah skaling dan menyikat gigi dengan benar. Inilah sebab gusi Ibu Sari berdarah.'},
+ {fdi:26,at:'root',title:'Sisa gigi di atas kiri',q:'Di rahang atas kiri hanya tersisa bagian akar berwarna cokelat setinggi gusi. Ini adalah…',o:['Sisa akar (radiks)','Gigi yang belum erupsi','Gigi susu yang tertinggal','Tumpatan sementara'],
+  why:'Karies yang dibiarkan menghancurkan mahkota sampai tinggal akar. Di odontogram dicatat rrx, dan biasanya direncanakan pencabutan.'},
+ {fdi:16,at:'top',title:'Logam di gigi atas kanan',q:'Bahan keperakan mengisi permukaan kunyah gigi atas kanan. Ini adalah…',o:['Tumpatan amalgam','Karang gigi','Karies','Mahkota emas'],
+  why:'Amalgam adalah bahan tambal logam (campuran perak, timah dan tembaga dengan merkuri). Di odontogram dicatat amf.'}];
+
+const SCQ={
+ prep:['Sebelum mulai skaling, langkah yang tepat adalah…',['Cuci tangan, pakai APD (masker, sarung tangan, pelindung mata), lalu pasien berkumur antiseptik','Langsung skaling agar waktu efisien','Menyuntikkan anestesi lokal pada semua gigi','Memoles gigi dengan pasta profilaksis lebih dulu'],'Pengendalian infeksi dulu: aerosol dan darah dapat menularkan penyakit. Berkumur antiseptik mengurangi jumlah bakteri di aerosol.'],
+ angle:['Sudut kerja mata pisau scaler terhadap permukaan gigi saat mengangkat karang gigi adalah…',['Antara 45° dan 90° (ideal sekitar 70–80°)','0°, sejajar permukaan gigi','Lebih dari 90°','Sudut tidak berpengaruh'],'Di bawah 45° mata pisau hanya meluncur di atas karang (burnishing). Di atas 90° sisi mata pisau bisa melukai gusi.'],
+ stroke:['Gerakan kerja (working stroke) yang benar adalah…',['Tarikan pendek dan bertenaga ke arah koronal, menjauhi gusi','Dorongan ke arah apikal, menembus gusi','Gerakan memutar di satu titik','Sapuan panjang dari gusi ke gusi'],'Mata pisau diletakkan di bawah tepi karang, lalu ditarik pendek ke arah mahkota sehingga karang terlepas tanpa mendorongnya ke dalam poket.'],
+ edu:['Edukasi yang paling tepat untuk Ibu Sari setelah skaling adalah…',['Sikat gigi 2 kali sehari (setelah sarapan dan sebelum tidur) dengan pasta berfluoride, bersihkan sela gigi, kontrol 6 bulan sekali','Sikat gigi sekeras mungkin supaya karang tidak tumbuh lagi','Jangan sikat gigi seminggu agar gusi sembuh','Cukup berkumur obat kumur, tidak perlu sikat gigi'],'Plak terbentuk lagi dalam hitungan jam. Kebiasaan menyikat yang benar dan kontrol rutin mencegah karang dan radang gusi kambuh. Gigi 36 dan 24 dirujuk untuk ditambal, dan sisa akar 26 untuk dicabut.']};
+
+const TOOLS={sickle:['Sickle scaler','Ujung runcing, untuk karang supragingiva'],kuret:['Kuret','Ujung membulat, aman di bawah gusi'],sonde:['Sonde (eksplorer)','Untuk meraba, bukan mengangkat karang'],ekskavator:['Ekskavator','Untuk membuang jaringan karies']};
+
+const QUIZ=[
+ ['Plak gigi adalah…',['Lapisan lunak berisi bakteri yang melekat di permukaan gigi','Endapan keras yang sudah termineralisasi','Lubang pada email','Sisa makanan yang lepas bila berkumur'],'Plak adalah biofilm bakteri. Ia tidak lepas hanya dengan berkumur, harus dibersihkan dengan sikat gigi.'],
+ ['Karang gigi (kalkulus) terbentuk dari…',['Plak yang termineralisasi oleh kalsium dan fosfat air ludah','Email yang larut','Gula yang mengeras','Darah dari gusi'],'Plak yang tidak dibersihkan dapat mulai mengeras dalam beberapa hari.'],
+ ['Kalkulus supragingiva paling sering ditemukan di…',['Lingual gigi depan bawah dan bukal molar atas','Permukaan kunyah molar bawah','Labial gigi seri atas','Ujung kaninus'],'Kedua lokasi itu dekat muara kelenjar ludah (sublingual, submandibula, dan parotis).'],
+ ['Tanda gingivitis adalah…',['Gusi merah, bengkak, dan mudah berdarah','Gigi goyang dan tulang penyangga hilang','Gigi berlubang','Gusi pucat dan kencang'],'Gingivitis bersifat reversibel bila plak dan karang dibersihkan.'],
+ ['Nomor FDI untuk molar pertama kiri bawah adalah…',['36','46','26','16'],'Kuadran 3 adalah kiri bawah. Gigi ke-6 dari garis tengah adalah molar pertama.'],
+ ['Kode odontogram untuk sisa akar adalah…',['rrx','mis','car','nvt'],'rrx = retained root (sisa akar).'],
+ ['Gigi yang sudah dicabut dicatat pada odontogram dengan kode…',['mis','une','rrx','sou'],'une berarti belum erupsi, sedangkan mis berarti gigi hilang atau sudah dicabut.'],
+ ['Alat yang tepat untuk membersihkan karang gigi subgingiva adalah…',['Kuret','Sickle scaler','Ekskavator','Sonde'],'Kuret berujung membulat sehingga aman di dalam poket. Sickle yang runcing berisiko melukai gusi.'],
+ ['Karies dimulai karena…',['Asam hasil fermentasi gula oleh bakteri plak melarutkan mineral email','Kekurangan kalsium dari makanan','Menyikat gigi terlalu sering','Karang gigi menembus email'],'Gula, bakteri plak, permukaan gigi, dan waktu adalah empat faktor utama karies.'],
+ ['Fungsi fluor dalam pasta gigi adalah…',['Memperkuat email dan membantu remineralisasi','Memutihkan gigi','Mengangkat karang gigi','Membius gusi'],'Fluor membentuk fluorapatit yang lebih tahan asam.'],
+ ['Waktu menyikat gigi yang dianjurkan adalah…',['Pagi setelah sarapan dan malam sebelum tidur','Hanya saat mandi pagi','Setiap selesai minum air putih','Seminggu sekali dengan kuat'],'Malam hari aliran ludah berkurang, sehingga gigi harus bersih sebelum tidur.'],
+ ['Saat skaling, sudut kerja mata pisau terhadap permukaan gigi sebaiknya…',['45° sampai 90°','0° sampai 10°','Lebih dari 100°','Tepat 180°'],'Sudut terlalu kecil membuat karang hanya terpoles. Sudut terlalu besar melukai gusi.']];
+
+/* ================= Mesin ================= */
+const K=VRKit.create({id:'g1-gigi',title:'VR kesehatan gigi · Perjalanan ke dalam mulut',short:'Perjalanan ke dalam mulut',subtitle:'Kesehatan gigi · plak, karies, karang gigi, odontogram dan skaling · karakter Microsoft Rocketbox (MIT)',
+  tag:'Kesehatan gigi · Modul G1',intro:'Ibu Sari (34 tahun) mengeluh gusinya berdarah saat menyikat gigi dan gigi kiri bawahnya ngilu. Mengecil dan masuklah ke mulutnya, lalu isi odontogram dan lakukan skaling.',accent:'#2b9bc9',
+  menu:[['Mulai kasus Ibu Sari (3 tahap)','brief'],['Pilih tahap','tahap'],['Panduan odontogram & alat skaling','guide']],quiz:QUIZ,examCount:10,modes:{},update,world:true,pedestal:false,rotate:false});
+const {S}=K;const cam=K.cam,rig=K.rig;
+
+/* ---------- Audio kecil (WebAudio, tanpa berkas) ---------- */
+let AC=null;
+function audio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(e){AC=null}return AC}
+addEventListener('pointerdown',audio);
+function noise(dur){const a=audio();if(!a)return null;const b=a.createBuffer(1,Math.ceil(a.sampleRate*dur),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=b;return s}
+function whoosh(up){const a=audio();if(!a)return;const s=noise(1.8);const f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime;f.type='bandpass';f.Q.value=1.4;
+  f.frequency.setValueAtTime(up?300:2400,t);f.frequency.exponentialRampToValueAtTime(up?2400:250,t+1.6);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.4);g.gain.linearRampToValueAtTime(0,t+1.8);s.connect(f).connect(g).connect(a.destination);s.start(t)}
+function scrape(){const a=audio();if(!a)return;const s=noise(.16);const f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime;f.type='highpass';f.frequency.value=2600;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.01,t+.15);s.connect(f).connect(g).connect(a.destination);s.start(t)}
+function tone(ok){const a=audio();if(!a)return;const t=a.currentTime;(ok?[660,880]:[220,180]).forEach((fr,i)=>{const o=a.createOscillator(),g=a.createGain();o.type=ok?'sine':'square';o.frequency.value=fr;g.gain.setValueAtTime(0,t+i*.12);g.gain.linearRampToValueAtTime(ok?.15:.06,t+i*.12+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.12+.25);o.connect(g).connect(a.destination);o.start(t+i*.12);o.stop(t+i*.12+.3)})}
+
+/* ================= Gigi prosedural (satuan mm) ================= */
+// [jenis, lebar mesiodistal, lebar bukolingual, tinggi mahkota, panjang akar]
+const TD={U:{1:['I',8.5,7,10.5,13],2:['I',6.5,6,9,13],3:['C',7.5,8,10,17],4:['P',7,9,8.5,14],5:['P',6.5,9,7.5,14],6:['M',10,11,7.5,12],7:['M',9,11,7,11],8:['M',8.5,10,6.5,10]},
+          L:{1:['I',5,6,9,12.5],2:['I',5.5,6,9.5,14],3:['C',7,7.5,11,16],4:['P',7,7.5,8.5,14],5:['P',7,8,8,14.5],6:['M',11,10.5,7.5,14],7:['M',10.5,10,7,13],8:['M',10,9.5,7,11]}};
+const ARCH={U:[[0,0,0],[8,0,2.5],[15,0,7.5],[20.5,0,14],[23.5,0,21],[25.5,0,29],[27,0,38],[28,0,47],[28.5,0,56],[28.8,0,62]],
+            L:[[0,0,0],[6,0,1.8],[11.5,0,5.5],[16,0,11],[19,0,18],[21,0,26],[22.5,0,35],[23.5,0,44],[24,0,53],[24.3,0,60]]};
+const TG={};
+function toothGeo(kind,w,d,h,r,stump){const key=[kind,w,d,h,r,stump].join();if(TG[key])return TG[key];
+  const root=[[.03,-r],[.14,-r*.8],[.24,-r*.5],[.31,-r*.22],[.36,0]];let P;
+  if(stump)P=[...root,[.4,1],[.39,1.9],[.3,2.3],[.15,2.1],[.001,2]];
+  else if(kind==='I')P=[...root,[.43,h*.15],[.49,h*.4],[.5,h*.7],[.47,h*.93],[.3,h],[.001,h]];
+  else if(kind==='C')P=[...root,[.44,h*.15],[.5,h*.4],[.48,h*.65],[.36,h*.85],[.18,h*.98],[.001,h*1.04]];
+  else P=[...root,[.44,h*.15],[.5,h*.38],[.49,h*.62],[.45,h*.8],[.36,h*.9],[.24,h*.94],[.12,h*.95],[.001,h*.94]];
+  const geo=new THREE.LatheGeometry(P.map(p=>new THREE.Vector2(p[0],p[1])),kind==='M'?24:20);const a=geo.attributes.position;
+  const C=kind==='M'?[[.42,.42],[-.42,.42],[.42,-.42],[-.42,-.42]]:kind==='P'?[[0,.45],[0,-.45]]:[];
+  for(let i=0;i<a.count;i++){let x=a.getX(i)*w,y=a.getY(i),z=a.getZ(i)*d;const t=y/h;
+    if(stump){if(y>.9)y+=.45*Math.sin(x*2.3+z*1.7)+.3*Math.cos(z*3.1)}
+    else{if(kind==='I'&&y>0){const k=Math.max(0,(t-.2)/.8);z*=1-.72*k}
+      if(kind==='C'&&y>0){const k=Math.max(0,(t-.3)/.7);z*=1-.35*k}
+      if(C.length&&t>.7){const nx=x/(w/2),nz=z/(d/2);let b=0;for(const[cx,cz]of C)b+=Math.exp(-((nx-cx)**2+(nz-cz)**2)/.09);y+=h*.16*(Math.min(1,b)-.45)*Math.min(1,(t-.7)/.2)}}
+    a.setXYZ(i,x,y,z)}
+  geo.computeVertexNormals();return TG[key]=geo}
+const SPH=new THREE.SphereGeometry(1,16,10),SPHL=new THREE.SphereGeometry(1,10,7);
+function lumpGeo(seed){const g=new THREE.IcosahedronGeometry(1,1);const a=g.attributes.position;let s=seed;const rnd=()=>{s=(s*9301+49297)%233280;return s/233280};
+  const m={};for(let i=0;i<a.count;i++){const k=a.getX(i).toFixed(3)+a.getY(i).toFixed(3)+a.getZ(i).toFixed(3);if(!m[k])m[k]=.72+rnd()*.5;const f=m[k];a.setXYZ(i,a.getX(i)*f,a.getY(i)*f,a.getZ(i)*f)}g.computeVertexNormals();return g}
+function mergeColored(parts){const geos=parts.map(p=>{const g=p.geo.toNonIndexed();g.applyMatrix4(p.m);if(p.m.determinant()<0){for(const at of['position','normal']){const A=g.attributes[at].array;for(let i=0;i<A.length;i+=9)for(let j=0;j<3;j++){const t=A[i+3+j];A[i+3+j]=A[i+6+j];A[i+6+j]=t}}}return{g,c:p.c}});
+  let n=0;geos.forEach(o=>n+=o.g.attributes.position.count);const pos=new Float32Array(n*3),nor=new Float32Array(n*3),col=new Float32Array(n*3);let o=0;
+  for(const {g,c} of geos){pos.set(g.attributes.position.array,o*3);nor.set(g.attributes.normal.array,o*3);for(let i=0;i<g.attributes.position.count;i++){col[(o+i)*3]=c.r;col[(o+i)*3+1]=c.g;col[(o+i)*3+2]=c.b}o+=g.attributes.position.count}
+  const m=new THREE.BufferGeometry();m.setAttribute('position',new THREE.BufferAttribute(pos,3));m.setAttribute('normal',new THREE.BufferAttribute(nor,3));m.setAttribute('color',new THREE.BufferAttribute(col,3));return m}
+
+const M={enamel:PH(0xf2ead6,{shininess:70}),stump:PH(0xb39364,{shininess:20}),cavity:PH(0x24160d,{shininess:5}),halo:PH(0x6e4a2c,{shininess:10}),amal:PH(0x8d949c,{shininess:140,specular:lin(0xdddddd)}),
+  comp:PH(0xe6d0a3,{shininess:110}),plaque:LAM(0xe3d27a,{transparent:true,opacity:.9}),calc:LAM(0xc5a05e),sub:LAM(0x5a3e26),pick:new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false})};
+const GUM_OK=lin(0xe3868c),GUM_RED=lin(0xd04a56),GUM_HEAL=lin(0xd97a82);
+
+/* opt: only, pick (awalan kunci), ging, calc, plaque, sub */
+function buildJaw(jaw,opt={}){const g=new THREE.Group(),teeth={},parts=[],deps=[];
+  const curve=new THREE.CatmullRomCurve3(ARCH[jaw].map(p=>V(...p)));const L=curve.getLength();
+  for(const side of[1,-1]){const q=jaw==='U'?(side>0?1:2):(side>0?4:3);let s=0;
+    for(let n=1;n<=8;n++){const [kind,w,d,h,r]=TD[jaw][n];const fdi=q*10+n;const sc=s+w/2;s+=w+.15;
+      if(opt.only&&!opt.only.includes(fdi))continue;
+      const u=Math.min(1,sc/L),p=curve.getPointAt(u),t=curve.getTangentAt(u);const tx=t.x*side,tz=t.z;const nx=side*tz,nz=-side*tx;
+      const tg=new THREE.Group();tg.position.set(p.x*side,0,p.z);tg.rotation.y=Math.atan2(-nx,-nz);if(jaw==='U')tg.scale.y=-1;g.add(tg);tg.updateMatrix();
+      const c=COND[fdi];const T={fdi,tg,kind,w,d,h,r,cond:c,jaw};teeth[fdi]=T;
+      if(c!=='mis'){const mm=c==='rrx'?M.stump:M.enamel;const mesh=new THREE.Mesh(toothGeo(kind,w,d,h,r,c==='rrx'),opt.pick?mm.clone():mm);tg.add(mesh);T.mesh=mesh;if(opt.pick)K.pick(mesh,opt.pick+fdi)}
+      else if(opt.pick){const b=new THREE.Mesh(new THREE.BoxGeometry(w,6,d),M.pick);b.position.y=1;tg.add(b);K.pick(b,opt.pick+fdi);T.mesh=b}
+      const add=(geo,mat,sx,sy,sz,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.scale.set(sx,sy,sz);m.position.set(x,y,z);tg.add(m);return m};
+      if(c==='car'){add(SPHL,M.halo,w*.25,.6,d*.2,0,h*.89,0);add(SPHL,M.cavity,w*.16,.85,d*.13,0,h*.9,0)}
+      if(c==='amf'){add(SPHL,M.amal,w*.3,.7,d*.13,0,h*.9,0);add(SPHL,M.amal,w*.1,.65,d*.26,w*.17,h*.9,0);add(SPHL,M.amal,w*.1,.65,d*.26,-w*.17,h*.9,0)}
+      if(c==='rrx')add(SPHL,M.cavity,w*.22,.5,d*.2,0,1.9,0);
+      if(c==='cof')add(SPHL,M.comp,w*.24,h*.17,.7,w*.2,h*.74,-1.55);
+      if(opt.plaque&&PLAQ.includes(fdi)){T.plq=add(SPH,M.plaque,w*.49,2.1,d*.505,0,2,0)}
+      if(opt.calc&&CALC.includes(fdi)){const m=add(lumpGeo(fdi),M.calc,w*.36,1.3,.95,0,1.15,d*.42);deps.push({m,fdi,sub:false,hp:3,s0:m.scale.clone()})}
+      if(opt.sub&&fdi===41){const m=add(lumpGeo(7),M.sub,w*.3,.9,.6,0,-.9,d*.4);m.visible=false;deps.push({m,fdi,sub:true,hp:3,s0:m.scale.clone()})}
+      const gc=opt.ging&&GING.includes(fdi)?GUM_RED:c==='mis'?GUM_HEAL:GUM_OK;
+      const cm=new THREE.Matrix4().compose(V(0,c==='mis'?-4.6:opt.ging&&GING.includes(fdi)?-3.3:-3.6,0),new THREE.Quaternion(),V(w*.62,5,d*.68));
+      parts.push({geo:SPH,m:tg.matrix.clone().multiply(cm),c:gc})}}
+  const gum=new THREE.Mesh(mergeColored(parts),new THREE.MeshPhongMaterial({vertexColors:true,shininess:35,specular:lin(0x553333)}));g.add(gum);
+  return{g,teeth,gum,deps}}
+
+/* ================= Dunia 1: klinik gigi ================= */
+const clinic=new THREE.Group();S.add(clinic);
+const clinicLights=new THREE.Group();clinic.add(clinicLights);
+{const d=new THREE.DirectionalLight(lin(0xfff6ea),.2);d.position.set(2,4,3);clinicLights.add(d)}
+{const floorT=ctex(256,256,(x,w,h)=>{x.fillStyle='#dfe4e2';x.fillRect(0,0,w,h);x.strokeStyle='#c4cbc9';x.lineWidth=3;x.strokeRect(0,0,w,h);x.strokeRect(0,0,w/2,h/2);x.strokeRect(w/2,h/2,w/2,h/2)},[8,8]);
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(8,8),LAM(0xffffff,{map:floorT}));fl.rotation.x=-Math.PI/2;clinic.add(fl);
+  const wall=LAM(0xeef3f4),trim=LAM(0x2b9bc9),bx=(w,h,d,m,x,y,z,p)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);(p||clinic).add(b);return b};
+  bx(8,3,.1,wall,0,1.5,-4);bx(8,3,.1,wall,0,1.5,4);bx(.1,3,8,wall,-4,1.5,0);bx(.1,3,8,wall,4,1.5,0);bx(8,.05,8,new THREE.MeshBasicMaterial({color:lin(0xf6f8f8)}),0,3,0);
+  bx(8,.14,.04,trim,0,1.1,-3.94);bx(.04,.14,8,trim,-3.94,1.1,0);bx(.04,.14,8,trim,3.94,1.1,0);
+  for(const [x,z] of[[-1.5,-1],[1.5,-1],[-1.5,2],[1.5,2]])bx(1.1,.03,.5,new THREE.MeshBasicMaterial({color:0xffffff}),x,2.97,z);
+  // papan nama & poster
+  const ban=ctex(1024,256,(x,w,h)=>{x.fillStyle='#0f3c52';x.fillRect(0,0,w,h);x.fillStyle='#2b9bc9';x.fillRect(0,h-22,w,22);x.fillStyle='#fff';x.font='700 76px Inter,sans-serif';x.fillText('Klinik Gigi',48,118);x.font='400 40px Inter,sans-serif';x.fillStyle='#bfe3f2';x.fillText('AVATAR · Kesehatan Gigi',50,190)});
+  const bn=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.6),new THREE.MeshBasicMaterial({map:ban}));bn.position.set(0,2.55,-3.94);clinic.add(bn);
+  const poster=(title,lines,x,z,ry)=>{const t=ctex(512,700,(c,w,h)=>{c.fillStyle='#fbfaf6';c.fillRect(0,0,w,h);c.fillStyle='#0f3c52';c.font='700 40px Inter,sans-serif';c.fillText(title,30,64);
+      c.fillStyle='#f2ead6';c.strokeStyle='#8aa';c.lineWidth=3;for(let i=0;i<4;i++){c.beginPath();c.ellipse(100+i*105,170,42,60,0,0,7);c.fill();c.stroke()}
+      c.fillStyle='#334';c.font='400 27px Inter,sans-serif';lines.forEach((l,i)=>c.fillText(l,30,290+i*48))});
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(.75,1.03),new THREE.MeshBasicMaterial({map:t}));m.position.set(x,1.65,z);m.rotation.y=ry;clinic.add(m)};
+  poster('Sikat gigi benar',['• 2× sehari: setelah sarapan','  dan sebelum tidur','• Pasta berfluoride','• Sikat lembut, gerakan pendek','• Bersihkan sela gigi','• Kontrol tiap 6 bulan'],3.94,-1.2,-Math.PI/2);
+  poster('Kode odontogram',['sou  sehat     car  karies','amf  amalgam   cof  komposit','rrx  sisa akar   mis  hilang','nvt  non-vital  une  blm erupsi','','Nomor FDI: kuadran + urutan'],3.94,.2,-Math.PI/2);
+  // lemari & wastafel
+  const cab=LAM(0xf7f7f5),top=LAM(0x3b4a52);bx(2.4,.88,.6,cab,1.6,.44,-3.65);bx(2.5,.05,.66,top,1.6,.9,-3.65);bx(.5,.12,.36,LAM(0xdfe7ea),2.3,.88,-3.62);
+  bx(2.4,.7,.35,cab,1.6,2.1,-3.8);
+  for(let i=0;i<5;i++){const j=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.16,12),LAM([0xbfe3f2,0xf0d6a8,0xd5ecd4][i%3]));j.position.set(.8+i*.3,1.0,-3.6);clinic.add(j)}
+  // jendela
+  const sky=ctex(128,256,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#86c6ea');g.addColorStop(.75,'#d8eff8');g.addColorStop(1,'#9fcf98');c.fillStyle=g;c.fillRect(0,0,w,h)});
+  for(const z of[-1.8,.4]){const wv=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.4),new THREE.MeshBasicMaterial({map:sky}));wv.rotation.y=Math.PI/2;wv.position.set(-3.94,1.75,z);clinic.add(wv);bx(.05,1.5,.06,trim,-3.92,1.75,z-.62);bx(.05,1.5,.06,trim,-3.92,1.75,z+.62);bx(.05,.06,1.3,trim,-3.92,2.47,z);bx(.05,.06,1.3,trim,-3.92,1.02,z)}
+  // tanaman
+  {const pot=new THREE.Mesh(new THREE.CylinderGeometry(.18,.14,.35,14),LAM(0xd9d4ca));pot.position.set(3.5,.18,3.5);clinic.add(pot);for(let i=0;i<5;i++){const lf=new THREE.Mesh(SPHL,LAM(0x3f8a4f));lf.scale.setScalar(.16);lf.position.set(3.5+(Math.random()-.5)*.25,.5+Math.random()*.35,3.5+(Math.random()-.5)*.25);clinic.add(lf)}}
+}
+/* ---------- Kursi gigi ---------- */
+const CHAIR=V(-2.45,0,-1.55);   // posisi akar pasien
+const chair=new THREE.Group();chair.position.copy(CHAIR);chair.rotation.y=Math.PI/2;clinic.add(chair);
+{const up=LAM(0x2b8fb8),metal=LAM(0xb8bec4),dark=LAM(0x37424a),bx=(w,h,d,m,x,y,z,rx=0)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.rotation.x=rx;chair.add(b);return b};
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(.32,.38,.08,24),dark);base.position.set(0,.04,-.2);chair.add(base);
+  const col=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.3,16),metal);col.position.set(0,.22,-.2);chair.add(col);
+  bx(.56,.1,.6,up,0,.4,-.18);bx(.56,.09,.55,up,0,.34,.36,.35);bx(.48,.07,.25,up,0,.16,.62,1.2);
+  bx(.56,.72,.1,up,0,.8,-.52,-.18);bx(.3,.2,.1,up,0,1.3,-.6,-.18);
+  bx(.08,.06,.45,dark,.33,.62,-.15);bx(.08,.06,.45,dark,-.33,.62,-.15);
+  // lampu & meja instrumen
+  const arm=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.5,8),metal);arm.position.set(-.55,.75,-.75);chair.add(arm);
+  bx(.05,.05,.8,metal,-.55,1.5,-.4);const lamp=bx(.32,.1,.16,dark,-.4,1.62,.0);
+  const glow=new THREE.Mesh(new THREE.PlaneGeometry(.26,.12),new THREE.MeshBasicMaterial({color:lin(0xfff4d6)}));glow.rotation.x=Math.PI/2;glow.position.set(-.4,1.565,0);chair.add(glow);
+  const sp=new THREE.SpotLight(lin(0xfff4e0),.9,3,.5,.6);sp.position.set(-.4,1.6,0);sp.target.position.set(0,1.1,-.25);chair.add(sp,sp.target);
+  const tray=new THREE.Group();tray.position.set(.55,.95,.25);chair.add(tray);
+  {const t=new THREE.Mesh(new THREE.BoxGeometry(.4,.02,.3),metal);tray.add(t);const p=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.95,8),metal);p.position.y=-.48;tray.add(p);
+    for(let i=0;i<5;i++){const s=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.17,6),LAM(0xd8dde2));s.rotation.x=Math.PI/2;s.position.set(-.13+i*.065,.018,0);tray.add(s)}}
+  const bowl=new THREE.Mesh(new THREE.CylinderGeometry(.12,.08,.1,16),LAM(0xeef4f6));bowl.position.set(.45,.78,-.55);chair.add(bowl);
+  const bp=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.75,8),metal);bp.position.set(.45,.38,-.55);chair.add(bp)}
+
+/* ---------- Pasien (Rocketbox, duduk) ---------- */
+const GL=new THREE.GLTFLoader(),TL=new THREE.TextureLoader();
+const texCache={};const rtex=(n,png)=>{if(texCache[n])return texCache[n];const t=TL.load('triase/tex/'+n+(png?'.png':'.jpg'));t.encoding=THREE.sRGBEncoding;t.flipY=false;return texCache[n]=t};
+let patient=null,pHead=null,pMixer=null;
+GL.load('triase/Female_Adult_06.glb',g=>{const m=g.scene;
+  m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const ms=Array.isArray(o.material)?o.material:[o.material];o.material=ms.map(mt=>{const op=mt.name.includes('opacity');
+    const nm=new THREE.MeshLambertMaterial({skinning:!!o.isSkinnedMesh,map:rtex(mt.name,op),transparent:op,alphaTest:op?.4:0,depthWrite:!op,side:op?THREE.DoubleSide:THREE.FrontSide});nm.name=mt.name;return nm});if(o.material.length===1)o.material=o.material[0]}});
+  const root=new THREE.Group();root.add(m);root.position.copy(CHAIR);root.rotation.y=Math.PI/2;clinic.add(root);patient=root;pHead=m.getObjectByName('Bip01_Head');
+  GL.load('triase/f_sit_chair_breathe_01.glb',a=>{if(!a.animations[0])return;pMixer=new THREE.AnimationMixer(m);pMixer.clipAction(a.animations[0]).play()},undefined,()=>{})},undefined,()=>{});
+function mouthPoint(){const p=V(CHAIR.x+.12,1.2,CHAIR.z);if(pHead){pHead.getWorldPosition(p);p.x+=.1;p.y-=.06}return p}
+
+/* ---------- Model rahang Ibu Sari (perbesaran) untuk odontogram ---------- */
+const disp=new THREE.Group();clinic.add(disp);
+{const ped=new THREE.Mesh(new THREE.CylinderGeometry(.45,.5,.78,32),LAM(0x31414a));ped.position.set(0,.39,-.25);disp.add(ped);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.46,.01,8,48),new THREE.MeshBasicMaterial({color:lin(0x2b9bc9)}));ring.rotation.x=Math.PI/2;ring.position.set(0,.785,-.25);disp.add(ring)}
+const SCL=.0145;
+const lowC=buildJaw('L',{pick:'t',ging:true,calc:true,plaque:true}),upC=buildJaw('U',{pick:'t'});
+{const a=new THREE.Group();a.position.set(0,.98,-.02);a.rotation.set(.5,Math.PI,0);a.add(lowC.g);lowC.g.scale.setScalar(SCL);disp.add(a);
+  const b=new THREE.Group();b.position.set(0,1.5,-.6);b.rotation.set(-1.85,Math.PI,0,'XYZ');b.add(upC.g);upC.g.scale.setScalar(SCL);disp.add(b)}
+const dispLabel=K.label('Model rahang Ibu Sari · perbesaran 14×',V(0,.86,.32),disp,.045);
+
+/* ---------- Segmen anterior bawah untuk skaling ---------- */
+const segWrap=new THREE.Group();segWrap.visible=false;clinic.add(segWrap);
+const SEG=buildJaw('L',{only:[33,32,31,41,42,43],pick:'s',ging:true,calc:true,sub:true});
+{const a=new THREE.Group();a.position.set(0,1.02,-.32);a.rotation.x=.25;a.add(SEG.g);SEG.g.scale.setScalar(.022);segWrap.add(a);
+  const ped=new THREE.Mesh(new THREE.CylinderGeometry(.42,.48,.78,32),LAM(0x31414a));ped.position.set(0,.39,-.32);segWrap.add(ped)}
+K.pick(SEG.gum,'gum');SEG.gum.material=SEG.gum.material.clone();
+SEG.deps.forEach((d,i)=>K.pick(d.m,'d'+i));
+const segLabel=K.label('Segmen gigi 33–43 dari sisi lingual (dalam)',V(0,.9,.1),segWrap,.04);
+// instrumen
+const inst=new THREE.Group();inst.visible=false;S.add(inst);
+{const steel=PH(0xc9d0d6,{shininess:120});const h=new THREE.Mesh(new THREE.CylinderGeometry(.007,.007,.16,10),steel);h.rotation.x=Math.PI/2;h.position.z=.14;inst.add(h);
+  const sh=new THREE.Mesh(new THREE.CylinderGeometry(.0028,.004,.06,8),steel);sh.rotation.x=Math.PI/2;sh.position.z=.035;inst.add(sh);
+  const tip=new THREE.Mesh(new THREE.ConeGeometry(.004,.014,8),steel);tip.rotation.x=-Math.PI/2;tip.position.z=.002;inst.add(tip);
+  const grip=new THREE.Mesh(new THREE.CylinderGeometry(.0085,.0085,.05,10),LAM(0x2b9bc9));grip.rotation.x=Math.PI/2;grip.position.z=.09;inst.add(grip)}
+let instAnim=0;const instP=V(0,0,0);
+// serpihan karang
+const chips=[];{const cg=new THREE.BoxGeometry(.008,.006,.008);for(let i=0;i<24;i++){const c=new THREE.Mesh(cg,M.calc);c.visible=false;S.add(c);chips.push({m:c,v:V(0,0,0),t:0})}}
+function burst(p){let n=0;for(const c of chips){if(c.t>0)continue;c.m.position.copy(p);c.v.set((Math.random()-.5)*.6,.3+Math.random()*.5,(Math.random()-.5)*.6);c.t=.9;c.m.visible=true;if(++n>=8)break}}
+
+/* ---------- Layar odontogram ---------- */
+const scr=K.screen(1024,400,1.15);scr.g.position.set(-1.0,1.5,-.2);scr.g.rotation.y=.5;scr.g.visible=false;
+
+/* ================= Dunia 2: di dalam mulut (skala 0,18 m per mm ≈ 180×) ================= */
+const MS=.18;
+const mouthRoot=new THREE.Group();mouthRoot.visible=false;S.add(mouthRoot);
+const mw=new THREE.Group();mw.scale.setScalar(MS);mw.position.y=-2*MS;mouthRoot.add(mw);
+const lowM=buildJaw('L',{ging:true,calc:true,plaque:true}),upM=buildJaw('U',{});upM.g.position.y=40;mw.add(lowM.g,upM.g);
+{const tongueT=ctex(256,256,(x,w,h)=>{x.fillStyle='#c9646f';x.fillRect(0,0,w,h);for(let i=0;i<1400;i++){const r=1+Math.random()*2.4;x.fillStyle=`rgba(${230+Math.random()*25|0},${120+Math.random()*40|0},${130+Math.random()*40|0},.55)`;x.beginPath();x.arc(Math.random()*w,Math.random()*h,r,0,7);x.fill()}
+    x.strokeStyle='rgba(120,40,50,.35)';x.lineWidth=6;x.beginPath();x.moveTo(w/2,0);x.lineTo(w/2,h);x.stroke()},[2,3]);
+  const tongue=new THREE.Mesh(new THREE.SphereGeometry(1,40,24),LAM(0xffffff,{map:tongueT}));tongue.scale.set(16,6,27);tongue.position.set(0,-4,29);mw.add(tongue);
+  const floorM=new THREE.Mesh(new THREE.PlaneGeometry(70,90),LAM(0x7b2f3b));floorM.rotation.x=-Math.PI/2;floorM.position.set(0,-7,25);mw.add(floorM);
+  const cg=new THREE.SphereGeometry(1,40,24,0,Math.PI*2,.36,Math.PI-.36);cg.rotateX(-Math.PI/2);
+  const cheek=new THREE.Mesh(cg,LAM(0x8a3644,{side:THREE.BackSide}));cheek.scale.set(36,30,44);cheek.position.set(0,20,26);mw.add(cheek);
+  const palT=ctex(256,256,(x,w,h)=>{x.fillStyle='#c97882';x.fillRect(0,0,w,h);x.strokeStyle='rgba(235,160,170,.8)';x.lineWidth=7;for(let i=0;i<6;i++){x.beginPath();x.moveTo(w/2,40+i*20);x.bezierCurveTo(w/2-40,30+i*20,w/2-70,60+i*22,w/2-90,50+i*24);x.moveTo(w/2,40+i*20);x.bezierCurveTo(w/2+40,30+i*20,w/2+70,60+i*22,w/2+90,50+i*24);x.stroke()}x.beginPath();x.moveTo(w/2,20);x.lineTo(w/2,h);x.stroke()});
+  const pal=new THREE.Mesh(new THREE.SphereGeometry(1,32,16,0,Math.PI*2,0,Math.PI/2),LAM(0xffffff,{map:palT,side:THREE.BackSide}));pal.scale.set(24,11,31);pal.position.set(0,41,25);mw.add(pal);
+  const lip=new THREE.Mesh(new THREE.TorusGeometry(1,.3,12,40),LAM(0xb5525e));lip.scale.set(12.6,12,8);lip.position.set(0,20,-15.3);mw.add(lip);
+  const out=new THREE.Mesh(new THREE.PlaneGeometry(60,50),new THREE.MeshBasicMaterial({fog:false,map:ctex(256,256,(x,w,h)=>{const g=x.createRadialGradient(w/2,h/2,8,w/2,h/2,w/2);g.addColorStop(0,'#fffdf2');g.addColorStop(.4,'#fff2d0');g.addColorStop(1,'#d9e8ee');x.fillStyle=g;x.fillRect(0,0,w,h)})}));out.position.set(0,20,-28);mw.add(out);
+  const uv=new THREE.Mesh(SPH,LAM(0xb0505c));uv.scale.set(3,6,3);uv.position.set(0,44,58);mw.add(uv);
+  mouthRoot.add(new THREE.HemisphereLight(lin(0xffd0d0),lin(0x5a2030),.15));
+  const fr=new THREE.DirectionalLight(lin(0xfff4e0),.35);fr.position.set(0,3.6,-6);fr.target.position.set(0,1,4);mouthRoot.add(fr,fr.target)}
+const headLamp=new THREE.PointLight(lin(0xffffff),.4,7,2);mouthRoot.add(headLamp);
+const fogM=new THREE.Fog(lin(0x3a1018),7,16);
+// bakteri di plak
+const BAC=[];let bacPts=null;
+{mw.updateMatrixWorld(true);const pos=[];
+  for(const f of PLAQ){const T=lowM.teeth[f];for(let i=0;i<90;i++){const a=Math.random()*Math.PI*2,yy=.6+Math.random()*2.2;const l=V(Math.sin(a)*T.w*.5,yy,Math.cos(a)*T.d*.51);T.tg.localToWorld(l);mouthRoot.worldToLocal(l);BAC.push({b:l.clone(),ph:Math.random()*6.28});pos.push(l.x,l.y,l.z)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pos),3));
+  const dot=ctex(32,32,(x)=>{x.fillStyle='#fff';x.beginPath();x.ellipse(16,16,14,7,.6,0,7);x.fill()});
+  bacPts=new THREE.Points(g,new THREE.PointsMaterial({size:.1,map:dot,color:lin(0x8fbf3a),transparent:true,alphaTest:.3}));mouthRoot.add(bacPts)}
+// penanda temuan
+function markTex(t,bg){return ctex(128,128,(x,w,h)=>{x.fillStyle=bg;x.beginPath();x.arc(64,64,58,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=6;x.stroke();x.fillStyle='#fff';x.font='bold 70px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,64,68)})}
+mw.updateMatrixWorld(true);
+FIND.forEach((F,i)=>{const T=(F.fdi<30?upM:lowM).teeth[F.fdi];const up=F.fdi<30;
+  const a=F.at==='top'?V(0,T.h*.95,0):F.at==='plak'?V(0,1.6,T.d*.5):F.at==='calc'?V(0,1.2,T.d*.55):F.at==='gum'?V(0,-.6,T.d*.62):V(0,2.2,0);
+  T.tg.localToWorld(a);mouthRoot.worldToLocal(a);F.p=a.clone();
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:markTex(String(i+1),'rgba(20,60,80,.88)'),depthTest:false,transparent:true}));sp.scale.set(.32,.32,1);sp.renderOrder=9;
+  sp.position.copy(a).add(V(0,up?-.6:(F.at==='gum'?.25:.85),0));if(F.at==='calc'||F.at==='plak'||F.at==='gum'){const c=V(0,a.y,5.04);sp.position.add(c.sub(a).setY(0).normalize().multiplyScalar(.45))}
+  mouthRoot.add(sp);F.sp=sp;F.base=sp.position.clone();
+  const b=new THREE.Mesh(new THREE.SphereGeometry(.6,10,8),M.pick);b.position.copy(sp.position);mouthRoot.add(b);K.pick(b,'f'+i)});
+
+/* ---------- Efek pindah dunia (mengecil / membesar) + layar gelap ---------- */
+const fade=new THREE.Mesh(new THREE.SphereGeometry(.2,16,8),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:0,side:THREE.BackSide,depthTest:false,depthWrite:false,fog:false}));fade.renderOrder=999;fade.visible=false;cam.add(fade);
+const setFade=a=>{fade.material.opacity=a;fade.visible=a>.003};
+let world='clinic',TR=null;
+function setWorld(w){world=w;clinic.visible=w==='clinic';mouthRoot.visible=w==='mouth';S.fog=w==='mouth'?fogM:null;S.background=lin(w==='mouth'?0x2a0c12:0xcfe3ea)}
+const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+function shrink(after){if(TR)return;const p=mouthPoint();goTo(p.x+.75,p.z+.05,p.x,p.z,-.2);whoosh(true);TR={k:'shrink',t:0,dur:2.2,p,after}}
+function grow(after){if(TR){if(TR.k==='out'){const a=TR.after;TR.after=()=>{if(a)a();if(after)after()}}return}whoosh(false);TR={k:'out',t:0,dur:.6,after}}
+function trTick(dt){if(!TR)return;TR.t+=dt;const k=Math.min(1,TR.t/TR.dur);
+  if(TR.k==='shrink'){const s=1+9*ease(k);clinic.scale.setScalar(s);clinic.position.copy(TR.p).multiplyScalar(1-s);setFade(Math.max(0,(k-.5)/.45));
+    if(k>=1){clinic.scale.setScalar(1);clinic.position.set(0,0,0);setWorld('mouth');goTo(0,7.2,0,0,-.08);const a=TR.after;TR={k:'in',t:0,dur:.9};if(a)a()}}
+  else if(TR.k==='in'){setFade(1-k);if(k>=1){setFade(0);TR=null}}
+  else if(TR.k==='out'){setFade(k);if(k>=1){setWorld('clinic');const p=mouthPoint();TR={k:'growIn',t:0,dur:1.6,p,after:TR.after};const a=TR.after;TR.after=null;if(a)a()}}
+  else if(TR.k==='growIn'){const s=1+9*(1-ease(k));clinic.scale.setScalar(s);clinic.position.copy(TR.p).multiplyScalar(1-s);setFade(1-Math.min(1,k*1.8));if(k>=1){clinic.scale.setScalar(1);clinic.position.set(0,0,0);setFade(0);TR=null}}}
+
+/* ---------- Navigasi (sama seperti modul triase) ---------- */
+const head=new THREE.Vector3(),fwd=new THREE.Vector3();
+function headYaw(){cam.getWorldDirection(fwd);return Math.atan2(-fwd.x,-fwd.z)}
+function goTo(x,z,lookX,lookZ,pitch=-.35){const yawWant=Math.atan2(-(lookX-x),-(lookZ-z));
+  if(K.R.xr.isPresenting){const camYawLocal=headYaw()-rig.rotation.y;rig.rotation.y=yawWant-camYawLocal;rig.updateMatrixWorld(true);cam.getWorldPosition(head);rig.position.x+=x-head.x;rig.position.z+=z-head.z}
+  else{rig.position.set(x,0,z);rig.rotation.y=yawWant;cam.rotation.x=pitch}
+  K.placeUI(true)}
+K.walk=d=>{cam.getWorldDirection(fwd);fwd.y=0;fwd.normalize();rig.position.addScaledVector(fwd,d);clampRig()};
+function clampRig(){const p=rig.position;if(world==='mouth'){const cz=5.1,rx=2.5,rz=4.1;const dx=p.x/rx,dz=(p.z-cz)/rz,r=Math.hypot(dx,dz);if(r>1){p.x/=r;p.z=cz+(p.z-cz)/r}}
+  else{p.x=Math.max(-3.6,Math.min(3.6,p.x));p.z=Math.max(-3.4,Math.min(3.6,p.z))}}
+const PANEL_OFF=()=>K.R.xr.isPresenting?V(.36,-.22,-.62):V(.6,-.3,-1.15);
+let uiYaw=null;
+K.placeUI=force=>{const p=K.panel;if(!p)return;cam.getWorldPosition(head);const yaw=headYaw();
+  if(force||uiYaw===null||Math.abs(((yaw-uiYaw+Math.PI*3)%(Math.PI*2))-Math.PI)>.65)uiYaw=yaw;
+  const off=PANEL_OFF().applyAxisAngle(V(0,1,0),uiYaw);const want=head.clone().add(off);if(!K.R.xr.isPresenting)want.y=head.y+off.y;else want.y=Math.max(.9,head.y+off.y);
+  if(force)p.position.copy(want);else p.position.lerp(want,.08);p.lookAt(head)};
+let snapCD=0;
+function locomotion(dt){const s=K.R.xr.getSession&&K.R.xr.getSession();if(!s)return;
+  for(const src of s.inputSources){const gp=src.gamepad;if(!gp||gp.axes.length<4)continue;const x=gp.axes[2],y=gp.axes[3];
+    if(src.handedness==='left'&&Math.hypot(x,y)>.2){cam.getWorldDirection(fwd);fwd.y=0;fwd.normalize();const right=V(-fwd.z,0,fwd.x);rig.position.addScaledVector(fwd,-y*1.4*dt).addScaledVector(right,x*1.4*dt);clampRig()}
+    if(src.handedness==='right'){snapCD-=dt;if(Math.abs(x)>.7&&snapCD<=0){snapCD=.35;cam.getWorldPosition(head);const before=head.clone();rig.rotation.y-=Math.sign(x)*Math.PI/6;rig.updateMatrixWorld(true);cam.getWorldPosition(head);rig.position.add(before.sub(head))}}}}
+const keys={};
+const isField=e=>/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'');
+addEventListener('keydown',e=>{if(isField(e))return;const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','q','e','shift','pageup','pagedown'].includes(k)){keys[k]=true;if(k.startsWith('arrow')||k.startsWith('page'))e.preventDefault()}});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+function keyboard(dt){if(K.R.xr.isPresenting)return;const run=keys.shift?2:1;
+  const f=(keys.arrowup||keys.w?1:0)-(keys.arrowdown||keys.s?1:0),turn=(keys.arrowleft||keys.a?1:0)-(keys.arrowright||keys.d?1:0),side=(keys.e?1:0)-(keys.q?1:0);
+  if(turn)rig.rotation.y+=turn*1.6*dt;
+  if(f||side){cam.getWorldDirection(fwd);fwd.y=0;fwd.normalize();const right=V(-fwd.z,0,fwd.x);rig.position.addScaledVector(fwd,f*1.6*run*dt).addScaledVector(right,side*1.6*run*dt);clampRig()}
+  if(keys.pageup)cam.rotation.x=Math.min(1.2,cam.rotation.x+dt);if(keys.pagedown)cam.rotation.x=Math.max(-1.2,cam.rotation.x-dt)}
+{const tip=document.getElementById('vk-tip');if(tip)tip.innerHTML='<b>Laptop:</b> panah / W A S D = jalan &amp; belok · Q / E = geser · seret mouse = menoleh · PageUp/PageDown = lihat atas/bawah · klik gigi, penanda, atau tombol panel';}
+const POS={start:()=>goTo(0,1.55,0,-.25,-.42),odonto:()=>goTo(.12,1.2,-.1,-.25,-.4),seg:()=>goTo(0,.62,0,-.32,-.5)};
+
+/* ================= Rekap nilai ================= */
+const RES={};
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function send(stage,judul,skor,total,dur,jaw){const rec={waktu:new Date().toISOString(),nama:K.id.nama,nim:K.id.nim,modul:'g1-gigi',judul:'Kesehatan gigi · '+judul,mode:'kasus-'+stage,skor,total,nilai:Math.max(0,Math.round(skor/total*100)),durasi_detik:Math.round(dur),jawaban:jaw};
+  RES[stage]={skor,total,nilai:rec.nilai,dur,sent:'mengirim…'};K.draw();
+  VRKit.submit(rec).then(s=>{RES[stage].sent=s==='sent'?'Nilai dikirim ke rekap dosen.':s==='queued'?'Belum terkirim (offline); akan dikirim otomatis nanti.':'Rekap dosen belum diatur; nilai tersimpan di perangkat ini.';K.draw()})}
+const idWarn=()=>K.id.nama?[]:['>Belum ada identitas. Isi Nama & NIM lewat tombol Identitas di atas halaman agar nilai tercatat atas nama Anda.'];
+
+/* ================= Tahap 1: di dalam mulut ================= */
+let MG=null;
+function newMouth(){MG={t0:performance.now(),t1:0,ans:{},order:FIND.map(F=>shuf([0,1,2,3])),cur:null,done:false};
+  FIND.forEach((F,i)=>{F.sp.material.map=markTex(String(i+1),'rgba(20,60,80,.88)')})}
+function goFind(i){const F=FIND[i];const P=F.sp.position;const c=V(0,0,5.1);const d=V(P.x-c.x,0,P.z-c.z);const L=d.length();const st=c.clone().add(d.multiplyScalar(Math.max(0,(L-1.5)/L)));
+  const pitch=Math.atan2(F.p.y-1.6,Math.max(.6,Math.hypot(F.p.x-st.x,F.p.z-st.z)));rig.position.set(st.x,0,st.z);clampRig();goTo(rig.position.x,rig.position.z,F.p.x,F.p.z,Math.max(-1,Math.min(.55,pitch)))}
+function answerFind(i,k){const ok=k===0;MG.ans[i]=k;tone(ok);FIND[i].sp.material.map=markTex(ok?'✓':'✗',ok?'rgba(40,150,90,.92)':'rgba(200,60,50,.92)');K.draw()}
+function finishMouth(){if(MG.done)return;MG.done=true;MG.t1=performance.now();const ok=FIND.filter((F,i)=>MG.ans[i]===0).length;
+  send('mulut','Perjalanan ke dalam mulut',ok,FIND.length,(MG.t1-MG.t0)/1000,FIND.map((F,i)=>`${i+1}:${MG.ans[i]===0?'B':MG.ans[i]===undefined?'-':'S'}`).join(' '));K.draw()}
+K.cfg.modes.mulut={pick:true,explode:false,
+  enter(){newMouth();if(world!=='mouth')shrink(()=>K.draw())},
+  exit(){if(world==='mouth')grow(()=>POS.start())},
+  onPick(k){if(!MG||MG.done||TR)return;const i=+k.slice(1);if(k[0]!=='f'||isNaN(i))return;MG.cur=i;goFind(i);K.draw()},
+  view(){if(TR&&world!=='mouth')return{tag:'Tahap 1 · Perjalanan ke dalam mulut',title:'Mengecil 180 kali…',body:['Tubuh Anda mengecil seukuran butir pasir. Bersiap masuk ke rongga mulut Ibu Sari.'],opts:[]};
+    const n=Object.keys(MG.ans).length,tt=((MG.done?MG.t1:performance.now())-MG.t0)/1000;
+    if(MG.done){const ok=FIND.filter((F,i)=>MG.ans[i]===0).length;return{tag:'Hasil tahap 1 · waktu '+fmt(tt),title:'Tepat '+ok+' dari '+FIND.length,flag:ok===FIND.length?'#8fe3b9':ok>=4?'#ffd27a':'#ffab97',
+      body:[...FIND.map((F,i)=>(MG.ans[i]===0?'✓ ':'✗ ')+(i+1)+'. '+F.o[0]),RES.mulut?RES.mulut.sent:''],
+      opts:[{t:'Kembali ke ukuran normal & lanjut ke odontogram',fn:()=>K.go('odonto')},K.row({t:'Ulangi tahap 1',fn:()=>{newMouth();goTo(0,7.2,0,0,-.08);K.draw()}},{t:'Menu modul',fn:()=>K.go('home')})]}}
+    if(MG.cur!==null){const i=MG.cur,F=FIND[i],a=MG.ans[i];
+      if(a===undefined)return{tag:'Temuan '+(i+1)+' · gigi '+F.fdi+' · '+fmt(tt),title:F.title,body:[F.q],
+        opts:[...MG.order[i].map(k=>({t:F.o[k],fn:()=>answerFind(i,k)})),K.row({t:'◂ Daftar temuan',fn:()=>{MG.cur=null;K.draw()}})]};
+      return{tag:'Temuan '+(i+1)+' · gigi '+F.fdi,title:a===0?'Tepat: '+F.o[0]:'Belum tepat',flag:a===0?'#4fd18b':'#ff8a73',body:[...(a===0?[]:['Jawaban tepat: '+F.o[0]]),F.why],
+        opts:[K.row({t:'◂ Daftar temuan',fn:()=>{MG.cur=null;K.draw()}},...(n<FIND.length?[{t:'Temuan berikutnya ▸',fn:()=>{const j=FIND.findIndex((G,x)=>MG.ans[x]===undefined);MG.cur=j;goFind(j);K.draw()}}]:[{t:'Selesai & nilai',fn:finishMouth}]))]}}
+    return{tag:'Tahap 1 · di dalam mulut · '+fmt(tt),title:n+' dari '+FIND.length+' temuan dikenali',
+      body:['Anda berdiri di atas lidah Ibu Sari. Gigi bawah mengelilingi Anda dan gigi atas ada di atas kepala.','Tunjuk penanda bernomor untuk mendekat dan mengenali apa yang Anda lihat. Di headset: tuas kiri untuk berjalan, tuas kanan untuk berbelok. Lihat juga ke atas.'],
+      opts:[{row:FIND.slice(0,3).map((F,i)=>({t:(i+1)+(MG.ans[i]===undefined?'':MG.ans[i]===0?' ✓':' ✗'),fn:()=>{MG.cur=i;goFind(i);K.draw()}}))},
+        {row:FIND.slice(3).map((F,j)=>{const i=j+3;return{t:(i+1)+(MG.ans[i]===undefined?'':MG.ans[i]===0?' ✓':' ✗'),fn:()=>{MG.cur=i;goFind(i);K.draw()}}})},
+        K.row({t:'Posisi awal',fn:()=>goTo(0,7.2,0,0,-.08)},{t:'Selesai & nilai',fn:finishMouth}),{t:'Keluar dari mulut (menu modul)',fn:()=>K.go('home')}]}}};
+
+/* ================= Tahap 2: odontogram ================= */
+let OD=null;
+function newOdonto(){OD={t0:performance.now(),t1:0,code:{},cur:null,done:false}}
+function odScore(){let ok=0,fp=0,empty=0;for(const f of ORDER){const want=COND[f]||'sou',got=OD.code[f];if(!got){empty++;continue}if(COND[f]){if(got===want)ok++}else if(got!=='sou')fp++}return{ok,fp,empty}}
+function finishOdonto(){if(OD.done)return;OD.done=true;OD.t1=performance.now();const s=odScore();const skor=Math.max(0,s.ok-s.fp*.5);
+  send('odontogram','Odontogram',skor,6,(OD.t1-OD.t0)/1000,ORDER.map(f=>f+':'+(OD.code[f]||'-')).join(' '));drawChart();K.draw()}
+function selTooth(f){OD.cur=f;K.sel='t'+f;K.select('t'+f);drawChart()}
+function drawChart(){const c=scr.ctx,W=scr.w,H=scr.h;c.fillStyle='#fbfaf6';c.fillRect(0,0,W,H);
+  c.fillStyle='#0f3c52';c.font='700 26px Inter,sans-serif';c.fillText('Odontogram · Ibu Sari (34 th)',24,38);
+  const s=OD?odScore():null;c.font='400 17px Inter,sans-serif';c.fillStyle='#5a6b69';c.fillText(OD?(OD.done?`Hasil: ${s.ok}/6 kelainan tepat · ${s.fp} gigi sehat salah kode · hijau = tepat, merah = keliru`:`Terisi ${32-s.empty}/32 gigi · tunjuk gigi pada model, lalu pilih kode`):'Buka tahap 2 untuk mengisi.',24,64);
+  const bw=54,gap=4,x0=(W-(16*bw+15*gap+18))/2;
+  [[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28],[48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38]].forEach((row,ri)=>row.forEach((f,i)=>{const x=x0+i*(bw+gap)+(i>=8?18:0),y=ri?248:112;
+    const code=OD&&OD.code[f],want=COND[f]||'sou';const by=y,bs=44,bx=x+(bw-bs)/2;
+    if(OD&&OD.cur===f){c.fillStyle='#ffe9a8';c.fillRect(x-1,ri?by-22:by-30,bw+2,bs+56)}
+    c.fillStyle='#223';c.font='600 16px Inter,sans-serif';c.textAlign='center';c.fillText(String(f),x+bw/2,ri?by+bs+20:by-10);
+    c.strokeStyle='#445';c.lineWidth=1.5;c.strokeRect(bx,by,bs,bs);const i0=13;c.strokeRect(bx+i0,by+i0,bs-2*i0,bs-2*i0);
+    c.beginPath();c.moveTo(bx,by);c.lineTo(bx+i0,by+i0);c.moveTo(bx+bs,by);c.lineTo(bx+bs-i0,by+i0);c.moveTo(bx,by+bs);c.lineTo(bx+i0,by+bs-i0);c.moveTo(bx+bs,by+bs);c.lineTo(bx+bs-i0,by+bs-i0);c.stroke();
+    const cx=bx+bs/2,cy=by+bs/2;c.lineWidth=3;
+    if(code==='car'){c.strokeStyle='#111';c.beginPath();c.arc(cx,cy,8,0,7);c.stroke()}
+    if(code==='amf'){c.fillStyle='#111';c.fillRect(bx+i0,by+i0,bs-2*i0,bs-2*i0)}
+    if(code==='cof'){c.fillStyle='#1f9a4a';c.fillRect(bx+i0,by+i0,bs-2*i0,bs-2*i0)}
+    if(code==='rrx'){c.strokeStyle='#111';c.beginPath();c.moveTo(bx+8,cy);c.lineTo(cx-2,by+bs-6);c.lineTo(bx+bs-4,by+4);c.stroke()}
+    if(code==='mis'){c.strokeStyle='#111';c.beginPath();c.moveTo(bx,by);c.lineTo(bx+bs,by+bs);c.moveTo(bx+bs,by);c.lineTo(bx,by+bs);c.stroke()}
+    if(code==='nvt'){c.strokeStyle='#111';c.beginPath();c.moveTo(cx,by+6);c.lineTo(bx+bs-6,by+bs-6);c.lineTo(bx+6,by+bs-6);c.closePath();c.stroke()}
+    if(code==='une'){c.fillStyle='#111';c.font='700 16px Inter,sans-serif';c.fillText('UE',cx,cy+6)}
+    const ty=ri?by-8:by+bs+20;c.font='600 15px Inter,sans-serif';
+    if(code){c.fillStyle=OD.done?(code===want?'#1b8a4a':'#c23a2a'):'#0f3c52';c.fillText(code,x+bw/2,ty)}
+    if(OD&&OD.done&&code!==want){c.fillStyle='#c23a2a';c.font='400 12px Inter,sans-serif';c.fillText('→'+want,x+bw/2,ty+(ri?-14:14))}
+    c.textAlign='left'}));
+  c.strokeStyle='#99a';c.lineWidth=1;c.beginPath();c.moveTo(W/2,92);c.lineTo(W/2,330);c.moveTo(30,200);c.lineTo(W-30,200);c.stroke();
+  c.fillStyle='#5a6b69';c.font='400 15px Inter,sans-serif';c.fillText('Kanan pasien',30,90);c.textAlign='right';c.fillText('Kiri pasien',W-30,90);c.textAlign='left';
+  c.fillText('Simbol: car = lingkaran · amf = blok hitam · cof = blok hijau · rrx = √ · mis = X · nvt = segitiga · une = UE',30,H-22);
+  scr.update()}
+K.cfg.modes.odonto={pick:true,explode:false,
+  enter(){const go=()=>{showDisp('arch');POS.odonto();if(!OD||OD.done)newOdonto();drawChart()};if(world==='mouth')grow(go);else go()},
+  exit(){scr.g.visible=false;K.clearSel()},
+  onPick(k){if(!OD||OD.done||k[0]!=='t')return;selTooth(+k.slice(1));K.draw()},
+  view(){if(!OD)newOdonto();const s=odScore(),tt=((OD.done?OD.t1:performance.now())-OD.t0)/1000;
+    if(OD.done){return{tag:'Hasil tahap 2 · waktu '+fmt(tt),title:'Kelainan tepat '+s.ok+' dari 6',flag:s.ok===6&&!s.fp?'#8fe3b9':s.ok>=4?'#ffd27a':'#ffab97',
+      body:[...Object.keys(COND).map(f=>(OD.code[f]===COND[f]?'✓ ':'✗ ')+'Gigi '+f+': '+(OD.code[f]||'kosong')+(OD.code[f]===COND[f]?'':' → '+COND[f])),s.fp?'>'+s.fp+' gigi sehat diberi kode selain sou (−0,5 per gigi).':'>Semua gigi sehat dicatat benar.',RES.odontogram?RES.odontogram.sent:''],
+      opts:[{t:'Lanjut ke tahap 3: skaling',fn:()=>K.go('skaling')},K.row({t:'Ulangi tahap 2',fn:()=>{newOdonto();drawChart();K.draw()}},{t:'Menu modul',fn:()=>K.go('home')})]}}
+    if(OD.cur){const f=OD.cur,i=ORDER.indexOf(f);const ob=OBS[f]||(OBS_OK+(CALC.includes(f)?OBS_CALC:''));
+      const cb=c=>({t:(OD.code[f]===c[0]?'● ':'')+c[0],fn:()=>{OD.code[f]=c[0];drawChart();K.draw()}});
+      return{tag:'Tahap 2 · odontogram · '+fmt(tt),title:'Gigi '+f+' · '+toothName(f),flag:OD.code[f]?'#bff1ec':null,body:['>'+ob,'Pilih kode yang paling tepat:'],
+        opts:[{row:CODES.slice(0,4).map(cb)},{row:CODES.slice(4).map(cb)},K.row({t:'◂ Gigi '+ORDER[(i+31)%32],fn:()=>{selTooth(ORDER[(i+31)%32]);K.draw()}},{t:'Gigi '+ORDER[(i+1)%32]+' ▸',fn:()=>{selTooth(ORDER[(i+1)%32]);K.draw()}}),
+          K.row({t:'Daftar & selesai',fn:()=>{OD.cur=null;K.clearSel();drawChart();K.draw()}})]}}
+    return{tag:'Tahap 2 · odontogram · '+fmt(tt),title:(32-s.empty)+' dari 32 gigi tercatat',
+      body:['Model rahang Ibu Sari diperbesar di depan Anda: rahang bawah menghadap ke atas, rahang atas dibuka ke belakang. Odontogram tampil di layar sebelah kiri.','Tunjuk setiap gigi, baca hasil pemeriksaannya, lalu pilih kodenya. Gigi 46 tidak ada: tunjuk celah gusinya.','>Nomor FDI: kuadran 1 kanan atas, 2 kiri atas, 3 kiri bawah, 4 kanan bawah.'],
+      opts:[{t:'Mulai dari gigi 18',fn:()=>{selTooth(18);K.draw()}},{t:'Tandai gigi yang belum terisi sebagai sou',fn:()=>{for(const f of ORDER)if(!OD.code[f])OD.code[f]='sou';drawChart();K.draw()}},K.row({t:'Panduan kode',fn:()=>K.go('guide')},{t:'Selesai & nilai',fn:finishOdonto}),K.menuBtn]}}};
+
+/* ================= Tahap 3: skaling ================= */
+let SC=null;
+function newScale(){SC={t0:performance.now(),t1:0,step:'prep',dec:{},tool:null,trauma:0,cek:false,msg:'',done:false};
+  SEG.deps.forEach(d=>{d.hp=3;d.m.scale.copy(d.s0);d.m.visible=!d.sub;d.m.material=d.sub?M.sub:M.calc});SEG.gum.material.transparent=false;SEG.gum.material.opacity=1;SEG.gum.material.needsUpdate=true}
+const supraLeft=()=>SEG.deps.filter(d=>!d.sub&&d.hp>0).length,subLeft=()=>SEG.deps.filter(d=>d.sub&&d.hp>0).length;
+function stroke(p){if(!p)return;cam.getWorldPosition(head);inst.position.copy(p);inst.lookAt(head.x,head.y+.25,head.z);inst.visible=true;instP.copy(p);instAnim=.25;scrape()}
+function scPick(k,h){if(!SC||SC.done||SC.step!=='work')return;const p=h&&h.point;
+  if(!SC.tool){SC.msg='Pilih alat dulu di panel.';tone(false);K.draw();return}
+  if(k==='gum'){stroke(p);if(SC.tool==='sickle'||SC.tool==='kuret'){SC.trauma++;SC.msg='Ujung alat mengenai gusi dan melukainya (trauma ke-'+SC.trauma+'). Letakkan mata pisau di tepi karang, bukan di gusi.';tone(false)}else SC.msg='Alat ini hanya menyentuh gusi.';K.draw();return}
+  if(k[0]==='s'){stroke(p);SC.msg='Permukaan gigi ini sudah halus. Arahkan alat ke endapan karang.';K.draw();return}
+  if(k[0]!=='d')return;const d=SEG.deps[+k.slice(1)];if(!d||d.hp<=0||!d.m.visible)return;stroke(p);
+  if(SC.tool==='sonde'){SC.msg='Sonde meraba permukaan kasar karang, tetapi tidak mengangkatnya. Ganti alat.';K.draw();return}
+  if(SC.tool==='ekskavator'){SC.msg='Ekskavator untuk jaringan karies, bukan karang gigi. Ganti alat.';tone(false);K.draw();return}
+  if(d.sub&&SC.tool==='sickle'){SC.trauma++;SC.msg='Sickle yang runcing melukai dasar poket (trauma ke-'+SC.trauma+'). Untuk karang subgingiva gunakan kuret.';tone(false);K.draw();return}
+  if(!d.sub&&SC.tool==='kuret'&&!SC.kuretWarn){SC.kuretWarn=1;SC.msg='Kuret bisa dipakai, tetapi untuk karang supragingiva yang tebal sickle scaler lebih efektif.'}
+  else SC.msg='';
+  d.hp--;burst(d.m.getWorldPosition(V(0,0,0)));const f=Math.max(.001,d.hp/3);d.m.scale.set(d.s0.x*(.35+.65*f),d.s0.y*(.35+.65*f),d.s0.z*(.35+.65*f));if(d.hp<=0){d.m.visible=false;tone(true);SC.msg=(d.sub?'Karang subgingiva':'Karang di gigi '+d.fdi)+' terangkat bersih.'}
+  if(!supraLeft()&&!subLeft()&&SC.cek)SC.msg='Semua karang terangkat. Lanjutkan ke edukasi pasien.';K.draw()}
+function cekSonde(){SC.cek=true;const d=SEG.deps.find(x=>x.sub);if(d&&d.hp>0){d.m.visible=true;SEG.gum.material.transparent=true;SEG.gum.material.opacity=.55;SEG.gum.material.needsUpdate=true;SC.msg='Semprotan udara menyibak gusi dan sonde terasa kasar di bawah tepi gusi gigi 41: ada karang subgingiva (cokelat gelap).'}else SC.msg='Permukaan halus, tidak ada karang tersisa.';K.draw()}
+function scScore(){const dec=['prep','angle','stroke','edu'].filter(k=>SC.dec[k]===0).length,rem=SEG.deps.filter(d=>d.hp<=0).length;return{dec,rem,skor:Math.max(0,dec+rem-SC.trauma),total:4+SEG.deps.length}}
+function finishScale(){if(SC.done)return;SC.done=true;SC.t1=performance.now();const s=scScore();
+  send('skaling','Skaling',s.skor,s.total,(SC.t1-SC.t0)/1000,`keputusan:${s.dec}/4 karang:${s.rem}/${SEG.deps.length} trauma:${SC.trauma}`);inst.visible=false;K.draw()}
+function decView(key,next,tag){const Q=SCQ[key];const a=SC.dec[key];
+  if(a===undefined){if(!SC.ord)SC.ord={};const ord=SC.ord[key]||(SC.ord[key]=shuf([0,1,2,3]));return{tag,title:Q[0],body:[],opts:[...ord.map(k=>({t:Q[1][k],fn:()=>{SC.dec[key]=k;tone(k===0);K.draw()}})),K.menuBtn]}}
+  return{tag,title:a===0?'Tepat':'Belum tepat',flag:a===0?'#4fd18b':'#ff8a73',body:[...(a===0?[]:['Jawaban tepat: '+Q[1][0]]),Q[2]],opts:[{t:'Lanjut',fn:()=>{next();K.draw()}}]}}
+K.cfg.modes.skaling={pick:true,explode:false,
+  enter(){const go=()=>{showDisp('seg');POS.seg();newScale()};if(world==='mouth')grow(go);else go()},
+  exit(){showDisp('arch');inst.visible=false},
+  onPick(k,h){scPick(k,h)},
+  view(){if(!SC)newScale();const tt=((SC.done?SC.t1:performance.now())-SC.t0)/1000,tag='Tahap 3 · skaling · '+fmt(tt);
+    if(SC.done){const s=scScore();return{tag:'Hasil tahap 3 · waktu '+fmt(tt),title:'Skor '+s.skor+' dari '+s.total,flag:s.skor===s.total?'#8fe3b9':s.skor>=s.total*.7?'#ffd27a':'#ffab97',
+      body:[(s.dec===4?'✓ ':'✗ ')+'Keputusan klinis tepat: '+s.dec+' dari 4',(s.rem===SEG.deps.length?'✓ ':'✗ ')+'Karang terangkat: '+s.rem+' dari '+SEG.deps.length+(SC.cek?'':' (karang subgingiva belum diperiksa)'),(SC.trauma?'✗ ':'✓ ')+'Trauma gusi: '+SC.trauma+' kali (−1 per kali)',RES.skaling?RES.skaling.sent:''],
+      opts:[{t:'Lihat rekap kasus',fn:()=>K.go('rekap')},K.row({t:'Ulangi tahap 3',fn:()=>{newScale();K.draw()}},{t:'Menu modul',fn:()=>K.go('home')})]}}
+    if(SC.step==='prep')return decView('prep',()=>{SC.step='angle'},tag+' · persiapan');
+    if(SC.step==='angle')return decView('angle',()=>{SC.step='stroke'},tag+' · teknik');
+    if(SC.step==='stroke')return decView('stroke',()=>{SC.step='work'},tag+' · teknik');
+    if(SC.step==='edu')return decView('edu',finishScale,tag+' · edukasi');
+    const sl=supraLeft(),sb=subLeft();const all=!sl&&SC.cek&&!sb;
+    return{tag,title:sl?'Karang supragingiva tersisa '+sl:SC.cek?(sb?'Karang subgingiva tersisa':'Gigi sudah bersih'):'Periksa ulang dengan sonde',
+      body:[sl?'Pilih alat, lalu tunjuk endapan kuning kecokelatan di sisi lingual gigi. Tiap endapan perlu 3 tarikan.':SC.cek?(sb?'Karang subgingiva ada di bawah tepi gusi gigi 41. Gunakan alat yang aman di bawah gusi.':'Semua karang terangkat.'):'Karang yang tampak sudah bersih. Periksa apakah masih ada karang di bawah gusi.',
+        '>Alat: '+(SC.tool?TOOLS[SC.tool][0]+' · '+TOOLS[SC.tool][1]:'belum dipilih'),...(SC.msg?['>'+SC.msg]:[])],
+      opts:[{row:Object.keys(TOOLS).slice(0,2).map(k=>({t:(SC.tool===k?'● ':'')+TOOLS[k][0],fn:()=>{SC.tool=k;SC.msg='';K.draw()}}))},{row:Object.keys(TOOLS).slice(2).map(k=>({t:(SC.tool===k?'● ':'')+TOOLS[k][0],fn:()=>{SC.tool=k;SC.msg='';K.draw()}}))},
+        ...(!sl&&!SC.cek?[{t:'Periksa dengan sonde & semprotan udara',fn:cekSonde}]:[]),
+        ...(all?[{t:'Lanjut: edukasi pasien',fn:()=>{SC.step='edu';K.draw()}}]:[]),
+        K.row({t:'Akhiri tahap',fn:()=>{SC.step='edu';K.draw()}},{t:'Menu modul',fn:()=>K.go('home')})]}}};
+function showDisp(which){disp.visible=which==='arch';segWrap.visible=which==='seg';scr.g.visible=which==='arch'&&K.mode==='odonto'}
+
+/* ================= Brief, pilih tahap, panduan, rekap ================= */
+K.cfg.modes.brief={explode:false,enter(){const go=()=>{showDisp('arch');POS.start()};if(world==='mouth')grow(go);else go()},view(){return{tag:'Kesehatan gigi · kasus',title:'Ibu Sari, 34 tahun',
+  body:['Keluhan: gusi mudah berdarah saat menyikat gigi sejak dua bulan, dan gigi geraham kiri bawah ngilu bila minum dingin. Menyikat gigi sekali sehari saat mandi pagi.','§Tiga tahap','•1. Mengecil dan masuk ke mulut: kenali 6 temuan dari dekat.','•2. Isi odontogram 32 gigi dengan nomor FDI dan kodenya.','•3. Skaling karang gigi pada gigi depan bawah, lalu edukasi.',...idWarn()],
+  opts:[{t:'Tahap 1: mengecil & masuk ke mulut',fn:()=>K.go('mulut')},K.row({t:'Tahap 2: odontogram',fn:()=>K.go('odonto')},{t:'Tahap 3: skaling',fn:()=>K.go('skaling')}),K.menuBtn]}}};
+K.cfg.modes.tahap={explode:false,enter(){if(world==='mouth')grow(()=>{showDisp('arch');POS.start()})},view(){return{tag:'Kesehatan gigi · pilih tahap',title:'Pilih tahap latihan',body:['Tiap tahap dinilai dan dikirim ke rekap dosen secara terpisah.'],
+  opts:[{t:'Tahap 1 · Perjalanan ke dalam mulut',fn:()=>K.go('mulut')},{t:'Tahap 2 · Odontogram',fn:()=>K.go('odonto')},{t:'Tahap 3 · Skaling',fn:()=>K.go('skaling')},...(Object.keys(RES).length?[{t:'Rekap kasus',fn:()=>K.go('rekap')}]:[]),K.menuBtn]}}};
+K.cfg.modes.guide={explode:false,enter(){if(world==='mouth')grow(()=>{showDisp('arch');POS.start()})},view(){return{tag:'Panduan',title:'Kode odontogram & alat skaling',
+  body:['§Kode odontogram','•sou sehat · car karies · amf tumpatan amalgam · cof tumpatan komposit','•rrx sisa akar · mis gigi hilang · nvt non-vital · une belum erupsi','•Nomor FDI = kuadran (1 kanan atas, 2 kiri atas, 3 kiri bawah, 4 kanan bawah) + urutan gigi dari garis tengah (1–8).','§Alat skaling','•Sickle scaler: runcing, untuk karang supragingiva.','•Kuret: ujung membulat, untuk karang subgingiva.','•Sudut kerja 45°–90°, tarikan pendek ke arah koronal.'],
+  opts:[...(OD&&!OD.done?[{t:'Kembali ke odontogram',fn:()=>K.go('odonto')}]:[]),{t:'Mulai kasus',fn:()=>K.go('brief')},K.menuBtn]}}};
+K.cfg.modes.rekap={explode:false,enter(){showDisp('arch');POS.start()},view(){const L=[['mulut','Tahap 1 · di dalam mulut'],['odontogram','Tahap 2 · odontogram'],['skaling','Tahap 3 · skaling']];const done=L.filter(l=>RES[l[0]]);
+  const avg=done.length?Math.round(done.reduce((a,l)=>a+RES[l[0]].nilai,0)/done.length):0;
+  return{tag:'Rekap kasus Ibu Sari',title:done.length===3?'Nilai rata-rata '+avg:done.length+' dari 3 tahap selesai',body:[...(K.id.nama?[K.id.nama+' · '+K.id.nim]:idWarn()),...L.map(([k,n])=>RES[k]?'✓ '+n+': nilai '+RES[k].nilai+' ('+(Math.round(RES[k].skor*10)/10)+'/'+RES[k].total+') · '+fmt(RES[k].dur):'· '+n+': belum'),
+    '§Rencana perawatan','•Tambal gigi 36 dan 24, cabut sisa akar 26.','•Kontrol kebersihan mulut 1–2 minggu setelah skaling.','•Pertimbangkan gigi tiruan untuk 46 yang hilang.'],
+    opts:[{t:'Pilih tahap',fn:()=>K.go('tahap')},K.menuBtn]}}};
+
+/* ================= Loop ================= */
+let drawT=0,bt=0;
+function update(dt,t){
+  trTick(dt);locomotion(dt);keyboard(dt);K.placeUI(false);if(pMixer&&world==='clinic')pMixer.update(dt);
+  if(world==='mouth'){cam.getWorldPosition(head);headLamp.position.copy(head);
+    bt+=dt;if(bt>.05){bt=0;const a=bacPts.geometry.attributes.position;BAC.forEach((b,i)=>{a.setXYZ(i,b.b.x+.04*Math.sin(t*3+b.ph),b.b.y+.04*Math.sin(t*2.3+b.ph*2),b.b.z+.04*Math.cos(t*2.7+b.ph))});a.needsUpdate=true}
+    FIND.forEach((F,i)=>{F.sp.position.y=F.base.y+.06*Math.sin(t*2+i)})}
+  if(instAnim>0){instAnim-=dt;const k=1-Math.max(0,instAnim)/.25;inst.position.copy(instP).add(V(0,.025*Math.sin(k*Math.PI),0))}
+  for(const c of chips){if(c.t<=0)continue;c.t-=dt;c.v.y-=2.5*dt;c.m.position.addScaledVector(c.v,dt);c.m.rotation.x+=dt*8;if(c.t<=0)c.m.visible=false}
+  const live=(K.mode==='mulut'&&MG&&!MG.done)||(K.mode==='odonto'&&OD&&!OD.done)||(K.mode==='skaling'&&SC&&!SC.done);
+  if(live){drawT+=dt;if(drawT>1){drawT=0;K.draw()}}
+  scr.g.visible=world==='clinic'&&K.mode==='odonto'&&disp.visible}
+K.R.xr.addEventListener('sessionstart',()=>{audio();if(world==='mouth')goTo(0,7.2,0,0,0);else if(K.mode==='skaling')POS.seg();else if(K.mode==='odonto')POS.odonto();else POS.start()});
+setWorld('clinic');POS.start();
+K.start();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AVATAR · Triase bus terguling</title>
+<meta name="claude:search" content="Modul VR keperawatan bencana AVATAR: bus pariwisata terguling di tikungan saat pagi berkabut, asap dari ruang mesin. Mahasiswa melakukan triase START pada tujuh penumpang yang sudah berada di luar bus, lalu memasang label hijau, kuning, merah atau hitam, dengan waktu dan skor.">
+</head>
+<body>
+<script src="three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="config.js"></script>
+<script src="vrkit.js"></script>
+<script>
+/* Skenario 2: bus pariwisata terguling saat pagi berkabut. Mesin ada di triase.js. */
+window.TRIASE={id:'d1-triase-bus',title:'VR keperawatan bencana · Triase bus terguling',short:'Triase bus terguling',place:'bus terguling',
+ intro:'Pagi berkabut: bus pariwisata terguling di tikungan. Tujuh korban sudah berada di luar bus. Lakukan triase START secepat dan setepat mungkin.',
+ briefTitle:'Bus pariwisata terguling',
+ brief:['Pukul 06.30, kabut tipis. Bus rombongan wisata tergelincir di tikungan, menabrak pagar pengaman, lalu terguling. Asap keluar dari ruang mesin di bagian belakang bus.','>Sebagian penumpang sudah keluar lewat jendela. Teriakan masih terdengar dari dalam bus dan tim SAR sedang menuju lokasi. Jangan masuk ke dalam bus.','>Anda petugas kesehatan pertama di lokasi. Lakukan triase START pada korban yang sudah berada di luar bus.'],
+ env:{bg:0xaab4bc,fog:[0xb4bcc2,8,32],sky:[[0,'#8e9aa6'],[.4,'#b9c2ca'],[.5,'#dfe0dc'],[.53,'#c4c6c2'],[1,'#7d8078']],
+  hemi:[0xdde4ea,0x5a5648,1.0],sun:[0xfff0d8,.55,[25,18,-10]],lampsOn:false,tree:0x2c3a2a,grass:'#4f5636'},
+ bus:{p:[.5,1.16,-5.6],ry:.35,sh:[1.04,-4.1,-.35]},
+ cars:[{k:'mpv',p:[13.5,-5.3],ry:.05,c:0x6a7480}],
+ fires:[{p:[-3.76,1.9,-2.41],r:.8,k:1.2}],
+ skids:[[10,1.8,[-9,-2.6],.12]],
+ pools:[[2.6,1.6,[-4.6,-3.2]]],blood:[[1.2,[-6.3,-.6]],[.8,[3.6,-.9]]],
+ shards:[[1.5,-2.2],[-2,-1.5],[4,-3]],
+ bags:[[0x2a3d6b,-2.5,-.6,1.4],[0x6b4a2a,1,-1.2,1.3],[0x7a1f3a,5,-.3,1.1],[0x333333,-.5,.3,1],[0x8a6a2a,3,1.4,.8]],
+ shoutAt:[1,1.2,-5.5],
+ vic:[
+  {id:1,av:'Male_Adult_06',pose:'walk',anim:'m_idle_cough_01',p:[8.5,0,3.0],r:-.6,desc:'Pria ±35 tahun, penumpang bus. Keluar sendiri lewat jendela, berdiri dengan wajah lecet dan baju berdebu.',
+   walk:true,br:true,rr:20,radial:true,crt:1.5,obey:true,tag:'H',why:'Dapat berjalan sendiri ke titik kumpul, sehingga langsung HIJAU tanpa pemeriksaan lanjut.'},
+  {id:2,av:'Female_Adult_06',pose:'walk',anim:'f_idle_cough_01',p:[-4.5,0,4.2],r:.4,desc:'Wanita ±45 tahun, penumpang bus. Berdiri sambil menangis, pergelangan tangan kiri bengkak.',
+   walk:true,br:true,rr:22,radial:true,crt:1.5,obey:true,tag:'H',why:'Dapat berjalan sendiri ke titik kumpul, sehingga HIJAU walaupun ada dugaan patah tulang pergelangan tangan. Cederanya dikaji ulang di titik kumpul.'},
+  {id:3,av:'Male_Adult_17',pose:'back',p:[3.6,0,-1.2],r:.35,head:.4,desc:'Pria ±20 tahun, penumpang bus, terlempar keluar dari jendela. Tidak bergerak, mata tertutup.',
+   walk:false,br:true,rr:8,radial:true,crt:1.8,obey:false,noObey:'Tidak membuka mata dan tidak menggenggam. Hanya mengerang saat dicubit.',tag:'M',why:'Napas ada tetapi lambat (8 kali/menit), dan korban tidak dapat mengikuti perintah karena tidak sadar, sehingga MERAH. Pertahankan jalan napas.'},
+  {id:4,av:'Female_Adult_08',pose:'side',p:[-1.2,0,1.6],r:.3,desc:'Wanita ±30 tahun, penumpang bus. Berbaring miring di aspal, mengeluh nyeri panggul dan tidak bisa berdiri.',
+   walk:false,br:true,rr:24,radial:true,crt:1.5,obey:true,tag:'K',why:'Tidak dapat berjalan. Napas 24 kali/menit, nadi radial teraba (CRT 1,5 detik), dan mengikuti perintah, sehingga KUNING. Dugaan cedera panggul tetap diwaspadai saat triase ulang.'},
+  {id:5,av:'Male_Adult_05',pose:'sit',anim:'m_sit_chair_breathe_01',p:[2.4,0,6.05],r:Math.PI,desc:'Pria ±60 tahun, penumpang bus. Duduk di pembatas jalan, nyeri dada, berkeringat dingin, mengaku lemas dan tidak kuat berjalan.',
+   walk:false,br:true,rr:28,radial:true,crt:1.8,obey:true,tag:'K',why:'Tidak dapat berjalan. Napas 28 kali/menit (belum lebih dari 30), nadi radial teraba dengan CRT 1,8 detik, dan mengikuti perintah, sehingga KUNING. Nyeri dada menjadi alasan untuk sering melakukan triase ulang.'},
+  {id:6,av:'Male_Adult_09',pose:'prone',p:[6.6,0,-1.6],r:1.4,desc:'Pria ±40 tahun, penumpang bus, terlempar ke aspal di dekat bagian depan bus. Tidak bergerak.',
+   walk:false,br:false,airway:false,tag:'X',why:'Tidak bernapas, dan tetap tidak bernapas setelah jalan napas dibuka, sehingga HITAM.'},
+  {id:7,av:'Male_Adult_16',pose:'back',p:[-6.6,0,-.8],r:-.5,desc:'Pria ±25 tahun, kernet bus. Terlentang di dekat bagian belakang bus, lengan kanan atas robek dan darah memancar.',
+   walk:false,br:true,rr:26,radial:false,crt:3,obey:true,bleed:true,bleedTxt:'Luka lengan atas ditekan kuat, pancaran darah berkurang.',tag:'M',why:'Napas 26 kali/menit, tetapi nadi radial tidak teraba dan CRT 3 detik (perfusi buruk), sehingga MERAH. Tekan perdarahan saat triase.'}],
+ voice:{1:{help:1,f:'korban1_batuk',say:'Uhuk... Sus, saya tidak apa-apa, cuma lecet. Teman saya masih di dalam bus!',look:'Berdiri, batuk, wajah lecet. Mondar-mandir dengan panik.',g:'m'},
+   2:{f:null,say:'Tangan saya sakit... anak saya di mana? Tadi dia duduk di belakang!',look:'Berdiri, menangis, memegangi pergelangan tangan kiri yang bengkak.',g:'f'},
+   3:{f:'korban4_tersengal',say:null,look:'Terlentang, napas pelan dan berbunyi mengorok. Tidak menjawab saat dipanggil.'},
+   4:{help:1,f:'korban5_rintih',say:'Aduh... pinggul saya... tidak bisa digerakkan...',look:'Berbaring miring, merintih, tangan menekan pinggul. Sadar dan menjawab.',g:'f'},
+   5:{f:'korban6_rintih',say:'Dada saya... seperti ditindih... saya lemas, tidak kuat jalan...',look:'Duduk, memegangi dada, wajah pucat dan berkeringat. Menjawab dengan jelas.',g:'m'},
+   6:{f:null,say:null,look:'Telungkup, tidak bergerak dan tidak bersuara. Punggung tidak naik turun.'},
+   7:{help:1,f:'korban6_rintih',say:'Tolong... lengan saya... darahnya tidak berhenti...',look:'Terlentang, lengan kanan berlumuran darah, kulit pucat dan dingin.',g:'m'}},
+ quiz:[
+  ['Bus terguling dan masih ada korban di dalamnya. Tindakan petugas kesehatan yang tepat adalah…',['Melakukan triase pada korban di luar bus dan menunggu tim penyelamat mengevakuasi korban di dalam','Masuk ke dalam bus untuk menolong korban','Menegakkan bus bersama warga','Menunggu semua korban dikeluarkan sebelum mulai triase'],'Penolong tidak masuk ke kendaraan yang tidak stabil. Evakuasi dilakukan oleh tim penyelamat terlatih.'],
+  ['Korban tidak sadar bernapas 8 kali/menit dengan nadi radial teraba. Menurut START, labelnya…',['MERAH','KUNING','HIJAU','HITAM'],'Korban tidak dapat mengikuti perintah, sehingga MERAH. Napas lambat juga tanda bahaya.'],
+  ['Korban nyeri dada, napas 28 kali/menit, nadi radial teraba, CRT 1,8 detik, mengikuti perintah, tetapi tidak kuat berjalan. Labelnya…',['KUNING','MERAH','HIJAU','HITAM'],'Tidak ada kriteria MERAH yang terpenuhi. Korban perlu triase ulang secara berkala.']]};
+</script>
+<script src="triase.js"></script>
+</body>
+</html>
