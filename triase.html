@@ -48,7 +48,7 @@ const QUIZ=[
  ['Waktu ideal triase START per korban adalah…',['Kurang dari 60 detik','5 menit','10 menit','Tidak ada batas'],'Triase cepat memungkinkan semua korban terpilah dengan segera.']];
 
 /* ================= Mesin ================= */
-const K=VRKit.create({id:'d1-triase',title:'VR keperawatan bencana · Triase kecelakaan',short:'Triase kecelakaan',subtitle:'Keperawatan bencana · triase START di lokasi kecelakaan beruntun · karakter Microsoft Rocketbox (MIT)',
+const K=VRKit.create({id:'d1-triase',title:'VR keperawatan bencana · Triase kecelakaan',short:'Triase kecelakaan',subtitle:'Keperawatan bencana · triase START di lokasi kecelakaan beruntun · karakter Microsoft Rocketbox (MIT) · kendaraan Sketchfab (CC BY) · suara Freesound (CC0)',
   tag:'Keperawatan bencana · Modul D1',intro:'Kecelakaan beruntun saat senja: bus terguling, tiga mobil dan tiga motor. Tujuh korban menunggu. Lakukan triase START secepat dan setepat mungkin.',accent:'#e0602c',
   menu:[['Mulai triase (berwaktu)','brief'],['Panduan triase START','guide']],quiz:QUIZ,examCount:8,modes:{},update,world:true,pedestal:false,rotate:false});
 const {S,holder}=K;
@@ -155,6 +155,28 @@ const cone=(x,z)=>{const g=new THREE.Group();const c=new THREE.Mesh(new THREE.Co
   const b=new THREE.Mesh(new THREE.BoxGeometry(.38,.04,.38),LAM(0x222222));b.position.y=.02;g.add(b);g.position.set(x,0,z);S.add(g)};
 [[16,-1],[16.8,.6],[17.6,2.2],[-9,-1.6],[-9.8,.2],[-10.6,2]].forEach(p=>cone(...p));
 
+/* ---------- Model kendaraan asli (Sketchfab, CC BY) menggantikan bentuk sederhana ---------- */
+const VEH_GL=new THREE.GLTFLoader();
+function swapModel(grp,url,o){VEH_GL.load(url,g=>{const m=g.scene;m.rotation.y=o.rotY||0;
+    const drop=[];m.traverse(c=>{if(!c.isMesh)return;const mats=Array.isArray(c.material)?c.material:[c.material];
+      for(const mt of mats){if(o.paint&&o.paint.test(mt.name||''))mt.color=lin(o.color);if(/kaca|glass/i.test(mt.name||'')){mt.transparent=true;mt.opacity=.55;mt.color=lin(0x223038)}
+        if(mt.metalness!==undefined){mt.metalness=Math.min(mt.metalness,.35);mt.roughness=Math.max(mt.roughness,.45)}if(/shadow/i.test(mt.name||''))drop.push(c)}});
+    drop.forEach(c=>c.visible=false);
+    m.updateMatrixWorld(true);let b=new THREE.Box3();m.traverse(c=>{if(c.isMesh&&c.visible){c.geometry.computeBoundingBox();const bb=c.geometry.boundingBox.clone().applyMatrix4(c.matrixWorld);
+        if(o.dropFlat&&bb.max.y-bb.min.y<.06*(bb.max.x-bb.min.x)){c.visible=false;return}b.union(bb)}});
+    const sz=b.getSize(V(0,0,0));const k=o.len/Math.max(sz.x,sz.z);m.scale.setScalar(k);m.updateMatrixWorld(true);
+    b=new THREE.Box3();m.traverse(c=>{if(c.isMesh&&c.visible){const bb=c.geometry.boundingBox.clone().applyMatrix4(c.matrixWorld);b.union(bb)}});
+    const c0=b.getCenter(V(0,0,0));m.position.set(-c0.x,-b.min.y+(o.dy||0),-c0.z);
+    const holder=new THREE.Group();holder.add(m);if(o.tilt)holder.rotation.x=o.tilt;if(o.lift)holder.position.y=o.lift;
+    grp.children.forEach(c=>{if(!o.keep||!o.keep.includes(c))c.visible=false});grp.add(holder);if(o.after)o.after(holder)},undefined,()=>{})}
+const VEH='triase/kendaraan/';
+swapModel(carA,VEH+'mobil-ringsek.glb',{len:4.3,rotY:Math.PI/2});
+swapModel(carB,VEH+'mobil-mpv.glb',{len:4.2,rotY:-Math.PI/2,paint:/^Warna$/,color:0xeeeeea});
+swapModel(carC,VEH+'mobil-mpv.glb',{len:4.2,rotY:-Math.PI/2,paint:/^Warna$/,color:0x8e1d1d});
+[[m1,0x1d4fa8],[m2,0x252525],[m3,0xb52020]].forEach(([w,c])=>{const g=w.children[0];w.remove(g);const h=new THREE.Group();w.add(h);
+  swapModel(h,VEH+'motor-skuter.glb',{len:1.85,rotY:-Math.PI/2,dropFlat:true,paint:/^Body$/,color:c,tilt:Math.PI/2*.93,lift:.33})});
+swapModel(bus,VEH+'bus.glb',{len:11.5,rotY:Math.PI/2,after(){bus.rotation.x=Math.PI/2*.97;bus.position.set(-.5,1.16,-7.25)}});
+
 /* ---------- Ambulans & mobil polisi (lampu berkedip) ---------- */
 function vanTex(t){return ctex(512,256,(x,w,h)=>{x.fillStyle='#f4f4f0';x.fillRect(0,0,w,h);x.fillStyle='#d42020';x.fillRect(0,h*.55,w,h*.12);x.fillStyle='#d42020';x.font='bold 46px sans-serif';x.fillText(t,40,h*.45)})}
 const amb=new THREE.Group();S.add(amb);
@@ -165,6 +187,7 @@ const amb=new THREE.Group();S.add(amb);
 const pol=car(0x1d2a52,0);pol.position.set(18.5,0,-2.6);pol.rotation.y=2.9;
 const beacons=[];const mkBeacon=(parent,pos,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.25,.14,.4),new THREE.MeshBasicMaterial({color:lin(c)}));m.position.copy(pos);parent.add(m);beacons.push(m);return m};
 mkBeacon(amb,V(2.1,2.62,-.5),0xff2020);mkBeacon(amb,V(2.1,2.62,.5),0x2050ff);mkBeacon(pol,V(.3,1.5,-.35),0xff2020);mkBeacon(pol,V(.3,1.5,.35),0x2050ff);
+swapModel(pol,VEH+'mobil-mpv.glb',{len:4.2,rotY:-Math.PI/2,paint:/^Warna$/,color:0x1d2a52,keep:beacons.slice(2),after(){beacons[2].position.y=beacons[3].position.y=1.78}});
 const flash=new THREE.PointLight(lin(0xff2020),0,14,2);flash.position.set(-15.5,2.8,2.2);S.add(flash);
 const flash2=new THREE.PointLight(lin(0x2050ff),0,12,2);flash2.position.set(18,1.8,-2.6);S.add(flash2);
 // titik kumpul hijau
@@ -181,7 +204,7 @@ function particleLayer(n,tex,blending,cfg){const geo=new THREE.BufferGeometry();
     fragmentShader:'uniform sampler2D map;varying vec4 vC;void main(){vec4 t=texture2D(map,gl_PointCoord);gl_FragColor=vec4(vC.rgb*t.rgb,vC.a*t.a);}'});
   const pts=new THREE.Points(geo,mat);pts.frustumCulled=false;S.add(pts);const P=[];for(let i=0;i<n;i++)P.push({life:-1});return{pts,P,n,cfg}}
 const fireT=sprTex('rgba(255,255,230,1)','rgba(255,150,40,.7)'),smokeT=sprTex('rgba(90,86,84,.55)','rgba(70,68,68,.25)'),emberT=sprTex('rgba(255,220,140,1)','rgba(255,120,30,.6)');
-const FIRES=[{p:V(-5.8,2.45,-6.1),r:1.0,k:1.4},{p:V(8.9,1.1,1.95),r:.5,k:.9},{p:V(-1.6,.45,.6),r:.35,k:.55}];
+const FIRES=[{p:V(-5.6,1.9,-5.7),r:1.0,k:1.4},{p:V(8.9,1.1,1.95),r:.5,k:.9},{p:V(-1.6,.45,.6),r:.35,k:.55}];
 const fireL=particleLayer(170,fireT,THREE.AdditiveBlending),smokeL=particleLayer(90,smokeT,THREE.NormalBlending),emberL=particleLayer(60,emberT,THREE.AdditiveBlending);
 const fireLights=FIRES.slice(0,2).map(f=>{const l=new THREE.PointLight(lin(0xff8a30),2,12,2);l.position.copy(f.p).add(V(0,.6,0));S.add(l);return l});
 function stepLayer(L,dt,spawn,upd){const pos=L.pts.geometry.attributes.position,sz=L.pts.geometry.attributes.size,cl=L.pts.geometry.attributes.col;
@@ -290,12 +313,44 @@ function keyboard(dt){if(K.R.xr.isPresenting)return;const run=keys.shift?2.2:1;
   rig.position.x=Math.max(-30,Math.min(30,rig.position.x));rig.position.z=Math.max(-12,Math.min(16,rig.position.z))}
 {const tip=document.getElementById('vk-tip');if(tip)tip.innerHTML='<b>Laptop:</b> tombol panah / W A S D = jalan &amp; belok · Shift = lari · Q / E = geser · seret mouse = menoleh · gulir = maju-mundur · klik korban = mendekat';}
 
-/* ---------- Suara sekitar (disintesis) ---------- */
-let AC=null,amb2=null;
-function startAudio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
-  const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(Math.random()<.002?3:.35);
-  const src=AC.createBufferSource();src.buffer=buf;src.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900;bp.Q.value=.6;const g=AC.createGain();g.gain.value=.08;src.connect(bp).connect(g).connect(AC.destination);src.start();
-  const o=AC.createOscillator(),og=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();o.type='sawtooth';o.frequency.value=720;lfo.frequency.value=.35;lg.gain.value=180;lfo.connect(lg).connect(o.frequency);og.gain.value=.012;o.connect(og).connect(AC.destination);o.start();lfo.start();amb2=og}
+/* ---------- Suara: sirene ambulans, api, teriakan, dan suara korban (rekaman CC0 Freesound) ---------- */
+const SND='triase/suara/';let AC=null;const BUF={};const loops=[];
+const VOICE={1:{help:1,f:'korban1_batuk',say:'Uhuk... uhuk... Tolong, Sus, lengan saya lecet. Saya masih bisa jalan kok.',look:'Berdiri, batuk-batuk, lecet di lengan kanan. Masih bisa diajak bicara.',g:'m'},
+  2:{help:1,f:'korban2_sesak',say:'Tolong... dada saya... sesak... susah napas...',look:'Duduk membungkuk, memegangi dada, napas tampak cepat dan pendek. Bicara terputus-putus.',g:'f'},
+  3:{f:null,say:null,look:'Terlentang, tidak bergerak, tidak bersuara. Helm terlepas di dekatnya.'},
+  4:{f:'korban4_tersengal',after:true,say:null,look:'Terlentang di samping mobil, tidak bergerak dan tidak bersuara. Kepala sedikit tertekuk.'},
+  5:{help:1,f:'korban5_rintih',say:'Aduh... kaki saya... sakit sekali! Tolong, saya tidak bisa berdiri!',look:'Berbaring miring sambil merintih dan memegangi kaki kiri. Sadar dan menjawab pertanyaan.',g:'f'},
+  6:{help:1,f:'korban6_rintih',say:'Aaah... tolong... paha saya berdarah... dingin sekali...',look:'Telungkup di aspal, merintih. Darah menggenang di sekitar paha. Kulit tampak pucat.',g:'m'},
+  7:{f:'korban7_erang',say:'Hmm... di mana ini... bus... tadi... saya...',look:'Duduk di balok beton, dahi berdarah, menatap kosong dan bergumam tidak jelas.',g:'m'}};
+const ACx=()=>AC;
+function loadBuf(n){if(BUF[n])return BUF[n];BUF[n]=fetch(SND+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>AC.decodeAudioData(a,ok,no))).catch(()=>null);return BUF[n]}
+function panner(p,ref,max){const pn=AC.createPanner();pn.panningModel='HRTF';pn.distanceModel='inverse';pn.refDistance=ref||2;pn.maxDistance=max||60;pn.rolloffFactor=1.2;
+  if(pn.positionX){pn.positionX.value=p.x;pn.positionY.value=p.y;pn.positionZ.value=p.z}else pn.setPosition(p.x,p.y,p.z);pn.connect(AC.destination);return pn}
+async function play(n,p,o={}){if(!AC)return null;const b=await loadBuf(n);if(!b)return null;const s=AC.createBufferSource();s.buffer=b;s.loop=!!o.loop;const g=AC.createGain();g.gain.value=o.gain||1;
+  s.connect(g).connect(p?panner(p,o.ref,o.max):AC.destination);s.start(0,o.loop?Math.random()*b.duration*.8:0);return{s,g}}
+function synthFallback(){const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(Math.random()<.002?3:.35);
+  const src=AC.createBufferSource();src.buffer=buf;src.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900;bp.Q.value=.6;const g=AC.createGain();g.gain.value=.05;src.connect(bp).connect(g).connect(AC.destination);src.start()}
+let voiceT=6,shoutT=14;const vPlaying={};
+function startAudio(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  play('sirene_ambulans',V(-17,2,2.2),{loop:true,gain:1.1,ref:5}).then(r=>{if(!r)synthFallback()});
+  FIRES.slice(0,2).forEach(f=>play('api',f.p,{loop:true,gain:1,ref:1.5,max:30}).then(r=>{if(!r&&!loops.length){loops.push(1);synthFallback()}}));
+  for(const k in VOICE)if(VOICE[k].f)loadBuf(VOICE[k].f);loadBuf('teriak_tolong')}
+const lf=new THREE.Vector3(),lu=new THREE.Vector3();
+function audioTick(dt){if(!AC)return;cam.getWorldPosition(head);cam.getWorldDirection(lf);lu.set(0,1,0).applyQuaternion(cam.getWorldQuaternion(hq));const L=AC.listener;
+  if(L.positionX){L.positionX.value=head.x;L.positionY.value=head.y;L.positionZ.value=head.z;L.forwardX.value=lf.x;L.forwardY.value=lf.y;L.forwardZ.value=lf.z;L.upX.value=lu.x;L.upY.value=lu.y;L.upZ.value=lu.z}
+  else{L.setPosition(head.x,head.y,head.z);L.setOrientation(lf.x,lf.y,lf.z,lu.x,lu.y,lu.z)}
+  // korban sesekali bersuara (pelan, dari posisinya) — membantu menemukan korban
+  voiceT-=dt;if(voiceT<=0){voiceT=5+Math.random()*6;const c=VIC.filter(v=>v.root&&VOICE[v.id]&&VOICE[v.id].f&&!VOICE[v.id].after&&!v.walking);const v=c[Math.floor(Math.random()*c.length)];if(v)victimSound(v,.55)}
+  shoutT-=dt;if(shoutT<=0){shoutT=28+Math.random()*25;play('teriak_tolong',V(-6+Math.random()*4,1.5,-8.5),{gain:.6,ref:4})}}
+function victimSound(v,gain){const vc=VOICE[v.id];if(!vc||!vc.f||vPlaying[v.id])return;vPlaying[v.id]=1;const p=v.root.position.clone();p.y=v.pose==='walk'?1.6:v.pose==='sit'?1.1:.3;
+  play(vc.f,p,{gain,ref:1.2,max:25}).then(r=>{if(!r){vPlaying[v.id]=0;return}r.s.onended=()=>{vPlaying[v.id]=0}})}
+let idVoice=null;function pickVoice(){const vs=speechSynthesis.getVoices();idVoice=vs.find(x=>/^id/i.test(x.lang))||null}
+if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function speak(v){const vc=VOICE[v.id];if(!vc||!vc.say||!window.speechSynthesis||!idVoice)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(vc.say);u.voice=idVoice;u.lang=idVoice.lang;u.rate=.82;u.pitch=vc.g==='f'?1.15:.8;u.volume=.9;setTimeout(()=>speechSynthesis.speak(u),900)}
+function helpCall(v){const p=v.root.position.clone();p.y=v.pose==='walk'?1.6:v.pose==='sit'?1.1:.3;play('teriak_tolong',p,{gain:1.2,ref:1.5,max:30})}
+function victimVoice(v,airwayJustOpened){startAudio();const vc=VOICE[v.id];if(!vc)return;const s=G&&vsOf(v.id);
+  if(vc.after){if(airwayJustOpened||(s&&s.airway&&v.airway))victimSound(v,1.3);return}
+  if(vc.help){helpCall(v);setTimeout(()=>{vPlaying[v.id]=0;victimSound(v,1.3)},1500)}else victimSound(v,1.3)}
 addEventListener('pointerdown',startAudio,{once:true});
 K.R.xr.addEventListener('sessionstart',()=>{startAudio();goTo(0,10.5,2,0,-.1)});
 
@@ -305,11 +360,11 @@ function victimView(v){const s=vsOf(v.id);const T=s.tag?TAGS[s.tag]:null;const a
   const opts=[];
   if(!G.called)opts.push(act('Seru: "Yang bisa berjalan, ke titik kumpul!"',callWalkers));
   opts.push(K.row(act('Cek napas',()=>{s.found.push(v.br?'Napas spontan ada.':'Tidak ada napas spontan.')}),act('Hitung napas',()=>{s.found.push(v.br||s.airway&&v.airway?'Frekuensi napas '+v.rr+' kali/menit'+(v.rr>30?' (cepat, dangkal).':'.'):'Tidak ada napas untuk dihitung.')})));
-  opts.push(K.row(act('Buka jalan napas',()=>{s.airway=true;s.found.push(v.br?'Jalan napas sudah terbuka.':(v.airway?'Head-tilt chin-lift: napas spontan MUNCUL ('+v.rr+' kali/menit).':'Head-tilt chin-lift: tetap TIDAK bernapas.'))}),act('Nadi radial & CRT',()=>{s.found.push(!v.br&&!(s.airway&&v.airway)?'Tidak dinilai (korban tidak bernapas).':(v.radial?'Nadi radial teraba, CRT '+String(v.crt).replace('.',',')+' detik.':'Nadi radial TIDAK teraba, CRT '+String(v.crt).replace('.',',')+' detik.'))})));
+  opts.push(K.row(act('Buka jalan napas',()=>{const was=s.airway;s.airway=true;if(!was&&!v.br&&v.airway)victimVoice(v,true);s.found.push(v.br?'Jalan napas sudah terbuka.':(v.airway?'Head-tilt chin-lift: napas spontan MUNCUL ('+v.rr+' kali/menit).':'Head-tilt chin-lift: tetap TIDAK bernapas.'))}),act('Nadi radial & CRT',()=>{s.found.push(!v.br&&!(s.airway&&v.airway)?'Tidak dinilai (korban tidak bernapas).':(v.radial?'Nadi radial teraba, CRT '+String(v.crt).replace('.',',')+' detik.':'Nadi radial TIDAK teraba, CRT '+String(v.crt).replace('.',',')+' detik.'))})));
   opts.push(K.row(act('Perintah: "Genggam tangan saya"',()=>{s.found.push(!v.br&&!(s.airway&&v.airway)?'Tidak ada respons.':(v.obey?'Mampu menggenggam sesuai perintah.':'Tidak mengikuti perintah, bingung, bergumam.'))}),act('Tekan perdarahan',()=>{s.press=true;s.found.push(v.bleed?'Perdarahan paha ditekan, darah mulai terkendali.':'Tidak ada perdarahan hebat.')})));
   opts.push({row:Object.keys(TAGS).map(k=>({t:(s.tag===k?'● ':'')+TAGS[k][0],fn:()=>{setTag(v,k);K.draw()}}))});
-  opts.push(K.row({t:'◂ Daftar korban',fn:()=>{G.cur=null;K.clearSel();K.draw()}},{t:'Selesai & nilai',fn:finish}));
-  return{tag:'Korban '+v.id+' · '+fmt(elapsed()),title:T?'Label: '+T[0]:'Belum diberi label',flag:T?T[1]:null,body:[v.desc,...s.found.slice(-4).map(f=>'>'+f)],opts}}
+  opts.push(K.row({t:'◂ Daftar korban',fn:()=>{G.cur=null;K.clearSel();K.draw()}},{t:'Dengarkan korban',fn:()=>victimVoice(v)},{t:'Selesai & nilai',fn:finish}));
+  return{tag:'Korban '+v.id+' · '+fmt(elapsed()),title:T?'Label: '+T[0]:'Belum diberi label',flag:T?T[1]:null,body:[v.desc,...(VOICE[v.id]?['Tampak: '+VOICE[v.id].look]:[]),...(VOICE[v.id]&&VOICE[v.id].say?['>Korban: "'+VOICE[v.id].say+'"']:[]),...s.found.slice(-3).map(f=>'>'+f)],opts}}
 function listView(){const n=G.vs.filter(s=>s.tag).length;
   return{tag:'Triase START · '+fmt(elapsed()),title:n+' dari '+VIC.length+' korban berlabel',
     body:[G.called?'Korban yang dapat berjalan sudah diarahkan ke titik kumpul.':'Mulai dengan menyeru korban yang dapat berjalan menuju titik kumpul.','Tunjuk korban (angka di atasnya) untuk mendekat dan memeriksa. Di headset: tuas kiri untuk berjalan, tuas kanan untuk berbelok.'],
@@ -317,7 +372,7 @@ function listView(){const n=G.vs.filter(s=>s.tag).length;
       {row:VIC.slice(0,4).map(v=>{const s=vsOf(v.id);return{t:v.id+(s.tag?' · '+TAGS[s.tag][0]:''),fn:()=>selectVictim(v)}})},
       {row:VIC.slice(4).map(v=>{const s=vsOf(v.id);return{t:v.id+(s.tag?' · '+TAGS[s.tag][0]:''),fn:()=>selectVictim(v)}})},
       K.row({t:'Kembali ke posisi awal',fn:()=>{goTo(0,10.5,2,0,-.1)}},{t:'Selesai & nilai',fn:finish}),K.menuBtn]}}
-function selectVictim(v){if(!G||G.done)return;G.cur=v.id;K.sel='v'+v.id;goVictim(v);K.draw()}
+function selectVictim(v){if(!G||G.done)return;G.cur=v.id;K.sel='v'+v.id;goVictim(v);victimVoice(v);K.draw()}
 function finish(){if(!G||G.done)return;G.done=true;G.t1=performance.now();K.draw()}
 function resultView(){const ok=G.vs.filter(s=>s.tag===VIC.find(v=>v.id===s.id).tag).length;const tt=elapsed();
   return{tag:'Hasil triase · waktu '+fmt(tt),title:'Tepat '+ok+' dari '+VIC.length+(ok===VIC.length?' — sempurna!':''),flag:ok===VIC.length?'#8fe3b9':ok>=5?'#ffd27a':'#ffab97',
@@ -334,7 +389,7 @@ K.cfg.modes.tri={pick:true,explode:false,enter(){if(!G)newGame()},
 let drawT=0;
 function update(dt,t){
   cam.getWorldPosition(head);sky.position.set(head.x,0,head.z);
-  fireTick(dt,t);mixers.forEach(m=>m.update(dt));locomotion(dt);keyboard(dt);if(K.mode!=='quiz'&&K.mode!=='exam')K.placeUI(false);else K.placeUI(false);
+  fireTick(dt,t);audioTick(dt);mixers.forEach(m=>m.update(dt));locomotion(dt);keyboard(dt);if(K.mode!=='quiz'&&K.mode!=='exam')K.placeUI(false);else K.placeUI(false);
   for(const v of VIC){if(!v.root||!v.ring)continue;
     if(v.chest&&v.pose!=='walk'&&v.pose!=='sit'){const s=G&&vsOf(v.id);const breathing=v.br||(s&&s.airway&&v.airway);const f=breathing?(v.rr||16)/60:0;const a=breathing?.035:0;const k=1+a*Math.sin(t*f*Math.PI*2);v.chest.scale.set(v.chest0.x*k,v.chest0.y*k,v.chest0.z*(1+a*.6*Math.sin(t*f*Math.PI*2)))}
     if(v.walking){const w=v.walking;w.k=Math.min(1,w.k+dt*.12);v.root.position.lerpVectors(w.from,w.to,w.k);v.root.position.y=Math.abs(Math.sin(w.k*60))*.03;const d=w.to.clone().sub(w.from);v.root.rotation.y=Math.atan2(d.x,d.z);
@@ -342,6 +397,7 @@ function update(dt,t){
     if(v.ring.material.opacity>0)v.ring.material.opacity=.6+.25*Math.sin(t*4)}
   if(G&&!G.done&&K.mode==='tri'){drawT+=dt;if(drawT>1){drawT=0;K.draw()}}
 }
+{const pp=document.querySelector('.vk-t p');if(pp)pp.insertAdjacentHTML('beforeend',' · <a href="triase/kendaraan/KREDIT.txt" target="_blank">Kredit aset</a>')}
 goTo(0,10.5,2,0,-.1);
 K.start();
 }
