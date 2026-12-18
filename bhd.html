@@ -151,6 +151,31 @@ const aedCab=new THREE.Group();aedCab.position.set(-1.8,1.25,-4.93);room.add(aed
  const box=new THREE.Mesh(new THREE.BoxGeometry(.5,.55,.18),LAM(0xf2f4f3));box.position.z=.09;aedCab.add(box);
  const gl=new THREE.Mesh(new THREE.PlaneGeometry(.42,.46),new THREE.MeshLambertMaterial({color:lin(0xbfe0ea),transparent:true,opacity:.5}));gl.position.z=.185;aedCab.add(gl)}
 
+/* ---------- Detail ruangan agar lebih nyata ---------- */
+const BLOB=ctex(128,128,(x,w,h)=>{const g=x.createRadialGradient(64,64,4,64,64,62);g.addColorStop(0,'rgba(0,0,0,.42)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h)});
+function blobAt(x,z,r){const m=new THREE.Mesh(new THREE.PlaneGeometry(r,r),new THREE.MeshBasicMaterial({map:BLOB,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,.004,z);return m}
+{const bx=(w,h,d,m,x,y,z)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);room.add(b);return b};
+ const dark=LAM(0x37403f),steel=new THREE.MeshPhongMaterial({color:lin(0xb8c0c4),shininess:80}),glass=new THREE.MeshPhongMaterial({color:lin(0xa9d4e0),transparent:true,opacity:.35,shininess:120}),wood=LAM(0x8a6747),pan=LAM(0xdde4e2);
+ // panel dinding bawah (wainscot) & kolom
+ bx(11.8,.9,.03,pan,0,.45,-4.92);bx(.03,.9,11.8,pan,5.42,.45,0);bx(11.8,.9,.03,pan,0,.45,5.42);
+ for(const [x,z] of[[-3.6,-1.2],[3.6,-1.2],[-3.6,2.8],[3.6,2.8]]){const c=new THREE.Mesh(new THREE.BoxGeometry(.45,3.4,.45),LAM(0xe9ece8));c.position.set(x,1.7,z);room.add(c);bx(.5,.12,.5,LAM(0x9c2a2a),x,.06,z);room.add(blobAt(x,z,1.1))}
+ // pintu kaca pintu masuk (dinding belakang)
+ bx(2.4,2.5,.05,glass,0,1.25,5.44);bx(.06,2.6,.1,steel,-1.2,1.3,5.4);bx(.06,2.6,.1,steel,1.2,1.3,5.4);bx(.06,2.6,.1,steel,0,1.3,5.4);bx(2.46,.08,.1,steel,0,2.56,5.4);
+ for(const x of[-.15,.15])bx(.03,.5,.05,steel,x,1.1,5.36);
+ {const t=ctex(512,128,(x,w,h)=>{x.fillStyle='#0a8a4a';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='700 70px Inter,sans-serif';x.fillText('KELUAR  EXIT',40,92)});const sg=new THREE.Mesh(new THREE.PlaneGeometry(.6,.15),new THREE.MeshBasicMaterial({map:t}));sg.position.set(0,2.85,5.38);sg.rotation.y=Math.PI;room.add(sg)}
+ // keset depan pintu
+ bx(2,.01,1.1,LAM(0x4a4a4a),0,.005,4.8);
+ // dispenser air
+ {const g=new THREE.Group();g.position.set(4.9,0,1.6);room.add(g);const b=new THREE.Mesh(new THREE.BoxGeometry(.32,1,.32),LAM(0xf2f2f2));b.position.y=.5;g.add(b);const gal=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.4,16),glass);gal.position.y=1.2;g.add(gal);room.add(blobAt(4.9,1.6,.6))}
+ // tempat sampah & papan pengumuman
+ {const tb=new THREE.Mesh(new THREE.CylinderGeometry(.16,.13,.5,16),steel);tb.position.set(-.6,.25,4.9);room.add(tb)}
+ {const t=ctex(512,320,(x,w,h)=>{x.fillStyle='#b98a5a';x.fillRect(0,0,w,h);const P=['#fff8c4','#cfe8ff','#ffd6d6','#e2ffd6','#ffffff'];for(let i=0;i<9;i++){x.save();x.translate(30+(i%3)*160+Math.random()*20,24+Math.floor(i/3)*98);x.rotate((Math.random()-.5)*.12);x.fillStyle=P[i%5];x.fillRect(0,0,128,80);x.fillStyle='#7a8a8a';for(let j=0;j<4;j++)x.fillRect(10,14+j*14,100-j*12,5);x.restore()}});
+  const nb=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.95),new THREE.MeshLambertMaterial({map:t}));nb.position.set(-5.43+.02,1.55,3.2);nb.rotation.y=Math.PI/2;room.add(nb)}
+ // lampu plafon menyala
+ for(const [x,z] of [[-2.5,-2],[2.5,-2],[-2.5,2.5],[2.5,2.5],[0,0]]){const l=new THREE.PointLight(0xfff4e0,.18,7,2);l.position.set(x,3.1,z);room.add(l)}
+ // pot tanaman tinggi dekat pintu
+ room.add(blobAt(-2.6,3.92,1.2),blobAt(-1.4,3.92,1.2),blobAt(2.8,-4.1,2.2));
+}
 /* ================= Panggung pasien (dapat digeser lewat kalibrasi) ================= */
 const scn=new THREE.Group();S.add(scn);
 const CP=V(0,.24,0);            // titik kompresi (setengah bawah sternum), dalam bingkai scn
@@ -224,7 +249,7 @@ loadMan('Male_Adult_09',m=>{
      const near=vs.filter(a=>Math.abs(a[0]-CP.x)<.05&&Math.abs(a[2]+dz-CP.z)<.05);if(near.length)CP.y=Math.max(...near.map(a=>a[1]))+.004;
      /* matras & brankar mengikuti panjang tubuh */
      let x0=9,x1=-9,z0=9,z1=-9;for(let i=0;i<all.length;i+=2){const x=all[i],z=all[i+1]+dz;if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z}
-     const L=z1-z0+.4,Wd=Math.max(.8,x1-x0+.25),cz=(z0+z1)/2;mat.scale.set(Wd/.8,1,L/2);mat.position.set((x0+x1)/2,.01,cz);bed.scale.x=Wd/.75;bed.scale.z=L/2.05;BEDZ=cz;bed.position.z=cz;}}
+     const L=z1-z0+.4,Wd=Math.max(.8,x1-x0+.25),cz=(z0+z1)/2;mat.scale.set(Wd/.8,1,L/2);{const sh=blobAt((x0+x1)/2,cz,1);sh.scale.set(Wd*1.3,L*1.1,1);sh.position.y=.003;scn.add(sh)}mat.position.set((x0+x1)/2,.01,cz);bed.scale.x=Wd/.75;bed.scale.z=L/2.05;BEDZ=cz;bed.position.z=cz;}}
   /* vektor geser 1 m ke bawah dunia, dalam bingkai lokal induk tulang */
   const loc=(bone,dirW)=>{const par=bone.parent;const w0=V();bone.getWorldPosition(w0);const a0=par.worldToLocal(w0.clone()),a1=par.worldToLocal(w0.clone().add(dirW));return a1.sub(a0)};
   const dC=loc(sp,V(0,-1,0)),dN=loc(nk,V(0,1,0));
@@ -233,7 +258,24 @@ loadMan('Male_Adult_09',m=>{
 /* saksi (Ibu Rina) */
 let W=null;
 loadMan('Female_Adult_06',m=>{const a=poser(m);a('L_UpperArm',V(.18,-1,.08));a('L_Forearm',V(.1,-.7,.7));a('R_UpperArm',V(-.18,-1,.08));a('R_Forearm',V(-.1,-.7,.7));
-  const g=new THREE.Group();g.add(m);S.add(g);W={g};placeWitness('stand')});
+  const g=new THREE.Group();g.add(m);g.add(blobAt(0,0,.6));S.add(g);W={g};placeWitness('stand')});
+/* pengunjung lobi lain (penonton, resepsionis, orang duduk menunggu) */
+const MIX=[],BREATH=[];const clipP={};const loadClip=n=>clipP[n]||(clipP[n]=new Promise(ok=>GL.load('triase/'+n+'.glb',g=>ok(g.animations[0]),undefined,()=>ok(null))));
+const CROWD=[
+ {f:'Male_Adult_05',sit:'m_sit_chair_breathe_01',p:[-2.6,3.92],ry:Math.PI},
+ {f:'Female_Adult_08',sit:'f_sit_chair_breathe_01',p:[-1.4,3.92],ry:Math.PI},
+ {f:'Male_Adult_06',p:[2.8,-4.62],look:[0,0],arms:'desk'},
+ {f:'Male_Adult_16',p:[2.1,.55],look:[0,0],arms:'mouth'},
+ {f:'Male_Adult_17',p:[-1.7,-2.0],look:[0,0],arms:'cross'}];
+for(const c of CROWD)loadMan(c.f,async m=>{const g=new THREE.Group();g.add(m);g.position.set(c.p[0],0,c.p[1]);
+  if(c.look)g.rotation.y=Math.atan2(c.look[0]-c.p[0],c.look[1]-c.p[1]);else g.rotation.y=c.ry;
+  if(c.sit){const cl=await loadClip(c.sit);if(cl){const mx=new THREE.AnimationMixer(m);const a=mx.clipAction(cl);a.play();a.time=Math.random()*cl.duration;MIX.push(mx)}}
+  else{const a=poser(m);
+    if(c.arms==='cross'){a('L_UpperArm',V(.12,-1,.18));a('L_Forearm',V(-.4,-.25,.88));a('R_UpperArm',V(-.12,-1,.18));a('R_Forearm',V(.4,-.25,.88))}
+    else if(c.arms==='mouth'){a('L_UpperArm',V(.18,-1,.08));a('L_Forearm',V(.08,-1,.15));a('R_UpperArm',V(-.25,-.5,.75));a('R_Forearm',V(.35,.9,.25))}
+    else{a('L_UpperArm',V(.15,-.8,.55));a('L_Forearm',V(.05,-.15,1));a('R_UpperArm',V(-.15,-.8,.55));a('R_Forearm',V(-.05,-.15,1))}
+    a('L_Thigh',V(.07,-1,0));a('R_Thigh',V(-.07,-1,0))}
+  const ch=m.getObjectByName('Bip01_Spine2');if(ch)BREATH.push({b:ch,s0:ch.scale.clone(),ph:Math.random()*6});S.add(g);S.add(blobAt(c.p[0],c.p[1],c.sit?.75:.6))});
 function placeWitness(k){if(!W)return;const p=scn.position;W.g.visible=k!=='gone';
   if(k==='stand'){W.g.position.set(p.x+1.4,0,p.z+1.5);W.g.rotation.y=-2.4}
   if(k==='aed'){W.g.position.set(p.x+.2,0,p.z-1.55);W.g.rotation.y=Math.PI*.15}}
@@ -255,7 +297,46 @@ function poseTick(dt,t){if(!P)return;
   if(P.jolt>0){P.jolt-=dt;P.body.position.y=.02+Math.max(0,Math.sin(P.jolt*40))*.025*P.jolt/.4}else P.body.position.y=.02}
 
 /* ================= Kontroler: grip sebagai tangan ================= */
-const grips=[0,1].map(i=>{const g=R.xr.getControllerGrip(i);rig.add(g);const h=handMesh();h.scale.setScalar(.9);h.position.set(0,-.02,.02);g.add(h);g.userData.hand=h;return g});
+/* tangan kepal kiri/kanan yang menggenggam kontroler (ruang grip WebXR: -Z menembus kepalan, +X ke arah punggung tangan kanan / telapak tangan kiri) */
+function fistMesh(side){const s=side==='left'?-1:1,g=new THREE.Group();
+  const back=new THREE.Mesh(new THREE.BoxGeometry(.028,.088,.095),skin);back.position.set(s*.03,-.005,.012);back.rotation.z=s*.12;g.add(back);   // telapak/punggung tangan
+  for(let i=0;i<4;i++){const f=new THREE.Mesh(new THREE.CylinderGeometry(.0105,.0105,.05,10),skin);f.rotation.z=Math.PI/2;f.position.set(s*.004,-.004,-.022+i*.021);g.add(f);    // jari menggenggam
+    const tip=new THREE.Mesh(new THREE.SphereGeometry(.0105,10,8),skin);tip.position.set(-s*.02,-.004,-.022+i*.021);g.add(tip)}
+  {const th=new THREE.Mesh(new THREE.CylinderGeometry(.0105,.0115,.058,10),skin);const dir=V(-s*.75,.15,-.65).normalize();th.quaternion.setFromUnitVectors(V(0,1,0),dir);th.position.set(s*.012,.03,-.03).addScaledVector(dir,.026);g.add(th);
+   const tt=new THREE.Mesh(new THREE.SphereGeometry(.0105,10,8),skin);tt.position.copy(th.position).addScaledVector(dir,.029);g.add(tt)}   // ibu jari di atas, menunjuk ke dalam
+  const wr=new THREE.Mesh(new THREE.CylinderGeometry(.026,.03,.09,12),skin);wr.rotation.x=Math.PI/2.3;wr.position.set(s*.028,-.02,.085);g.add(wr);   // pergelangan
+  const sl=new THREE.Mesh(new THREE.CylinderGeometry(.034,.036,.07,12),LAM(0x2f6f8f));sl.rotation.x=Math.PI/2.3;sl.position.set(s*.03,-.032,.15);g.add(sl);   // lengan baju
+  g.userData.side=side;return g}
+/* tangan 3D asli (WebXR Input Profiles generic-hand, MIT): kepalan menggenggam kontroler */
+const HANDS={};const skinM=new THREE.MeshLambertMaterial({color:lin(0xd9a27e),skinning:true});
+function rotW(b,axis,ang){const p=new THREE.Quaternion();b.parent.getWorldQuaternion(p);const r=new THREE.Quaternion().setFromAxisAngle(axis,ang);b.quaternion.premultiply(p.clone().invert().multiply(r).multiply(p));b.updateMatrixWorld(true)}
+function prepHand(m){m.traverse(o=>{if(o.isMesh){o.material=skinM;o.frustumCulled=false}});m.updateMatrixWorld(true);return m}
+function palmCenter(m){const a=V(),b=V();m.getObjectByName('wrist').getWorldPosition(a);m.getObjectByName('middle-finger-phalanx-proximal').getWorldPosition(b);return a.lerp(b,.6)}
+function gripHand(src,side){const m=prepHand(src);const sg=side==='left'?1:-1,Z=V(0,0,1),X=V(1,0,0);
+  for(const f of['index','middle','ring','pinky']){const k=f==='index'?.9:f==='pinky'?1.1:1;
+    [1.5,1.6,1.0].forEach((a,i)=>{const b=m.getObjectByName(f+'-finger-'+['phalanx-proximal','phalanx-intermediate','phalanx-distal'][i]);if(b)rotW(b,Z,sg*a*k)})}
+  const tm=m.getObjectByName('thumb-metacarpal'),tp=m.getObjectByName('thumb-phalanx-proximal'),td=m.getObjectByName('thumb-phalanx-distal');
+  if(tm){rotW(tm,X,-.4);rotW(tm,Z,sg*.25);rotW(tm,V(0,1,0),-sg*.45)}if(tp){rotW(tp,X,-.9);rotW(tp,Z,sg*.25)}if(td)rotW(td,Z,sg*.2);
+  const pc=palmCenter(m);const inner=new THREE.Group();inner.add(m);m.position.sub(pc);
+  inner.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(1,0,0),V(0,0,1),V(0,-1,0)));inner.position.set(-sg*.042,-.005,.025);
+  const g=new THREE.Group();g.add(inner);return g}
+/* tangan datar di dada (tampilan laptop): kanan di atas kiri, jari saling mengunci */
+function flatHand(src,side){const m=prepHand(src);const pc=palmCenter(m);const inner=new THREE.Group();inner.add(m);m.position.sub(pc);
+  const mx=side==='right'?new THREE.Matrix4().makeBasis(V(0,1,0),V(-1,0,0),V(0,0,1)):new THREE.Matrix4().makeBasis(V(0,-1,0),V(-1,0,0),V(0,0,-1));
+  inner.quaternion.setFromRotationMatrix(mx);const g=new THREE.Group();g.add(inner);return g}
+const HGL=new THREE.GLTFLoader();
+const handReady=Promise.all(['left','right'].map(side=>new Promise(ok=>HGL.load('bhd/tangan-'+(side==='left'?'kiri':'kanan')+'.glb',g=>{HANDS[side]=g.scene;ok()},undefined,()=>ok()))));
+handReady.then(()=>{if(!HANDS.left||!HANDS.right)return;
+  // ganti tangan kotak di dada dengan tangan asli
+  hands.clear();const a=flatHand(cloneSk(HANDS.left),'left'),b=flatHand(cloneSk(HANDS.right),'right');a.position.y=.012;b.position.y=.032;b.rotation.y=.35;hands.add(a,b);
+  for(const g of grips)if(g.userData.side)attachHand(g)});
+function attachHand(g){const side=g.userData.side;if(g.userData.hand)g.remove(g.userData.hand);
+  const h=HANDS[side]?gripHand(cloneSk(HANDS[side]),side):fistMesh(side);g.add(h);g.userData.hand=h}
+function cloneSk(src){const c=src.clone(true);const map={};src.traverse(o=>{});const bones={};c.traverse(o=>{if(o.isBone)bones[o.name]=o});
+  c.traverse(o=>{if(o.isSkinnedMesh){const sk=o.skeleton;const nb=sk.bones.map(b=>bones[b.name]);o.bind(new THREE.Skeleton(nb,sk.boneInverses),o.bindMatrix)}});return c}
+const grips=[0,1].map(i=>{const g=R.xr.getControllerGrip(i);rig.add(g);
+  g.addEventListener('connected',e=>{g.userData.side=(e.data&&e.data.handedness)||(i?'right':'left');attachHand(g)});
+  g.addEventListener('disconnected',()=>{if(g.userData.hand){g.remove(g.userData.hand);g.userData.hand=null}});return g});
 let srcs=[];   // gamepad per grip
 function padsOf(){const s=R.xr.getSession&&R.xr.getSession();return s?[...s.inputSources].filter(x=>x.gamepad):[]}
 function haptic(v,ms){if(!OPT.haptic)return;for(const s of padsOf()){const h=s.gamepad.hapticActuators&&s.gamepad.hapticActuators[0];if(h&&h.pulse)try{h.pulse(v,ms)}catch(e){}}}
@@ -581,8 +662,9 @@ function update(dt,t){
   /* kalibrasi target */
   const cw=chestWorld();target.position.set(CP.x,CP.y+.025,CP.z);target.material.opacity=.55+.35*Math.sin(t*4);
   for(const g of grips)if(g.userData.hand)g.userData.hand.visible=XR();
+  window.__grip=s=>gripHand(cloneSk(HANDS[s]),s);
   /* pose & posisi pemulihan */
-  poseTick(dt,t);
+  poseTick(dt,t);MIX.forEach(x=>x.update(dt));for(const b of BREATH){const k=1+.02*Math.sin(t*1.7+b.ph);b.b.scale.set(b.s0.x*k,b.s0.y*k,b.s0.z*k)}
   if(P&&P.side){P.side=Math.min(1,P.side+dt*.5);const k=P.side;P.body.rotation.z=k*1.15;P.body.position.y=.02+k*.16}
   coachT(dt);
   conT+=dt;if(conT>.05){conT=0;drawConsole()}
