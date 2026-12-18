@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AVATAR · BHD & RJP dewasa</title>
+<meta name="claude:search" content="Modul VR keperawatan gawat darurat AVATAR: Bantuan Hidup Dasar (BHD) dan Resusitasi Jantung Paru (RJP) dewasa. Pasien henti jantung berbaring di lantai lobi. Mahasiswa memastikan keamanan, cek respons, memanggil bantuan 119 dan AED, cek napas dan nadi karotis, lalu melakukan kompresi dada sungguhan dengan dua kontroler Meta Quest: kedalaman 5–6 cm, laju 100–120 per menit, recoil penuh, rasio 30:2, ventilasi, AED dan evaluasi. Layar umpan balik real-time dan nilai akhir.">
+<style>
+#bhd-pad{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:none;gap:12px;z-index:5}
+#bhd-pad.on{display:flex}
+#bhd-pad button{min-width:150px;min-height:64px;border-radius:32px;border:0;font:700 18px Inter,system-ui,sans-serif;color:#fff;background:#c62828;box-shadow:0 4px 14px rgba(0,0,0,.35);touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+#bhd-pad button.v{background:#1f6fb2}
+#bhd-pad button:active,#bhd-pad button.on{filter:brightness(1.25);transform:translateY(2px)}
+#bhd-pad button:focus-visible{outline:3px solid #ffd23c;outline-offset:2px}
+#bhd-pad small{display:block;font-weight:400;font-size:12px;opacity:.85}
+</style>
+</head>
+<body>
+<script src="three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="config.js"></script>
+<script src="vrkit.js"></script>
+<script>
+{
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const lin=c=>new THREE.Color(c).convertSRGBToLinear();
+const LAM=(c,o={})=>new THREE.MeshLambertMaterial(Object.assign({color:lin(c)},o));
+function ctex(w,h,f,rep){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t}
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+
+/* ================= Standar (AHA 2020/2025, dewasa) ================= */
+const STD={dMin:5,dMax:6,rMin:100,rMax:120,ratio:30,breaths:2,cycles:5,aedAfter:2,recoil:1.0,pause:10};
+
+/* ================= Langkah awal (urutan BHD) ================= */
+const STEPS=[
+ {id:'aman',q:'Seorang pria (±55 tahun) tiba-tiba jatuh di lobi kampus. Apa yang pertama Anda lakukan?',
+  o:['Pastikan aman: aman diri, aman lingkungan, aman pasien (3A)','Langsung lakukan kompresi dada','Periksa nadi radial pasien','Menelepon keluarga pasien'],
+  why:'Penolong harus aman lebih dulu. Lantai tidak licin, tidak ada kabel listrik atau lalu lintas, dan Anda memakai sarung tangan bila ada. Penolong yang cedera tidak bisa menolong.',done:'Lingkungan aman: lantai kering, tidak ada bahaya listrik. Anda mendekati pasien dan berlutut di sisi kanannya.'},
+ {id:'respons',q:'Lingkungan aman. Langkah berikutnya?',
+  o:['Cek respons: tepuk kedua bahu dan panggil dengan keras "Pak! Pak! Bangun!"','Goyangkan kepala dan leher pasien dengan kuat','Beri pasien minum air hangat','Angkat pasien ke kursi agar nyaman'],
+  why:'Tepuk bahu dan panggil dengan suara keras. Jangan menggoyang kepala dan leher karena bisa memperberat cedera servikal bila pasien terjatuh.',done:'"Pak! Pak! Bangun!" Anda menepuk kedua bahunya. Pasien TIDAK berespons.'},
+ {id:'bantuan',q:'Pasien tidak berespons. Selanjutnya?',
+  o:['Minta tolong: "Tolong! Hubungi 119 dan ambilkan AED!"','Tinggalkan pasien untuk mencari dokter sendiri','Langsung beri 5 kali napas buatan','Tunggu beberapa menit, siapa tahu pasien sadar'],
+  why:'Aktifkan sistem gawat darurat (SPGDT, 119) dan minta AED sedini mungkin. Tunjuk orang tertentu agar perintah jelas. Penolong tetap di samping pasien.',done:'Ibu Rina (staf kampus) berlari: "Saya telepon 119 dan ambil AED di dinding!"'},
+ {id:'cek',q:'Bantuan sudah dipanggil. Selanjutnya?',
+  o:['Periksa napas dan nadi karotis bersamaan selama 5–10 detik','Periksa nadi radial selama 30 detik','Dengarkan napas dengan stetoskop selama 1 menit','Periksa refleks pupil dengan senter'],
+  why:'Petugas kesehatan memeriksa napas (lihat gerak dada) dan nadi karotis sekaligus, paling lama 10 detik, agar kompresi tidak tertunda.',timed:true},
+ {id:'mulai',q:'Pasien tidak bernapas normal (hanya gasping) dan nadi karotis tidak teraba. Selanjutnya?',
+  o:['Segera mulai RJP: 30 kompresi dada, lalu 2 ventilasi','Posisikan miring stabil (posisi pemulihan)','Beri 1 napas setiap 6 detik saja','Tunggu AED datang baru bertindak'],
+  why:'Henti jantung: segera kompresi. Gasping bukan napas normal. Napas buatan saja (1 tiap 6 detik) hanya untuk pasien yang nadinya masih teraba.',done:'Henti jantung. Mulai RJP sekarang.'},
+ {id:'tangan',q:'Di mana Anda meletakkan tangan untuk kompresi?',
+  o:['Pangkal telapak tangan di tengah dada, pada setengah bawah tulang dada (sternum)','Di ulu hati, di atas prosesus xifoideus','Di dada kiri, tepat di atas puting','Di sepertiga atas tulang dada, dekat leher'],
+  why:'Letakkan pangkal telapak tangan di setengah bawah sternum, tangan lain di atasnya dan jari saling mengunci. Bahu tegak lurus di atas dada, siku lurus, tekan dengan berat badan.',done:'Tangan di tengah dada. Bahu tegak lurus di atas tangan, siku lurus.'}];
+const AEDSTEPS=[
+ {id:'aed1',q:'Ibu Rina tiba membawa AED. Apa yang dilakukan?',
+  o:['Nyalakan AED dan ikuti perintah suaranya','Hentikan RJP dan periksa nadi selama 1 menit','Simpan AED sampai dokter datang','Pasang pad di atas kemeja pasien'],
+  why:'Gunakan AED segera setelah tersedia. Bila ada dua penolong, kompresi diteruskan sementara penolong lain menyalakan AED dan memasang pad.',done:'AED menyala: "Buka baju pasien. Pasang pad di dada telanjang pasien."'},
+ {id:'aed2',q:'Di mana pad AED ditempel (posisi anterolateral)?',
+  o:['Pad 1 di dada kanan atas di bawah klavikula, pad 2 di dada kiri bawah pada garis aksila tengah','Kedua pad berdampingan di tengah dada','Pad 1 di perut, pad 2 di punggung bawah','Kedua pad di lengan kanan dan kiri'],
+  why:'Posisi anterolateral: kanan atas di bawah klavikula dan kiri bawah di garis aksila tengah, sehingga arus melewati jantung. Dada harus kering.',done:'Pad terpasang. AED: "Menganalisis irama jantung. Jangan sentuh pasien."',pads:true},
+ {id:'aed3',q:'AED: "Shock dianjurkan. Mengisi daya." Apa yang Anda lakukan?',
+  o:['Pastikan tidak ada yang menyentuh pasien ("Saya bebas, Anda bebas, semua bebas!") lalu tekan tombol SHOCK','Tetap memegang pasien agar tidak bergerak saat shock','Periksa nadi dulu sebelum shock','Tuangkan air ke dada agar pad menempel'],
+  why:'Semua orang harus menjauh agar tidak ikut tersengat. Setelah dipastikan aman, tekan tombol shock.',done:'Tekan tombol SHOCK oranye yang berkedip di AED.',shock:true},
+ {id:'aed4',q:'Shock sudah diberikan. Langkah berikutnya?',
+  o:['Segera lanjutkan RJP mulai dari kompresi selama 2 menit','Periksa nadi karotis dulu','Minta AED menganalisis ulang segera','Hentikan RJP dan tunggu ambulans'],
+  why:'Setelah shock, langsung kompresi tanpa memeriksa nadi. AED akan menganalisis ulang setelah 2 menit (5 siklus).',done:'Lanjutkan kompresi!'}];
+const ENDSTEPS=[
+ {id:'evaluasi',q:'Dua menit selesai. AED menganalisis ulang: "Shock tidak dianjurkan." Apa yang dilakukan?',
+  o:['Periksa napas dan nadi karotis 5–10 detik','Lepas pad AED dan pulang','Berikan shock manual','Ulangi 30 kompresi tanpa memeriksa apa pun'],
+  why:'Bila shock tidak dianjurkan, periksa tanda sirkulasi. Bila nadi tidak teraba, lanjutkan RJP 2 menit lagi.',done:'Nadi karotis TERABA dan pasien mulai bernapas spontan, 12 kali/menit. Sirkulasi spontan kembali (ROSC)!'},
+ {id:'rosc',q:'Nadi teraba dan napas spontan. Apa yang dilakukan sambil menunggu ambulans?',
+  o:['Posisikan miring stabil (posisi pemulihan), biarkan pad AED terpasang, pantau napas dan nadi','Lanjutkan kompresi dada','Lepas pad AED dan tinggalkan pasien','Beri pasien minum'],
+  why:'Pasien yang bernapas tetapi belum sadar diposisikan miring stabil agar jalan napas terjaga. Pad tetap terpasang karena henti jantung bisa terulang. Pantau terus sampai tim 119 datang.',done:'Pasien dalam posisi pemulihan. Tim ambulans 119 tiba dan mengambil alih. Kerja bagus!'}];
+
+const QUIZ=[
+ ['Laju kompresi dada pada RJP dewasa yang dianjurkan adalah…',['100–120 kali per menit','60–80 kali per menit','80–100 kali per menit','Lebih dari 140 kali per menit'],'Laju 100–120/menit. Terlalu cepat membuat kedalaman dan pengisian jantung berkurang.'],
+ ['Kedalaman kompresi dada pada dewasa adalah…',['Minimal 5 cm dan tidak lebih dari 6 cm','2–3 cm','Sekitar 4 cm','Minimal 8 cm'],'5–6 cm. Lebih dari 6 cm meningkatkan risiko cedera.'],
+ ['Rasio kompresi dan ventilasi RJP dewasa (1 atau 2 penolong) tanpa jalan napas lanjut adalah…',['30:2','15:2','5:1','30:1'],'30 kompresi diikuti 2 ventilasi.'],
+ ['Recoil penuh pada kompresi dada berarti…',['Dada dibiarkan kembali sepenuhnya setelah tiap tekanan, tanpa bersandar','Menekan dada dua kali berturut-turut','Menahan tekanan di dada selama 2 detik','Mengangkat tangan setinggi mungkin dari dada'],'Recoil penuh memberi waktu jantung terisi darah. Bersandar di dada mengurangi aliran darah.'],
+ ['Pemeriksaan napas dan nadi sebelum RJP dilakukan paling lama…',['10 detik','30 detik','1 menit','5 detik tepat'],'Paling lama 10 detik agar kompresi tidak tertunda.'],
+ ['Nadi yang diperiksa petugas kesehatan pada pasien dewasa tidak sadar adalah…',['Nadi karotis','Nadi radial','Nadi dorsalis pedis','Nadi temporal'],'Nadi karotis paling dapat diandalkan pada keadaan syok atau henti jantung.'],
+ ['Posisi tangan saat kompresi dada dewasa adalah…',['Setengah bawah sternum, di tengah dada','Prosesus xifoideus (ulu hati)','Dada kiri di atas puting','Sepertiga atas sternum'],'Pangkal telapak tangan di setengah bawah sternum.'],
+ ['Satu ventilasi diberikan selama…',['Sekitar 1 detik sampai dada terlihat mengembang','3–4 detik dengan tiupan sekuat-kuatnya','Setengah detik','5 detik'],'Tiup sekitar 1 detik sampai dada naik. Tiupan terlalu kuat atau lama menyebabkan udara masuk ke lambung.'],
+ ['Gasping (napas megap-megap) pada pasien tidak sadar harus dianggap sebagai…',['Tanda henti jantung, bukan napas normal','Napas normal, cukup diamati','Tanda pasien akan segera sadar','Tanda sumbatan jalan napas ringan'],'Gasping adalah napas agonal yang sering muncul di menit awal henti jantung.'],
+ ['Setelah AED memberikan shock, penolong harus…',['Segera melanjutkan RJP mulai dari kompresi','Memeriksa nadi selama 10 detik','Menunggu AED menganalisis ulang','Melepas pad AED'],'Langsung kompresi 2 menit, lalu AED menganalisis ulang.'],
+ ['Fraksi kompresi dada (waktu tangan di dada dibanding total waktu RJP) yang dianjurkan adalah…',['Lebih dari 60%, idealnya 80% atau lebih','Sekitar 30%','Tidak penting asalkan kedalaman cukup','Tepat 50%'],'Minimalkan jeda. Jeda kompresi sebaiknya kurang dari 10 detik.'],
+ ['Pad AED pada posisi anterolateral ditempel di…',['Kanan atas di bawah klavikula dan kiri bawah di garis aksila tengah','Tengah dada dan perut','Kedua bahu','Punggung kanan dan kiri'],'Posisi anterolateral membuat arus listrik melewati jantung.'],
+ ['Nomor panggilan darurat terpadu (SPGDT) di Indonesia adalah…',['119','911','112 saja untuk kebakaran','118 khusus polisi'],'Panggil 119 untuk layanan ambulans gawat darurat terpadu.'],
+ ['Pergantian penolong yang melakukan kompresi dianjurkan setiap…',['2 menit (sekitar 5 siklus) agar tidak kelelahan','10 menit','Setiap 30 kompresi','Tidak perlu berganti'],'Kelelahan menurunkan kualitas kompresi dalam 1–2 menit. Bergantian saat AED menganalisis.']];
+
+/* ================= Mesin ================= */
+const K=VRKit.create({id:'gd1-bhd',title:'VR keperawatan gawat darurat · BHD & RJP dewasa',short:'BHD & RJP dewasa',
+  subtitle:'Bantuan hidup dasar · kompresi dada sungguhan dengan dua kontroler Quest · karakter Microsoft Rocketbox (MIT)',
+  tag:'Gawat darurat · Modul GD1',intro:'Pak Budi (55 tahun) tiba-tiba jatuh di lobi kampus. Lakukan BHD: pastikan aman, cek respons, panggil bantuan, lalu RJP berkualitas tinggi dengan dua kontroler sebagai tangan Anda. Layar di samping pasien memberi umpan balik kedalaman, laju, dan recoil.',accent:'#d23b3b',
+  menu:[['Skenario lengkap: henti jantung di lobi','brief'],['Latihan kompresi bebas (2 menit)','latih'],['Kalibrasi dada & cara pakai kontroler','kalib'],['Panduan BHD dewasa','guide']],
+  quiz:QUIZ,examCount:10,modes:{},update,world:true,pedestal:false,rotate:false});
+const {S}=K;const cam=K.cam,rig=K.rig,R=K.R;
+const XR=()=>R.xr.isPresenting;
+
+/* ---------- Audio (WebAudio, tanpa berkas) ---------- */
+let AC=null;
+function audio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(e){AC=null}return AC}
+addEventListener('pointerdown',audio);addEventListener('keydown',audio);
+function beep(f,dur,vol,type='sine',when=0){const a=audio();if(!a)return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.005);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const click=hi=>beep(hi?1500:1100,.05,hi?.22:.14,'square');
+function zap(){const a=audio();if(!a)return;const n=a.sampleRate*.5,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/n*6);const s=a.createBufferSource();s.buffer=b;const g=a.createGain();g.gain.value=.5;s.connect(g).connect(a.destination);s.start();beep(90,.4,.4,'sawtooth')}
+function chime(ok){(ok?[660,880]:[300,220]).forEach((f,i)=>beep(f,.22,ok?.14:.08,ok?'sine':'square',i*.12))}
+/* suara pemandu: hanya bila tersedia suara Bahasa Indonesia */
+let VOX=null;function vox(){if(VOX!==null)return VOX;try{const vs=speechSynthesis.getVoices();if(!vs.length)return null;VOX=vs.find(v=>/^id/i.test(v.lang))||false}catch(e){VOX=false}return VOX}
+let lastSay=0,lastMsg='';function say(t,force){if(!OPT.voice)return;const v=vox();if(!v)return;const now=performance.now();if(!force&&(now-lastSay<3200||(t===lastMsg&&now-lastSay<7000)))return;lastSay=now;lastMsg=t;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=1.08;speechSynthesis.speak(u)}catch(e){}}
+try{speechSynthesis.onvoiceschanged=()=>{VOX=null}}catch(e){}
+const OPT={metro:true,voice:true,haptic:true};
+
+/* ================= Ruangan: lobi kampus ================= */
+const room=new THREE.Group();S.add(room);
+S.background=lin(0xdfe8ea);
+{
+ const tile=ctex(512,512,(x,w,h)=>{x.fillStyle='#d9d4c9';x.fillRect(0,0,w,h);for(let i=0;i<2;i++)for(let j=0;j<2;j++){x.fillStyle=(i+j)%2?'#d2ccc0':'#dcd7cc';x.fillRect(i*256+3,j*256+3,250,250)}for(let i=0;i<300;i++){x.fillStyle=`rgba(90,80,70,${Math.random()*.06})`;x.fillRect(Math.random()*w,Math.random()*h,3,3)}},[8,8]);
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(12,12),new THREE.MeshLambertMaterial({map:tile}));fl.rotation.x=-Math.PI/2;room.add(fl);
+ const wall=LAM(0xeef1ee),trim=LAM(0x9c2a2a),dark=LAM(0x37403f),wood=LAM(0x9a7350),glass=new THREE.MeshLambertMaterial({color:lin(0xbfe0ea),transparent:true,opacity:.55});
+ const bx=(w,h,d,m,x,y,z,p)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);(p||room).add(b);return b};
+ bx(12,3.4,.12,wall,0,1.7,-5);bx(.12,3.4,12,wall,-5.5,1.7,0);bx(.12,3.4,12,wall,5.5,1.7,0);bx(12,3.4,.12,wall,0,1.7,5.5);
+ bx(12,.12,.14,trim,0,.06,-4.93);bx(.14,.12,12,trim,-5.43,.06,0);bx(.14,.12,12,trim,5.43,.06,0);
+ bx(12,.1,12,new THREE.MeshBasicMaterial({color:lin(0xf4f6f5)}),0,3.4,0);
+ for(const [x,z] of [[-2.5,-2],[2.5,-2],[-2.5,2.5],[2.5,2.5],[0,0]])bx(1.4,.04,.5,new THREE.MeshBasicMaterial({color:0xffffff}),x,3.34,z);
+ /* papan nama */
+ const ban=ctex(2048,400,(x,w,h)=>{x.fillStyle='#023a48';x.fillRect(0,0,w,h);x.fillStyle='#d23b3b';x.fillRect(0,h-34,w,34);x.fillStyle='#fff';x.font='700 150px Inter,system-ui,sans-serif';x.fillText('Lobi Poltekkes',80,200);x.font='400 70px Inter,system-ui,sans-serif';x.fillStyle='#bfe6e2';x.fillText('AVATAR · Bantuan Hidup Dasar',86,320)});
+ const bn=new THREE.Mesh(new THREE.PlaneGeometry(4,.78),new THREE.MeshBasicMaterial({map:ban}));bn.position.set(0,2.55,-4.93);room.add(bn);
+ /* jendela kaca di dinding kiri */
+ const sky=ctex(256,512,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#86c6ea');g.addColorStop(.7,'#dcf1fa');g.addColorStop(1,'#9fcf98');c.fillStyle=g;c.fillRect(0,0,w,h)});
+ for(const z of[-3,-1,1,3]){const wv=new THREE.Mesh(new THREE.PlaneGeometry(1.6,2.2),new THREE.MeshBasicMaterial({map:sky}));wv.rotation.y=Math.PI/2;wv.position.set(-5.43,1.5,z);room.add(wv);bx(.06,2.3,.08,dark,-5.4,1.5,z-.82);bx(.06,2.3,.08,dark,-5.4,1.5,z+.82)}
+ /* meja resepsionis */
+ bx(2.6,1.05,.7,wood,2.8,.53,-4.1);bx(2.7,.05,.8,dark,2.8,1.08,-4.1);
+ /* bangku tunggu */
+ for(const x of[-2.6,-1.4]){bx(1,.06,.45,LAM(0x2f6f8f),x,.45,3.9);bx(1,.45,.06,LAM(0x2f6f8f),x,.7,4.12);for(const dx of[-.42,.42])bx(.05,.45,.4,dark,x+dx,.22,3.9)}
+ /* tanaman */
+ for(const [x,z] of[[-4.8,-4.3],[4.8,4.8],[4.8,-4.3]]){const pot=new THREE.Mesh(new THREE.CylinderGeometry(.22,.17,.42,16),LAM(0xd9d4ca));pot.position.set(x,.21,z);room.add(pot);
+   for(let i=0;i<6;i++){const lf=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),LAM(0x3f8a4f));lf.position.set(x+(Math.random()-.5)*.3,.6+Math.random()*.45,z+(Math.random()-.5)*.3);room.add(lf)}}
+ /* poster alur BHD */
+ const pos=ctex(512,720,(c,w,h)=>{c.fillStyle='#fffdf8';c.fillRect(0,0,w,h);c.fillStyle='#d23b3b';c.fillRect(0,0,w,96);c.fillStyle='#fff';c.font='700 46px Inter,sans-serif';c.fillText('Alur BHD dewasa',30,64);
+   const L=['1  Aman (3A)','2  Cek respons','3  Panggil 119 + AED','4  Cek napas & nadi ≤10 dtk','5  RJP 30 : 2','6  AED secepatnya'];c.font='600 34px Inter,sans-serif';L.forEach((t,i)=>{c.fillStyle='#023a48';c.fillText(t,30,170+i*80);c.fillStyle='#e7d4d4';c.fillRect(30,190+i*80,w-60,3)});
+   c.fillStyle='#d23b3b';c.font='700 30px Inter,sans-serif';c.fillText('Tekan 5–6 cm · 100–120/menit',30,h-40)});
+ const ps=new THREE.Mesh(new THREE.PlaneGeometry(.8,1.12),new THREE.MeshBasicMaterial({map:pos}));ps.position.set(5.43,1.55,-1.6);ps.rotation.y=-Math.PI/2;room.add(ps);
+}
+/* lemari AED di dinding */
+const aedCab=new THREE.Group();aedCab.position.set(-1.8,1.25,-4.93);room.add(aedCab);
+{const sign=ctex(256,128,(x,w,h)=>{x.fillStyle='#0a8a4a';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='700 70px Inter,sans-serif';x.fillText('AED',60,90);x.beginPath();x.moveTo(34,40);x.lineTo(52,64);x.lineTo(40,64);x.lineTo(54,92);x.lineTo(28,60);x.lineTo(40,60);x.closePath();x.fill()});
+ const s=new THREE.Mesh(new THREE.PlaneGeometry(.4,.2),new THREE.MeshBasicMaterial({map:sign}));s.position.set(0,.45,.03);aedCab.add(s);
+ const box=new THREE.Mesh(new THREE.BoxGeometry(.5,.55,.18),LAM(0xf2f4f3));box.position.z=.09;aedCab.add(box);
+ const gl=new THREE.Mesh(new THREE.PlaneGeometry(.42,.46),new THREE.MeshLambertMaterial({color:lin(0xbfe0ea),transparent:true,opacity:.5}));gl.position.z=.185;aedCab.add(gl)}
+
+/* ================= Panggung pasien (dapat digeser lewat kalibrasi) ================= */
+const scn=new THREE.Group();S.add(scn);
+const CP=V(0,.24,0);            // titik kompresi (setengah bawah sternum), dalam bingkai scn
+const bed=new THREE.Mesh(new THREE.BoxGeometry(.75,1,2.05),LAM(0x6b7f86));bed.visible=false;scn.add(bed);
+const mat=new THREE.Mesh(new THREE.BoxGeometry(.8,.02,2),LAM(0x355a7a));mat.position.set(0,.01,-.15);scn.add(mat); // alas
+/* AED portabel */
+const aed=new THREE.Group();scn.add(aed);
+const shockBtn=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.015,24),new THREE.MeshLambertMaterial({color:lin(0xff7a00),emissive:new THREE.Color(0)}));
+{const body=new THREE.Mesh(new THREE.BoxGeometry(.3,.09,.24),LAM(0xffc400));body.position.y=.045;aed.add(body);
+ const face=new THREE.Mesh(new THREE.BoxGeometry(.26,.012,.2),LAM(0x2a2f33));face.position.y=.096;aed.add(face);
+ const scr=new THREE.Mesh(new THREE.PlaneGeometry(.1,.06),new THREE.MeshBasicMaterial({color:lin(0x7fd6cf)}));scr.rotation.x=-Math.PI/2;scr.position.set(-.05,.103,-.04);aed.add(scr);
+ shockBtn.position.set(.07,.105,.03);aed.add(shockBtn);
+ const pw=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.012,16),LAM(0x18a558));pw.position.set(.07,.104,-.06);aed.add(pw);
+ const hdl=new THREE.Mesh(new THREE.TorusGeometry(.05,.012,8,16,Math.PI),LAM(0x2a2f33));hdl.position.set(0,.09,-.12);aed.add(hdl)}
+aed.visible=false;
+const pickBox=new THREE.Mesh(new THREE.BoxGeometry(.12,.08,.12),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));pickBox.position.copy(shockBtn.position);aed.add(pickBox);K.pick(pickBox,'shock');
+/* pad AED */
+const padTex=ctex(128,192,(x,w,h)=>{x.fillStyle='#f6f6f2';x.fillRect(0,0,w,h);x.strokeStyle='#d23b3b';x.lineWidth=6;x.strokeRect(6,6,w-12,h-12);x.fillStyle='#d23b3b';x.beginPath();x.moveTo(70,40);x.lineTo(46,100);x.lineTo(64,100);x.lineTo(52,156);x.lineTo(86,86);x.lineTo(66,86);x.closePath();x.fill()});
+const pads=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.09,.13),new THREE.MeshLambertMaterial({map:padTex}));m.rotation.x=-Math.PI/2;m.visible=false;scn.add(m);return m});
+/* penanda posisi tangan */
+const target=new THREE.Mesh(new THREE.RingGeometry(.035,.05,32),new THREE.MeshBasicMaterial({color:0xffd23c,transparent:true,opacity:.9,depthTest:false}));target.rotation.x=-Math.PI/2;target.renderOrder=30;scn.add(target);target.visible=false;
+/* tangan virtual (laptop & tampilan) */
+const skin=LAM(0xd9a27e);
+function handMesh(){const g=new THREE.Group();const palm=new THREE.Mesh(new THREE.BoxGeometry(.085,.028,.1),skin);g.add(palm);
+  for(let i=0;i<4;i++){const f=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,.075,8),skin);f.rotation.x=Math.PI/2;f.position.set(-.03+i*.02,0,-.085);g.add(f)}
+  const th=new THREE.Mesh(new THREE.CylinderGeometry(.01,.01,.06,8),skin);th.rotation.z=Math.PI/2.6;th.position.set(.055,0,-.01);g.add(th);return g}
+const hands=new THREE.Group();{const a=handMesh(),b=handMesh();b.position.y=.028;b.rotation.y=.5;hands.add(a,b);
+}
+hands.visible=false;scn.add(hands);
+
+/* ---------- Layar umpan balik (konsol monitor) di sisi kiri pasien ---------- */
+const scr=K.screen(900,520,.86);
+const stand=new THREE.Group();scn.add(stand);
+{const pole=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.55,10),LAM(0x2b2f33));pole.position.y=.3;stand.add(pole);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.2,.22,.03,24),LAM(0x2b2f33));base.position.y=.015;stand.add(base)}
+function placeConsole(){const p=scn.position;stand.position.set(.95,0,-.32);scr.g.position.set(p.x+.95,p.y+.74,p.z-.32);scr.g.rotation.set(0,-Math.PI/2,0);scr.g.rotateX(-.28);if(p.y>.2){stand.scale.y=1+p.y/.7}else stand.scale.y=1}
+placeConsole();
+
+/* ================= Pasien (Rocketbox) telentang ================= */
+const GL=new THREE.GLTFLoader(),TL=new THREE.TextureLoader();
+const texCache={};const rtex=(n,png)=>{if(texCache[n])return texCache[n];const t=TL.load('triase/tex/'+n+(png?'.png':'.jpg'));t.encoding=THREE.sRGBEncoding;t.flipY=false;return texCache[n]=t};
+const VIS={L_UpperArm:V(.72,-.69,0),L_Forearm:V(.72,-.69,0),R_UpperArm:V(-.72,-.69,0),R_Forearm:V(-.72,-.69,0),L_Thigh:V(.08,-1,0),L_Calf:V(.08,-1,0),R_Thigh:V(-.08,-1,0),R_Calf:V(-.08,-1,0)};
+const CHILD={L_UpperArm:'L_Forearm',R_UpperArm:'R_Forearm',L_Thigh:'L_Calf',R_Thigh:'R_Calf'};
+function poser(root){root.updateMatrixWorld(true);const cur={};for(const k in VIS)cur[k]=VIS[k].clone();const q1=new THREE.Quaternion(),q2=new THREE.Quaternion();
+  return(k,dir)=>{const b=root.getObjectByName('Bip01_'+k);if(!b)return;const dq=new THREE.Quaternion().setFromUnitVectors(cur[k].clone().normalize(),dir.clone().normalize());
+    b.getWorldQuaternion(q1);b.parent.getWorldQuaternion(q2);b.quaternion.copy(q2.invert().multiply(dq.clone().multiply(q1)));root.updateMatrixWorld(true);
+    cur[k].applyQuaternion(dq);if(CHILD[k])cur[CHILD[k]].applyQuaternion(dq)}}
+function loadMan(file,ok){GL.load('triase/'+file+'.glb',g=>{const m=g.scene;
+  m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const ms=Array.isArray(o.material)?o.material:[o.material];o.material=ms.map(mt=>{const op=mt.name.includes('opacity');
+    const nm=new THREE.MeshLambertMaterial({skinning:!!o.isSkinnedMesh,map:rtex(mt.name,op),transparent:op,alphaTest:op?.4:0,depthWrite:!op,side:op?THREE.DoubleSide:THREE.FrontSide});nm.name=mt.name;return nm});if(o.material.length===1)o.material=o.material[0]}});ok(m)},undefined,()=>{})}
+/* rotasi tulang dalam ruang dunia */
+const _q=new THREE.Quaternion(),_p=new THREE.Quaternion();
+function rotWorld(b,axis,ang){b.parent.getWorldQuaternion(_p);const r=new THREE.Quaternion().setFromAxisAngle(axis,ang);const inv=_p.clone().invert();b.quaternion.premultiply(inv.multiply(r).multiply(_p))}
+let P=null;     // {m, chest, neck, head, dC, dN, q0Head, q0Neck}
+loadMan('Male_Adult_09',m=>{
+  const a=poser(m);
+  a('L_UpperArm',V(.2,-1,.05));a('L_Forearm',V(.16,-1,.12));a('R_UpperArm',V(-.2,-1,.05));a('R_Forearm',V(-.16,-1,.12));
+  a('L_Thigh',V(.07,-1,0));a('R_Thigh',V(-.07,-1,0));a('L_Calf',V(.06,-1,-.03));a('R_Calf',V(-.06,-1,-.03));
+  const body=new THREE.Group();body.add(m);m.rotation.x=-Math.PI/2;scn.add(body);body.updateMatrixWorld(true);
+  const sp=m.getObjectByName('Bip01_Spine2'),nk=m.getObjectByName('Bip01_Neck'),hd=m.getObjectByName('Bip01_Head'),pel=m.getObjectByName('Bip01_Pelvis');
+  /* letakkan pasien agar setengah bawah sternum tepat di CP */
+  const ws=V(),wn=V();sp.getWorldPosition(ws);nk.getWorldPosition(wn);const st=ws.clone().lerp(wn,-.2);
+  body.position.set(CP.x-st.x,.02,CP.z-st.z);body.updateMatrixWorld(true);
+  /* permukaan kulit sebenarnya (tulang Rocketbox tidak sejajar kulit): ambil verteks terkulit */
+  {const vs=[];const v=V();m.traverse(o=>{if(!o.isSkinnedMesh)return;const names=o.skeleton.bones.map(b=>b.name),pa=o.geometry.attributes.position,si=o.geometry.attributes.skinIndex,sw=o.geometry.attributes.skinWeight;
+    for(let i=0;i<pa.count;i++){const w=[sw.getX(i),sw.getY(i),sw.getZ(i),sw.getW(i)],ix=[si.getX(i),si.getY(i),si.getZ(i),si.getW(i)];let b=0;for(let k=1;k<4;k++)if(w[k]>w[b])b=k;const n=names[ix[b]];
+      if(!/Spine|Neck|Clavicle/.test(n))continue;v.fromBufferAttribute(pa,i);o.boneTransform(i,v);o.localToWorld(v);vs.push([v.x,v.y,v.z,n])}});
+   const nk=vs.filter(a=>/Neck/.test(a[3])),cl=vs.filter(a=>/Clavicle/.test(a[3]));
+   if(nk.length&&cl.length){const notch=(Math.max(...nk.map(a=>a[2]))+cl.reduce((s,a)=>s+a[2],0)/cl.length)/2;   // takik jugularis
+     const zc=notch+.235;body.position.z+=CP.z-zc;body.updateMatrixWorld(true);const dz=CP.z-zc;
+     const near=vs.filter(a=>Math.abs(a[0]-CP.x)<.05&&Math.abs(a[2]+dz-CP.z)<.05);if(near.length)CP.y=Math.max(...near.map(a=>a[1]))+.004;}}
+  /* vektor geser 1 m ke bawah dunia, dalam bingkai lokal induk tulang */
+  const loc=(bone,dirW)=>{const par=bone.parent;const w0=V();bone.getWorldPosition(w0);const a0=par.worldToLocal(w0.clone()),a1=par.worldToLocal(w0.clone().add(dirW));return a1.sub(a0)};
+  const dC=loc(sp,V(0,-1,0)),dN=loc(nk,V(0,1,0));
+  P={m,body,chest:sp,neck:nk,head:hd,pel,dC,dN,c0:sp.position.clone(),n0:nk.position.clone(),h0:hd.quaternion.clone(),nq0:nk.quaternion.clone(),tilt:0,tiltT:0,jolt:0,breathe:0,lift:0,side:0};
+  K.draw()});
+/* saksi (Ibu Rina) */
+let W=null;
+loadMan('Female_Adult_06',m=>{const a=poser(m);a('L_UpperArm',V(.18,-1,.08));a('L_Forearm',V(.1,-.7,.7));a('R_UpperArm',V(-.18,-1,.08));a('R_Forearm',V(-.1,-.7,.7));
+  const g=new THREE.Group();g.add(m);S.add(g);W={g};placeWitness('stand')});
+function placeWitness(k){if(!W)return;const p=scn.position;W.g.visible=k!=='gone';
+  if(k==='stand'){W.g.position.set(p.x+1.4,0,p.z+1.5);W.g.rotation.y=-2.4}
+  if(k==='aed'){W.g.position.set(p.x+.2,0,p.z-1.55);W.g.rotation.y=Math.PI*.15}}
+
+/* ---------- Animasi dada, kepala, napas ---------- */
+let showDepth=0;   // cm, untuk animasi dada
+function poseTick(dt,t){if(!P)return;
+  // tekan dada (cm → m, dikurangi 30% karena tulang Spine2 berada di belakang permukaan)
+  const d=Math.max(-.02,Math.min(.075,showDepth/100))*.8-P.lift*.018;
+  P.chest.position.copy(P.c0).addScaledVector(P.dC,d);P.neck.position.copy(P.n0).addScaledVector(P.dN,d);
+  // head tilt–chin lift
+  P.tilt+=(P.tiltT-P.tilt)*Math.min(1,dt*6);P.head.quaternion.copy(P.h0);P.neck.quaternion.copy(P.nq0);
+  if(P.tilt>.001){P.body.updateMatrixWorld(true);rotWorld(P.neck,V(1,0,0),-P.tilt*.2);rotWorld(P.head,V(1,0,0),-P.tilt*.3)}
+  // napas buatan: dada naik
+  P.lift+=((P.breathe?1:0)-P.lift)*Math.min(1,dt*(P.breathe?1.6:3));
+  // napas spontan setelah ROSC
+  if(SC&&SC.rosc)P.lift=.35+.35*Math.sin(t*1.3);
+  // sentakan shock
+  if(P.jolt>0){P.jolt-=dt;P.body.position.y=.02+Math.max(0,Math.sin(P.jolt*40))*.025*P.jolt/.4}else P.body.position.y=.02}
+
+/* ================= Kontroler: grip sebagai tangan ================= */
+const grips=[0,1].map(i=>{const g=R.xr.getControllerGrip(i);rig.add(g);const h=handMesh();h.scale.setScalar(.9);h.position.set(0,-.02,.02);g.add(h);g.userData.hand=h;return g});
+let srcs=[];   // gamepad per grip
+function padsOf(){const s=R.xr.getSession&&R.xr.getSession();return s?[...s.inputSources].filter(x=>x.gamepad):[]}
+function haptic(v,ms){if(!OPT.haptic)return;for(const s of padsOf()){const h=s.gamepad.hapticActuators&&s.gamepad.hapticActuators[0];if(h&&h.pulse)try{h.pulse(v,ms)}catch(e){}}}
+const wp=V(),cpW=V();
+function chestWorld(){return cpW.copy(CP).add(scn.position)}
+/* bacaan tangan VR: {n, y, off} */
+function readHands(){const cw=chestWorld();const out={n:0,y:0,off:0,ys:[]};
+  for(const g of grips){if(!g.visible)continue;g.getWorldPosition(wp);if(wp.lengthSq()===0)continue;const hd=Math.hypot(wp.x-cw.x,wp.z-cw.z);if(hd<.16&&wp.y<cw.y+.35){out.n++;out.ys.push(wp.y);out.off+=hd;out.x=(out.x||0)+wp.x;out.z=(out.z||0)+wp.z}}
+  if(out.n){out.y=out.ys.reduce((a,b)=>a+b,0)/out.n;out.off/=out.n;out.x/=out.n;out.z/=out.n;out.off=Math.hypot(out.x-cw.x,out.z-cw.z)}return out}
+function mouthWorld(){const w=V();if(P){P.head.getWorldPosition(w);w.y+=.06}else w.copy(chestWorld()).add(V(0,0,-.5));return w}
+
+/* ================= Mesin kompresi ================= */
+const CAL={ref:null,still:[],need:true};   // tinggi tangan saat dada diam (VR)
+function newC(){return{comps:[],st:'up',peak:0,trough:0,depth:0,last:0,tFirst:0,msg:'Letakkan tangan di tengah dada',msgC:'#ffd23c',rate:0,pauses:[],maxPause:0,handsOff:0}}
+let C=newC();
+function addComp(now){const pk=C.peak,prev=C.comps[C.comps.length-1];const iv=prev?(now-prev.t)/1000:9;
+  const c={t:now,d:pk,iv,recoil:true,pos:C.posOk!==false};
+  if(iv<1.5){c.rate=60/iv;C.rate=C.rate?C.rate*.6+c.rate*.4:c.rate}else{c.rate=0;if(prev&&iv>STD.pause&&!C.excuse){C.pauses.push(iv)}C.maxPause=Math.max(C.maxPause,prev&&!C.excuse?iv:0);C.excuse=false}
+  if(!C.tFirst)C.tFirst=now;C.comps.push(c);C.last=now;
+  const ok=pk>=STD.dMin&&pk<=STD.dMax+.05;if(XR())haptic(ok?.9:.35,ok?45:20);click(ok);
+  onComp(c)}
+/* umpan ke mesin keadaan tiap frame */
+function feed(depth,now){C.depth=depth;
+  if(C.st==='up'){if(depth>=1.6){C.st='down';C.peak=depth}}
+  else if(C.st==='down'){C.peak=Math.max(C.peak,depth);if(depth<=C.peak-1.4){addComp(now);C.st='rel';C.trough=depth}}
+  else if(C.st==='rel'){C.trough=Math.min(C.trough,depth);if(depth<STD.recoil){C.st='up'}else if(depth>=C.trough+1.4){const l=C.comps[C.comps.length-1];if(l)l.recoil=false;C.st='down';C.peak=depth}}}
+function coach(){const L=C.comps.slice(-4),now=performance.now();let m='Bagus! Pertahankan',col='#4fd18b';
+  if(!L.length||now-C.last>2500){return}
+  const last=L[L.length-1];const dAvg=L.reduce((a,c)=>a+c.d,0)/L.length;
+  if(!last.pos){m='Geser tangan ke tengah dada';col='#ffab40'}
+  else if(L.filter(c=>!c.recoil).length>=2){m='Lepaskan penuh, jangan bersandar';col='#ffab40'}
+  else if(dAvg<STD.dMin-.15){m='Tekan lebih dalam';col='#ff6e5a'}
+  else if(dAvg>STD.dMax+.2){m='Terlalu dalam, kurangi tenaga';col='#ff6e5a'}
+  else if(C.rate&&C.rate<STD.rMin-2){m='Lebih cepat';col='#ff6e5a'}
+  else if(C.rate>STD.rMax+3){m='Lebih lambat';col='#ff6e5a'}
+  C.msg=m;C.msgC=col;if(col!=='#4fd18b')say(m)}
+function stats(arr){const A=arr||C.comps;const R0=A.filter(c=>c.rate);const n=A.length;
+  return{n,depth:pct(A.filter(c=>c.d>=STD.dMin&&c.d<=STD.dMax+.05).length,n),rate:pct(R0.filter(c=>c.rate>=STD.rMin&&c.rate<=STD.rMax).length,R0.length),recoil:pct(A.filter(c=>c.recoil).length,n),pos:pct(A.filter(c=>c.pos).length,n),
+    dAvg:n?A.reduce((a,c)=>a+c.d,0)/n:0,rAvg:R0.length?R0.reduce((a,c)=>a+c.rate,0)/R0.length:0}}
+function ccf(){const A=C.comps;if(A.length<2)return 0;let on=0;for(let i=1;i<A.length;i++){const iv=A[i].iv;on+=iv<1.5?iv:.55}const tot=(performance.now()-C.tFirst)/1000;return Math.min(100,Math.round(on/Math.max(1,tot)*100))}
+
+/* ---------- Input laptop: tahan Spasi / tombol layar ---------- */
+let pressK=false,simD=0,ventK=false;
+const pad=document.createElement('div');pad.id='bhd-pad';
+pad.innerHTML='<button id="bhd-push" aria-label="Tekan dada">TEKAN<small>tahan Spasi</small></button><button id="bhd-vent" class="v" aria-label="Beri napas">NAPAS<small>tahan V</small></button>';
+document.getElementById('vk-stage').appendChild(pad);
+const bP=pad.querySelector('#bhd-push'),bV=pad.querySelector('#bhd-vent');
+const hold=(el,on)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();audio();on(true);el.classList.add('on');el.setPointerCapture(e.pointerId)});
+  for(const ev of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,()=>{on(false);el.classList.remove('on')})};
+hold(bP,v=>pressK=v);hold(bV,v=>ventInput(v));
+const isField=e=>/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test((e.target&&e.target.tagName)||'')&&e.target.closest&&!e.target.closest('#bhd-pad');
+addEventListener('keydown',e=>{if(isField(e))return;if(e.code==='Space'){e.preventDefault();if(!e.repeat){pressK=true;bP.classList.add('on')}}if(e.code==='KeyV'&&!e.repeat){ventInput(true);bV.classList.add('on')}});
+addEventListener('keyup',e=>{if(e.code==='Space'){pressK=false;bP.classList.remove('on')}if(e.code==='KeyV'){ventInput(false);bV.classList.remove('on')}});
+addEventListener('blur',()=>{pressK=false;ventInput(false)});
+
+/* ---------- Ventilasi ---------- */
+let VB=null;  // napas sedang berlangsung
+function ventInput(on){if(!ventAllowed()){if(on&&compAllowed())flash('Belum saatnya ventilasi. Lanjutkan kompresi.');return}
+  if(on){if(!VB){if(!XR()&&P&&P.tiltT<1){P.tiltT=1;SC.airway=true;flash('Jalan napas dibuka: head tilt–chin lift.');beep(500,.08,.08)}VB={t0:performance.now()};if(P)P.breathe=true}}
+  else if(VB){const dur=(performance.now()-VB.t0)/1000;VB=null;if(P)P.breathe=false;onBreath(dur)}}
+let FL={t:0,txt:''};function flash(t){FL={t:performance.now(),txt:t};K.draw()}
+
+/* ================= Skenario ================= */
+let SC=null;     // keadaan skenario / latihan
+function newScenario(free){C=newC();CAL.need=true;CAL.still=[];
+  SC={free,t0:performance.now(),step:0,steps:free?[]:STEPS.map(s=>({id:s.id,err:0})),aedSteps:AEDSTEPS.map(s=>({id:s.id,err:0})),endSteps:ENDSTEPS.map(s=>({id:s.id,err:0})),
+    phase:free?'comp':'steps',cycle:1,inCycle:0,breaths:0,bTries:[],breathLog:[],ventStart:0,ventLong:[],overComp:0,underComp:0,airway:false,
+    check:null,checkSec:0,touchAed:0,shocked:false,rosc:false,done:false,freeEnd:0,res:null,order:{},cycleStats:[],sent:''};
+  if(P){P.tiltT=0;P.side=0;P.body.rotation.set(0,0,0)}
+  aed.visible=false;aedCab.children[1].visible=true;pads.forEach(p=>{p.visible=false;scn.attach(p)});placeWitness('stand');resetPatientPose()}
+function resetPatientPose(){if(!P)return;P.tilt=P.tiltT=0;P.lift=0;P.breathe=false;P.body.rotation.set(0,0,0);if(P._px!==undefined)P.body.position.x=P._px;P.body.position.z=P.body.position.z}
+const compAllowed=()=>SC&&!SC.done&&(SC.phase==='comp'||SC.phase==='vent'||SC.phase==='aedan');
+const ventAllowed=()=>SC&&!SC.done&&!SC.free&&SC.phase==='vent';
+function onComp(c){if(!SC)return;
+  if(SC.phase==='vent'){ // kompresi sebelum 2 napas selesai
+    if(SC.breaths<STD.breaths){SC.underVent=(SC.underVent||0)+1;flash('Ventilasi belum 2 kali. Usahakan 2 napas efektif sebelum kompresi.')}
+    endVent();}
+  if(SC.phase==='aedan'){SC.touchAed++;flash('Jangan sentuh pasien saat AED menganalisis!');say('Jangan sentuh pasien',true);return}
+  if(SC.phase!=='comp')return;
+  SC.inCycle++;c.cyc=SC.cycle;
+  if(!SC.free&&SC.inCycle===STD.ratio){SC.phase='vent';SC.breaths=0;SC.bTries=[];SC.ventStart=performance.now();say('Berikan dua napas',true);beep(880,.15,.12);beep(880,.15,.12,'sine',.2);K.draw()}
+  else if(!SC.free&&SC.inCycle>STD.ratio){SC.overComp++}
+  if(SC.inCycle%5===0||SC.inCycle>=25)K.draw()}
+function onBreath(dur){if(!ventAllowed())return;const ok=dur>=.7&&dur<=2;SC.bTries.push(dur);
+  if(ok){SC.breaths++;flash(`Napas ${SC.breaths}: ${dur.toFixed(1)} detik, dada mengembang.`);chime(true)}
+  else flash(dur<.7?`Napas terlalu singkat (${dur.toFixed(1)} detik). Tiup sekitar 1 detik.`:`Napas terlalu lama (${dur.toFixed(1)} detik). Udara bisa masuk ke lambung.`);
+  if(SC.breaths>=STD.breaths){say('Lanjutkan kompresi',true);endVent()}K.draw()}
+function endVent(){if(SC.phase!=='vent')return;const pause=(performance.now()-SC.ventStart)/1000;SC.breathLog.push({ok:SC.breaths,tries:SC.bTries.length,pause});if(pause>STD.pause)SC.ventLong.push(pause);
+  const cs=stats(C.comps.filter(c=>c.cyc===SC.cycle));SC.cycleStats.push(cs);
+  SC.cycle++;SC.inCycle=0;SC.phase='comp';if(P)P.tiltT=0;
+  if(!SC.shocked&&SC.cycle===STD.aedAfter+1){startAED()}
+  else if(SC.cycle>STD.cycles+STD.aedAfter){SC.phase='end';SC.step=0;C.excuse=true;say('Dua menit selesai',true);K.go('akhir')}
+  K.draw()}
+function startAED(){SC.phase='aed';SC.step=0;C.excuse=true;aed.visible=true;aed.position.set(.42,0,-.78);aed.rotation.y=-.5;aedCab.children[1].visible=false;placeWitness('aed');say('AED tiba',true);K.go('aed')}
+
+/* panel pilihan langkah */
+const ORD={};function order(id,n){return ORD[id]||(ORD[id]=shuf([...Array(n).keys()]))}
+function stepView(list,res,tagTxt,onDone){const i=SC.step,s=list[i];if(!s)return{title:'…'};const r=res[i];
+  if(r.fb!==undefined){const ok=r.fb===0;const nxt=()=>{delete r.fb;if(ok){SC.step++;if(!list[SC.step])onDone();else K.draw()}else K.draw()};
+    return{tag:tagTxt+` · langkah ${i+1}/${list.length}`,title:ok?'Tepat':'Belum tepat',flag:ok?'#4fd18b':'#ff8a73',body:[...(ok?[]:['Jawaban Anda: '+s.o[r.fb]]),s.why,...(ok&&s.done?['>'+s.done]:[])],
+      opts:[{t:ok?(s.timed?'Mulai periksa napas & nadi':s.shock?'Lanjut':'Lanjut'):'Coba lagi',fn:ok&&s.timed?()=>{delete r.fb;startCheck()}:nxt}]}}
+  return{tag:tagTxt+` · langkah ${i+1}/${list.length}`,title:s.q,body:FL.txt&&performance.now()-FL.t<4000?['>'+FL.txt]:[],
+    opts:[...order(s.id,s.o.length).map(k=>({t:s.o[k],fn:()=>{r.fb=k;if(k!==0)r.err++;chime(k===0);if(k===0)doStep(s);K.draw()}})),K.menuBtn]}}
+function doStep(s){if(s.id==='bantuan')setTimeout(()=>placeWitness('gone'),900);
+  if(s.id==='respons'&&P){P.jolt=.15}
+  if(s.pads){pads[0].visible=pads[1].visible=true;const b=V(CP.x,CP.y+.004,CP.z);pads[0].position.set(b.x-.07,b.y+.01,b.z-.13);pads[0].rotation.set(-Math.PI/2,0,.2);pads[1].position.set(b.x+.12,b.y-.03,b.z+.06);pads[1].rotation.set(-Math.PI/2,.35,-.5);if(P)pads.forEach(pd=>P.body.attach(pd));startAnalyze()}
+  if(s.id==='evaluasi')SC.rosc=true;if(s.id==='rosc'&&P){P.side=.01}}
+/* cek napas & nadi berwaktu */
+function startCheck(){SC.check={t0:performance.now()};K.go('cek')}
+/* analisis AED */
+function startAnalyze(){SC.phase='aedan';SC.anT=performance.now();say('Menganalisis. Jangan sentuh pasien',true)}
+
+/* ---------- Mode panel ---------- */
+const M=K.cfg.modes;
+const idWarn=()=>K.id.nama?[]:['>Belum ada identitas. Isi Nama & NIM lewat tombol Identitas agar nilai tercatat atas nama Anda.'];
+const vrHint=()=>XR()?'Berlututlah di lantai di sisi kanan pasien. Genggam kedua kontroler, tumpuk di tengah dada (lingkaran kuning), siku lurus, lalu tekan ke bawah 5–6 cm dan lepaskan penuh.':'Laptop/HP: tahan Spasi (atau tombol TEKAN) sekitar 0,15 detik untuk satu tekanan, lalu lepas. Tekan terlalu singkat = dangkal, terlalu lama = terlalu dalam.';
+M.brief={enter(){newScenario(false);goKneel()},view(){return{tag:'Skenario · henti jantung di lobi',title:'Pak Budi, 55 tahun',
+  body:['Pukul 10.15. Seorang pria jatuh tiba-tiba di lobi kampus saat menunggu antrean. Anda mahasiswa keperawatan yang berada paling dekat.','§Yang akan Anda lakukan','• Urutan BHD: aman, respons, panggil bantuan, cek napas & nadi.','• RJP 30:2 dengan kompresi sungguhan, 2 siklus, lalu AED.','• Shock, lanjutkan RJP 2 menit, lalu evaluasi.',
+    '·'+vrHint(),...idWarn()],opts:[{t:'Mulai',fn:()=>K.go('awal')},K.menuBtn]}}};
+M.awal={view(){return stepView(STEPS,SC.steps,'BHD awal',()=>K.go('rjp'))}};
+M.cek={enter(){},view(){const s=(performance.now()-SC.check.t0)/1000;
+  return{tag:'Periksa napas & nadi karotis',title:`Memeriksa… ${s.toFixed(0)} detik`,body:['Lihat gerak dada sambil meraba nadi karotis di sisi leher dengan dua jari.','·Hentikan pemeriksaan setelah 5–10 detik.',...(s>4?['Dada tidak bergerak naik turun. Sesekali tampak gasping. Nadi karotis tidak teraba.']:[])],
+   opts:[{t:'Selesai memeriksa',fn:()=>{SC.checkSec=s;const r=SC.steps[SC.step];if(s>10.5){r.err++;flash(`Pemeriksaan ${s.toFixed(0)} detik, terlalu lama (maks. 10 detik).`)}else if(s<4.5){r.err++;flash(`Pemeriksaan ${s.toFixed(0)} detik, terlalu singkat (5–10 detik).`)}else flash(`Pemeriksaan ${s.toFixed(0)} detik. Tepat.`);SC.step++;K.go('awal')}}]}}};
+M.rjp={enter(){goKneel(true);if(SC&&SC.phase==='steps')SC.phase='comp';target.visible=true;CAL.need=XR()&&CAL.ref===null},exit(){target.visible=false},view(){return rjpView()}};
+M.latih={enter(){newScenario(true);SC.freeEnd=0;goKneel(true);target.visible=true;CAL.need=XR()&&CAL.ref===null},exit(){target.visible=false},view(){return rjpView()}};
+function rjpView(){const st=stats();const left=SC.free&&C.tFirst?Math.max(0,120-(performance.now()-C.tFirst)/1000):120;
+  if(SC.done)return resultView();
+  const body=[];
+  if(CAL.need&&XR())body.push('>Letakkan kedua kontroler bertumpuk di tengah dada (lingkaran kuning) dan diam 1 detik untuk kalibrasi.');
+  if(SC.phase==='vent')body.push('>Berikan 2 napas: '+(XR()?'head tilt–chin lift dulu: kontroler kiri di dahi, kanan di dagu, tahan kedua grip (kepala pasien menengadah). Sambil tetap menahan grip, tekan pelatuk sekitar 1 detik untuk tiap napas.':'tahan V (atau tombol NAPAS) sekitar 1 detik untuk tiap napas.'),'·Napas efektif: '+SC.breaths+'/2. Jeda kompresi '+((performance.now()-SC.ventStart)/1000).toFixed(0)+' detik (usahakan kurang dari 10).');
+  else body.push(SC.free?`Kompresi terus-menerus selama 2 menit (hanya kompresi). Sisa waktu ${fmt(left)}.`:`Siklus ${Math.min(SC.cycle,STD.cycles+STD.aedAfter)} dari ${STD.cycles+STD.aedAfter} · kompresi ${SC.inCycle}/30`,'·'+vrHint());
+  if(FL.txt&&performance.now()-FL.t<4000)body.push('>'+FL.txt);
+  if(st.n)body.push(`Kedalaman tepat ${st.depth}% · laju tepat ${st.rate}% · recoil ${st.recoil}%`);
+  return{tag:SC.free?'Latihan kompresi bebas':'RJP · 30:2',title:SC.phase==='vent'?'Ventilasi 2 kali':'Kompresi dada',body,
+    opts:[...(SC.phase==='vent'?[{t:'Beri 1 napas (otomatis 1 detik)',fn:()=>{ventInput(true);setTimeout(()=>ventInput(false),1000)}}]:[]),
+      K.row({t:'Metronom: '+(OPT.metro?'aktif':'mati'),fn:()=>{OPT.metro=!OPT.metro;K.draw()}},{t:'Suara pelatih: '+(OPT.voice?'aktif':'mati'),fn:()=>{OPT.voice=!OPT.voice;K.draw()}}),
+      ...(XR()?[{t:'Kalibrasi ulang tinggi dada',fn:()=>{CAL.ref=null;CAL.need=true;CAL.still=[];K.draw()}}]:[]),
+      ...(SC.free?[{t:'Selesai & lihat hasil',fn:finishFree}]:[]),K.menuBtn]}}
+M.aed={pick:true,onPick(k){if(k==='shock'&&SC&&SC.armed){doShock()}},view(){
+  if(SC.phase==='aedan'){const s=(performance.now()-SC.anT)/1000;return{tag:'AED',title:'Menganalisis irama jantung…',body:['"Jangan sentuh pasien."','·Lepaskan tangan dari dada pasien dan jangan menekan apa pun.',...(SC.touchAed?['✗ Pasien tersentuh '+SC.touchAed+' kali selama analisis.']:[]),`${Math.min(5,s).toFixed(0)}/5 detik`],opts:[]}}
+  if(SC.armed)return{tag:'AED',title:'Shock dianjurkan. Tekan tombol SHOCK',body:['Tombol oranye di AED berkedip. '+(XR()?'Tunjuk tombol itu dengan sinar kontroler lalu tekan pelatuk.':'Klik tombol oranye di AED, atau tombol di bawah.'),'>"Saya bebas, Anda bebas, semua bebas!"'],opts:[{t:'⚡ Tekan tombol SHOCK',fn:doShock}]};
+  return stepView(AEDSTEPS,SC.aedSteps,'AED',()=>{SC.phase='comp';C.excuse=true;K.go('rjp')})}};
+function doShock(){if(!SC.armed)return;SC.armed=false;SC.shocked=true;zap();if(P)P.jolt=.4;haptic(1,200);flash('Shock diberikan.');SC.step=3;K.draw()}
+M.akhir={view(){return stepView(ENDSTEPS,SC.endSteps,'Evaluasi',finishScenario)}};
+M.hasil={view(){return resultView()}};
+function finishFree(){const st=stats();SC.done=true;SC.res=score(true);send();K.go('hasil')}
+function finishScenario(){SC.done=true;SC.res=score(false);send();K.go('hasil')}
+function score(free){const st=stats(),cf=ccf();
+  const stepAll=[...SC.steps,...SC.aedSteps,...SC.endSteps];const firstOk=stepAll.filter(s=>!s.err).length;
+  const seq=free?100:pct(firstOk,stepAll.length);
+  const expB=SC.breathLog.length*2,gotB=SC.breathLog.reduce((a,b)=>a+Math.min(2,b.ok),0);const vent=free?100:pct(gotB,expB||1);
+  const cfs=Math.min(100,Math.round(cf/80*100));
+  const parts=free?[[st.depth,.35],[st.rate,.3],[st.recoil,.2],[cfs,.15]]:[[seq,.2],[st.depth,.2],[st.rate,.2],[st.recoil,.15],[cfs,.1],[vent,.1],[SC.touchAed?0:100,.05]];
+  const nilai=st.n?Math.round(parts.reduce((a,[v,w])=>a+v*w,0)):0;
+  return{st,cf,seq,vent,gotB,expB,nilai,dur:(performance.now()-SC.t0)/1000,firstOk,stepN:stepAll.length}}
+function send(){const r=SC.res;const rec={waktu:new Date().toISOString(),nama:K.id.nama,nim:K.id.nim,modul:'gd1-bhd',judul:'BHD & RJP dewasa · '+(SC.free?'latihan kompresi':'skenario lobi'),mode:SC.free?'latihan-kompresi':'skenario',
+  skor:r.nilai,total:100,nilai:r.nilai,durasi_detik:Math.round(r.dur),
+  jawaban:`n=${r.st.n} dalam=${r.st.depth}% laju=${r.st.rate}% recoil=${r.st.recoil}% rerata=${r.st.dAvg.toFixed(1)}cm/${Math.round(r.st.rAvg)}x CCF=${r.cf}% urutan=${r.seq}% napas=${r.gotB}/${r.expB} jeda>10s=${C.pauses.length+SC.ventLong.length} VR=${XR()?1:0}`};
+  SC.sent='mengirim…';VRKit.submit(rec).then(s=>{SC.sent=s==='sent'?'Nilai dikirim ke rekap dosen.':s==='queued'?'Belum terkirim (offline); akan dikirim otomatis nanti.':'Rekap dosen belum diatur; nilai tersimpan di perangkat ini.';K.draw()})}
+let resPage=0;
+function resultView(){const r=SC.res;if(!r)return{title:'…'};const st=r.st;const mark=(v,g)=>(v>=g?'✓ ':'✗ ');
+  const tips=[];if(st.depth<80)tips.push(st.dAvg<STD.dMin?'Tekan lebih dalam: gunakan berat badan, bahu tegak lurus di atas dada, siku lurus.':'Kurangi tenaga: kedalaman lebih dari 6 cm berisiko cedera.');
+  if(st.rate<80)tips.push(st.rAvg<STD.rMin?'Percepat ritme. Ikuti metronom 110/menit (irama lagu "Stayin\' Alive").':'Perlambat sedikit. Di atas 120/menit kedalaman dan pengisian jantung berkurang.');
+  if(st.recoil<80)tips.push('Biarkan dada kembali penuh setelah tiap tekanan. Jangan bersandar.');
+  if(r.cf<80)tips.push('Kurangi jeda: ventilasi cepat (2 napas kurang dari 10 detik) dan segera kembali menekan.');
+  if(!tips.length)tips.push('Kualitas RJP sangat baik. Pertahankan!');
+  const pages=[[
+    `${K.id.nama?K.id.nama+' · '+K.id.nim+' · ':''}waktu ${fmt(r.dur)} · ${st.n} kompresi`,SC.sent,
+    mark(st.depth,80)+`Kedalaman tepat (5–6 cm): ${st.depth}% · rerata ${st.dAvg.toFixed(1)} cm`,
+    mark(st.rate,80)+`Laju tepat (100–120/menit): ${st.rate}% · rerata ${Math.round(st.rAvg)}/menit`,
+    mark(st.recoil,80)+`Recoil penuh: ${st.recoil}%`,
+    ...(XR()?[mark(st.pos,80)+`Posisi tangan tepat: ${st.pos}%`]:[]),
+    mark(r.cf,80)+`Fraksi kompresi dada (CCF): ${r.cf}% (target ≥ 80%)`,
+    ...(SC.free?[]:[mark(r.seq,80)+`Urutan langkah benar pada percobaan pertama: ${r.firstOk}/${r.stepN}`,mark(r.vent,80)+`Ventilasi efektif: ${r.gotB}/${r.expB}`,
+      (C.pauses.length+SC.ventLong.length?'✗ ':'✓ ')+`Jeda lebih dari 10 detik: ${C.pauses.length+SC.ventLong.length} kali`,...(SC.touchAed?['✗ Menyentuh pasien saat AED menganalisis']:[])])],
+    ['§Saran perbaikan',...tips.map(t=>'• '+t),...(SC.cycleStats.length?['§Per siklus (kedalaman / laju tepat)',...SC.cycleStats.slice(0,7).map((c,i)=>`·Siklus ${i+1}: ${c.depth}% / ${c.rate}% · rerata ${c.dAvg.toFixed(1)} cm`)]:[])]];
+  resPage=Math.min(resPage,pages.length-1);
+  return{tag:(SC.free?'Hasil latihan kompresi':'Hasil skenario BHD')+` · ${resPage+1}/${pages.length}`,title:`Nilai ${r.nilai}`,flag:r.nilai>=80?'#4fd18b':r.nilai>=60?'#ffd23c':'#ff8a73',body:pages[resPage],
+    opts:[K.row({t:'‹ Sebelumnya',fn:resPage>0?()=>{resPage--;K.draw()}:null},{t:'Berikutnya ›',fn:resPage<pages.length-1?()=>{resPage++;K.draw()}:null}),{t:'Ulangi',fn:()=>{resPage=0;K.go(SC.free?'latih':'brief')}},K.menuBtn]}}
+M.kalib={enter(){goKneel(true);target.visible=true;KB={st:'wait'}},exit(){target.visible=false},view(){
+  const body=XR()?['Pasien bisa diletakkan di atas benda sungguhan (bantal tebal, kasur lipat, atau manekin RJP) agar tangan terasa menekan sesuatu.','• 1. Letakkan bantal/manekin di lantai di depan lutut Anda.','• 2. Tumpuk kedua kontroler di atasnya (seperti posisi tangan RJP), lalu diam.','• 3. Tekan tombol di bawah dengan sinar, atau tekan tombol A/X.',
+      ...(KB&&KB.msg?['>'+KB.msg]:[])]:['Kalibrasi hanya untuk Meta Quest. Masuk VR lalu buka menu ini lagi.','§Cara memegang kontroler','• Genggam kontroler kiri dan kanan, tumpuk kepalan seperti tangan saat RJP, lingkaran kuning tepat di bawahnya.','• Siku lurus, bahu tegak lurus di atas dada, tekan dengan berat badan dari pinggul.','• Kontroler bergetar kuat bila kedalaman tepat dan bergetar halus mengikuti metronom.'];
+  return{tag:'Kalibrasi dada',title:XR()?'Samakan dada pasien dengan benda nyata':'Cara pakai kontroler',body,
+   opts:[...(XR()?[{t:'Kalibrasi sekarang (tangan di atas bantal/manekin)',fn:calibrateHere},{t:'Kembalikan pasien ke lantai',fn:()=>{setStage(0,0,0);CAL.ref=null;KB.msg='Pasien kembali ke posisi awal di lantai.';K.draw()}}]:[]),{t:'Latihan kompresi bebas',fn:()=>K.go('latih')},K.menuBtn]}}};
+let KB=null;
+function calibrateHere(){const h=readHandsAny();if(!h.n){KB.msg='Kontroler tidak terbaca. Pastikan keduanya terlihat headset.';K.draw();return}
+  const sp=scn.position;const nx=h.x-CP.x,nz=h.z-CP.z;const ny=Math.max(0,Math.min(.9,h.y-.05-CP.y));setStage(nx,ny,nz);CAL.ref=h.y;CAL.need=false;
+  try{localStorage.setItem('bhd_cal',JSON.stringify({x:nx,y:ny,z:nz,ref:h.y}))}catch(e){}
+  KB.msg=`Tersimpan. Dada pasien kini ${Math.round((CP.y+ny)*100)} cm dari lantai.`;chime(true);K.draw()}
+function readHandsAny(){const out={n:0,x:0,y:0,z:0};for(const g of grips){g.getWorldPosition(wp);if(wp.lengthSq()===0)continue;out.n++;out.x+=wp.x;out.y+=wp.y;out.z+=wp.z}if(out.n){out.x/=out.n;out.y/=out.n;out.z/=out.n}return out}
+function setStage(x,y,z){scn.position.set(x,y,z);bed.visible=y>.12;bed.scale.y=y;bed.position.set(0,-y/2,-.15);mat.visible=y<=.12;placeConsole();placeWitness(W&&W.g.visible?(aed.visible?'aed':'stand'):'gone')}
+try{const c=JSON.parse(localStorage.getItem('bhd_cal')||'null');if(c){setStage(c.x,c.y,c.z)}}catch(e){}
+M.guide={view(){return{tag:'Panduan BHD dewasa (AHA 2020/2025)',title:'RJP berkualitas tinggi',
+  body:['• Tekan di setengah bawah sternum, kedalaman 5–6 cm.','• Laju 100–120 kali per menit.','• Biarkan dada kembali penuh (recoil), jangan bersandar.','• Minimalkan jeda, kurang dari 10 detik (CCF ≥ 80%).','• Rasio 30:2. Tiap napas ±1 detik sampai dada naik.','• Pasang AED secepatnya, lanjutkan kompresi segera setelah shock.','• Ganti penolong tiap 2 menit agar tidak lelah.',
+    '§Kontrol','·Quest: kedua kontroler bertumpuk di dada = tangan Anda. Ventilasi: kontroler kiri di dahi, kanan di dagu, tahan kedua grip (head tilt–chin lift), lalu pelatuk ±1 detik = satu napas. A/X = kalibrasi ulang. Stik kiri = jalan, stik kanan = belok.','·Laptop: Spasi = tekan, V = napas, panah/WASD = jalan, seret mouse = menoleh.'],
+  opts:[{t:'Mulai skenario',fn:()=>K.go('brief')},K.menuBtn]}}};
+K.homeExtra=()=>[];
+
+/* ================= Navigasi & tata letak panel ================= */
+const head=V(),fwd=V();
+function headYaw(){cam.getWorldDirection(fwd);return Math.atan2(-fwd.x,-fwd.z)}
+function goTo(x,z,lookX,lookZ,pitch=-.35){const yawWant=Math.atan2(-(lookX-x),-(lookZ-z));
+  if(XR()){const camYawLocal=headYaw()-rig.rotation.y;rig.rotation.y=yawWant-camYawLocal;rig.updateMatrixWorld(true);cam.getWorldPosition(head);rig.position.x+=x-head.x;rig.position.z+=z-head.z}
+  else{rig.position.set(x,0,z);rig.rotation.y=yawWant;cam.rotation.x=pitch}
+  K.placeUI(true)}
+/* posisi berlutut di sisi kanan pasien (sumbu -x) */
+function goKneel(close){const c=chestWorld();if(!XR())cam.position.y=close?Math.max(.95,c.y+.8):1.25;goTo(c.x-(close?.62:.9),c.z+(close?.1:.25),c.x+.3,c.z-.08,close?-.54:-.42)}
+K.walk=d=>{cam.getWorldDirection(fwd);fwd.y=0;fwd.normalize();rig.position.addScaledVector(fwd,d);clampRig()};
+function clampRig(){const p=rig.position;p.x=Math.max(-5,Math.min(5,p.x));p.z=Math.max(-4.5,Math.min(5,p.z))}
+const live=()=>K.mode==='rjp'||K.mode==='latih'||K.mode==='kalib'||K.mode==='aed';
+const PANEL_OFF=()=>XR()?(live()?V(.5,-.02,-.72):V(.36,-.2,-.66)):(live()?V(.78,-.12,-1.2):V(.6,-.3,-1.15));
+let uiYaw=null;
+K.placeUI=force=>{const p=K.panel;if(!p||K.panelGrabbing())return;cam.getWorldPosition(head);const yaw=headYaw();
+  if(force||uiYaw===null||Math.abs(((yaw-uiYaw+Math.PI*3)%(Math.PI*2))-Math.PI)>.65)uiYaw=yaw;
+  const man=XR()&&K.panelOff;let off=man?K.panelOff.clone().applyAxisAngle(V(0,1,0),rig.rotation.y):PANEL_OFF().applyAxisAngle(V(0,1,0),uiYaw);if(!XR()){off=V(.66,-.02,-1.25).applyQuaternion(cam.getWorldQuaternion(new THREE.Quaternion()))}const want=head.clone().add(off);
+  if(XR())want.y=man?head.y+off.y:Math.max(.55,head.y+off.y);
+  if(force)p.position.copy(want);else p.position.lerp(want,.08);p.lookAt(head)};
+let snapCD=0;
+function locomotion(dt){const s=R.xr.getSession&&R.xr.getSession();if(!s)return;if(K.panelGrabbing&&K.panelGrabbing())return;
+  for(const src of s.inputSources){const gp=src.gamepad;if(!gp||gp.axes.length<4)continue;const x=gp.axes[2],y=gp.axes[3];
+    if(src.handedness==='left'&&Math.hypot(x,y)>.25){cam.getWorldDirection(fwd);fwd.y=0;fwd.normalize();const right=V(-fwd.z,0,fwd.x);rig.position.addScaledVector(fwd,-y*1.4*dt).addScaledVector(right,x*1.4*dt);clampRig()}
+    if(src.handedness==='right'){snapCD-=dt;if(Math.abs(x)>.7&&snapCD<=0){snapCD=.35;cam.getWorldPosition(head);const before=head.clone();rig.rotation.y-=Math.sign(x)*Math.PI/6;rig.updateMatrixWorld(true);cam.getWorldPosition(head);rig.position.add(before.sub(head))}}}}
+const keys={};
+addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','q','e','shift','pageup','pagedown'].includes(k)){keys[k]=true;if(k.startsWith('arrow')||k.startsWith('page'))e.preventDefault()}});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+function keyboard(dt){if(XR())return;const run=keys.shift?2:1;
+  const f=(keys.arrowup||keys.w?1:0)-(keys.arrowdown||keys.s?1:0),turn=(keys.arrowleft||keys.a?1:0)-(keys.arrowright||keys.d?1:0),side=(keys.e?1:0)-(keys.q?1:0);
+  if(turn)rig.rotation.y+=turn*1.6*dt;
+  if(f||side){cam.getWorldDirection(fwd);fwd.y=0;fwd.normalize();const right=V(-fwd.z,0,fwd.x);rig.position.addScaledVector(fwd,f*1.4*run*dt).addScaledVector(right,side*1.4*run*dt);clampRig()}
+  if(keys.pageup)cam.rotation.x=Math.min(1.2,cam.rotation.x+dt);if(keys.pagedown)cam.rotation.x=Math.max(-1.3,cam.rotation.x-dt)}
+{const tip=document.getElementById('vk-tip');if(tip)tip.innerHTML='<b>Laptop:</b> Spasi = tekan dada · V = beri napas · panah / W A S D = jalan · seret mouse = menoleh · klik tombol panel';}
+
+/* ---------- Tombol A/X di VR: kalibrasi ulang saat RJP ---------- */
+const prevAX={};
+function vrButtons(){for(const s of padsOf()){const gp=s.gamepad,id=s.handedness;const a=!!(gp.buttons[4]&&gp.buttons[4].pressed);
+  if(a&&!prevAX[id]){if(K.mode==='kalib')calibrateHere();else if(live()){CAL.ref=null;CAL.need=true;CAL.still=[];flash('Kalibrasi ulang: tumpuk kontroler di dada, diam 1 detik.')}}prevAX[id]=a}}
+/* ventilasi VR: pelatuk di dekat mulut */
+/* head tilt–chin lift VR: satu kontroler di dahi, satu di dagu, keduanya tahan grip; lalu pelatuk = tiup */
+const SQ=[false,false];let HT={on:false,t:0};
+K.ctrls.forEach((c,i)=>{c.addEventListener('squeezestart',()=>{SQ[i]=true});c.addEventListener('squeezeend',()=>{SQ[i]=false});
+  c.addEventListener('selectstart',()=>{if(!ventAllowed())return;if(HT.on&&P&&P.tilt>.7)ventInput(true);else{const g=grips[i];g.getWorldPosition(wp);if(wp.distanceTo(mouthWorld())<.35)flash('Buka jalan napas dulu: kontroler kiri di dahi, kanan di dagu, tahan kedua grip.')}});
+  c.addEventListener('selectend',()=>{if(VB)ventInput(false)})});
+function headPts(){const h=V();if(!P)return null;P.head.getWorldPosition(h);const up=.07;return{fore:h.clone().add(V(0,up+.02,-.05)),chin:h.clone().add(V(0,up-.02,.1))}}
+const htMk=[0,1].map(i=>{const m=new THREE.Mesh(new THREE.RingGeometry(.028,.04,28),new THREE.MeshBasicMaterial({color:i?0x7fc3ff:0xffd23c,transparent:true,opacity:.9,depthTest:false}));m.rotation.x=-Math.PI/2;m.renderOrder=31;m.visible=false;S.add(m);return m});
+const htLab=[K.label('Dahi (kiri)',V(0,0,0),S,.03),K.label('Dagu (kanan)',V(0,0,0),S,.03)];htLab.forEach(l=>l.visible=false);
+function htclTick(dt){const show=XR()&&ventAllowed();const hp=show&&headPts();htMk.forEach((m,i)=>{m.visible=!!hp;htLab[i].visible=!!hp});
+  if(!hp){if(HT.on){HT.on=false;HT.t=0}return}
+  htMk[0].position.copy(hp.fore);htMk[1].position.copy(hp.chin);htLab[0].position.copy(hp.fore).add(V(0,.07,-.06));htLab[1].position.copy(hp.chin).add(V(0,.07,.08));
+  let fore=false,chin=false;grips.forEach((g,i)=>{if(!SQ[i])return;g.getWorldPosition(wp);if(wp.distanceTo(hp.fore)<.15)fore=true;else if(wp.distanceTo(hp.chin)<.15)chin=true});
+  const on=fore&&chin;if(on){HT.t+=dt;if(!HT.on){HT.on=true;haptic(.4,60)}P.tiltT=Math.min(1,HT.t/.6);if(P.tiltT>=1&&!SC.airway){SC.airway=true;flash('Jalan napas terbuka (head tilt–chin lift). Tekan pelatuk ±1 detik untuk tiap napas.');chime(true);haptic(.7,90)}}
+  else{if(HT.on&&VB)ventInput(false);HT.on=false;HT.t=0;P.tiltT=0;SC.airway=false}
+  htMk[0].material.color.setHex(fore?0x4fd18b:0xffd23c);htMk[1].material.color.setHex(chin?0x4fd18b:0x7fc3ff)}
+
+/* ================= Konsol umpan balik (gambar) ================= */
+function rr(x,X,y,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(X,y,w,h,r);else x.rect(X,y,w,h)}
+function drawConsole(){const x=scr.ctx,W0=900,H0=520;x.fillStyle='#0d1718';x.fillRect(0,0,W0,H0);
+  const F='Inter,system-ui,sans-serif';const on=SC&&(K.mode==='rjp'||K.mode==='latih'||K.mode==='aed'||K.mode==='kalib');
+  x.fillStyle='#d23b3b';x.fillRect(0,0,W0,54);x.fillStyle='#fff';x.font=`700 26px ${F}`;
+  let head='UMPAN BALIK RJP';if(SC&&on){if(SC.phase==='vent')head=`VENTILASI ${SC.breaths}/2 · jeda ${((performance.now()-SC.ventStart)/1000).toFixed(0)} dtk`;else if(SC.phase==='aedan')head='AED MENGANALISIS · JANGAN SENTUH';else if(SC.phase==='aed')head='AED';else if(SC.free)head='LATIHAN KOMPRESI · '+fmt(C.tFirst?Math.max(0,120-(performance.now()-C.tFirst)/1000):120);else head=`SIKLUS ${Math.min(SC.cycle,7)}/7 · KOMPRESI ${SC.inCycle}/30`}
+  x.fillText(head,24,37);x.textAlign='right';x.font=`600 22px ${F}`;x.fillText(SC?fmt((performance.now()-SC.t0)/1000):'0:00',W0-24,37);x.textAlign='left';
+  // batang kedalaman
+  const bx=40,by=86,bh=360,bw=96,cm=8;const yOf=d=>by+bh*Math.min(1,Math.max(0,d/cm));
+  x.fillStyle='#1d2b2c';rr(x,bx,by,bw,bh,14);x.fill();x.fillStyle='rgba(79,209,139,.35)';x.fillRect(bx,yOf(STD.dMin),bw,yOf(STD.dMax)-yOf(STD.dMin));
+  x.strokeStyle='#4fd18b';x.lineWidth=2;for(const d of[STD.dMin,STD.dMax]){x.beginPath();x.moveTo(bx,yOf(d));x.lineTo(bx+bw,yOf(d));x.stroke()}
+  x.fillStyle='#8aa';x.font=`400 16px ${F}`;for(let d=0;d<=cm;d+=2)x.fillText(d+'',bx+bw+8,yOf(d)+5);
+  const d=C.depth||0;const dc=d>=STD.dMin&&d<=STD.dMax+.05?'#4fd18b':d>STD.dMax?'#ff6e5a':'#ffd23c';x.fillStyle=dc;rr(x,bx+8,by+4,bw-16,Math.max(4,yOf(d)-by-4),10);x.fill();
+  const last=C.comps[C.comps.length-1];if(last&&performance.now()-last.t<3000){x.fillStyle='#fff';x.fillRect(bx-8,yOf(last.d)-2,bw+16,4)}
+  x.fillStyle='#fff';x.font=`700 20px ${F}`;x.fillText('KEDALAMAN',bx-10,by+bh+30);x.font=`700 30px ${F}`;x.fillText((last?last.d:0).toFixed(1)+' cm',bx,by+bh+62);
+  // laju
+  const rx=200;x.fillStyle='#9fb';x.font=`700 20px ${F}`;x.fillText('LAJU (per menit)',rx,104);
+  const rate=C.last&&performance.now()-C.last<2000?Math.round(C.rate):0;const rc=rate>=STD.rMin&&rate<=STD.rMax?'#4fd18b':rate?'#ff6e5a':'#667';
+  x.fillStyle=rc;x.font=`800 92px ${F}`;x.fillText(rate||'–',rx,196);
+  const gx=rx,gy=218,gw=400,lo=70,hi=150,xOf=r=>gx+gw*(Math.min(hi,Math.max(lo,r))-lo)/(hi-lo);
+  x.fillStyle='#1d2b2c';rr(x,gx,gy,gw,22,11);x.fill();x.fillStyle='rgba(79,209,139,.55)';x.fillRect(xOf(STD.rMin),gy,xOf(STD.rMax)-xOf(STD.rMin),22);
+  if(rate){x.fillStyle='#fff';x.beginPath();x.arc(xOf(rate),gy+11,13,0,7);x.fill()}
+  x.fillStyle='#8aa';x.font=`400 16px ${F}`;x.fillText('100',xOf(100)-14,gy+44);x.fillText('120',xOf(120)-14,gy+44);
+  // lampu recoil & posisi & hitungan
+  const lamp=(lx,ly,ok,lab)=>{x.fillStyle=ok===null?'#334':ok?'#4fd18b':'#ff6e5a';x.beginPath();x.arc(lx,ly,15,0,7);x.fill();x.fillStyle='#dfe';x.font=`600 19px ${F}`;x.fillText(lab,lx+24,ly+7)};
+  const L3=C.comps.slice(-3);lamp(rx+12,298,L3.length?L3.every(c=>c.recoil):null,'Recoil penuh');lamp(rx+12,338,L3.length?L3.every(c=>c.pos):null,'Posisi tangan');
+  const st=stats();
+  x.fillStyle='#9fb';x.font=`700 20px ${F}`;x.fillText('JUMLAH',640,104);x.fillStyle='#fff';x.font=`800 84px ${F}`;x.fillText(SC&&!SC.free?SC.inCycle:C.comps.length,640,190);x.font=`400 20px ${F}`;x.fillStyle='#8aa';x.fillText(SC&&!SC.free?'dari 30':'kompresi',640,220);
+  x.font=`600 18px ${F}`;x.fillStyle='#cde';[['Dalam tepat',st.depth],['Laju tepat',st.rate],['Recoil',st.recoil],['CCF',ccf()]].forEach(([l,v],i)=>{x.fillText(`${l}: ${st.n?v+'%':'–'}`,640,282+i*28)});
+  // pesan pelatih
+  let msg=C.msg,mc=C.msgC;
+  if(SC&&SC.phase==='vent'){msg=XR()?(HT.on&&P&&P.tilt>.7?'Tekan pelatuk · tiup 1 detik':'Dahi + dagu · tahan grip'):'Tahan V · tiup 1 detik';mc='#7fc3ff'}
+  else if(SC&&SC.phase==='aedan'){msg='JANGAN SENTUH PASIEN';mc='#ffab40'}
+  else if(CAL.need&&XR()&&on){msg='Tumpuk kontroler di dada, diam';mc='#ffd23c'}
+  else if(!C.comps.length||performance.now()-C.last>2500){msg=SC&&SC.phase==='comp'&&C.comps.length?'Lanjutkan kompresi!':'Letakkan tangan di tengah dada';mc='#ffd23c'}
+  x.fillStyle='rgba(255,255,255,.06)';rr(x,rx-10,390,W0-rx-14,92,16);x.fill();x.fillStyle=mc;x.font=`800 38px ${F}`;x.fillText(msg,rx+10,450);
+  // metronom berkedip
+  if(OPT.metro&&on){const ph=((performance.now()/1000)*110/60)%1;x.fillStyle=ph<.15?'#fff':'#2a3a3b';x.beginPath();x.arc(W0-40,80+34,10,0,7);x.fill()}
+  scr.update()}
+
+/* ================= Loop ================= */
+let mT=0,drawT=0,conT=0,lastBeat=-1;
+function update(dt,t){
+  locomotion(dt);keyboard(dt);K.placeUI(false);vrButtons();htclTick(dt);
+  const now=performance.now();
+  /* kedalaman */
+  let depth=0;const act=compAllowed()&&(K.mode==='rjp'||K.mode==='latih'||K.mode==='aed');
+  if(XR()){const h=readHands();
+    if(h.n){ // kalibrasi otomatis: tangan diam di dada
+      if(CAL.ref===null){CAL.still.push(h.y);if(CAL.still.length>45)CAL.still.shift();const mn=Math.min(...CAL.still),mx=Math.max(...CAL.still);if(CAL.still.length>=45&&mx-mn<.012){CAL.ref=mx;CAL.need=false;chime(true);haptic(.6,120);flash('Kalibrasi selesai. Mulai tekan!');say('Mulai tekan',true)}}
+      if(CAL.ref!==null){depth=Math.max(0,(CAL.ref-h.y)*100);C.posOk=h.off<.05&&h.n===2;if(h.n<2&&depth>2&&now-(C.warn2||0)>4000){C.warn2=now;flash('Gunakan kedua tangan (kedua kontroler bertumpuk).')}}
+    }else CAL.still=[];
+    hands.visible=false;
+  }else{
+    const tgt=pressK&&act?6.9:0;simD+=(tgt-simD)*(1-Math.exp(-dt/(pressK?.085:.05)));if(simD<.02)simD=0;depth=simD;C.posOk=true;
+    hands.visible=act||K.mode==='rjp';hands.position.set(CP.x,CP.y+.03-depth/100*.8,CP.z);
+  }
+  if(act&&(!XR()||CAL.ref!==null))feed(depth,now);else C.depth=depth;
+  showDepth=act?depth:0;
+  /* ventilasi VR timeout & AED analisis */
+  if(SC&&SC.phase==='vent'&&(now-SC.ventStart)/1000>15&&!VB){flash('Jeda terlalu lama. Kembali kompresi!');endVent()}
+  if(SC&&SC.phase==='aedan'){if(XR()&&depth>1.5&&now-(SC.tTouch||0)>1500){SC.tTouch=now;SC.touchAed++;flash('Jangan sentuh pasien saat AED menganalisis!')}
+    if((now-SC.anT)/1000>5){SC.phase='aed';SC.step=2;C.excuse=true;say('Shock dianjurkan',true);beep(700,.4,.12);K.draw()}}
+  if(SC&&SC.armed){shockBtn.material.emissive.setRGB(Math.sin(t*10)>0?.8:0,Math.sin(t*10)>0?.3:0,0)}else shockBtn.material.emissive.setRGB(0,0,0);
+  if(SC&&K.mode==='aed'&&SC.phase==='aed'&&SC.step===3&&!SC.shocked&&SC.aedSteps[2].fb===undefined&&!SC.armed){SC.armed=true;K.draw()}
+  /* metronom 110/menit */
+  if(OPT.metro&&act&&SC&&SC.phase==='comp'){const beat=Math.floor(now/1000*110/60);if(beat!==lastBeat){lastBeat=beat;beep(1800,.025,.06,'square');if(XR())haptic(.15,12)}}
+  /* latihan bebas: 2 menit */
+  if(SC&&SC.free&&!SC.done&&C.tFirst&&(now-C.tFirst)/1000>=120&&K.mode==='latih')finishFree();
+  /* kalibrasi target */
+  const cw=chestWorld();target.position.set(CP.x,CP.y+.025,CP.z);target.material.opacity=.55+.35*Math.sin(t*4);
+  for(const g of grips)if(g.userData.hand)g.userData.hand.visible=XR();
+  /* pose & posisi pemulihan */
+  poseTick(dt,t);
+  if(P&&P.side){P.side=Math.min(1,P.side+dt*.5);const k=P.side;P.body.rotation.z=k*1.15;P.body.position.y=.02+k*.16}
+  coachT(dt);
+  conT+=dt;if(conT>.05){conT=0;drawConsole()}
+  if(live()||K.mode==='cek'){drawT+=dt;if(drawT>.5){drawT=0;K.draw()}}
+  /* tombol layar */
+  pad.classList.toggle('on',!XR()&&act);bV.style.display=ventAllowed()?'':'none'}
+let cT=0;function coachT(dt){cT+=dt;if(cT>.4){cT=0;coach()}}
+/* kartu ROSC: miringkan pasien ke kiri (posisi pemulihan sederhana) */
+const _rs=new THREE.Euler();
+
+
+for(const k in M){const f=M[k].view;if(f)M[k].view=function(){const v=f.call(this);LASTV=v;return v}}
+let LASTV=null;
+goKneel(false);
+K.start();
+window.__BHD={opt:t=>{const L=[];for(const o of (LASTV&&LASTV.opts)||[]){if(o.row)L.push(...o.row);else L.push(o)}const b=L.find(o=>o.t.startsWith(t));if(b&&b.fn)b.fn();return L.map(o=>o.t)},get view(){return LASTV},get C(){return C},get SC(){return SC},CP,scn,feed,setPress:v=>pressK=v,ventInput,P:()=>P};
+}
+</script>
+</body>
+</html>
