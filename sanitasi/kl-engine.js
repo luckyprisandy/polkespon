@@ -91,7 +91,8 @@ KL.init=function(scId){
 
   /* ---------- kontroler: stik kanan belok patah, B/Y jeda ---------- */
   let snapCD=0;const prevB={};
-  KL.readPads=dt=>{const s=R.xr.getSession&&R.xr.getSession();if(!s)return;
+  K.panelResetBtns=[3];
+  KL.readPads=dt=>{const s=R.xr.getSession&&R.xr.getSession();if(!s)return;if(K.panelGrabbing&&K.panelGrabbing())return;
     for(const src of s.inputSources){const gp=src.gamepad;if(!gp)continue;const id=src.handedness||'x';
       if(gp.axes.length>=4&&src.handedness==='right'&&KL.settings.turn>0){const x=gp.axes[2];snapCD-=dt;
         if(Math.abs(x)>.7&&snapCD<=0){snapCD=.35;cam.getWorldPosition(head);const before=head.clone();rig.rotation.y-=Math.sign(x)*KL.settings.turn*Math.PI/180;rig.updateMatrixWorld(true);cam.getWorldPosition(head);rig.position.add(before.sub(head));K.placeUI(true)}}
