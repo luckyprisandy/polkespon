@@ -297,12 +297,16 @@ function placeExit(){exitBtn.visible=R.xr.isPresenting;if(exitBtn.visible){exitB
     else if(e.pointerType==='mouse'){const h=camHit(e,[panel]);setHov(btnAt(h));el.style.cursor=btnAt(h)>=0?'pointer':'grab'}});
   el.addEventListener('pointerup',e=>{if(down&&!down.moved&&!R.xr.isPresenting){initAudio();act(camHit(e))}down=null});
   el.addEventListener('wheel',e=>{e.preventDefault();if(cfg.world){K.walk&&K.walk(e.deltaY>0?-.6:.6);return}zoom=Math.max(.45,Math.min(1.6,zoom*(e.deltaY>0?1.08:.93)));fit()},{passive:false});
-  let grab=null;
+  let grab=null,pgrab=null;const pRay=new THREE.Raycaster(),pM=new THREE.Matrix4();
+  /* Geser panel dengan kontroler: tunjuk panel + tahan grip; stik maju/mundur = jarak; B/Y = posisi awal */
+  function setPRay(c){pM.identity().extractRotation(c.matrixWorld);pRay.ray.origin.setFromMatrixPosition(c.matrixWorld);pRay.ray.direction.set(0,0,-1).applyMatrix4(pM)}
+  function panelRay(c){setPRay(c);return pRay.intersectObject(panel,false)[0]||null}
+  function panelGrabTick(){if(!pgrab)return;setPRay(pgrab.c);panel.position.copy(pRay.ray.origin).addScaledVector(pRay.ray.direction,pgrab.dist);const eye=new THREE.Vector3();cam.getWorldPosition(eye);panel.lookAt(eye)}
   const ctrls=[0,1].map(i=>{const c=R.xr.getController(i);
     const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0,0,0),V(0,0,-1)]),new THREE.LineBasicMaterial({color:0xbff1ec}));line.scale.z=3;c.add(line);
     c.addEventListener('select',()=>{initAudio();act(ctrlHit(c))});
-    c.addEventListener('squeezestart',()=>{if(cfg.rotate!==false)grab={c,q0:c.quaternion.clone().invert(),h0:holder.quaternion.clone()}});
-    c.addEventListener('squeezeend',()=>{if(grab&&grab.c===c)grab=null});rig.add(c);return c});K.ctrls=ctrls;K.R=R;K.hooks=[];
+    c.addEventListener('squeezestart',()=>{if(!cfg.world){const h=panelRay(c);if(h){pgrab={c,dist:h.distance};return}}if(cfg.rotate!==false)grab={c,q0:c.quaternion.clone().invert(),h0:holder.quaternion.clone()}});
+    c.addEventListener('squeezeend',()=>{if(grab&&grab.c===c)grab=null;if(pgrab&&pgrab.c===c)pgrab=null});rig.add(c);return c});K.ctrls=ctrls;K.R=R;K.hooks=[];
   function ctrlHit(c,only){tm.identity().extractRotation(c.matrixWorld);ray.ray.origin.setFromMatrixPosition(c.matrixWorld);ray.ray.direction.set(0,0,-1).applyMatrix4(tm);return choose(ray.intersectObjects(only||targets(),false))}
 
   /* ---------- Tata letak ---------- */
@@ -336,11 +340,13 @@ function placeExit(){exitBtn.visible=R.xr.isPresenting;if(exitBtn.visible){exitB
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.02)};
 
   /* ---------- Controller Quest: A/X & tuas analog ---------- */
-  const prevA={};let padDraw=0;
+  const prevA={},prevB={};let padDraw=0;
   const exOK=()=>{const m=modes[K.mode];return EXP.length&&!(m&&m.explode===false)&&K.mode!=='quiz'&&K.mode!=='exam'};
   function readPads(dt){if(!R.xr.isPresenting||!sess)return;
     for(const src of sess.inputSources){const gp=src.gamepad;if(!gp)continue;const id=src.handedness||'x';
-      const y=gp.axes.length>3?gp.axes[3]:0;if(Math.abs(y)>.45&&exOK()){K.exTarget=Math.max(0,Math.min(1,K.exTarget-y*dt*.9));padDraw+=dt;if(padDraw>.25){padDraw=0;draw()}}
+      const b5=!!(gp.buttons[5]&&gp.buttons[5].pressed);if(b5&&!prevB[id]&&!cfg.world&&!pgrab){layout('land');draw()}prevB[id]=b5;
+      const y=gp.axes.length>3?gp.axes[3]:0;if(pgrab){if(Math.abs(y)>.2)pgrab.dist=Math.min(3,Math.max(.4,pgrab.dist-y*1.2*dt));continue}
+      if(Math.abs(y)>.45&&exOK()){K.exTarget=Math.max(0,Math.min(1,K.exTarget-y*dt*.9));padDraw+=dt;if(padDraw>.25){padDraw=0;draw()}}
       const a=!!(gp.buttons[4]&&gp.buttons[4].pressed);if(a&&!prevA[id]&&exOK()){K.exTarget=K.exTarget>.5?0:1;draw()}prevA[id]=a}}
 
   /* ---------- Loop ---------- */
@@ -348,7 +354,7 @@ function placeExit(){exitBtn.visible=R.xr.isPresenting;if(exitBtn.visible){exitB
   K.start=()=>{
     R.setAnimationLoop(()=>{const dt=Math.min(clk.getDelta(),.1);K.t+=dt;
       if(cfg.update)cfg.update(dt,K.t);const m=modes[K.mode];if(m&&m.update)m.update(dt,K.t);
-      examTick();placeExit();applyExplode(dt);readPads(dt);
+      examTick();readPads(dt);panelGrabTick();placeExit();applyExplode(dt);
       if(grab){tq.copy(grab.c.quaternion).multiply(grab.q0);holder.quaternion.copy(tq).multiply(grab.h0)}
       if(R.xr.isPresenting){let i=-1;for(const c of ctrls){const j=btnAt(ctrlHit(c,[panel]));if(j>=0)i=j}setHov(i)}
       R.render(S,cam);for(const f of K.hooks)f(dt)});
