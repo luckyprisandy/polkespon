@@ -1,0 +1,6 @@
+Model tangan (tangan-kiri.glb, tangan-kanan.glb)
+Sumber: WebXR Input Profiles, aset "generic-hand" (@webxr-input-profiles/assets 1.0.20)
+https://github.com/immersive-web/webxr-input-profiles
+Lisensi: MIT, Copyright (c) 2019 Amazon
+
+Karakter pasien dan pengunjung: Microsoft Rocketbox (MIT)
