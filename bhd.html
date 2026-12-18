@@ -154,7 +154,7 @@ const aedCab=new THREE.Group();aedCab.position.set(-1.8,1.25,-4.93);room.add(aed
 /* ================= Panggung pasien (dapat digeser lewat kalibrasi) ================= */
 const scn=new THREE.Group();S.add(scn);
 const CP=V(0,.24,0);            // titik kompresi (setengah bawah sternum), dalam bingkai scn
-const bed=new THREE.Mesh(new THREE.BoxGeometry(.75,1,2.05),LAM(0x6b7f86));bed.visible=false;scn.add(bed);
+let BEDZ=-.15;const bed=new THREE.Mesh(new THREE.BoxGeometry(.75,1,2.05),LAM(0x6b7f86));bed.visible=false;scn.add(bed);
 const mat=new THREE.Mesh(new THREE.BoxGeometry(.8,.02,2),LAM(0x355a7a));mat.position.set(0,.01,-.15);scn.add(mat); // alas
 /* AED portabel */
 const aed=new THREE.Group();scn.add(aed);
@@ -215,13 +215,16 @@ loadMan('Male_Adult_09',m=>{
   const ws=V(),wn=V();sp.getWorldPosition(ws);nk.getWorldPosition(wn);const st=ws.clone().lerp(wn,-.2);
   body.position.set(CP.x-st.x,.02,CP.z-st.z);body.updateMatrixWorld(true);
   /* permukaan kulit sebenarnya (tulang Rocketbox tidak sejajar kulit): ambil verteks terkulit */
-  {const vs=[];const v=V();m.traverse(o=>{if(!o.isSkinnedMesh)return;const names=o.skeleton.bones.map(b=>b.name),pa=o.geometry.attributes.position,si=o.geometry.attributes.skinIndex,sw=o.geometry.attributes.skinWeight;
+  {const vs=[],all=[];const v=V();m.traverse(o=>{if(!o.isSkinnedMesh)return;const names=o.skeleton.bones.map(b=>b.name),pa=o.geometry.attributes.position,si=o.geometry.attributes.skinIndex,sw=o.geometry.attributes.skinWeight;
     for(let i=0;i<pa.count;i++){const w=[sw.getX(i),sw.getY(i),sw.getZ(i),sw.getW(i)],ix=[si.getX(i),si.getY(i),si.getZ(i),si.getW(i)];let b=0;for(let k=1;k<4;k++)if(w[k]>w[b])b=k;const n=names[ix[b]];
-      if(!/Spine|Neck|Clavicle/.test(n))continue;v.fromBufferAttribute(pa,i);o.boneTransform(i,v);o.localToWorld(v);vs.push([v.x,v.y,v.z,n])}});
+      v.fromBufferAttribute(pa,i);o.boneTransform(i,v);o.localToWorld(v);all.push(v.x,v.z);if(!/Spine|Neck|Clavicle/.test(n))continue;vs.push([v.x,v.y,v.z,n])}});
    const nk=vs.filter(a=>/Neck/.test(a[3])),cl=vs.filter(a=>/Clavicle/.test(a[3]));
    if(nk.length&&cl.length){const notch=(Math.max(...nk.map(a=>a[2]))+cl.reduce((s,a)=>s+a[2],0)/cl.length)/2;   // takik jugularis
      const zc=notch+.235;body.position.z+=CP.z-zc;body.updateMatrixWorld(true);const dz=CP.z-zc;
-     const near=vs.filter(a=>Math.abs(a[0]-CP.x)<.05&&Math.abs(a[2]+dz-CP.z)<.05);if(near.length)CP.y=Math.max(...near.map(a=>a[1]))+.004;}}
+     const near=vs.filter(a=>Math.abs(a[0]-CP.x)<.05&&Math.abs(a[2]+dz-CP.z)<.05);if(near.length)CP.y=Math.max(...near.map(a=>a[1]))+.004;
+     /* matras & brankar mengikuti panjang tubuh */
+     let x0=9,x1=-9,z0=9,z1=-9;for(let i=0;i<all.length;i+=2){const x=all[i],z=all[i+1]+dz;if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z}
+     const L=z1-z0+.4,Wd=Math.max(.8,x1-x0+.25),cz=(z0+z1)/2;mat.scale.set(Wd/.8,1,L/2);mat.position.set((x0+x1)/2,.01,cz);bed.scale.x=Wd/.75;bed.scale.z=L/2.05;BEDZ=cz;bed.position.z=cz;}}
   /* vektor geser 1 m ke bawah dunia, dalam bingkai lokal induk tulang */
   const loc=(bone,dirW)=>{const par=bone.parent;const w0=V();bone.getWorldPosition(w0);const a0=par.worldToLocal(w0.clone()),a1=par.worldToLocal(w0.clone().add(dirW));return a1.sub(a0)};
   const dC=loc(sp,V(0,-1,0)),dN=loc(nk,V(0,1,0));
@@ -443,7 +446,7 @@ function calibrateHere(){const h=readHandsAny();if(!h.n){KB.msg='Kontroler tidak
   try{localStorage.setItem('bhd_cal',JSON.stringify({x:nx,y:ny,z:nz,ref:h.y}))}catch(e){}
   KB.msg=`Tersimpan. Dada pasien kini ${Math.round((CP.y+ny)*100)} cm dari lantai.`;chime(true);K.draw()}
 function readHandsAny(){const out={n:0,x:0,y:0,z:0};for(const g of grips){g.getWorldPosition(wp);if(wp.lengthSq()===0)continue;out.n++;out.x+=wp.x;out.y+=wp.y;out.z+=wp.z}if(out.n){out.x/=out.n;out.y/=out.n;out.z/=out.n}return out}
-function setStage(x,y,z){scn.position.set(x,y,z);bed.visible=y>.12;bed.scale.y=y;bed.position.set(0,-y/2,-.15);mat.visible=y<=.12;placeConsole();placeWitness(W&&W.g.visible?(aed.visible?'aed':'stand'):'gone')}
+function setStage(x,y,z){scn.position.set(x,y,z);bed.visible=y>.12;bed.scale.y=y;bed.position.set(mat.position.x,-y/2,BEDZ);mat.visible=y<=.12;placeConsole();placeWitness(W&&W.g.visible?(aed.visible?'aed':'stand'):'gone')}
 try{const c=JSON.parse(localStorage.getItem('bhd_cal')||'null');if(c){setStage(c.x,c.y,c.z)}}catch(e){}
 M.guide={view(){return{tag:'Panduan BHD dewasa (AHA 2020/2025)',title:'RJP berkualitas tinggi',
   body:['• Tekan di setengah bawah sternum, kedalaman 5–6 cm.','• Laju 100–120 kali per menit.','• Biarkan dada kembali penuh (recoil), jangan bersandar.','• Minimalkan jeda, kurang dari 10 detik (CCF ≥ 80%).','• Rasio 30:2. Tiap napas ±1 detik sampai dada naik.','• Pasang AED secepatnya, lanjutkan kompresi segera setelah shock.','• Ganti penolong tiap 2 menit agar tidak lelah.',
