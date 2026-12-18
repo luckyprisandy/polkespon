@@ -275,15 +275,28 @@ const home=()=>goTo(0,10.5,2,0,-.1);
 function goVictim(v){const p=v.root.position;const d=V(p.x-rig.position.x,0,p.z-rig.position.z);let a=Math.atan2(d.z,d.x);const r=upright(v)?1.1:1.35;
   goTo(p.x-Math.cos(a)*r,p.z-Math.sin(a)*r,p.x,p.z)}
 K.walk=d=>{cam.getWorldDirection(fwd);fwd.y=0;fwd.normalize();rig.position.addScaledVector(fwd,d)};
-const PANEL_OFF=()=>K.R.xr.isPresenting?V(.34,-.24,-.62):V(.58,-.34,-1.15);
+const PANEL_OFF=()=>K.R.xr.isPresenting?V(.62,-.42,-1.35):V(.58,-.34,-1.15);
 let uiYaw=null;
-K.placeUI=force=>{const p=K.panel;if(!p)return;cam.getWorldPosition(head);const yaw=headYaw();
+/* ---------- Geser panel dengan kontroler (grip) ---------- */
+let pGrab=null,manOff=null;const gRay=new THREE.Raycaster(),gM=new THREE.Matrix4();
+function ctrlRay(c){gM.identity().extractRotation(c.matrixWorld);gRay.ray.origin.setFromMatrixPosition(c.matrixWorld);gRay.ray.direction.set(0,0,-1).applyMatrix4(gM);return gRay.ray}
+(K.ctrls||[]).forEach(c=>{
+  c.addEventListener('squeezestart',()=>{if(!K.panel)return;ctrlRay(c);const h=gRay.intersectObject(K.panel,true)[0];if(h)pGrab={c,dist:h.distance}});
+  c.addEventListener('squeezeend',()=>{if(!pGrab||pGrab.c!==c)return;pGrab=null;cam.getWorldPosition(head);
+    manOff=K.panel.position.clone().sub(head).applyAxisAngle(V(0,1,0),-rig.rotation.y)}) });
+function panelGrabTick(){if(!pGrab||!K.panel)return;const r=ctrlRay(pGrab.c);K.panel.position.copy(r.origin).addScaledVector(r.direction,pGrab.dist);cam.getWorldPosition(head);K.panel.lookAt(head)}
+const btnPrev={};
+function panelButtons(dt){const s=K.R.xr.getSession&&K.R.xr.getSession();if(!s)return;
+  for(const src of s.inputSources){const gp=src.gamepad;if(!gp)continue;const b=gp.buttons[5]&&gp.buttons[5].pressed;const k=src.handedness;
+    if(b&&!btnPrev[k]){manOff=null;K.placeUI(true)}btnPrev[k]=b;
+    if(pGrab&&gp.axes.length>=4&&Math.abs(gp.axes[3])>.2)pGrab.dist=Math.min(3,Math.max(.45,pGrab.dist-gp.axes[3]*1.2*dt))}}
+K.placeUI=force=>{const p=K.panel;if(!p||pGrab)return;cam.getWorldPosition(head);const yaw=headYaw();
   if(force||uiYaw===null||Math.abs(((yaw-uiYaw+Math.PI*3)%(Math.PI*2))-Math.PI)>.65)uiYaw=yaw;
-  const off=PANEL_OFF().applyAxisAngle(V(0,1,0),uiYaw);const want=head.clone().add(off);if(!K.R.xr.isPresenting)want.y=head.y+off.y;else want.y=Math.max(.9,head.y+off.y);
+  const man=K.R.xr.isPresenting&&manOff;const off=man?manOff.clone().applyAxisAngle(V(0,1,0),rig.rotation.y):PANEL_OFF().applyAxisAngle(V(0,1,0),uiYaw);const want=head.clone().add(off);if(!K.R.xr.isPresenting)want.y=head.y+off.y;else want.y=man?head.y+off.y:Math.max(.9,head.y+off.y);
   if(force)p.position.copy(want);else p.position.lerp(want,.08);p.lookAt(head)};
 let snapCD=0;
 function locomotion(dt){const s=K.R.xr.getSession&&K.R.xr.getSession();if(!s)return;
-  for(const src of s.inputSources){const gp=src.gamepad;if(!gp||gp.axes.length<4)continue;const x=gp.axes[2],y=gp.axes[3];
+  for(const src of s.inputSources){const gp=src.gamepad;if(!gp||gp.axes.length<4)continue;if(pGrab)continue;const x=gp.axes[2],y=gp.axes[3];
     if(src.handedness==='left'&&Math.hypot(x,y)>.2){cam.getWorldDirection(fwd);fwd.y=0;fwd.normalize();const right=V(-fwd.z,0,fwd.x);rig.position.addScaledVector(fwd,-y*1.6*dt).addScaledVector(right,x*1.6*dt)}
     if(src.handedness==='right'){snapCD-=dt;if(Math.abs(x)>.7&&snapCD<=0){snapCD=.35;cam.getWorldPosition(head);const before=head.clone();rig.rotation.y-=Math.sign(x)*Math.PI/6;rig.updateMatrixWorld(true);cam.getWorldPosition(head);rig.position.add(before.sub(head))}}}}
 
@@ -380,7 +393,7 @@ K.cfg.modes.tri={pick:true,explode:false,enter(){if(!G)newGame()},
 let drawT=0;
 function update(dt,t){
   cam.getWorldPosition(head);sky.position.set(head.x,0,head.z);
-  fireTick(dt,t);audioTick(dt);mixers.forEach(m=>m.update(dt));locomotion(dt);keyboard(dt);K.placeUI(false);
+  fireTick(dt,t);audioTick(dt);mixers.forEach(m=>m.update(dt));locomotion(dt);panelButtons(dt);panelGrabTick();keyboard(dt);K.placeUI(false);
   for(const v of VIC){if(!v.root||!v.ring)continue;
     if(v.chest&&!upright(v)){const s=G&&vsOf(v.id);const breathing=v.br||(s&&s.airway&&v.airway);const f=breathing?(v.rr||16)/60:0;const a=breathing?.035:0;const k=1+a*Math.sin(t*f*Math.PI*2);v.chest.scale.set(v.chest0.x*k,v.chest0.y*k,v.chest0.z*(1+a*.6*Math.sin(t*f*Math.PI*2)))}
     if(v.walking){const w=v.walking;w.k=Math.min(1,w.k+dt*.12);v.root.position.lerpVectors(w.from,w.to,w.k);v.root.position.y=Math.abs(Math.sin(w.k*60))*.03;const d=w.to.clone().sub(w.from);v.root.rotation.y=Math.atan2(d.x,d.z);
