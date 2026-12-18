@@ -176,8 +176,13 @@ panel.position.set(1.0,1.48,-.25);panel.lookAt(0,1.6,1.25);S.add(panel);
 /* ---------- Tombol keluar VR ---------- */
 const EXC=document.createElement('canvas');EXC.width=512;EXC.height=136;{const x=EXC.getContext('2d');x.fillStyle='#c62828';x.beginPath();if(x.roundRect)x.roundRect(4,4,504,128,64);else x.rect(4,4,504,128);x.fill();x.fillStyle='#fff';x.font='700 56px Inter,system-ui,sans-serif';x.textAlign='center';x.fillText('\u2715  Keluar VR',256,88)}
 const EXT=new THREE.CanvasTexture(EXC);EXT.encoding=THREE.sRGBEncoding;
-const exitBtn=new THREE.Mesh(new THREE.PlaneGeometry(.3,.08),new THREE.MeshBasicMaterial({map:EXT,transparent:true}));exitBtn.visible=false;S.add(exitBtn);
-function placeExit(){exitBtn.visible=R.xr.isPresenting;if(exitBtn.visible){exitBtn.position.copy(panel.position);exitBtn.position.y-=.52;exitBtn.quaternion.copy(panel.quaternion)}}
+const exitBtn=new THREE.Mesh(new THREE.PlaneGeometry(.3,.08),new THREE.MeshBasicMaterial({map:EXT,transparent:true}));exitBtn.visible=false;exitBtn.material.depthTest=false;exitBtn.renderOrder=70;exitBtn.position.set(0,-.515,.004);panel.add(exitBtn);
+const HT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#0b3a40';g.beginPath();g.arc(64,64,60,0,7);g.fill();g.lineWidth=7;g.strokeStyle='#ffd23c';g.beginPath();g.arc(64,64,54,0,7);g.stroke();
+  g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=8;g.lineCap='round';g.beginPath();g.moveTo(64,26);g.lineTo(64,102);g.moveTo(26,64);g.lineTo(102,64);g.stroke();
+  for(const [x,y,a] of [[64,20,0],[108,64,1],[64,108,2],[20,64,3]]){g.save();g.translate(x,y);g.rotate(a*Math.PI/2);g.beginPath();g.moveTo(0,-4);g.lineTo(14,14);g.lineTo(-14,14);g.closePath();g.fill();g.restore()}
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();
+const handle=new THREE.Mesh(new THREE.CircleGeometry(.045,32),new THREE.MeshBasicMaterial({map:HT,transparent:true,depthTest:false}));handle.renderOrder=72;handle.position.set(.39,.48,.006);handle.visible=false;panel.add(handle);
+function placeExit(){exitBtn.visible=R.xr.isPresenting;handle.visible=R.xr.isPresenting}
 let btns=[],hov=-1;
 const F='Inter,system-ui,sans-serif';
 function wrap(t,w,font){px.font=font;const out=[];let line='';for(const word of t.split(' ')){const tt=line?line+' '+word:word;if(px.measureText(tt).width>w&&line){out.push(line);line=word}else line=tt}out.push(line);return out}
@@ -237,10 +242,10 @@ function restart(){for(const k in VIT)VIT[k]=null;stain.visible=false;STEPS.forE
 
 /* ---------- Interaksi ---------- */
 const ray=new THREE.Raycaster(),tm=new THREE.Matrix4();
-function targets(){const t=exitBtn.visible?[panel,exitBtn]:[panel];const s=STEPS[si];if(phase==='find'&&s.spot)t.push(spots[s.spot].hit);return t}
+function targets(){const t=exitBtn.visible?[handle,panel,exitBtn]:[panel];const s=STEPS[si];if(phase==='find'&&s.spot)t.push(spots[s.spot].hit);return t}
 function btnAt(h){if(!h||h.object!==panel||!h.uv)return -1;const y=(1-h.uv.y)*1280,x=h.uv.x*1024;if(x<56||x>968)return -1;return btns.findIndex(b=>y>=b.y&&y<=b.y+b.h)}
 function act(h){if(!h)return;if(h.object===exitBtn){if(sess)sess.end();return}if(h.object===panel){const i=btnAt(h);if(i>=0)btns[i].fn()}else if(h.object.userData.spot)found()}
-function pick(hs){return hs.find(h=>h.object.userData.spot)||hs[0]}
+function pick(hs){return hs.find(h=>h.object===handle)||hs.find(h=>h.object.userData.spot)||hs[0]}
 function setHov(i){if(i!==hov){hov=i;draw()}}
 
 // layar biasa: seret untuk melihat, ketuk untuk memilih
@@ -261,8 +266,28 @@ el.addEventListener('pointerup',e=>{if(down&&!down.moved&&!R.xr.isPresenting)act
 const ctrls=[0,1].map(i=>{
   const c=R.xr.getController(i);
   const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(0,0,-1)]),new THREE.LineBasicMaterial({color:0x7fd6cf}));
-  line.scale.z=3;c.add(line);c.addEventListener('select',()=>act(ctrlHit(c)));rig.add(c);return c});
+  line.scale.z=3;c.add(line);c.addEventListener('select',()=>{if(pgrab&&pgrab.off&&pgrab.c===c)return;act(ctrlHit(c))});rig.add(c);return c});
 function ctrlHit(c){tm.identity().extractRotation(c.matrixWorld);ray.ray.origin.setFromMatrixPosition(c.matrixWorld);ray.ray.direction.set(0,0,-1).applyMatrix4(tm);return pick(ray.intersectObjects(targets(),false))}
+// geser panel: tunjuk panel + tahan grip; stik maju/mundur = jarak; B/Y atau klik stik = posisi awal; titik kursor di ujung sinar
+const P0={p:panel.position.clone(),q:panel.quaternion.clone()};let pgrab=null;const gRay=new THREE.Raycaster(),gM=new THREE.Matrix4(),gEye=new THREE.Vector3();
+function gSet(c){gM.identity().extractRotation(c.matrixWorld);gRay.ray.origin.setFromMatrixPosition(c.matrixWorld);gRay.ray.direction.set(0,0,-1).applyMatrix4(gM);return gRay.ray}
+ctrls.forEach(c=>{c.userData.line=c.children[0];
+  const dot=new THREE.Group(),ring=new THREE.Mesh(new THREE.RingGeometry(.009,.014,24),new THREE.MeshBasicMaterial({color:0x0b3a40,depthTest:false,transparent:true})),core=new THREE.Mesh(new THREE.CircleGeometry(.007,16),new THREE.MeshBasicMaterial({color:0xffffff,depthTest:false,transparent:true}));
+  ring.renderOrder=999;core.renderOrder=1000;dot.add(ring,core);dot.userData.core=core;dot.visible=false;S.add(dot);c.userData.dot=dot;
+  c.addEventListener('squeezestart',()=>{gSet(c);const h=gRay.intersectObject(panel,false)[0];if(h)pgrab={c,dist:h.distance}});
+  c.addEventListener('squeezeend',()=>{if(pgrab&&pgrab.c===c)pgrab=null});
+  c.addEventListener('selectstart',()=>{if(pgrab||!handle.visible)return;gSet(c);const h=gRay.intersectObject(handle,false)[0];if(h)pgrab={c,dist:h.distance,off:handle.position.clone()}});
+  c.addEventListener('selectend',()=>{if(pgrab&&pgrab.off&&pgrab.c===c)pgrab=null})});
+const gPrev={};
+function panelDrag(dt){const xr=R.xr.isPresenting;cam.getWorldPosition(gEye);
+  if(xr&&sess)for(const src of sess.inputSources){const gp=src.gamepad;if(!gp)continue;const k=src.handedness||'x';
+    const b=!!((gp.buttons[5]&&gp.buttons[5].pressed)||(gp.buttons[3]&&gp.buttons[3].pressed));if(b&&!gPrev[k]&&!pgrab){panel.position.copy(P0.p);panel.quaternion.copy(P0.q)}gPrev[k]=b;
+    if(pgrab&&gp.axes.length>=4&&Math.abs(gp.axes[3])>.2)pgrab.dist=Math.min(3,Math.max(.4,pgrab.dist-gp.axes[3]*1.2*dt))}
+  if(pgrab){const r=gSet(pgrab.c);panel.position.copy(r.origin).addScaledVector(r.direction,pgrab.dist);panel.lookAt(gEye);if(pgrab.off)panel.position.sub(pgrab.off.clone().applyQuaternion(panel.quaternion))}
+  handle.scale.setScalar(pgrab&&pgrab.off||ctrls.some(c=>gSet(c)&&gRay.intersectObject(handle,false).length)?1.25:1);
+  for(const c of ctrls){const d=c.userData.dot;if(!xr){d.visible=false;continue}let pt=null,dist=3;
+    if(pgrab&&pgrab.c===c){const r=gSet(c);dist=pgrab.dist;pt=r.origin.clone().addScaledVector(r.direction,dist)}else{const h=ctrlHit(c);if(h){pt=h.point;dist=h.distance}}
+    c.userData.line.scale.z=Math.max(.05,dist);d.visible=!!pt;if(!pt)continue;d.position.copy(pt);d.lookAt(gEye);d.scale.setScalar(Math.max(.6,Math.min(3,gEye.distanceTo(pt)/1.2)));d.userData.core.material.color.setHex(pgrab&&pgrab.c===c?0xffd23c:0xffffff)}}
 
 // ukuran layar
 function fit(){
@@ -285,15 +310,15 @@ const ro=new ResizeObserver(fit);ro.observe(stage);fit();
       sess=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','hand-tracking']});
       rig.position.z=1.2;R.xr.setReferenceSpaceType('local-floor');await R.xr.setSession(sess);
       vb.textContent='Keluar VR';
-      sess.addEventListener('end',()=>{sess=null;vb.textContent='Masuk VR';setTimeout(fit,50)});
+      sess.addEventListener('end',()=>{sess=null;pgrab=null;panel.position.copy(P0.p);panel.quaternion.copy(P0.q);vb.textContent='Masuk VR';setTimeout(fit,50)});
     }catch(e){sess=null;vb.textContent='Gagal masuk VR — coba lagi'}
   });
 })();
 
 // loop
-const clk=new THREE.Clock();
+const clk=new THREE.Clock();let gLast=0;
 R.setAnimationLoop(()=>{
-  const t=clk.getElapsedTime();
+  const t=clk.getElapsedTime();panelDrag(Math.min(.1,t-gLast));gLast=t;
   torso.scale.y=1+.05*Math.sin(t*Math.PI*2*28/60);
   for(const k in spots){const g=spots[k].g;if(g.visible)g.userData.core.scale.setScalar(1+.18*Math.sin(t*5))}
   if(R.xr.isPresenting){let i=-1;for(const c of ctrls){const j=btnAt(ctrlHit(c));if(j>=0)i=j}setHov(i)}

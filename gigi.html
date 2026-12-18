@@ -381,7 +381,7 @@ K.placeUI=force=>{const p=K.panel;if(!p)return;cam.getWorldPosition(head);const 
   if(force)p.position.copy(want);else p.position.lerp(want,.08);p.lookAt(head)};
 let snapCD=0;
 function locomotion(dt){const s=K.R.xr.getSession&&K.R.xr.getSession();if(!s)return;
-  for(const src of s.inputSources){const gp=src.gamepad;if(!gp||gp.axes.length<4)continue;const x=gp.axes[2],y=gp.axes[3];
+  if(K.panelGrabbing&&K.panelGrabbing())return;for(const src of s.inputSources){const gp=src.gamepad;if(!gp||gp.axes.length<4)continue;const x=gp.axes[2],y=gp.axes[3];
     if(src.handedness==='left'&&Math.hypot(x,y)>.2){cam.getWorldDirection(fwd);fwd.y=0;fwd.normalize();const right=V(-fwd.z,0,fwd.x);rig.position.addScaledVector(fwd,-y*1.4*dt).addScaledVector(right,x*1.4*dt);clampRig()}
     if(src.handedness==='right'){snapCD-=dt;if(Math.abs(x)>.7&&snapCD<=0){snapCD=.35;cam.getWorldPosition(head);const before=head.clone();rig.rotation.y-=Math.sign(x)*Math.PI/6;rig.updateMatrixWorld(true);cam.getWorldPosition(head);rig.position.add(before.sub(head))}}}}
 const keys={};
