@@ -190,7 +190,7 @@ const HT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;con
   for(const [x,y,a] of [[64,20,0],[108,64,1],[64,108,2],[20,64,3]]){g.save();g.translate(x,y);g.rotate(a*Math.PI/2);g.beginPath();g.moveTo(0,-4);g.lineTo(14,14);g.lineTo(-14,14);g.closePath();g.fill();g.restore()}
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();
 const handle=new THREE.Mesh(new THREE.CircleGeometry(.045,32),new THREE.MeshBasicMaterial({map:HT,transparent:true,depthTest:false}));handle.renderOrder=72;handle.position.set(.39,.48,.006);handle.userData.prio=1;handle.visible=false;panel.add(handle);K.panelHandle=handle;
-function placeExit(){exitBtn.visible=R.xr.isPresenting;handle.visible=R.xr.isPresenting}
+function placeExit(){exitBtn.visible=R.xr.isPresenting;handle.visible=true}
   let btns=[],hov=-1;
   function wrap(t,w,font){px.font=font;const out=[];let line='';for(const word of String(t).split(' ')){const tt=line?line+' '+word:word;if(px.measureText(tt).width>w&&line){out.push(line);line=word}else line=tt}out.push(line);return out}
   function rr(x,y,w,h,r){px.beginPath();if(px.roundRect)px.roundRect(x,y,w,h,r);else px.rect(x,y,w,h)}
@@ -296,12 +296,20 @@ function placeExit(){exitBtn.visible=R.xr.isPresenting;handle.visible=R.xr.isPre
   const el=R.domElement,tip=document.getElementById('vk-tip');
   function camHit(e,only){const r=el.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},cam);return choose(ray.intersectObjects(only||targets(),false))}
   let down=null,zoom=1;
-  el.addEventListener('pointerdown',e=>{tip.style.display='none';down={x:e.clientX,y:e.clientY,ry:holder.rotation.y,rx:holder.rotation.x,yaw:rig.rotation.y,pitch:cam.rotation.x,moved:false};el.setPointerCapture(e.pointerId)});
+  let mHov=false;const mRay=new THREE.Raycaster();
+  /* laptop: seret bidikan di pojok kanan atas panel dengan mouse; klik dua kali bidikan = posisi awal */
+  function mouseRay(e){const r=el.getBoundingClientRect();mRay.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},cam);return mRay.ray}
+  function onHandle(e){if(!handle.visible)return null;return mouseRay(e)&&mRay.intersectObject(handle,false)[0]||null}
+  el.addEventListener('dblclick',e=>{if(!R.xr.isPresenting&&onHandle(e)){K.panelOffCam=null;K.resetPanel()}});
+  el.addEventListener('pointerdown',e=>{if(!R.xr.isPresenting&&!pgrab){const h=onHandle(e);if(h){tip.style.display='none';pgrab={mouse:true,dist:h.distance,off:handle.position.clone()};el.setPointerCapture(e.pointerId);el.style.cursor='grabbing';return}}
+    tip.style.display='none';down={x:e.clientX,y:e.clientY,ry:holder.rotation.y,rx:holder.rotation.x,yaw:rig.rotation.y,pitch:cam.rotation.x,moved:false};el.setPointerCapture(e.pointerId)});
   el.addEventListener('pointermove',e=>{
     if(R.xr.isPresenting)return;
+    if(pgrab&&pgrab.mouse){const r=mouseRay(e),eye=new THREE.Vector3();cam.getWorldPosition(eye);panel.position.copy(r.origin).addScaledVector(r.direction,pgrab.dist);panel.lookAt(eye);panel.position.sub(pgrab.off.clone().multiply(panel.scale).applyQuaternion(panel.quaternion));return}
+    if(!down&&e.pointerType==='mouse'){mHov=!!onHandle(e);if(mHov){el.style.cursor='move';setHov(-1);return}}
     if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.hypot(dx,dy)>6)down.moved=true;if(down.moved&&cfg.world){rig.rotation.y=down.yaw+dx*.005;cam.rotation.x=Math.max(-1.2,Math.min(1,down.pitch+dy*.004))}else if(down.moved&&cfg.rotate!==false){holder.rotation.y=down.ry+dx*.008;holder.rotation.x=Math.max(-1.2,Math.min(1.2,down.rx+dy*.008))}}
     else if(e.pointerType==='mouse'){const h=camHit(e,[panel]);setHov(btnAt(h));el.style.cursor=btnAt(h)>=0?'pointer':'grab'}});
-  el.addEventListener('pointerup',e=>{if(down&&!down.moved&&!R.xr.isPresenting){initAudio();act(camHit(e))}down=null});
+  el.addEventListener('pointerup',e=>{if(pgrab&&pgrab.mouse){pgrab=null;el.style.cursor='move';if(cfg.world){cam.updateMatrixWorld(true);K.panelOffCam=cam.worldToLocal(panel.position.clone())}return}if(down&&!down.moved&&!R.xr.isPresenting){initAudio();act(camHit(e))}down=null});
   el.addEventListener('wheel',e=>{e.preventDefault();if(cfg.world){K.walk&&K.walk(e.deltaY>0?-.6:.6);return}zoom=Math.max(.45,Math.min(1.6,zoom*(e.deltaY>0?1.08:.93)));fit()},{passive:false});
   let grab=null,pgrab=null;const pRay=new THREE.Raycaster(),pM=new THREE.Matrix4();
   /* Geser panel dengan kontroler: tunjuk panel + tahan grip; stik maju/mundur = jarak; B/Y = posisi awal */
@@ -309,8 +317,8 @@ function placeExit(){exitBtn.visible=R.xr.isPresenting;handle.visible=R.xr.isPre
   function panelRay(c){setPRay(c);return pRay.intersectObject(panel,false)[0]||null}
   K.panelGrabbing=()=>!!pgrab;K.panelOff=null;K.panelResetBtns=[3,5];
   K.resetPanel=()=>{K.panelOff=null;if(cfg.world){K.placeUI&&K.placeUI(true)}else layout('land');draw()};
-  function panelHold(){if(pgrab||!cfg.world||!K.panelOff||!R.xr.isPresenting)return;const eye=new THREE.Vector3();cam.getWorldPosition(eye);panel.position.copy(eye).add(K.panelOff.clone().applyAxisAngle(new THREE.Vector3(0,1,0),rig.rotation.y));panel.lookAt(eye)}
-  function panelGrabTick(){panelHold();if(!pgrab)return;setPRay(pgrab.c);panel.position.copy(pRay.ray.origin).addScaledVector(pRay.ray.direction,pgrab.dist);const eye=new THREE.Vector3();cam.getWorldPosition(eye);panel.lookAt(eye);
+  function panelHold(){if(pgrab||!cfg.world)return;if(!R.xr.isPresenting){if(K.panelOffCam){cam.updateMatrixWorld(true);const eye=new THREE.Vector3();cam.getWorldPosition(eye);panel.position.copy(cam.localToWorld(K.panelOffCam.clone()));panel.lookAt(eye)}return}if(!K.panelOff)return;const eye=new THREE.Vector3();cam.getWorldPosition(eye);panel.position.copy(eye).add(K.panelOff.clone().applyAxisAngle(new THREE.Vector3(0,1,0),rig.rotation.y));panel.lookAt(eye)}
+  function panelGrabTick(){panelHold();if(!pgrab||pgrab.mouse)return;setPRay(pgrab.c);panel.position.copy(pRay.ray.origin).addScaledVector(pRay.ray.direction,pgrab.dist);const eye=new THREE.Vector3();cam.getWorldPosition(eye);panel.lookAt(eye);
     if(pgrab.off){panel.updateMatrixWorld(true);panel.position.sub(pgrab.off.clone().multiply(panel.scale).applyQuaternion(panel.quaternion))}}
   function endPGrab(c){if(!pgrab||pgrab.c!==c)return;pgrab=null;if(cfg.world){const eye=new THREE.Vector3();cam.getWorldPosition(eye);K.panelOff=panel.position.clone().sub(eye).applyAxisAngle(new THREE.Vector3(0,1,0),-rig.rotation.y)}}
   const ctrls=[0,1].map(i=>{const c=R.xr.getController(i);
@@ -331,7 +339,7 @@ function placeExit(){exitBtn.visible=R.xr.isPresenting;handle.visible=R.xr.isPre
     else{const h=ctrlHit(c);if(h){pt=h.point;dist=h.distance}}
     l.scale.z=Math.max(.05,dist);d.visible=!!pt;if(!pt)continue;d.position.copy(pt);d.lookAt(cEye);d.scale.setScalar(Math.max(.6,Math.min(3,cEye.distanceTo(pt)/1.2)));
     d.userData.core.material.color.setHex(pgrab&&pgrab.c===c?0xffd23c:0xffffff)}
-    const hv=!!pgrab&&!!pgrab.off||ctrls.some(c=>{setPRay(c);return pRay.intersectObject(handle,false).length>0});handle.scale.setScalar(hv?1.25:1)}
+    const hv=!!pgrab&&!!pgrab.off||!R.xr.isPresenting&&mHov||ctrls.some(c=>{setPRay(c);return pRay.intersectObject(handle,false).length>0});handle.scale.setScalar(hv?1.25:1)}
   K.cursorTick=cursorTick;
   function ctrlHit(c,only){tm.identity().extractRotation(c.matrixWorld);ray.ray.origin.setFromMatrixPosition(c.matrixWorld);ray.ray.direction.set(0,0,-1).applyMatrix4(tm);return choose(ray.intersectObjects(only||targets(),false))}
 
@@ -353,7 +361,7 @@ function placeExit(){exitBtn.visible=R.xr.isPresenting;handle.visible=R.xr.isPre
     if(!ok){vb.textContent='VR tidak tersedia di sini';return}
     vb.disabled=false;vb.textContent='Masuk VR';
     vb.addEventListener('click',async()=>{if(sess){sess.end();return}
-      try{initAudio();sess=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','hand-tracking']});
+      try{initAudio();sess=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','hand-tracking']});K.panelOff=null;
         if(!cfg.world)rig.position.set(0,0,.85);K._camDesk=cam.rotation.x;cam.position.set(0,0,0);cam.rotation.set(0,0,0);layout('land');R.xr.setReferenceSpaceType('local-floor');await R.xr.setSession(sess);vb.textContent='Keluar VR';draw();
         sess.addEventListener('end',()=>{sess=null;K.panelOff=null;vb.textContent='Masuk VR';if(cfg.world){cam.position.set(0,1.6,0);cam.rotation.set(0,0,0)}setTimeout(()=>{fit();draw()},50)})}
       catch(e){sess=null;vb.textContent='Gagal masuk VR — coba lagi'}})})();

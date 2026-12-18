@@ -181,8 +181,8 @@ const HT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;con
   g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=8;g.lineCap='round';g.beginPath();g.moveTo(64,26);g.lineTo(64,102);g.moveTo(26,64);g.lineTo(102,64);g.stroke();
   for(const [x,y,a] of [[64,20,0],[108,64,1],[64,108,2],[20,64,3]]){g.save();g.translate(x,y);g.rotate(a*Math.PI/2);g.beginPath();g.moveTo(0,-4);g.lineTo(14,14);g.lineTo(-14,14);g.closePath();g.fill();g.restore()}
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();
-const handle=new THREE.Mesh(new THREE.CircleGeometry(.045,32),new THREE.MeshBasicMaterial({map:HT,transparent:true,depthTest:false}));handle.renderOrder=72;handle.position.set(.39,.48,.006);handle.visible=false;panel.add(handle);
-function placeExit(){exitBtn.visible=R.xr.isPresenting;handle.visible=R.xr.isPresenting}
+const handle=new THREE.Mesh(new THREE.CircleGeometry(.045,32),new THREE.MeshBasicMaterial({map:HT,transparent:true,depthTest:false}));handle.renderOrder=72;handle.position.set(-.41,.38,.006);handle.visible=false;panel.add(handle);
+function placeExit(){exitBtn.visible=R.xr.isPresenting;handle.visible=true}
 let btns=[],hov=-1;
 const F='Inter,system-ui,sans-serif';
 function wrap(t,w,font){px.font=font;const out=[];let line='';for(const word of t.split(' ')){const tt=line?line+' '+word:word;if(px.measureText(tt).width>w&&line){out.push(line);line=word}else line=tt}out.push(line);return out}
@@ -254,13 +254,20 @@ function aim(x,y,z){const p=new THREE.Vector3();rig.getWorldPosition(p);p.y+=1.6
 function look(){cam.rotation.set(pitch,yaw,0,'YXZ')}
 function camHit(e){const r=R.domElement.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},cam);return pick(ray.intersectObjects(targets(),false))}
 const el=R.domElement;
-el.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,yaw,pitch,moved:false};el.setPointerCapture(e.pointerId)});
+/* laptop: seret bidikan di pojok kanan atas panel; klik dua kali bidikan = posisi awal */
+let mGrab=null,mHov=false;const mRay=new THREE.Raycaster();
+function mouseRay(e){const r=el.getBoundingClientRect();mRay.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},cam);return mRay.ray}
+function onHandle(e){mouseRay(e);return mRay.intersectObject(handle,false)[0]||null}
+el.addEventListener('dblclick',e=>{if(!R.xr.isPresenting&&onHandle(e)){panel.position.copy(P0.p);panel.quaternion.copy(P0.q)}});
+el.addEventListener('pointerdown',e=>{if(!R.xr.isPresenting){const h=onHandle(e);if(h){mGrab={dist:h.distance};el.setPointerCapture(e.pointerId);el.style.cursor='grabbing';return}}down={x:e.clientX,y:e.clientY,yaw,pitch,moved:false};el.setPointerCapture(e.pointerId)});
 el.addEventListener('pointermove',e=>{
   if(R.xr.isPresenting)return;
+  if(mGrab){const r=mouseRay(e),eye=new THREE.Vector3();cam.getWorldPosition(eye);panel.position.copy(r.origin).addScaledVector(r.direction,mGrab.dist);panel.lookAt(eye);panel.position.sub(handle.position.clone().applyQuaternion(panel.quaternion));return}
+  if(!down&&e.pointerType==='mouse'){mHov=!!onHandle(e);if(mHov){el.style.cursor='move';setHov(-1);return}}
   if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.hypot(dx,dy)>6)down.moved=true;if(down.moved){yaw=down.yaw+dx*.005;pitch=Math.max(-1.2,Math.min(1.2,down.pitch+dy*.005));look()}}
   else if(e.pointerType==='mouse'){const h=camHit(e);setHov(btnAt(h));el.style.cursor=h&&(h.object!==panel||btnAt(h)>=0)?'pointer':'grab'}
 });
-el.addEventListener('pointerup',e=>{if(down&&!down.moved&&!R.xr.isPresenting)act(camHit(e));down=null});
+el.addEventListener('pointerup',e=>{if(mGrab){mGrab=null;el.style.cursor='move';return}if(down&&!down.moved&&!R.xr.isPresenting)act(camHit(e));down=null});
 
 // kontroler VR
 const ctrls=[0,1].map(i=>{
@@ -284,7 +291,7 @@ function panelDrag(dt){const xr=R.xr.isPresenting;cam.getWorldPosition(gEye);
     const b=!!((gp.buttons[5]&&gp.buttons[5].pressed)||(gp.buttons[3]&&gp.buttons[3].pressed));if(b&&!gPrev[k]&&!pgrab){panel.position.copy(P0.p);panel.quaternion.copy(P0.q)}gPrev[k]=b;
     if(pgrab&&gp.axes.length>=4&&Math.abs(gp.axes[3])>.2)pgrab.dist=Math.min(3,Math.max(.4,pgrab.dist-gp.axes[3]*1.2*dt))}
   if(pgrab){const r=gSet(pgrab.c);panel.position.copy(r.origin).addScaledVector(r.direction,pgrab.dist);panel.lookAt(gEye);if(pgrab.off)panel.position.sub(pgrab.off.clone().applyQuaternion(panel.quaternion))}
-  handle.scale.setScalar(pgrab&&pgrab.off||ctrls.some(c=>gSet(c)&&gRay.intersectObject(handle,false).length)?1.25:1);
+  handle.scale.setScalar(mGrab||!R.xr.isPresenting&&mHov||pgrab&&pgrab.off||ctrls.some(c=>gSet(c)&&gRay.intersectObject(handle,false).length)?1.25:1);
   for(const c of ctrls){const d=c.userData.dot;if(!xr){d.visible=false;continue}let pt=null,dist=3;
     if(pgrab&&pgrab.c===c){const r=gSet(c);dist=pgrab.dist;pt=r.origin.clone().addScaledVector(r.direction,dist)}else{const h=ctrlHit(c);if(h){pt=h.point;dist=h.distance}}
     c.userData.line.scale.z=Math.max(.05,dist);d.visible=!!pt;if(!pt)continue;d.position.copy(pt);d.lookAt(gEye);d.scale.setScalar(Math.max(.6,Math.min(3,gEye.distanceTo(pt)/1.2)));d.userData.core.material.color.setHex(pgrab&&pgrab.c===c?0xffd23c:0xffffff)}}
