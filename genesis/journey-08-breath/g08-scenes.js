@@ -13,9 +13,9 @@ function alveoli(A,pre,o={}){const root=new THREE.Group(),R=.14,P=[[-.29,.02,0],
   const surfM=new THREE.MeshStandardMaterial({color:lin(0xf5df70),roughness:.4,side:THREE.DoubleSide,transparent:true,opacity:.0,depthWrite:false});
   const fluM=new THREE.MeshStandardMaterial({color:lin(0x7fc8f0),roughness:.2,transparent:true,opacity:.5,depthWrite:false});
   const cl0=new THREE.Group();root.add(cl0);const alv=[],flu=[],sur=[];
-  P.forEach(p=>{const w=new THREE.Mesh(new THREE.SphereGeometry(R,28,18,Math.PI,Math.PI),wallM);w.position.copy(p);cl0.add(w);alv.push(w);
-    const s=new THREE.Mesh(new THREE.SphereGeometry(R*.93,24,16,Math.PI,Math.PI),surfM);s.position.copy(p);cl0.add(s);sur.push(s);
-    const f=new THREE.Mesh(new THREE.SphereGeometry(R*.9,20,14),fluM);f.position.copy(p);cl0.add(f);flu.push(f);
+  P.forEach(p=>{const w=new THREE.Mesh(new THREE.SphereGeometry(R,20,14,Math.PI,Math.PI),wallM);w.position.copy(p);cl0.add(w);alv.push(w);
+    const s=new THREE.Mesh(new THREE.SphereGeometry(R*.93,18,12,Math.PI,Math.PI),surfM);s.position.copy(p);cl0.add(s);sur.push(s);
+    const f=new THREE.Mesh(new THREE.SphereGeometry(R*.9,16,12),fluM);f.position.copy(p);cl0.add(f);flu.push(f);
     if(A){A.pk(w,pre+'alveolus',o.wallPrio??1);A.pk(s,pre+'surfaktan',o.surfPrio??0);A.pk(f,pre+'cairan_paru',2)}});
   const brM=new THREE.MeshStandardMaterial({color:lin(0xd89a90),roughness:.5});
   const br=HJ.gnVessel([V(0,.85,-.16),V(0,.6,-.16),BR],.055,0,{mat:brM});cl0.add(br);if(A)A.pk(br,pre+'bronkiolus');

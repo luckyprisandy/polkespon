@@ -29,16 +29,16 @@ Setiap laporan tersimpan dengan `modul=kb1-genesis/GNN`; topik ulang sesuai soal
 ## Performa per scene G02–G08 (SwiftShader desktop — BUKAN angka Quest)
 | Scene | Draw call | Segitiga |
 |---|---|---|
-| g02-cleave / blast / implant / check | 18 / 42 / 39 / 124 | 6,8 / 12,8 / 26,7 / 29,4 rb |
+| g02-cleave / blast / implant / check | 18 / 42 / 39 / 124 | 6,8 / 12,8 / 21,3 / 29,4 rb |
 | g03-disc / gastr / neur / organ / check | 71 / 11 / 17 / 21 / 88 | 9,0 / 2,7 / 3,0 / 5,2 / 18,0 rb |
-| g04-tm / layers / compare / check | 52 / 41 / 50 / 41 | 14,4 / 9,5 / 7,4 / 16,2 rb |
-| g05-placenta / villi / exchange / cord / check | 41 / 84 / 33 / 18 / 75 | 22,8 / 8,2 / 4,6 / 2,6 / 41,0 rb |
-| g06-map / heart / compare / check | 48 / 40 / 99 / 58 | 20,5 / 19,9 / 39,1 / 23,7 rb |
+| g04-tm / layers / compare / check | 52 / 41 / 50 / 41 | 13,2 / 9,5 / 7,4 / 15,0 rb |
+| g05-placenta / villi / exchange / cord / check | 41 / 84 / 33 / 18 / 75 | 18,1 / 8,2 / 4,6 / 2,6 / 31,7 rb |
+| g06-map / heart / compare / check | 48 / 41 / 99 / 58 | 11,8 / 11,5 / 21,7 / 15,0 rb |
 | g07-pelvis / terms / mech / cervix / check | 31 / 28 / 40 / 22 / 47 | 13,8 / 5,9 / 21,9 / 6,1 / 20,1 rb |
-| g08-lung / pulm / thermo / cmp / check | 39 / 58 / 32 / 152 / 77 | 23,1 / 20,5 / 6,6 / 78,2 / 29,3 rb |
+| g08-lung / pulm / thermo / cmp / check | 39 / 58 / 32 / 152 / 77 | 13,4 / 11,8 / 6,6 / 42,3 / 20,6 rb |
 G01: lihat laporan uji vertical slice (Center ±16 rb, Scene 03 ±120 rb).
 
-Paling berat: `g08-cmp` (dua sirkuit + dua gugus alveoli) dan `g06-compare`. Bila FPS Quest < 72, kurangi segmen tabung sirkuit atau tampilkan satu sisi bergantian.
+Setelah optimasi (tabung pembuluh & bola lebih ringan): tidak ada scene G02–G08 di atas ±42 rb segitiga. Paling banyak draw call: `g08-cmp` (152) dan `g02-check` (124). Bila FPS Quest < 72, tampilkan satu sisi perbandingan bergantian.
 
 ## Belum diuji (wajib sebelum dinyatakan siap pakai)
 - Meta Quest 2 fisik: 72 FPS per scene, sinar kontroler pada target kecil (fontanela G07, foramen ovale G06/G08), keterbacaan panel & papan grafik, kenyamanan, Keluar VR.

@@ -18,9 +18,9 @@ G01–G08 **selesai dibangun di cabang `genesis`** dan diuji otomatis di desktop
 ## Keterbatasan
 - Semua model prosedural & skematis (ditulis di layar). Tidak ada model embrio/janin/panggul hasil pemindaian.
 - Rujukan R17–R28 sebagian belum dicek nomor halaman/DOI (lihat AKADEMIK.md).
-- Quest 2 belum diuji; scene terberat G08 Scene 05 (±78 rb segitiga, ±150 draw call) dan G01 Scene 03 (±120 rb segitiga).
+- Quest 2 belum diuji; scene terberat G08 Scene 05 (±42 rb segitiga setelah optimasi, ±150 draw call) dan G01 Scene 03 (±120 rb segitiga).
 
 ## Langkah berikutnya
 1. Uji Quest 2 fisik per journey (FPS, keterbacaan, kenyamanan) — daftar di LAPORAN-UJI.md.
 2. Review dosen: teks hotspot, tahapan, soal, tabel ukuran (checklist di AKADEMIK.md).
-3. Bila perlu: kurangi segitiga G08 Scene 05 & G01 Scene 03; ganti model skematis dengan aset berlisensi.
+3. Bila perlu: kurangi draw call G08 Scene 05 dan segitiga G01 Scene 03; ganti model skematis dengan aset berlisensi.

@@ -31,7 +31,7 @@ HJ.gnFlow=(ctx,curve,n,color,size,o={})=>{const p=new Float32Array(n*3),ph=[];fo
   return pts};
 /* tabung pembuluh sepanjang titik */
 HJ.gnVessel=(pts,r,color,o={})=>{const c=new THREE.CatmullRomCurve3(pts.map(a=>Array.isArray(a)?V(...a):a),false,'catmullrom',.3);
-  const m=new THREE.Mesh(new THREE.TubeGeometry(c,o.seg||Math.max(16,pts.length*10),r,o.rad||10,false),o.mat||new THREE.MeshStandardMaterial({color:lin(color),roughness:.45,transparent:o.op!==undefined,opacity:o.op===undefined?1:o.op,depthWrite:o.op===undefined}));m.userData.curve=c;return m};
+  const m=new THREE.Mesh(new THREE.TubeGeometry(c,o.seg||Math.max(12,pts.length*6),r,o.rad||8,false),o.mat||new THREE.MeshStandardMaterial({color:lin(color),roughness:.45,transparent:o.op!==undefined,opacity:o.op===undefined?1:o.op,depthWrite:o.op===undefined}));m.userData.curve=c;return m};
 
 /* ---------- pabrik scene ----------
    d={id,journey,n,title,place,ambient,lab?,stage?:{top,bot,title,lights,floor},intro[],steps?:key (journey.steps[key]),next:{id,label,text},simpl,
