@@ -53,6 +53,7 @@ svg{display:block}
 .art{position:relative;margin-right:calc(-1 * max(24px,(100vw - 1240px)/2 + 24px));margin-left:-60px}
 .art img{display:block;width:100%;height:auto;border-radius:0;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18%),linear-gradient(180deg,transparent 0,#000 14%,#000 84%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 18%),linear-gradient(180deg,transparent 0,#000 14%,#000 84%,transparent 100%);mask-composite:intersect}
 @media(max-width:880px){.hero .wrap{grid-template-columns:1fr}.art{margin:0 -24px}.art img{-webkit-mask-image:none;mask-image:none}}
+@media(min-width:1200px){.hero .wrap{position:static;min-height:500px}.hero .wrap>div:first-child{position:relative;z-index:2}.hero .art{position:absolute;top:0;right:0;bottom:0;width:min(62vw,calc(50vw + 120px));margin:0}.hero .art img{width:100%;height:100%;object-fit:cover;object-position:100% 20%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%);mask-image:linear-gradient(90deg,transparent 0,#000 34%)}}
 /* features */
 .feat{position:relative;z-index:2;margin-top:-86px}
 .feat ul{list-style:none;margin:0;padding:22px 12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fff;border-radius:22px;box-shadow:0 14px 40px rgba(3,70,80,.13)}
@@ -141,14 +142,14 @@ dialog input:focus{border-color:var(--teal);outline:none}
 <section class="hero" id="beranda">
   <div class="wrap">
     <div>
-      <h1>Simulator Realitas Virtual untuk Pendidikan Kesehatan</h1>
-      <p>Platform pembelajaran interaktif berbasis Virtual Reality (VR) untuk praktik keperawatan dan anatomi fisiologi. Buka di laptop, HP, atau headset Meta Quest.</p>
+      <h1>Virtual Reality Simulator for Health Education</h1>
+      <p>Platform pembelajaran interaktif berbasis Virtual Reality (VR) untuk praktik kesehatan dan anatomi fisiologi. Buka di laptop, HP, atau headset Meta Quest.</p>
       <div class="cta">
         <a class="btn lime" href="#modul"><svg viewBox="0 0 32 20"><rect x="1" y="2" width="30" height="16" rx="6" fill="currentColor"/><circle cx="10" cy="10" r="3.6" fill="#bcdc12"/><circle cx="22" cy="10" r="3.6" fill="#bcdc12"/></svg>Masuk VR</a>
         <a class="btn line" href="jantung.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="currentColor"/><path d="M10 8l6 4-6 4z" fill="#04505c"/></svg>Lihat Demo</a>
       </div>
     </div>
-    <div class="art"><img src="img/hero.jpg" width="1744" height="640" alt="Perawat memakai headset VR berlogo AVATAR menunjuk model jantung holografis"></div>
+    <div class="art"><img src="img/hero.jpg" width="1744" height="791" alt="Perawat memakai headset VR berlogo AVATAR menunjuk model jantung holografis"></div>
   </div>
 </section>
 
@@ -324,7 +325,7 @@ dialog input:focus{border-color:var(--teal);outline:none}
 </main>
 
 <footer>
-  <div class="wrap"><img src="avatar-logo-terang.png" width="1400" height="301" alt="AVATAR"><span>Model 3D: BodyParts3D © DBCLS, CC BY 4.0 · Untuk pendidikan</span></div>
+  <div class="wrap"><img src="avatar-logo-terang.png" width="1400" height="301" alt="AVATAR"><span>Model 3D: BodyParts3D © DBCLS, CC BY 4.0 · Untuk pendidikan</span><span>Developed by <b style="color:#fff">Ns. Lucky Prisandy</b> · <a href="mailto:luckyprisandy@gmail.com" style="color:inherit">luckyprisandy@gmail.com</a></span></div>
 </footer>
 
 <dialog id="dlg">
