@@ -1,0 +1,52 @@
+# AVATAR GENESIS — Laporan uji G01–G08 (19 Desember 2026)
+
+Lingkungan: Playwright + Google Chrome headless, WebGL via SwiftShader (perangkat lunak), server statis lokal. **Bukan Meta Quest 2.**
+
+## Alur penuh tiap journey × 4 mode — 32/32 lulus, 0 error JavaScript
+| Journey | Guided | Practice (2 salah disengaja) | Assessment (1 salah disengaja) | Explore |
+|---|---|---|---|---|
+| G01 The Beginning | 25/25 (100) | 23/25 (92) | 24/25 (96) | tanpa nilai |
+| G02 The Implantation | 19/19 (100) | 17/19 (89) | 18/19 (95) | tanpa nilai |
+| G03 The Embryonic World | 22/22 (100) | 20/22 (91) | 21/22 (95) | tanpa nilai |
+| G04 The Growing Life | 15/15 (100) | 13/15 (87) | 14/15 (93) | tanpa nilai |
+| G05 The Lifeline | 19/19 (100) | 17/19 (89) | 18/19 (95) | tanpa nilai |
+| G06 The Fetal Circulation | 16/16 (100) | 14/16 (88) | 15/16 (94) | tanpa nilai |
+| G07 The Birth Journey | 18/18 (100) | 16/18 (89) | 17/18 (94) | tanpa nilai |
+| G08 The First Breath | 21/21 (100) | 19/21 (90) | 20/21 (95) | tanpa nilai |
+Setiap laporan tersimpan dengan `modul=kb1-genesis/GNN`; topik ulang sesuai soal yang salah.
+
+## Uji lain
+| Uji | Hasil |
+|---|---|
+| Keterjangkauan target ketuk (sinar dari titik pandang awal ke setiap jawaban "ketuk") | Semua jawaban dapat dikenai. Diperbaiki: arteri spiralis G02, vili G05, permukaan maternal G05 (kotiledon juga diterima), foramen ovale G06, tali pusat & plasenta G04, garis primitif G03 |
+| Integritas Assessment | Label disembunyikan saat misi identifikasi (Practice/Assessment); sorotan target hanya di Guided; penanda "paket darah" G06 tidak menunjuk jawaban |
+| Transisi & pembuangan sumber daya | 3 putaran melewati 54 scene GENESIS: geometri/tekstur stabil 64/22, objek pilih stabil 141 |
+| Regresi Human Journey (`hj-core.js` dipakai bersama) | 10 scene termuat; nilai tetap `m12-human-journey/J01` |
+| Regresi 23 halaman situs | Desktop & ponsel 412×915: semua termuat tanpa error |
+| Control Center | Berfungsi (jeda, kecepatan, skala, transparansi, label) |
+| Kartu beranda | 21 kartu; kartu lama tidak berubah; kartu KB1 → genesis.html |
+
+## Performa per scene G02–G08 (SwiftShader desktop — BUKAN angka Quest)
+| Scene | Draw call | Segitiga |
+|---|---|---|
+| g02-cleave / blast / implant / check | 18 / 42 / 39 / 124 | 6,8 / 12,8 / 26,7 / 29,4 rb |
+| g03-disc / gastr / neur / organ / check | 71 / 11 / 17 / 21 / 88 | 9,0 / 2,7 / 3,0 / 5,2 / 18,0 rb |
+| g04-tm / layers / compare / check | 52 / 41 / 50 / 41 | 14,4 / 9,5 / 7,4 / 16,2 rb |
+| g05-placenta / villi / exchange / cord / check | 41 / 84 / 33 / 18 / 75 | 22,8 / 8,2 / 4,6 / 2,6 / 41,0 rb |
+| g06-map / heart / compare / check | 48 / 40 / 99 / 58 | 20,5 / 19,9 / 39,1 / 23,7 rb |
+| g07-pelvis / terms / mech / cervix / check | 31 / 28 / 40 / 22 / 47 | 13,8 / 5,9 / 21,9 / 6,1 / 20,1 rb |
+| g08-lung / pulm / thermo / cmp / check | 39 / 58 / 32 / 152 / 77 | 23,1 / 20,5 / 6,6 / 78,2 / 29,3 rb |
+G01: lihat laporan uji vertical slice (Center ±16 rb, Scene 03 ±120 rb).
+
+Paling berat: `g08-cmp` (dua sirkuit + dua gugus alveoli) dan `g06-compare`. Bila FPS Quest < 72, kurangi segmen tabung sirkuit atau tampilkan satu sisi bergantian.
+
+## Belum diuji (wajib sebelum dinyatakan siap pakai)
+- Meta Quest 2 fisik: 72 FPS per scene, sinar kontroler pada target kecil (fontanela G07, foramen ovale G06/G08), keterbacaan panel & papan grafik, kenyamanan, Keluar VR.
+- Validasi dosen Kebidanan (checklist di AKADEMIK.md).
+
+## Daftar uji Quest 2 yang diusulkan
+1. Masuk VR dari genesis.html; cek panel terbaca pada jarak bawaan.
+2. Jalankan tiap journey mode Practice; catat FPS per scene dari halaman Performa laporan.
+3. Uji target kecil dengan sinar: fontanela (G07), katup foramen ovale (G06, G08), lemak coklat (G08).
+4. G08 Scene 04: tombol rantai hangat (Keringkan, Kulit-ke-kulit, Topi & selimut, Ruang hangat).
+5. Keluar VR dari tiap scene; jeda dengan B/Y.

@@ -1,0 +1,26 @@
+# Session checkpoint — AVATAR GENESIS
+
+## Status (19 Desember 2026)
+G01–G08 **selesai dibangun di cabang `genesis`** dan diuji otomatis di desktop (SwiftShader). Belum diuji di Meta Quest 2 fisik dan belum divalidasi dosen Kebidanan. Titik balik: tag `checkpoint-sebelum-genesis` (= `main` ff799dc).
+
+## Sudah ada
+- GENESIS Center, Control Center, kenyamanan VR (stasioner, duduk, belok patah, fade, teleport titik pandang, kurangi gerak, jeda B/Y).
+- 8 journey, 45 scene, ±157 tahap animasi, 145 smart hotspot, 155 soal; 4 mode (Explore, Guided, Practice, Assessment); laporan & kirim ke rekap dosen (`kb1-genesis/G01` … `G08`).
+  - G01 The Beginning — ovulasi, ampula, interaksi spermatozoa–oosit, zigot.
+  - G02 The Implantation — pembelahan, morula, blastokista, hatching, implantasi.
+  - G03 The Embryonic World — diskus, gastrulasi, neurulasi, embrio per tahap Carnegie.
+  - G04 The Growing Life — Pregnancy Time Machine 8–40 minggu, lapisan, perbandingan.
+  - G05 The Lifeline — plasenta, vili, simulator pertukaran, tali pusat.
+  - G06 The Fetal Circulation — peta & "pilih jalur", jantung janin, janin vs setelah lahir.
+  - G07 The Birth Journey — panggul, letak/presentasi/posisi, gerakan kardinal, serviks (tanpa prediksi waktu).
+  - G08 The First Breath — cairan paru & surfaktan, PVR/SVR & penutupan shunt, termoregulasi & rantai hangat, sebelum vs sesudah.
+
+## Keterbatasan
+- Semua model prosedural & skematis (ditulis di layar). Tidak ada model embrio/janin/panggul hasil pemindaian.
+- Rujukan R17–R28 sebagian belum dicek nomor halaman/DOI (lihat AKADEMIK.md).
+- Quest 2 belum diuji; scene terberat G08 Scene 05 (±78 rb segitiga, ±150 draw call) dan G01 Scene 03 (±120 rb segitiga).
+
+## Langkah berikutnya
+1. Uji Quest 2 fisik per journey (FPS, keterbacaan, kenyamanan) — daftar di LAPORAN-UJI.md.
+2. Review dosen: teks hotspot, tahapan, soal, tabel ukuran (checklist di AKADEMIK.md).
+3. Bila perlu: kurangi segitiga G08 Scene 05 & G01 Scene 03; ganti model skematis dengan aset berlisensi.

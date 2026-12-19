@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AVATAR · GENESIS</title>
+<meta name="claude:search" content="Modul KB1 AVATAR GENESIS — The Journey of Human Life (Kebidanan, embriologi, anatomi dan fisiologi). GENESIS Center dengan hologram sistem reproduksi wanita interaktif (putar, perbesar, penampang, transparansi, label), hologram tahap awal perkembangan, konsol Pregnancy Time Machine, dan delapan kartu perjalanan. G01 The Beginning: ovulasi, lingkungan mikroskopis ampula tuba (silia, oosit, korona radiata, zona pellucida, spermatozoa), kapasitasi, reaksi akrosom, fusi, pencegahan polispermia, pembentukan pronukleus dan zigot, knowledge checkpoint dan laporan. G02 The Implantation: pembelahan, morula, blastokista, hatching, implantasi. G03 The Embryonic World: diskus embrionik, gastrulasi, neurulasi, tahap Carnegie. G04 The Growing Life: Pregnancy Time Machine 8–40 minggu. G05 The Lifeline: plasenta, vili, pertukaran zat, tali pusat. G06 The Fetal Circulation: duktus venosus, foramen ovale, duktus arteriosus. G07 The Birth Journey: panggul, letak dan posisi janin, gerakan kardinal, serviks. G08 The First Breath: cairan paru, surfaktan, penutupan shunt, termoregulasi. Mode Explore, Guided, Practice, Assessment. Berjalan di browser dan Meta Quest lewat WebXR.">
+</head>
+<body>
+<script src="three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="meshopt_decoder.js"></script>
+<script src="config.js"></script>
+<script src="vrkit.js"></script>
+<script src="journey/hj-bio.js"></script>
+<script src="journey/hj-core.js"></script>
+<script src="genesis/gn-bio.js"></script>
+<script src="genesis/gn-catalog.js"></script>
+<script src="genesis/gn-center.js"></script>
+<script src="genesis/gn-kit.js"></script>
+<script src="genesis/journey-01-beginning/g01-content.js"></script>
+<script src="genesis/journey-01-beginning/g01-scenes.js"></script>
+<script src="genesis/journey-02-implantation/g02-content.js"></script>
+<script src="genesis/journey-02-implantation/g02-scenes.js"></script>
+<script src="genesis/journey-03-embryonic/g03-content.js"></script>
+<script src="genesis/journey-03-embryonic/g03-scenes.js"></script>
+<script src="genesis/journey-04-growing/g04-content.js"></script>
+<script src="genesis/journey-04-growing/g04-scenes.js"></script>
+<script src="genesis/journey-05-lifeline/g05-content.js"></script>
+<script src="genesis/journey-05-lifeline/g05-scenes.js"></script>
+<script src="genesis/journey-06-circulation/g06-content.js"></script>
+<script src="genesis/journey-06-circulation/g06-scenes.js"></script>
+<script src="genesis/journey-07-birth/g07-content.js"></script>
+<script src="genesis/journey-07-birth/g07-scenes.js"></script>
+<script src="genesis/journey-08-breath/g08-content.js"></script>
+<script src="genesis/journey-08-breath/g08-scenes.js"></script>
+<script>
+HJ.init({id:'kb1-genesis',title:'AVATAR GENESIS',short:'GENESIS',
+  subtitle:'Modul KB1 · The Journey of Human Life · G01–G08 (menunggu validasi dosen Kebidanan)',
+  tag:'GENESIS',accent:'#8a5cc8',bg:0x060a12,centerName:'GENESIS Center',modulPrefix:'kb1-genesis/',reportsKey:'gn_reports',
+  reportTitle:run=>{const j=HJ.journeyOf(run.journey);return 'GENESIS · G'+j.n+' '+j.name},
+  tip:'Seret untuk menoleh · klik hologram, spesimen, kartu, atau tombol panel · pengguna tetap diam (stasioner)'});
+</script>
+</body>
+</html>

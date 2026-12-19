@@ -1,0 +1,109 @@
+/* AVATAR GENESIS · G03 The Embryonic World — konten akademik. Wajib ditinjau dosen sebelum dipakai resmi.
+   Usia ditulis sebagai usia perkembangan (sejak fertilisasi) dan berupa perkiraan; Carnegie stage ditentukan oleh MORFOLOGI, bukan oleh hari. */
+(function(){
+const R=HJ.GN_REFS;
+const BRIEF=[
+ {title:'G03 · The Embryonic World',body:['Minggu ke-2 sampai ke-8 setelah fertilisasi adalah periode embrionik: semua sistem organ utama mulai terbentuk.',
+   '§Rute','• 02 Diskus bilaminar & rongga-rongga (minggu ke-2)','• 03 Gastrulasi: tiga lapisan germinal (minggu ke-3)','• 04 Neurulasi, somit, dan mesoderm (minggu ke-3–4)','• 05 Organogenesis & Carnegie stages (minggu ke-4–8)','• 06 Knowledge checkpoint & laporan']},
+ {title:'Carnegie stages',body:['Embrio manusia dikelompokkan ke dalam 23 Carnegie stage berdasarkan ciri bentuk luar (morfologi), misalnya jumlah somit, tunas anggota gerak, dan bentuk tangan.',
+   'Setiap stage memiliki kisaran usia dan panjang, tetapi stage TIDAK sama dengan hari tertentu: dua embrio seusia dapat berada pada stage berbeda.',
+   '·Sumber: '+R.R18+'; '+R.R2]},
+ {title:'Mengapa penting bagi bidan?',body:['• Periode embrionik adalah masa paling peka terhadap teratogen (obat tertentu, infeksi, alkohol, radiasi).','• Asam folat sebelum dan pada awal kehamilan menurunkan risiko defek tabung saraf.','• Jantung embrio mulai berdenyut sekitar minggu ke-4 setelah fertilisasi (±minggu ke-6 usia kehamilan).',
+   '·Sumber: '+R.R2+'; '+R.R4]},
+ {title:'Model di perjalanan ini',body:['Model embrio dibuat secara prosedural dan sangat skematis berdasarkan ciri morfologi buku ajar, bukan hasil pemindaian embrio. Semua stage ditampilkan dengan ukuran tampilan yang sama; ukuran sebenarnya ditulis pada papan.',
+   'Warna lapisan germinal (ektoderm biru, mesoderm merah, endoderm kuning) adalah konvensi ilustrasi, bukan warna asli jaringan.']}];
+
+HJ.gnAddInfo('embriologi · periode embrionik',{
+ epiblas:{nm:'Epiblas',lat:'Epiblastus',fn:'Lapisan atas diskus bilaminar (sel silindris). Pada gastrulasi, sel epiblas membentuk ketiga lapisan germinal embrio.',dev:'Terbentuk ±hari ke-8 dari inner cell mass.',rel:'Berbatasan dengan rongga amnion; sel amnioblas berasal dari epiblas.',keb:'Sumber semua jaringan tubuh embrio.',ref:R.R2+'; '+R.R3},
+ hipoblas:{nm:'Hipoblas',lat:'Hypoblastus',fn:'Lapisan bawah diskus bilaminar (sel kuboid) yang menghadap rongga blastokista/kantung kuning telur.',dev:'Sebagian besar digantikan endoderm definitif saat gastrulasi.',rel:'Ikut membentuk dinding kantung kuning telur.',keb:'—',ref:R.R2+'; '+R.R3},
+ amnion:{nm:'Amnion & rongga amnion',lat:'Amnion · cavitas amniotica',fn:'Rongga berisi cairan di atas epiblas, dibatasi selaput amnion.',dev:'Kelak mengelilingi seluruh janin; cairan amnion melindungi dan memungkinkan gerak janin.',rel:'Amnion menyatu dengan korion sekitar akhir trimester pertama.',keb:'Ketuban pecah = robeknya selaput amnion dan korion; volume cairan amnion dinilai dalam pemeriksaan kehamilan.',ref:R.R2+'; '+R.R4},
+ yolk:{nm:'Kantung kuning telur (vesikel umbilikal)',lat:'Saccus vitellinus',fn:'Kantung di bawah hipoblas. Pada manusia bukan cadangan makanan utama; berperan dalam pembentukan darah awal dan asal sel germinal primordial.',dev:'Kantung primer (±hari 9) diganti kantung sekunder/definitif (±hari 12–13).',rel:'Sebagian bergabung ke usus primitif saat pelipatan embrio.',keb:'Kantung kuning telur terlihat pada USG awal kehamilan.',ref:R.R2+'; '+R.R3},
+ korion:{nm:'Korion',lat:'Chorion',fn:'Selaput terluar: mesoderm ekstraembrionik somatik + trofoblas. Membentuk vili korionik.',dev:'Korion frondosum menjadi bagian janin plasenta; korion laeve menjadi selaput.',rel:'Membatasi rongga korion.',keb:'Dasar memahami selaput ketuban dan plasenta.',ref:R.R2+'; '+R.R3},
+ rongga_korion:{nm:'Rongga korion (selom ekstraembrionik)',lat:'Cavitas chorionica',fn:'Rongga besar di dalam mesoderm ekstraembrionik yang memisahkan embrio beserta amnion dan kantung kuning telur dari korion.',dev:'Mengecil dan hilang saat amnion membesar.',rel:'Embrio tergantung di rongga ini melalui tangkai penghubung.',keb:'—',ref:R.R2},
+ tangkai:{nm:'Tangkai penghubung',lat:'Pedunculus connectens',fn:'Jembatan mesoderm ekstraembrionik yang menggantungkan embrio ke korion.',dev:'Menjadi bagian tali pusat; pembuluh umbilikalis berkembang di dalamnya.',rel:'Terletak di ujung kaudal embrio.',keb:'Cikal bakal tali pusat (G05).',ref:R.R2+'; '+R.R3},
+ garis_primitif:{nm:'Garis primitif',lat:'Linea primitiva',fn:'Alur di garis tengah bagian kaudal epiblas tempat sel epiblas bermigrasi ke dalam (ingresi) untuk membentuk endoderm dan mesoderm.',dev:'Muncul pada awal minggu ke-3 (Carnegie stage 6); menetapkan sumbu kranial–kaudal dan kiri–kanan.',rel:'Ujung kranialnya: nodus primitif.',keb:'Sisa garis primitif yang menetap dapat menjadi teratoma sakrokoksigeal (jarang).',ref:R.R2+'; '+R.R3+'; '+R.R18},
+ nodus:{nm:'Nodus primitif',lat:'Nodus primitivus',fn:'Penebalan di ujung kranial garis primitif. Sel yang masuk lewat nodus membentuk prosesus notokorda.',dev:'Berperan penting dalam penentuan sisi kiri–kanan.',rel:'Lubang di tengahnya: lekuk/fossa primitif.',keb:'—',ref:R.R2+'; '+R.R3},
+ ektoderm:{nm:'Ektoderm',lat:'Ectoderma',fn:'Lapisan germinal luar.',dev:'Turunan: epidermis, rambut, kuku, sistem saraf (tabung saraf), krista neuralis, lensa mata, enamel gigi, kelenjar mamma.',rel:'Epiblas yang tetap di permukaan.',keb:'Defek tabung saraf berasal dari gangguan penutupan neuroektoderm.',ref:R.R2+'; '+R.R3},
+ mesoderm:{nm:'Mesoderm',lat:'Mesoderma',fn:'Lapisan germinal tengah.',dev:'Turunan: otot, tulang, tulang rawan, dermis, jantung dan pembuluh darah, darah, ginjal, gonad, limpa.',rel:'Dibagi: paraksial (somit), intermediat, lempeng lateral.',keb:'—',ref:R.R2+'; '+R.R3},
+ endoderm:{nm:'Endoderm',lat:'Endoderma',fn:'Lapisan germinal dalam.',dev:'Turunan: epitel saluran cerna dan saluran napas, hati, pankreas, tiroid, kandung kemih (sebagian).',rel:'Menggantikan hipoblas di diskus.',keb:'—',ref:R.R2+'; '+R.R3},
+ notokorda:{nm:'Notokorda',lat:'Notochorda',fn:'Batang sel mesoderm di garis tengah yang menginduksi ektoderm di atasnya menjadi lempeng saraf.',dev:'Sisa notokorda menjadi nukleus pulposus diskus intervertebralis.',rel:'Di bawah lempeng/tabung saraf.',keb:'—',ref:R.R2+'; '+R.R3},
+ lempeng_saraf:{nm:'Lempeng, lipatan & tabung saraf',lat:'Lamina neuralis · plicae neurales · tubus neuralis',fn:'Ektoderm yang menebal menjadi lempeng saraf, melipat membentuk lipatan dan alur saraf, lalu menutup menjadi tabung saraf (calon otak dan medula spinalis).',dev:'Penutupan mulai ±hari 22 di daerah leher; neuroporus kranial menutup ±hari 25, kaudal ±hari 28 (perkiraan).',rel:'Ditutup ektoderm permukaan setelah menutup.',keb:'Kegagalan penutupan → anensefali atau spina bifida. Asam folat periode prakonsepsi menurunkan risiko.',ref:R.R2+'; '+R.R3+'; '+R.R4},
+ krista:{nm:'Sel krista neuralis',lat:'Crista neuralis',fn:'Sel dari tepi lipatan saraf yang lepas dan bermigrasi luas.',dev:'Turunan: ganglion sensorik & otonom, melanosit, medula adrenal, banyak tulang dan jaringan ikat wajah.',rel:'Di dorsolateral tabung saraf.',keb:'Dasar memahami sebagian kelainan wajah (mis. celah bibir/langit-langit melibatkan jaringan turunan krista).',ref:R.R2+'; '+R.R3},
+ somit:{nm:'Somit',lat:'Somiti',fn:'Blok mesoderm paraksial berpasangan di kiri–kanan tabung saraf.',dev:'Pasangan pertama ±hari 20; menjadi sklerotom (vertebra), miotom (otot), dermatom (dermis). Jumlah somit dipakai untuk menentukan stage embrio awal.',rel:'Lateral dari notokorda dan tabung saraf.',keb:'—',ref:R.R2+'; '+R.R18},
+ meso_lateral:{nm:'Mesoderm intermediat & lempeng lateral',lat:'Mesoderma intermedium · lamina lateralis',fn:'Mesoderm intermediat → ginjal & gonad. Lempeng lateral terbelah menjadi lapisan somatik dan splanknik yang membatasi selom intraembrionik.',dev:'Selom intraembrionik menjadi rongga perikardium, pleura, dan peritoneum.',rel:'Lateral dari somit.',keb:'—',ref:R.R2+'; '+R.R3},
+ jantung:{nm:'Jantung embrio (tonjolan jantung)',lat:'Cor embryonale',fn:'Tabung jantung terbentuk dari mesoderm splanknik, mulai berdenyut sekitar hari ke-22–23 setelah fertilisasi, lalu melipat (looping) dan bersekat.',dev:'Sirkulasi darah embrio mulai berfungsi pada minggu ke-4.',rel:'Tampak sebagai tonjolan besar di bawah kepala.',keb:'Aktivitas jantung dapat terlihat pada USG transvaginal sekitar minggu ke-6 usia kehamilan.',ref:R.R2+'; '+R.R4},
+ arkus:{nm:'Arkus faring',lat:'Arcus pharyngei',fn:'Tonjolan berpasangan di sisi leher embrio; masing-masing berisi mesenkim, arteri, saraf, dan tulang rawan.',dev:'Membentuk struktur wajah, leher, telinga tengah, dan banyak kelenjar.',rel:'Di antara kepala dan tonjolan jantung.',keb:'Bukan insang; manusia tidak pernah memiliki insang.',ref:R.R2+'; '+R.R3},
+ tunas:{nm:'Tunas anggota gerak',lat:'Gemmae membrorum',fn:'Tonjolan mesenkim berlapis ektoderm. Tunas atas muncul lebih dahulu (±hari 26–28), tunas bawah sedikit kemudian.',dev:'Berkembang menjadi lempeng tangan/kaki, lalu jari terpisah melalui kematian sel terprogram.',rel:'Bentuk tangan dan kaki adalah ciri penting penentuan stage.',keb:'Periode pembentukan anggota gerak peka teratogen (contoh historis: talidomid).',ref:R.R2+'; '+R.R18},
+ mata:{nm:'Mata embrio',lat:'Oculus',fn:'Berkembang dari vesikel optik (otak depan) dan plakoda lensa (ektoderm).',dev:'Pigmen retina tampak ±minggu ke-6; kelopak menutup menjelang akhir periode embrionik.',rel:'—',keb:'Rubela kongenital dapat menyebabkan katarak.',ref:R.R2},
+ ekor:{nm:'Ekor embrio',lat:'Cauda embryonalis',fn:'Tonjolan kaudal yang menonjol pada minggu ke-4–6 lalu mengecil.',dev:'Hampir tidak terlihat lagi pada akhir minggu ke-8.',rel:'—',keb:'—',ref:R.R2}});
+
+const CS=HJ.G03_CS=[
+ {cs:10,day:'±22–23 hari',len:'±1,5–3 mm',feat:'Lipatan saraf mulai menyatu; 4–12 pasang somit; tabung jantung mulai berdenyut.'},
+ {cs:12,day:'±26–30 hari',len:'±3–5 mm',feat:'Embrio melengkung (bentuk C); 3 arkus faring; tunas lengan muncul; neuroporus kaudal menutup.'},
+ {cs:14,day:'±31–35 hari',len:'±5–7 mm',feat:'Tunas tungkai tampak; lensa mata mulai terbentuk; tonjolan jantung besar.'},
+ {cs:17,day:'±39–44 hari',len:'±11–14 mm',feat:'Lempeng tangan dengan radiasi jari; kaki berbentuk lempeng.'},
+ {cs:20,day:'±49–51 hari',len:'±18–22 mm',feat:'Lengan menekuk di siku; jari tangan terpisah; jari kaki mulai tampak.'},
+ {cs:23,day:'±56–60 hari',len:'±27–31 mm',feat:'Akhir periode embrionik: bentuk tubuh manusia, kelopak mata, ekor hampir hilang.'}];
+HJ.G03_STEPS={
+ disc:[
+  {t:'Diskus bilaminar',x:'±hari 8. Inner cell mass berdiferensiasi menjadi epiblas (atas) dan hipoblas (bawah).',ref:R.R2+'; '+R.R3},
+  {t:'Rongga amnion',x:'Rongga kecil muncul di dalam epiblas dan membesar menjadi rongga amnion yang dibatasi amnion.',ref:R.R2},
+  {t:'Kantung kuning telur',x:'Sel hipoblas membentuk kantung kuning telur primer (±hari 9), kemudian kantung sekunder yang lebih kecil (±hari 12–13).',ref:R.R2+'; '+R.R3},
+  {t:'Mesoderm ekstraembrionik & rongga korion',x:'Mesoderm ekstraembrionik mengisi ruang antara trofoblas dan kantung; rongga di dalamnya menyatu menjadi rongga korion.',ref:R.R2},
+  {t:'Tangkai penghubung',x:'Embrio, amnion, dan kantung kuning telur tergantung di rongga korion melalui tangkai penghubung (calon tali pusat).',ref:R.R2+'; '+R.R3}],
+ gastr:[
+  {t:'Diskus dari atas',x:'Awal minggu ke-3. Diskus dilihat dari sisi dorsal (rongga amnion dibuka).',ref:R.R2},
+  {t:'Garis primitif',x:'Garis primitif muncul di garis tengah bagian kaudal dan menetapkan sumbu kranial–kaudal serta kiri–kanan (Carnegie stage 6).',ref:R.R2+'; '+R.R18},
+  {t:'Ingresi → endoderm',x:'Sel epiblas bermigrasi ke garis primitif dan masuk ke dalam. Sel pertama menggantikan hipoblas sebagai endoderm definitif.',ref:R.R2+'; '+R.R3},
+  {t:'Mesoderm',x:'Sel berikutnya menyebar di antara epiblas dan endoderm sebagai mesoderm intraembrionik. Epiblas yang tersisa menjadi ektoderm.',ref:R.R2+'; '+R.R3},
+  {t:'Notokorda',x:'Sel yang masuk lewat nodus primitif membentuk prosesus notokorda di garis tengah ke arah kranial.',ref:R.R2},
+  {t:'Tiga lapisan germinal',x:'Ektoderm, mesoderm, endoderm: asal seluruh jaringan tubuh. Membran orofaring (kranial) dan kloaka (kaudal) tidak memiliki mesoderm.',ref:R.R2+'; '+R.R3}],
+ neur:[
+  {t:'Lempeng saraf',x:'±hari 18. Notokorda menginduksi ektoderm di atasnya menebal menjadi lempeng saraf (neuroektoderm).',ref:R.R2+'; '+R.R3},
+  {t:'Lipatan & alur saraf',x:'±hari 20. Tepi lempeng terangkat menjadi lipatan saraf dengan alur di tengah. Somit pertama muncul.',ref:R.R2+'; '+R.R18},
+  {t:'Tabung saraf menutup',x:'±hari 22. Lipatan bertemu dan menyatu, dimulai di daerah leher lalu ke arah kranial dan kaudal. Ektoderm permukaan menutup di atasnya.',ref:R.R2+'; '+R.R3},
+  {t:'Krista neuralis',x:'Sel di tepi lipatan lepas dan bermigrasi menjadi krista neuralis.',ref:R.R2},
+  {t:'Mesoderm berdiferensiasi',x:'Somit (paraksial), mesoderm intermediat, dan lempeng lateral yang terbelah (somatik & splanknik) dengan selom intraembrionik di antaranya.',ref:R.R2+'; '+R.R3},
+  {t:'Neuroporus menutup',x:'Neuroporus kranial menutup ±hari 25, kaudal ±hari 28 (perkiraan). Gangguan penutupan → defek tabung saraf.',ref:R.R2+'; '+R.R4}],
+ organ:CS.map(c=>({t:`Carnegie stage ${c.cs}`,x:`${c.feat} Perkiraan usia ${c.day} setelah fertilisasi; panjang ${c.len}.`,ref:R.R18+'; '+R.R2}))};
+
+const T={};
+T['g03-brief']=[
+ {id:'b1',type:'mcq',q:'Carnegie stage ditentukan terutama berdasarkan…',opts:['Ciri morfologi embrio (mis. jumlah somit, tunas anggota gerak, bentuk tangan)','Tanggal HPHT ibu','Berat badan ibu','Hari setelah fertilisasi secara tepat'],why:'Stage ditetapkan dari morfologi; usia hanya kisaran karena laju perkembangan bervariasi.',topic:'Carnegie stages',ref:R.R18}];
+T['g03-disc']=[
+ {id:'d0',type:'info',title:'Amati minggu ke-2',text:'Ikuti terbentuknya diskus bilaminar, rongga amnion, kantung kuning telur, dan rongga korion.'},
+ {id:'d1',type:'pick',q:'Ketuk epiblas.',answer:'d:epiblas',answerText:'Epiblas',hint:'Lapisan atas diskus, berbatasan dengan rongga amnion.',why:'Epiblas adalah lapisan atas; sel epiblas kelak membentuk ketiga lapisan germinal.',topic:'Diskus bilaminar',ref:R.R2},
+ {id:'d2',type:'pick',q:'Ketuk rongga amnion.',answer:'d:amnion',answerText:'Rongga amnion',hint:'Rongga di atas epiblas.',why:'Rongga amnion berada di sisi epiblas; kantung kuning telur di sisi hipoblas.',topic:'Rongga embrio minggu ke-2',ref:R.R2},
+ {id:'d3',type:'pick',q:'Ketuk struktur yang kelak menjadi bagian tali pusat.',answer:'d:tangkai',answerText:'Tangkai penghubung',hint:'Jembatan yang menggantungkan embrio ke korion.',why:'Tangkai penghubung menjadi bagian tali pusat; pembuluh umbilikalis berkembang di dalamnya.',topic:'Asal tali pusat',ref:R.R2+'; '+R.R3},
+ {id:'d4',type:'mcq',q:'Pada manusia, kantung kuning telur terutama berperan dalam…',opts:['Pembentukan darah awal dan asal sel germinal primordial','Menyimpan cadangan makanan utama embrio','Menghasilkan hCG','Membentuk plasenta'],why:'Pada manusia kantung kuning telur bukan cadangan makanan utama; nutrisi berasal dari ibu melalui trofoblas.',topic:'Kantung kuning telur',ref:R.R2}];
+T['g03-gastr']=[
+ {id:'g0',type:'info',title:'Amati gastrulasi',text:'Perhatikan sel epiblas bergerak ke garis primitif lalu masuk ke dalam.'},
+ {id:'g1',type:'pick',q:'Ketuk garis primitif.',answer:'g:garis_primitif',answerText:'Garis primitif',hint:'Alur di garis tengah bagian kaudal diskus.',why:'Garis primitif adalah tempat ingresi sel epiblas dan menetapkan sumbu tubuh.',topic:'Gastrulasi',ref:R.R2},
+ {id:'g2',type:'mcq',q:'Lapisan germinal yang membentuk sistem saraf adalah…',opts:['Ektoderm','Mesoderm','Endoderm','Hipoblas'],why:'Tabung saraf dan krista neuralis berasal dari ektoderm.',topic:'Turunan lapisan germinal',ref:R.R2+'; '+R.R3},
+ {id:'g3',type:'mcq',q:'Jantung, otot, dan tulang berasal dari…',opts:['Mesoderm','Ektoderm','Endoderm','Trofoblas'],why:'Mesoderm membentuk sistem kardiovaskular, otot, tulang, ginjal, dan darah.',topic:'Turunan lapisan germinal',ref:R.R2},
+ {id:'g4',type:'pick',q:'Ketuk lapisan yang membentuk epitel saluran cerna.',answer:'g:endoderm',answerText:'Endoderm',hint:'Lapisan paling bawah (kuning).',why:'Endoderm membentuk epitel saluran cerna dan napas, hati, dan pankreas.',topic:'Turunan lapisan germinal',ref:R.R2}];
+T['g03-neur']=[
+ {id:'n0',type:'info',title:'Amati neurulasi',text:'Lihat penampang melintang embrio saat lempeng saraf melipat menjadi tabung.'},
+ {id:'n1',type:'pick',q:'Ketuk struktur yang menginduksi pembentukan lempeng saraf.',answer:'n:notokorda',answerText:'Notokorda',hint:'Batang di garis tengah di bawah tabung saraf.',why:'Notokorda (bersama mesoderm sekitarnya) menginduksi ektoderm menjadi neuroektoderm.',topic:'Induksi neurulasi',ref:R.R2},
+ {id:'n2',type:'pick',q:'Ketuk somit.',answer:'n:somit',answerText:'Somit',hint:'Blok berpasangan di kiri–kanan tabung saraf.',why:'Somit (mesoderm paraksial) membentuk vertebra, otot rangka, dan dermis.',topic:'Mesoderm',ref:R.R2},
+ {id:'n3',type:'mcq',q:'Suplemen yang terbukti menurunkan risiko defek tabung saraf bila dimulai sebelum konsepsi adalah…',opts:['Asam folat','Zat besi','Kalsium','Vitamin C'],why:'Tabung saraf menutup ±hari 28 setelah fertilisasi, sering sebelum kehamilan diketahui; karena itu asam folat dianjurkan sejak prakonsepsi.',topic:'Pencegahan defek tabung saraf',ref:R.R2+'; '+R.R4},
+ {id:'n4',type:'mcq',q:'Spina bifida dan anensefali terjadi karena…',opts:['Kegagalan penutupan tabung saraf (neuroporus kaudal atau kranial)','Kelebihan cairan amnion','Kegagalan pembentukan somit','Implantasi di luar uterus'],why:'Kegagalan penutupan neuroporus kranial → anensefali; kaudal → spina bifida.',topic:'Defek tabung saraf',ref:R.R2}];
+T['g03-organ']=[
+ {id:'o0',type:'info',title:'Amati stage',text:'Bandingkan bentuk luar embrio dari stage ke stage.'},
+ {id:'o1',type:'pick',q:'Ketuk tonjolan jantung.',answer:'e:jantung',answerText:'Tonjolan jantung',hint:'Tonjolan besar di bawah kepala.',why:'Jantung berkembang cepat sehingga tampak sebagai tonjolan besar pada minggu ke-4–6.',topic:'Jantung embrio',ref:R.R2},
+ {id:'o2',type:'pick',q:'Ketuk arkus faring.',answer:'e:arkus',answerText:'Arkus faring',hint:'Tonjolan berlapis di sisi leher.',why:'Arkus faring membentuk struktur wajah dan leher; bukan insang.',topic:'Arkus faring',ref:R.R2},
+ {id:'o3',type:'mcq',q:'Periode embrionik berakhir sekitar…',opts:['Akhir minggu ke-8 setelah fertilisasi (±minggu ke-10 usia kehamilan)','Minggu ke-4 setelah fertilisasi','Minggu ke-20 usia kehamilan','Saat jantung mulai berdenyut'],why:'Minggu ke-9 setelah fertilisasi dimulai periode janin (fetal).',topic:'Periode embrionik',ref:R.R2+'; '+R.R4},
+ {id:'o4',type:'mcq',q:'Mengapa periode embrionik paling peka terhadap teratogen?',opts:['Karena organ-organ utama sedang terbentuk','Karena plasenta belum ada sama sekali','Karena embrio belum memiliki sel','Karena janin sudah bernapas'],why:'Gangguan saat organogenesis dapat menyebabkan kelainan struktur mayor.',topic:'Periode kritis',ref:R.R2}];
+T['g03-check']=[
+ {id:'k1',type:'seq',q:'Susun urutan perkembangan minggu ke-2 sampai ke-4.',items:['Diskus bilaminar','Garis primitif','Tiga lapisan germinal','Lempeng saraf','Tabung saraf','Tunas anggota gerak'],why:'Bilaminar (minggu 2) → gastrulasi (minggu 3) → neurulasi (minggu 3–4) → tunas anggota gerak (akhir minggu 4).',topic:'Urutan periode embrionik',ref:R.R2},
+ {id:'k2',type:'pick',q:'Pada spesimen embrio, ketuk tunas anggota gerak.',answer:'k:tunas',answerText:'Tunas anggota gerak',hint:'Tonjolan kecil di sisi tubuh.',why:'Tunas atas muncul lebih dahulu dari tunas bawah.',topic:'Anggota gerak',ref:R.R2},
+ {id:'k3',type:'mcq',q:'Dua embrio dengan usia sama dapat berada pada Carnegie stage berbeda. Pernyataan ini…',opts:['Benar, karena stage berdasarkan morfologi dan laju perkembangan bervariasi','Salah, stage selalu sama dengan hari tertentu','Salah, stage ditentukan dari HPHT','Benar, karena stage ditentukan dari berat ibu'],why:'Stage berdasarkan morfologi; usia setiap stage berupa kisaran.',topic:'Carnegie stages',ref:R.R18},
+ {id:'k4',type:'mcq',q:'Lapisan germinal asal epidermis kulit adalah…',opts:['Ektoderm','Mesoderm','Endoderm','Mesoderm ekstraembrionik'],why:'Epidermis dari ektoderm; dermis dari mesoderm.',topic:'Turunan lapisan germinal',ref:R.R2},
+ {id:'k5',type:'mcq',q:'Detak jantung embrio pertama kali dapat terlihat dengan USG transvaginal sekitar…',opts:['Minggu ke-6 usia kehamilan (±minggu ke-4 setelah fertilisasi)','Minggu ke-12 usia kehamilan','Minggu ke-20 usia kehamilan','Hari ke-7 setelah fertilisasi'],why:'Jantung mulai berdenyut ±hari 22–23 setelah fertilisasi; terlihat pada USG transvaginal sekitar minggu ke-6 usia kehamilan (bervariasi).',topic:'Jantung embrio',ref:R.R2+'; '+R.R4}];
+
+HJ.gnJourney('G03',{brief:BRIEF,tasks:T,steps:HJ.G03_STEPS,dur:'20–25 menit',first:'g03-disc',firstText:['Scene 02 · Minggu ke-2','Diskus bilaminar · model skematis'],
+  route:'Diskus bilaminar → gastrulasi → neurulasi → organogenesis',
+  desc:'Diskus bilaminar, gastrulasi, tiga lapisan germinal, neurulasi, somit, jantung awal, dan organogenesis menurut Carnegie stages.',
+  goals:['Menjelaskan diskus bilaminar dan rongga-rongga minggu ke-2','Menjelaskan gastrulasi dan turunan tiga lapisan germinal','Menjelaskan neurulasi dan kaitannya dengan asam folat','Mengenali ciri luar embrio pada beberapa Carnegie stage','Memahami bahwa stage berdasarkan morfologi, bukan hari tertentu'],
+  scenes:[{id:'g03-brief',n:'01',name:'Mission Briefing'},{id:'g03-disc',n:'02',name:'Diskus bilaminar'},{id:'g03-gastr',n:'03',name:'Gastrulasi'},{id:'g03-neur',n:'04',name:'Neurulasi & mesoderm'},{id:'g03-organ',n:'05',name:'Organogenesis & Carnegie stages'},{id:'g03-check',n:'06',name:'Knowledge checkpoint & laporan'}]});
+})();

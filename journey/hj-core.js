@@ -29,17 +29,24 @@ HJ.num=(v,d=1)=>v.toFixed(d).replace('.',',');
 HJ.registerJourney=j=>{HJ.journeys.push(j);return j};
 HJ.registerScene=(id,def)=>{def.id=id;HJ.scenes[id]=def;return def};
 
-HJ.init=function(){
-  const K=VRKit.create({id:'m12-human-journey',title:'AVATAR Human Journey',short:'Human Journey',
-    subtitle:'Modul 12 · An Immersive Journey Inside the Human Body · Journey 01 lengkap (menunggu validasi dosen)',
-    tag:'Human Journey',intro:'',accent:'#08b3a6',world:true,env:false,pedestal:false,rotate:false,bg:0x031014,
+/* Konfigurasi modul. Bawaan = Human Journey (Modul 12). Modul lain yang memakai inti ini (mis. AVATAR GENESIS)
+   cukup memanggil HJ.init({...}) dengan nilai sendiri; tidak ada salinan mesin kedua. */
+HJ.cfg={id:'m12-human-journey',title:'AVATAR Human Journey',short:'Human Journey',
+  subtitle:'Modul 12 · An Immersive Journey Inside the Human Body · Journey 01 lengkap (menunggu validasi dosen)',
+  tag:'Human Journey',accent:'#08b3a6',bg:0x031014,centerName:'Human Journey Center',modulPrefix:'m12-human-journey/',reportsKey:'hj_reports',
+  reportTitle:run=>'Human Journey · The Blood Odyssey'+(run.patho&&HJ.PATHO?' · patologi: '+HJ.PATHO[run.patho].name:''),
+  tip:'Seret untuk menoleh · klik objek, kartu, atau tombol panel · pengguna tetap diam (stasioner)'};
+HJ.init=function(cfg){Object.assign(HJ.cfg,cfg||{});const C=HJ.cfg;
+  const K=VRKit.create({id:C.id,title:C.title,short:C.short,
+    subtitle:C.subtitle,
+    tag:C.tag,intro:'',accent:C.accent,world:true,env:false,pedestal:false,rotate:false,bg:C.bg,
     quiz:[],examCount:0,modes:{hj:{pick:true,explode:false,view:()=>HJ.view(),onPick:(k,h)=>HJ.onPick(k,h),update:(dt,t)=>HJ.update(dt,t)}}});
   HJ.K=K;const {S,cam,rig,R}=K;
   /* sembunyikan lantai bawaan vrkit (mode dunia mengurus lingkungannya sendiri) */
   S.children.forEach(o=>{if(o.isMesh&&o!==K.panel&&o.geometry&&o.geometry.type==='CircleGeometry')o.visible=false});
   HJ.lights=S.children.filter(o=>o.isLight);
   K.walk=()=>{};                         // stasioner: roda mouse tidak menggerakkan pengguna
-  K.menuBtn={t:'Kembali ke Journey Center',fn:()=>HJ.exitToCenter()};
+  K.menuBtn={t:'Kembali ke '+C.centerName,fn:()=>HJ.exitToCenter()};
   applyQuality(false);
 
   /* ---------- fade (bola hitam menempel di kepala) ---------- */
@@ -54,7 +61,7 @@ HJ.init=function(){
   /* panel & HUD selalu di depan geometri scene (tidak tertutup dinding/organ) */
   K.panel.material.depthTest=false;K.panel.renderOrder=50;hud.material.depthTest=false;hud.renderOrder=51;HJ._hud={mesh:hud,last:''};
   K.logo3d&&(K.logo3d.visible=false);
-  const tip=document.getElementById('vk-tip');if(tip)tip.textContent='Seret untuk menoleh · klik objek, kartu, atau tombol panel · pengguna tetap diam (stasioner)';
+  const tip=document.getElementById('vk-tip');if(tip)tip.textContent=C.tip;
 
   /* ---------- penempatan panel: mengikuti arah kepala dengan malas ---------- */
   const head=V(0,0,0),fwd=V(0,0,0);let uiYaw=null;
@@ -295,10 +302,10 @@ HJ.report=()=>{const r=HJ.run;if(!r)return null;const items=r.items,ok=items.fil
   const topics=[...new Set(items.filter(i=>!i.ok).map(i=>i.topic))];
   return{mode:r.mode,score:ok,total:tot,nilai:tot?Math.round(ok/tot*100):null,dur:Math.round((performance.now()-r.t0)/1000),items,topics,visited:Object.keys(r.visited),fps:HJ.fps.per}};
 HJ.submitReport=()=>{const rep=HJ.report(),K=HJ.K;if(!rep||!rep.total)return Promise.resolve('none');
-  const rec={waktu:new Date().toISOString(),nama:K.id.nama,nim:K.id.nim,modul:'m12-human-journey/'+HJ.run.journey,judul:'Human Journey · The Blood Odyssey'+(HJ.run.patho?' · patologi: '+HJ.PATHO[HJ.run.patho].name:''),kondisi:HJ.run.patho||'normal',mode:rep.mode,skor:rep.score,total:rep.total,nilai:rep.nilai,durasi_detik:rep.dur,
+  const rec={waktu:new Date().toISOString(),nama:K.id.nama,nim:K.id.nim,modul:HJ.cfg.modulPrefix+HJ.run.journey,judul:HJ.cfg.reportTitle(HJ.run),kondisi:HJ.run.patho||'normal',mode:rep.mode,skor:rep.score,total:rep.total,nilai:rep.nilai,durasi_detik:rep.dur,
     jawaban:rep.items.map((it,i)=>`${i+1}:${it.ok?'B':'S'}`).join(' ')};
-  const hist=LS.get('hj_reports',[]);hist.push(Object.assign({},rec,{topik_ulang:rep.topics}));LS.set('hj_reports',hist.slice(-50));
+  const hist=LS.get(HJ.cfg.reportsKey,[]);hist.push(Object.assign({},rec,{topik_ulang:rep.topics}));LS.set(HJ.cfg.reportsKey,hist.slice(-50));
   return VRKit.submit(rec)};
 
-HJ.exitToCenter=()=>{HJ.T=null;HJ.go('center',{text:['Kembali ke Human Journey Center','']})};
+HJ.exitToCenter=()=>{HJ.T=null;HJ.go('center',{text:['Kembali ke '+HJ.cfg.centerName,'']})};
 })();
