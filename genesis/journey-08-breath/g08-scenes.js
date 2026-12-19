@@ -90,17 +90,17 @@ HJ.gnScene({id:'g08-pulm',journey:'G08',n:'03',title:'Aliran paru & penutupan sh
 
 /* ---------- bayi baru lahir telentang (skema, satuan meter, ±1,5× ukuran nyata) + lokasi lemak coklat ----------
    kepala ke −x, perut menghadap +y. */
-function newborn(A,pre){const g=new THREE.Group(),skin=new THREE.MeshStandardMaterial({color:lin(0xf0c2aa),roughness:.55});const parts=[];
-  const add=(m,k)=>{g.add(m);parts.push(m);if(A)A.pk(m,pre+k);return m};
-  const head=add(new THREE.Mesh(sblob(.085,3,.02,3,1.08,1,.95,40),skin),'kepala_bayi');head.position.set(-.24,.03,0);
-  const tr=add(new THREE.Mesh(new THREE.SphereGeometry(1,28,18),skin),'kulit_bayi');tr.scale.set(.16,.07,.1);tr.position.set(-.03,0,0);
-  const seg=(a,b,r)=>{const d=b.clone().sub(a),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),12),skin);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return add(m,'kulit_bayi')};
-  const ball=(p,r)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),skin);m.position.copy(p);return add(m,'kulit_bayi')};
-  for(const s of[-1,1]){const sh=V(-.13,.02,s*.09),el=V(-.04,.03,s*.17),hd=V(-.11,.07,s*.1);seg(sh,el,.025);seg(el,hd,.022);ball(sh,.026);ball(el,.023);ball(hd,.026);
-    const hip=V(.1,.0,s*.06),kn=V(.2,.07,s*.15),an=V(.27,.02,s*.08);seg(hip,kn,.032);seg(kn,an,.026);ball(hip,.033);ball(kn,.029);ball(an,.026);const ft=ball(an.clone().add(V(.025,.02,0)),.03);ft.scale.set(1.2,.6,.8)}
+function newborn(A,pre){const g=new THREE.Group(),f=new THREE.Group();f.rotation.z=Math.PI/2;f.scale.setScalar(.015);f.position.x=.03;g.add(f);
+  /* satuan cm, kerangka seperti janin (bokong di 0, kepala ke +y, perut ke +x), lalu ditidurkan telentang */
+  const crl=34,H=11.5,Lt=crl-H*.92,R=H/2,r=Lt*.075,A2=a=>a;const skin=GNSdf.skin(0xefbea4);const parts=[];
+  const head=new THREE.Mesh(GNSdf.infantHead(R,{plump:1,detail:1,n:44}),skin);head.position.set(H*.02,crl-H/2+1,0);head.rotation.z=.15;f.add(head);parts.push(head);if(A)A.pk(head,pre+'kepala_bayi');
+  const J={sh:[],el:[],hd:[],hip:[],kn:[],an:[],Lt,r,plump:1,trunkRot:0,neck:[[0,Lt*.92,0],[-.2*R+H*.02,crl-H/2+1-R*1.05,0]],umb:[[Lt*.18,Lt*.36,0],[Lt*.27,Lt*.36,0]]};
+  for(const s of[-1,1]){J.sh.push([Lt*.0,Lt*.87,s*Lt*.19]);J.el.push([Lt*.06,Lt*.62,s*Lt*.42]);J.hd.push([Lt*.12,Lt*.92,s*Lt*.4]);
+    J.hip.push([Lt*.0,Lt*.12,s*Lt*.15]);J.kn.push([Lt*.26,-Lt*.04,s*Lt*.36]);J.an.push([Lt*.14,-Lt*.34,s*Lt*.24])}
+  const body=new THREE.Mesh(GNSdf.infantBody(J,{key:'nb',n:60}),skin);f.add(body);parts.push(body);if(A)A.pk(body,pre+'kulit_bayi');
   const bfM=new THREE.MeshStandardMaterial({color:lin(0xa0582a),emissive:lin(0x6a2a08),roughness:.5,transparent:true,opacity:.95});const bf=[];
-  [[-.12,-.045,0,1.4],[-.18,-.01,.045,.7],[-.18,-.01,-.045,.7],[-.1,.0,.09,.7],[-.1,.0,-.09,.7],[.03,-.03,.05,.75],[.03,-.03,-.05,.75],[-.07,.01,0,.8]].forEach(([x,y,z,s],i)=>{
-    const m=new THREE.Mesh(sblob(.022*s,2,.15,3,1.3,.7,1,i+7),bfM);m.position.set(x,y,z);g.add(m);bf.push(m);if(A)A.pk(m,pre+'lemak_coklat',3)});
+  [[-Lt*.15,Lt*.8,0,1.4],[-Lt*.02,Lt*.98,Lt*.1,.7],[-Lt*.02,Lt*.98,-Lt*.1,.7],[0,Lt*.8,Lt*.17,.7],[0,Lt*.8,-Lt*.17,.7],[-Lt*.12,Lt*.45,Lt*.1,.75],[-Lt*.12,Lt*.45,-Lt*.1,.75],[0,Lt*.7,0,.8]].forEach(([x,y,z,s],i)=>{
+    const m=new THREE.Mesh(sblob(Lt*.07*s,2,.15,3,1.3,.7,1,i+7),bfM);m.position.set(x,y,z);f.add(m);bf.push(m);if(A)A.pk(m,pre+'lemak_coklat',3)});
   g.userData={head,parts,bf,skin};return g}
 /* ======================= SCENE 04 — TERMOREGULASI ======================= */
 HJ.gnScene({id:'g08-thermo',journey:'G08',n:'04',title:'Termoregulasi bayi baru lahir',place:'G08 · Scene 04 · Kehilangan & pembentukan panas',ambient:'hub',

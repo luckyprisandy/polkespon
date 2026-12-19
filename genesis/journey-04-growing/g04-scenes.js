@@ -11,16 +11,19 @@ function seg(g,a,b,r,mat){const d=b.clone().sub(a),L=d.length();const m=new THRE
 function fetus(w,o={}){const d=GA().find(x=>x.w===w)||GA()[GA().length-1];const crl=mid(d.crl),g=new THREE.Group();
   const skin=new THREE.MeshStandardMaterial({color:lin(w<20?0xe7a090:w<28?0xebae9c:0xf0c2aa),roughness:.55});
   const parts={kepala:[],janin:[]};
-  if(w<10){const e=GNBio.embryo(17,null,'');e.scale.setScalar(crl*1.1);e.position.y=crl/2;e.rotation.y=Math.PI/2;e.traverse(m=>{if(m.isMesh){m.material=skin;parts.janin.push(m)}});g.add(e);g.userData={parts,crl,umb:V(crl*.25,crl*.45,0),skin};return g}
-  const plump=cl((w-22)/18),H=d.hd*crl,Lt=crl-H*.92;
-  const head=new THREE.Mesh(sblob(H/2,3,.02,3,1.12,1,.92,w),skin);head.position.set(H*.12,crl-H/2,0);head.rotation.z=-.35;g.add(head);parts.kepala.push(head);
-  const tr=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),skin);tr.scale.set(Lt*.3*(1+.28*plump),Lt*.55,Lt*.28*(1+.22*plump));tr.position.set(0,Lt*.52,0);tr.rotation.z=.18;g.add(tr);parts.janin.push(tr);
-  const r=Lt*.065*(1+.45*plump),ua=Lt*.36,th=Lt*(.42+.08*cl((w-12)/20));
-  for(const s of[-1,1]){const sh=V(Lt*.06,Lt*.9,s*Lt*.27),el=sh.clone().add(V(Lt*.22,-ua*.8,s*Lt*.05)),hd=el.clone().add(V(ua*.38,ua*.75,-s*Lt*.12));
-    parts.janin.push(...seg(g,sh,el,r,skin),...seg(g,el,hd,r*.85,skin));
-    const hip=V(Lt*.02,Lt*.12,s*Lt*.18),kn=hip.clone().add(V(th*.72,th*.62,s*Lt*.06)),an=kn.clone().add(V(-th*.42,-th*.74,0));parts.janin.push(...seg(g,hip,kn,r*1.25,skin),...seg(g,kn,an,r*1.0,skin));
-    const ft=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),skin);ft.scale.set(th*.28,r*.8,r*1.1);ft.position.copy(an).add(V(th*.12,0,0));g.add(ft);parts.janin.push(ft)}
-  g.userData={parts,crl,umb:V(Lt*.3*(1+.28*plump),Lt*.35,0),skin};return g}
+  if(w<10){const e=GNBio.embryo(17,null,''),es=GNSdf.skin(0xe39a8a,{glow:0x4a1408});e.scale.setScalar(crl*1.1);e.position.y=crl/2;e.rotation.y=Math.PI/2;e.traverse(m=>{if(m.isMesh&&!m.userData.ghost&&m.geometry.attributes.color){m.material=es;parts.janin.push(m)}});g.add(e);skin.dispose();g.userData={parts,crl,umb:V(crl*.25,crl*.45,0),skin:es};return g}
+  const plump=cl((w-22)/18),H=d.hd*crl,Lt=crl-H*.92;const A2=a=>[a.x,a.y,a.z];
+  /* kulit menyatu dari SDF (bukan tabung & bola terpisah) */
+  skin.dispose();const sk=GNSdf.skin(w<20?0xe39a8a:w<28?0xe8a894:0xefbea4,{glow:w<24?0x4a1408:0x2a0c06});
+  const R=H/2,head=new THREE.Mesh(GNSdf.infantHead(R,{plump,detail:cl((w-10)/14),n:w>=20?44:36}),sk);head.position.set(H*.12,crl-H/2,0);head.rotation.z=-.35;g.add(head);parts.kepala.push(head);
+  const r=Lt*.065*(1+.45*plump),ua=Lt*.36,th=Lt*(.42+.08*cl((w-12)/20));const J={sh:[],el:[],hd:[],hip:[],kn:[],an:[],Lt,r,plump,trunkRot:.18};
+  for(const s of[-1,1]){const sh=V(Lt*.04,Lt*.87,s*Lt*.19),el=sh.clone().add(V(Lt*.22,-ua*.8,s*Lt*.05)),hd=el.clone().add(V(ua*.22,ua*.62,-s*Lt*.15));
+    const hip=V(Lt*.02,Lt*.12,s*Lt*.17),kn=hip.clone().add(V(th*.72,th*.62,s*Lt*.06)),an=kn.clone().add(V(-th*.42,-th*.74,0));
+    J.sh.push(A2(sh));J.el.push(A2(el));J.hd.push(A2(hd));J.hip.push(A2(hip));J.kn.push(A2(kn));J.an.push(A2(an))}
+  const hb=V(-.25*R,-1.1*R,0).applyAxisAngle(V(0,0,1),-.35).add(head.position);J.neck=[[Lt*.02,Lt*.92,0],A2(hb)];
+  const um=V(Lt*.3*(1+.28*plump),Lt*.35,0);J.umb=[[Lt*.2,Lt*.35,0],A2(um)];
+  const body=new THREE.Mesh(GNSdf.infantBody(J,{key:'f'+w,fingers:false,n:w>=20?60:48}),sk);g.add(body);parts.janin.push(body);
+  g.userData={parts,crl,umb:um,skin:sk,neck:J.neck[0]};return g}
 GNBio.fetus=fetus;
 /* uterus hamil penampang (setengah depan dibuka) + cairan + plasenta + janin + tali pusat; satuan cm, dasar serviks di (0,0,0) */
 function pregnancy(w,A,pre){const d=GA().find(x=>x.w===w),uh=d.uh,a=uh*.55+1,bx=uh*.45,bz=uh*.42,t=Math.max(.8,uh*.04),g=new THREE.Group();

@@ -17,8 +17,9 @@ G01–G08 **selesai dibangun di cabang `genesis`** dan diuji otomatis di desktop
 
 ## Keterbatasan
 - Semua model prosedural & skematis (ditulis di layar). Tidak ada model embrio/janin/panggul hasil pemindaian.
+- Tahap realisme (19 Des 2026): janin, bayi baru lahir, kepala/badan janin G07, embrio G03, dan tulang panggul kini berkulit organik menyatu (SDF, `genesis/gn-sdf.js`); plasenta punya pembuluh bercabang dan kotiledon tak beraturan. Tetap buatan sendiri, bukan pemindaian.
 - Rujukan R17–R28 sebagian belum dicek nomor halaman/DOI (lihat AKADEMIK.md).
-- Quest 2 belum diuji; scene terberat G08 Scene 05 (±42 rb segitiga setelah optimasi, ±150 draw call) dan G01 Scene 03 (±120 rb segitiga).
+- Quest 2 belum diuji; scene terberat G01 Scene 03 (±120 rb segitiga), G05 Scene 06 (±75 rb), G07 Scene 04 (±66 rb), G08 Scene 05 (±150 draw call).
 
 ## Langkah berikutnya
 1. Uji Quest 2 fisik per journey (FPS, keterbacaan, kenyamanan) — daftar di LAPORAN-UJI.md.

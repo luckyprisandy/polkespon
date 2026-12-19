@@ -18,6 +18,8 @@ Semua model 3D GENESIS G01–G08 **dibuat dari kode (prosedural)** di `genesis/g
 | Sirkuit sirkulasi janin (G06, G08) | Prosedural (tabung + partikel) | idem | Skema sirkuit, bukan anatomi jantung. |
 | Panggul wanita, kepala janin aterm, serviks (G07) | Prosedural | idem | Skematis; diameter mengikuti rujukan Williams. |
 | Alveoli, bayi baru lahir, ruang bersalin (G08) | Prosedural | idem | Skematis. |
+| Kulit menyatu janin, bayi baru lahir, kepala & badan janin aterm, embrio CS10–CS23, tulang panggul (sakrum, os coxae) | Prosedural: signed distance field + surface nets (`genesis/gn-sdf.js`) | idem | Tahap realisme 19 Des 2026. Bentuk organik buatan sendiri, **bukan hasil pemindaian**; tetap skematis. |
+| Plasenta aterm (permukaan fetal berpembuluh bercabang, permukaan maternal berkotiledon pola Voronoi) | Prosedural (`g05-scenes.js`) | idem | Bentuk & jumlah kotiledon perkiraan (±18). |
 | Thumbnail `img/m-genesis.png` | Tangkapan layar Scene 03 | idem | |
 
 ## Audit Bank Data Model 3D (BodyParts3D © DBCLS, CC BY 4.0 menurut situs)
@@ -33,4 +35,4 @@ Seluruh journey kini memakai model prosedural yang dinyatakan skematis di layar.
 | Embrio bertahap hasil rekonstruksi | G03 | 3D Atlas of Human Embryology (de Bakker dkk. 2016) — cek lisensi |
 | Janin per usia hasil pemindaian | G04 | Repositori akademik berlisensi terbuka |
 | Panggul wanita anatomis | G07 | Turunan BodyParts3D/Z-Anatomy versi wanita — cek lisensi |
-Akses jaringan sesi ini dibatasi (Sketchfab, NIH 3D, dsb. tidak dapat diakses). Tidak ada aset berbayar yang dibeli.
+Akses jaringan sesi ini dibatasi (Sketchfab, NIH 3D, dsb. tidak dapat diakses langsung). Pengunduhan model berlisensi terbuka lewat laptop pemilik proyek menunggu persetujuan. Tidak ada aset berbayar yang dibeli.

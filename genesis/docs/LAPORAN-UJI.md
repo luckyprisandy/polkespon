@@ -15,6 +15,11 @@ Lingkungan: Playwright + Google Chrome headless, WebGL via SwiftShader (perangka
 | G08 The First Breath | 21/21 (100) | 19/21 (90) | 20/21 (95) | tanpa nilai |
 Setiap laporan tersimpan dengan `modul=kb1-genesis/GNN`; topik ulang sesuai soal yang salah.
 
+## Uji ulang setelah tahap realisme (19 Desember 2026)
+- Alur penuh 8 journey × 4 mode (Guided, Practice, Assessment, Explore): 32/32 selesai, 0 error JavaScript.
+- Keterjangkauan target ketuk G03, G04, G05, G07, G08: semua jawaban tetap dapat dikenai sinar (fontanela G07 paling kecil: perlu dicek di Quest).
+- Pembuangan sumber daya: 3 putaran 54 scene, geometri/tekstur stabil 64/22.
+
 ## Uji lain
 | Uji | Hasil |
 |---|---|
@@ -30,15 +35,15 @@ Setiap laporan tersimpan dengan `modul=kb1-genesis/GNN`; topik ulang sesuai soal
 | Scene | Draw call | Segitiga |
 |---|---|---|
 | g02-cleave / blast / implant / check | 18 / 42 / 39 / 124 | 6,8 / 12,8 / 21,3 / 29,4 rb |
-| g03-disc / gastr / neur / organ / check | 71 / 11 / 17 / 21 / 88 | 9,0 / 2,7 / 3,0 / 5,2 / 18,0 rb |
-| g04-tm / layers / compare / check | 52 / 41 / 50 / 41 | 13,2 / 9,5 / 7,4 / 15,0 rb |
-| g05-placenta / villi / exchange / cord / check | 41 / 84 / 33 / 18 / 75 | 18,1 / 8,2 / 4,6 / 2,6 / 31,7 rb |
+| g03-disc / gastr / neur / organ / check | 71 / 11 / 17 / 22 / 91 | 9,0 / 2,7 / 3,0 / 7,8 / 33,5 rb |
+| g04-tm / layers / compare / check | 53 / 23 / 14 / 23 | 21,1 / 33,0 / 44,9 / 38,6 rb |
+| g05-placenta / villi / exchange / cord / check | 35 / 84 / 33 / 18 / 63 | 39,5 / 8,2 / 4,6 / 2,6 / 74,5 rb |
 | g06-map / heart / compare / check | 48 / 41 / 99 / 58 | 11,8 / 11,5 / 21,7 / 15,0 rb |
-| g07-pelvis / terms / mech / cervix / check | 31 / 28 / 40 / 22 / 47 | 13,8 / 5,9 / 21,9 / 6,1 / 20,1 rb |
-| g08-lung / pulm / thermo / cmp / check | 39 / 58 / 32 / 152 / 77 | 13,4 / 11,8 / 6,6 / 42,3 / 20,6 rb |
+| g07-pelvis / terms / mech / cervix / check | 16 / 10 / 21 / 20 / 30 | 35,4 / 29,2 / 66,3 / 16,1 / 51,6 rb |
+| g08-lung / pulm / thermo / cmp / check | 39 / 58 / 10 / 152 / 55 | 13,4 / 11,8 / 24,6 / 42,3 / 38,6 rb |
 G01: lihat laporan uji vertical slice (Center ±16 rb, Scene 03 ±120 rb).
 
-Setelah optimasi (tabung pembuluh & bola lebih ringan): tidak ada scene G02–G08 di atas ±42 rb segitiga. Paling banyak draw call: `g08-cmp` (152) dan `g02-check` (124). Bila FPS Quest < 72, tampilkan satu sisi perbandingan bergantian.
+Setelah tahap realisme (kulit SDF menyatu untuk janin, bayi, embrio, tulang panggul; plasenta berkotiledon): segitiga naik, tertinggi `g05-check` ±75 rb dan `g07-mech` ±66 rb; draw call justru turun di banyak scene karena bagian-bagian digabung jadi satu mesh. Angka FPS Quest 2 belum diukur. Paling banyak draw call: `g08-cmp` (152) dan `g02-check` (124). Bila FPS Quest < 72, tampilkan satu sisi perbandingan bergantian.
 
 ## Belum diuji (wajib sebelum dinyatakan siap pakai)
 - Meta Quest 2 fisik: 72 FPS per scene, sinar kontroler pada target kecil (fontanela G07, foramen ovale G06/G08), keterbacaan panel & papan grafik, kenyamanan, Keluar VR.

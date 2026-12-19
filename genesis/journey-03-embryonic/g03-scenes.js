@@ -111,7 +111,7 @@ const STG={10:{arc:.55,R:1.1,rad:.15,head:.17,ar:0,ul:0,ll:0,eye:0,som:8,heart:.
  17:{arc:1.25,R:.56,rad:.22,head:.44,ar:4,ul:2.5,ll:2,eye:.06,som:0,heart:.22,tail:.5},
  20:{arc:1.0,R:.66,rad:.25,head:.5,ar:0,ul:3.5,ll:3,eye:.07,som:0,heart:.2,tail:.25},
  23:{arc:.7,R:.9,rad:.28,head:.56,ar:0,ul:4,ll:4,eye:.08,som:0,heart:.12,tail:0}};
-function embryo(cs,A,pre){const S=STG[cs],g=new THREE.Group(),skin=new THREE.MeshStandardMaterial({color:lin(cs<17?0xf1cfc0:0xeebcac),roughness:.55,transparent:true,opacity:1});
+function embryo(cs,A,pre){const S=STG[cs],g=new THREE.Group();let skin=new THREE.MeshStandardMaterial({color:lin(cs<17?0xf1cfc0:0xeebcac),roughness:.55,transparent:true,opacity:1});
   const th=u=>Math.PI+(.5-u)*S.arc*Math.PI,P=u=>V(S.R*Math.cos(th(u)),S.R*Math.sin(th(u)),0),Tg=u=>P(Math.min(1,u+.01)).sub(P(Math.max(0,u-.01))).normalize();
   const u0=.12*(1-S.tail),cen=V();const rf=u=>{const t=(u-u0)/(1-u0);return S.rad*(.25+.75*Math.min(1,t/.35))*(1+.15*Math.sin(t*Math.PI))};
   const cv=new THREE.CatmullRomCurve3(Array.from({length:24},(_,i)=>P(u0+(1-u0)*i/23*.92)));const body=new THREE.Mesh(varTube(cv,u=>rf(u0+(1-u0)*u*.92),64,16),skin);g.add(body);
@@ -133,11 +133,29 @@ function embryo(cs,A,pre){const S=STG[cs],g=new THREE.Group(),skin=new THREE.Mes
       const hand=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),skin);hand.scale.set(S.rad*.4,S.rad*.12,S.rad*.32);const hpos=dir.clone().multiplyScalar(L);hand.position.copy(hpos);grp.add(hand);parts.tunas.push(hand);
       if(lv>=2.5){const ray=new THREE.CylinderGeometry(S.rad*.035,S.rad*.035,S.rad*(lv>=3.5?.45:.3),6);for(let k=0;k<5;k++){const f=new THREE.Mesh(ray,lv>=3.5?skin:new THREE.MeshStandardMaterial({color:lin(0xd99a8a)}));f.position.copy(hpos).add(V((k-2)*S.rad*.09,0,0)).addScaledVector(dir,S.rad*(lv>=3.5?.38:.18));f.quaternion.setFromUnitVectors(V(0,1,0),dir);grp.add(f);parts.tunas.push(f)}}}};
   limb(.68,S.ul,true);limb(.3,S.ll,false);
-  const cord=new THREE.Mesh(new THREE.CylinderGeometry(S.rad*.35,S.rad*.35,.25,12),new THREE.MeshStandardMaterial({color:lin(0xe9d6c8),roughness:.6}));const cu=.47;cord.position.copy(P(cu)).addScaledVector(inward(cu),rf(cu)+.1);cord.quaternion.setFromUnitVectors(V(0,1,0),inward(cu));g.add(cord);parts.cord=[cord];
+  const cord=new THREE.Mesh(new THREE.CylinderGeometry(S.rad*.35,S.rad*.35,.25,12),new THREE.MeshStandardMaterial({color:lin(0xe8c8c0),roughness:.4,transparent:true,opacity:.85}));const cu=.47;cord.position.copy(P(cu)).addScaledVector(inward(cu),rf(cu)+.1);cord.quaternion.setFromUnitVectors(V(0,1,0),inward(cu));g.add(cord);parts.cord=[cord];
   if(S.tail>0)parts.ekor=[body];
+  /* kulit menyatu dari SDF: tubuh lengkung, kepala, tonjolan jantung, arkus faring, somit, tunas/lempeng anggota gerak.
+     Mesh-mesh di atas tetap ada sebagai proksi pick tak terlihat. */
+  {const SD=GNSdf,a3=v=>[v.x,v.y,v.z],L=[],k=S.rad*.35;const N=26;for(let i=0;i<N;i++){const ua=u0+(1-u0)*i/N*.92,ub=u0+(1-u0)*(i+1)/N*.92;L.push([SD.cone(a3(P(ua)),a3(P(ub)),rf(ua),rf(ub)),k*.3])}
+    L.push([SD.ellipsoid(a3(hp),[S.head*1.05,S.head,S.head*.9]),S.head*.45]);
+    L.push([SD.sphere(a3(ht.position),S.heart*1.2),S.heart*.5]);
+    parts.arkus.forEach(m=>L.push([SD.ellipsoid(a3(m.position),[.04,.03,.045]),.03]));
+    parts.somit.forEach(m=>L.push([SD.sphere(a3(m.position),.03),.025]));
+    g.updateMatrixWorld(true);const vv=V(),vw=V();
+    parts.tunas.forEach(m=>{m.geometry.computeBoundingBox();const bx=m.geometry.boundingBox;if(m.geometry.type==='CylinderGeometry'){vv.set(0,bx.min.y,0);vw.set(0,bx.max.y,0);m.localToWorld(vv);m.localToWorld(vw);if(m.geometry.parameters.radiusTop<S.rad*.1)return;L.push([SD.cone(a3(vv),a3(vw),Math.max(.05,m.geometry.parameters.radiusBottom*1.5),Math.max(.045,m.geometry.parameters.radiusTop*1.5)),k*.4])}
+      else{vv.set(0,0,0);m.localToWorld(vv);const sc=m.scale;L.push([SD.ellipsoid(a3(vv),[Math.max(.05,sc.x),Math.max(.045,sc.y),Math.max(.05,sc.z)],null),k*.5])}});
+    const pts=[...Array(30)].map((_,i)=>P(i/29));pts.push(hp);const bb=new THREE.Box3().setFromPoints(pts).expandByScalar(S.head*1.3+.12);
+    const key='emb'+cs;const geo=embryo.cache[key]||(embryo.cache[key]=(()=>{const gm=SD.mesh(SD.union(L),[bb.min.x,bb.min.y,bb.min.z,bb.max.x,bb.max.y,bb.max.z],cs>=17?60:52);
+      const hc=ht.position;SD.tint(gm,(x,y,z)=>{const d=Math.hypot(x-hc.x,y-hc.y,z-hc.z),h=Math.max(0,1-d/(S.heart*1.8));return[1,1-.3*h,1-.25*h]});return gm})());
+    const sm=SD.skin(cs<17?0xf0c4b4:0xecb4a2,{glow:0x5a1a10,extra:{transparent:true,opacity:1,roughness:.42}});
+    const ghost=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
+    g.children.slice().forEach(m=>{if(m.isMesh&&!parts.mata.includes(m)&&!parts.cord.includes(m)){m.material=ghost;m.userData.ghost=1}else if(m.isGroup)m.traverse(c=>{if(c.isMesh){c.material=ghost;c.userData.ghost=1}})});
+    const skm=new THREE.Mesh(geo,sm);g.add(skm);parts.body.push(skm);skin.dispose();skin=sm;
+    parts.mata.forEach(m=>{m.material.color.set(lin(cs>=17?0x3a2430:0x9a7a80));m.material.roughness=.3;m.position.add(V(0,0,.012))})}
   if(A)for(const [k,arr] of Object.entries(parts)){if(k==='cord'||k==='ekor')continue;arr.forEach(m=>A.pk(m,pre+(k==='body'?'tubuh':k),k==='body'?0:1))}
   const bb=new THREE.Box3().setFromObject(g),sz=bb.getSize(V()),c=bb.getCenter(V());const sc=1/Math.max(sz.x,sz.y);g.children.forEach(m=>m.position.sub(c));const out=new THREE.Group();out.add(g);g.scale.setScalar(sc);out.userData={parts,skin};return out}
-GNBio.embryo=embryo;
+embryo.cache={};GNBio.embryo=embryo;
 
 /* ======================= SCENE 05 — ORGANOGENESIS & CARNEGIE STAGES ======================= */
 HJ.gnScene({id:'g03-organ',journey:'G03',n:'05',title:'Organogenesis & Carnegie stages',place:'G03 · Scene 05 · Embrio minggu ke-4–8 (model skematis, ukuran tampilan disamakan)',

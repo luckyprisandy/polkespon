@@ -4,13 +4,38 @@
 const {V,lin,canvasTex,textPlane,glowTexture}=HJBio;const {sblob}=GNBio;
 const E=HJ.gnEase,cl=x=>Math.max(0,Math.min(1,x)),M=HJ.gnMat,CM=1/30,RED=0xc0303a,BLUE=0x3f5fb8;
 /* plasenta aterm (cm): permukaan fetal di +y */
+/* tabung meruncing (r0 -> r1) */
+function taperTube(pts,r0,r1,rad){const c=new THREE.CatmullRomCurve3(pts,false,'catmullrom',.4),n=Math.max(12,pts.length*5),g=new THREE.TubeGeometry(c,n,1,rad||7,false),P=g.attributes.position;
+  for(let i=0;i<=n;i++){const ce=c.getPointAt(i/n),r=r0+(r1-r0)*Math.pow(i/n,.8);for(let j=0;j<=(rad||7);j++){const k=i*((rad||7)+1)+j;P.setXYZ(k,ce.x+(P.getX(k)-ce.x)*r,ce.y+(P.getY(k)-ce.y)*r,ce.z+(P.getZ(k)-ce.z)*r)}}g.computeVertexNormals();return g}
+function mergeGeo(list){const pos=[],nrm=[],idx=[];let o=0;for(const g of list){const P=g.attributes.position,N=g.attributes.normal;for(let i=0;i<P.count;i++){pos.push(P.getX(i),P.getY(i),P.getZ(i));nrm.push(N.getX(i),N.getY(i),N.getZ(i))}const I=g.index.array;for(let i=0;i<I.length;i++)idx.push(I[i]+o);o+=P.count;g.dispose()}
+  const m=new THREE.BufferGeometry();m.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));m.setAttribute('normal',new THREE.Float32BufferAttribute(nrm,3));m.setIndex(idx);m.computeBoundingSphere();return m}
+/* plasenta aterm (cm): permukaan fetal di +y. Cakram lonjong tak beraturan; sisi maternal dibagi alur menjadi kotiledon (pola Voronoi). */
 function placenta(A,pre,o={}){const g=new THREE.Group(),R=11;
-  const fM=new THREE.MeshStandardMaterial({color:lin(0xb7bfd8),roughness:.28,metalness:.05});const top=new THREE.Mesh(new THREE.SphereGeometry(1,48,16,0,Math.PI*2,0,Math.PI/2),fM);top.scale.set(R,1.2,R);g.add(top);
-  const mM=new THREE.MeshStandardMaterial({color:lin(0x7a1c2c),roughness:.85});const bot=new THREE.Mesh(new THREE.SphereGeometry(1,48,16,0,Math.PI*2,Math.PI/2,Math.PI/2),mM);bot.scale.set(R,1.3,R);g.add(bot);
-  const cotM=new THREE.MeshStandardMaterial({color:lin(0x8c2434),roughness:.9});const cots=[];const pts=[[0,0]];for(let i=0;i<6;i++)pts.push([Math.cos(i/6*6.28)*4.2,Math.sin(i/6*6.28)*4.2]);for(let i=0;i<10;i++)pts.push([Math.cos(i/10*6.28+.3)*8,Math.sin(i/10*6.28+.3)*8]);
-  pts.forEach(([x,z],i)=>{const m=new THREE.Mesh(sblob(1,2,.12,3,1,1,1,i+11),cotM);m.scale.set(2.3,.8,2.3);m.position.set(x,-1.05+(Math.hypot(x,z)>6?.35:0),z);g.add(m);cots.push(m)});
-  const ins=V(2.2,1.15,1.4);const vs=[];for(let i=0;i<9;i++){const a=i/9*6.28+.2,L=6+((i*7)%4),art=i%2===0;const p=[ins.clone()];for(let k=1;k<=4;k++){const r=k/4*L,aa=a+Math.sin(k+i)*.15;const x=ins.x+Math.cos(aa)*r,z=ins.z+Math.sin(aa)*r,d=Math.hypot(x,z);const y=Math.sqrt(Math.max(0,1-(d/R)**2))*1.2+.08;p.push(V(x,y,z))}
-    const m=HJ.gnVessel(p,art?.22:.28,0,{mat:M(art?BLUE:RED,{roughness:.35})});g.add(m);vs.push(m)}
+  let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+  const seeds=[[0,0]];for(let i=0;i<6;i++){const a=i/6*6.28+rnd()*.5;seeds.push([Math.cos(a)*(4+rnd()*1.2),Math.sin(a)*(4+rnd()*1.2)])}for(let i=0;i<11;i++){const a=i/11*6.28+.3+rnd()*.3;seeds.push([Math.cos(a)*(7.6+rnd()*1.3),Math.sin(a)*(7.6+rnd()*1.3)*.93])}
+  const rimR=a=>R*(1+.06*Math.sin(2*a+.4)+.035*Math.sin(3*a+1.3)+.02*Math.sin(5*a+2));
+  const vor=(x,z)=>{let d1=1e9,d2=1e9,id=0;seeds.forEach(([sx,sz],i)=>{const d=Math.hypot(x-sx,z-sz);if(d<d1){d2=d1;d1=d;id=i}else if(d<d2)d2=d});return[d1,d2-d1,id]};
+  const NR=30,NA=120;
+  const surf=(top)=>{const pos=[],col=[],idx=[];pos.push(0,top?1.35:-1.45,0);col.push(...(top?[.72,.76,.86]:[.42,.09,.13]));
+    for(let i=1;i<=NR;i++){const t=i/NR;for(let j=0;j<NA;j++){const a=j/NA*Math.PI*2,rr=rimR(a)*t,x=Math.cos(a)*rr,z=Math.sin(a)*rr*.92;const prof=Math.sqrt(Math.max(0,1-t*t));let y,c;
+      if(top){y=1.35*Math.pow(prof,.8)+.04*Math.sin(x*1.3)*Math.sin(z*1.1)*prof;const v=.04*Math.sin(x*2.3+z*1.7);c=[.64+v,.68+v,.80+v]}
+      else{const [d1,e,id]=vor(x,z);const gr=Math.exp(-e*e/.22)*prof;const bul=.22*Math.max(0,1-d1/4.2)*prof;y=-(1.45*Math.pow(prof,.7)+bul-.55*gr);const m=.06*Math.sin(x*3.1+id)*Math.sin(z*2.7-id);c=[.50+m-.2*gr,.12+m*.5-.04*gr,.17+m*.4+.03*gr]}
+      pos.push(x,y,z);col.push(...c)}}
+    for(let j=0;j<NA;j++){const a=1+j,b=1+(j+1)%NA;top?idx.push(0,b,a):idx.push(0,a,b)}
+    for(let i=1;i<NR;i++)for(let j=0;j<NA;j++){const a=1+(i-1)*NA+j,b=1+(i-1)*NA+(j+1)%NA,c=a+NA,d=b+NA;top?idx.push(a,b,d,a,d,c):idx.push(a,d,b,a,c,d)}
+    const gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));gm.setAttribute('color',new THREE.Float32BufferAttribute(col.map(v=>Math.pow(Math.max(0,v),2.2)),3));gm.setIndex(idx);gm.computeVertexNormals();return gm};
+  const topY=(x,z)=>{const a=Math.atan2(z/.92,x),t=Math.min(1,Math.hypot(x,z/.92)/rimR(a));const prof=Math.sqrt(Math.max(0,1-t*t));return 1.35*Math.pow(prof,.8)+.04*Math.sin(x*1.3)*Math.sin(z*1.1)*prof};
+  const fM=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.22,metalness:.05});const top=new THREE.Mesh(surf(true),fM);g.add(top);
+  const mM=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.8});const bot=new THREE.Mesh(surf(false),mM);g.add(bot);
+  /* proksi pick kotiledon (tak terlihat) di tiap sel Voronoi */
+  const ghost=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});const cots=seeds.map(([x,z])=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,10,6),ghost);m.scale.set(2,.7,2);m.position.set(x,-1.1,z);g.add(m);return m});
+  /* pembuluh korion bercabang & meruncing; arteri menyilang di atas vena */
+  const ins=V(2.2,topY(2.2,1.4),1.4);const geo={a:[],v:[]};
+  const branch=(p0,ang,L,r,art,depth)=>{const pts=[p0.clone()];let x=p0.x,z=p0.z,aa=ang;const n=5;for(let k=1;k<=n;k++){aa+=(rnd()-.5)*.35;x+=Math.cos(aa)*L/n;z+=Math.sin(aa)*L/n;const h=topY(x,z);if(h<.15)break;pts.push(V(x,h+(art?.16:.1),z))}
+    if(pts.length<3)return;geo[art?"a":"v"].push(taperTube(pts,r,r*.45,5));
+    if(depth<2)for(let b=0;b<2;b++){const q=pts[Math.min(pts.length-1,2+b)];branch(q,aa+(b?.6:-.6)+(rnd()-.5)*.3,L*.55,r*.55,art,depth+1)}};
+  for(let i=0;i<8;i++){const a=i/8*6.28+.2;branch(ins,a,7+rnd()*2.5,i%2===0?.26:.32,i%2===0,0)}
+  const vA=new THREE.Mesh(mergeGeo(geo.a),M(BLUE,{roughness:.3})),vV=new THREE.Mesh(mergeGeo(geo.v),M(RED,{roughness:.3}));g.add(vA,vV);const vs=[vA,vV];
   /* tali pusat: tiga pembuluh berpilin dalam selubung */
   const cord=new THREE.Group();g.add(cord);const H=o.cordLen||14;const sh=new THREE.Mesh(new THREE.CylinderGeometry(.85,.85,H,20,1,true),new THREE.MeshStandardMaterial({color:lin(0xdde6f0),transparent:true,opacity:.45,roughness:.3,depthWrite:false,side:THREE.DoubleSide}));sh.position.set(ins.x,ins.y+H/2,ins.z);cord.add(sh);
   const cv=[];[[BLUE,.3,0],[BLUE,.3,2.1],[RED,.42,4.2]].forEach(([c,r,ph])=>{const p=[];for(let k=0;k<=40;k++){const y=k/40*H,a=ph+k/40*H*.7;p.push(V(ins.x+Math.cos(a)*.45,ins.y+y,ins.z+Math.sin(a)*.45))}const m=HJ.gnVessel(p,r,0,{mat:M(c,{roughness:.35}),seg:120,rad:8});cord.add(m);cv.push(m)});
