@@ -312,11 +312,15 @@ const HANDS={};const skinM=new THREE.MeshLambertMaterial({color:lin(0xd9a27e),sk
 function rotW(b,axis,ang){const p=new THREE.Quaternion();b.parent.getWorldQuaternion(p);const r=new THREE.Quaternion().setFromAxisAngle(axis,ang);b.quaternion.premultiply(p.clone().invert().multiply(r).multiply(p));b.updateMatrixWorld(true)}
 function prepHand(m){m.traverse(o=>{if(o.isMesh){o.material=skinM;o.frustumCulled=false}});m.updateMatrixWorld(true);return m}
 function palmCenter(m){const a=V(),b=V();m.getObjectByName('wrist').getWorldPosition(a);m.getObjectByName('middle-finger-phalanx-proximal').getWorldPosition(b);return a.lerp(b,.6)}
-function gripHand(src,side){const m=prepHand(src);const sg=side==='left'?1:-1,Z=V(0,0,1),X=V(1,0,0);
-  for(const f of['index','middle','ring','pinky']){const k=f==='index'?.9:f==='pinky'?1.1:1;
-    [1.5,1.6,1.0].forEach((a,i)=>{const b=m.getObjectByName(f+'-finger-'+['phalanx-proximal','phalanx-intermediate','phalanx-distal'][i]);if(b)rotW(b,Z,sg*a*k)})}
-  const tm=m.getObjectByName('thumb-metacarpal'),tp=m.getObjectByName('thumb-phalanx-proximal'),td=m.getObjectByName('thumb-phalanx-distal');
-  if(tm){rotW(tm,X,-.4);rotW(tm,Z,sg*.25);rotW(tm,V(0,1,0),-sg*.45)}if(tp){rotW(tp,X,-.9);rotW(tp,Z,sg*.25)}if(td)rotW(td,Z,sg*.2);
+/* tulang tangan generic-hand semuanya anak langsung Armature (tidak berantai), jadi tekukan sendi harus ikut memutar semua ruas sesudahnya */
+function bend(m,chain,i,axis,ang){const bs=chain.map(n=>m.getObjectByName(n)).filter(Boolean);if(!bs[i])return;const q=new THREE.Quaternion().setFromAxisAngle(axis,ang),pv=bs[i].position.clone();
+  for(let j=i;j<bs.length;j++){bs[j].position.sub(pv).applyQuaternion(q).add(pv);bs[j].quaternion.premultiply(q)}}
+function gripHand(src,side){const m=prepHand(src);const sg=side==='left'?1:-1,Z=V(0,0,1),X=V(1,0,0),Y=V(0,1,0);
+  for(const f of['index','middle','ring','pinky']){const k=f==='index'?.9:f==='pinky'?1.05:1;const ch=['phalanx-proximal','phalanx-intermediate','phalanx-distal','tip'].map(s=>f+'-finger-'+s);
+    [1.45,1.5,.9].forEach((a,i)=>bend(m,ch,i,Z,sg*a*k))}
+  const th=['thumb-metacarpal','thumb-phalanx-proximal','thumb-phalanx-distal','thumb-tip'];
+  bend(m,th,0,X,-.35);bend(m,th,0,Z,sg*.3);bend(m,th,0,Y,-sg*.35);bend(m,th,1,Z,sg*.35);bend(m,th,2,Z,sg*.3);
+  m.updateMatrixWorld(true);
   const pc=palmCenter(m);const inner=new THREE.Group();inner.add(m);m.position.sub(pc);
   inner.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(1,0,0),V(0,0,1),V(0,-1,0)));inner.position.set(-sg*.042,-.005,.025);
   const g=new THREE.Group();g.add(inner);return g}
