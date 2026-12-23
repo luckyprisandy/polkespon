@@ -24,5 +24,5 @@ function jam(B,x,y,z,ar){const A=new Alat(B,x,z,ARAH[ar]);A.l(0,y,0,[[.19,0],[.1
 function sofa(B,x,z,ar,w=0x7d9aa8,L=1.5){const A=new Alat(B,x,z,ARAH[ar]);A.b(0,.2,.4,L,.22,.66,w,{r:.05});for(const s of[-1,1]){A.b(s*L/4,.38,.42,L/2-.03,.16,.6,w,{r:.055});A.b(s*L/4,.68,.13,L/2-.04,.5,.17,w,{r:.065,rx:-.12});A.b(s*(L/2+.06),.36,.4,.13,.54,.7,w,{r:.05});for(const q of[.12,.68])A.s(s*(L/2),.05,q,.02,.1,W.kayu,{seg:6})}halang(A,B,-L/2-.13,L/2+.13,0,.78)}
 /* poster pada papan kayu */
 const bingkai=(B,ar,x,y,z,w,h)=>{const u=ar==='s'||ar==='u',t=ar==='s'||ar==='t'?1:-1,a=t*.012,b=t*.05;u?B.kotak(x-w/2,x+w/2,y-h/2,y+h/2,z+Math.min(a,b),z+Math.max(a,b),W.kayuM,{gain:1.3}):B.kotak(x+Math.min(a,b),x+Math.max(a,b),y-h/2,y+h/2,z-w/2,z+w/2,W.kayuM,{gain:1.3})};
-VH.ALAT3={X0,X1,Z0,Z1,ATAP,KU,KS,kulitSayap,panelInap,nakas,mejaMakan,jam,sofa,bingkai};
+VH.ALAT3=Object.assign(VH.ALAT3||{},{X0,X1,Z0,Z1,ATAP,KU,KS,kulitSayap,panelInap,nakas,mejaMakan,jam,sofa,bingkai});
 })();

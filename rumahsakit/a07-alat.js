@@ -1,4 +1,4 @@
-/* AVATAR Virtual Hospital · A07 — alat rawat inap dewasa: tempat tidur rendah, alat bantu jalan, pegangan dinding, lemari APD, dan alat rehabilitasi. Dipakai lantai 4. */
+/* AVATAR Virtual Hospital · A07 — alat rawat inap dewasa: tempat tidur rendah, alat bantu jalan, pegangan dinding, lemari APD, dan alat rehabilitasi. Dipakai lantai 4 dan basement. */
 (function(){
 const VH=window.VH,{W,L0:c,N,Alat}=VH.ALAT,{halang,PUTIH,ABU,HITAM,GELAP,KRIM,KROM,ARAH}=VH.ALAT2,PI=Math.PI,PIPA=n=>Object.assign({n},KROM);
 /* tempat tidur rendah untuk lansia: kepala di pangkal, badan ke +z lokal, permukaan kasur 0,45 m */
@@ -33,5 +33,5 @@ function matras(B,x,z,w=1.3,L=2.1){const A=new Alat(B,x,z);for(const a of[-w/2+.
 function rakBeban(B,x,z,ar){const A=new Alat(B,x,z,ARAH[ar]);for(const s of[-1,1])A.b(s*.62,.45,.2,.05,.9,.38,GELAP,{r:.012});for(let j=0;j<3;j++){A.b(0,.18+j*.3,.2,1.2,.03,.34,ABU,{r:.01,rx:.15});for(let i=0;i<4;i++){const w=[0xc9584a,0xd9b23c,0x3f8f7c,0x3f7fc0][(i+j)%4],r=.04+.008*(2-j);A.s(-.44+i*.29,.27+j*.3,.2,.016,.2,N.logam,Object.assign({rz:PI/2,seg:6},KROM));for(const q of[-1,1])A.s(-.44+i*.29+q*.085,.27+j*.3,.2,r,.06,w,{rz:PI/2,seg:10})}}halang(A,B,-.66,.66,0,.42)}
 /* tangga kayu dinding untuk peregangan */
 function palangDinding(B,x,z,ar){const A=new Alat(B,x,z,ARAH[ar]);for(const a of[-.45,.45])A.b(a,1.15,.08,.06,2.3,.12,W.kayuM,{r:.012});for(let i=0;i<11;i++)A.s(0,.22+i*.195,.11,.019,.9,0xd9b98a,{rz:PI/2,seg:8});halang(A,B,-.5,.5,0,.2)}
-Object.assign(VH.ALAT3,{ranjangRendah,kursiRoda,walker,pegangan,lemariApd,sampah,palang,sepeda,tangga,matras,rakBeban,palangDinding});
+VH.ALAT3=Object.assign(VH.ALAT3||{},{ranjangRendah,kursiRoda,walker,pegangan,lemariApd,sampah,palang,sepeda,tangga,matras,rakBeban,palangDinding});
 })();

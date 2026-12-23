@@ -1124,6 +1124,87 @@ def tanda_dewasa():
     A.save(OUT + 'tanda-dewasa.webp', quality=88, method=6)
 
 
+def tanda_dukungan():
+    """Pelat ruangan CSSD, laundry, logistik, dan IPSRS, poster alur kerja, layar sterilisasi, tanda bahaya listrik, dan petunjuk arah lobi basement."""
+    A = Image.new('RGB', (1024, 1024), (0, 92, 90))
+    d = ImageDraw.Draw(A)
+    teal, merah, jingga, biru, hijau, cokelat = (0, 92, 90), (156, 40, 40), (150, 84, 22), (30, 74, 128), (24, 98, 84), (112, 72, 40)
+
+    def muat(teks, u, lebar, tebal='Bold'):
+        while font(u, tebal).getlength(teks) > lebar:
+            u -= 1
+        return font(u, tebal)
+
+    P = [('CSSD dan laundry', 'Silakan masuk', teal), ('Logistik dan IPSRS', 'Silakan masuk', cokelat), ('Dekontaminasi', 'CSSD, alat kotor', merah),
+         ('Pengemasan', 'CSSD, periksa dan kemas', biru), ('Gudang steril', 'CSSD, alat siap pakai', hijau), ('Linen kotor', 'Laundry, pilah dan timbang', merah),
+         ('Ruang cuci', 'Laundry, cuci dan keringkan', biru), ('Linen bersih', 'Laundry, setrika dan simpan', hijau), ('Penerimaan barang', 'Logistik, periksa dan catat', jingga),
+         ('Gudang logistik', 'Obat, alat, dan bahan', cokelat), ('Bengkel alat', 'IPSRS, perbaikan dan uji', teal), ('Panel listrik', 'IPSRS, khusus petugas', jingga)]
+    for i, (a, b, w) in enumerate(P):
+        x, y = i % 3 * 341, i // 3 * 120
+        d.rectangle([x, y, x + 339, y + 118], fill=w)
+        d.text((x + 18, y + 56), a, font=muat(a, 42, 304), fill='white', anchor='ls')
+        d.text((x + 18, y + 96), b, font=muat(b, 28, 304, 'SemiBold'), fill='white', anchor='ls')
+    # poster alur kerja, lima langkah bernomor
+    S = [('Alur alat steril', biru, ('Bersihkan dan cuci', 'Keringkan dan periksa', 'Kemas dan beri indikator', 'Sterilkan dengan uap', 'Simpan kering dan tertutup')),
+         ('Alur linen rumah sakit', hijau, ('Pisahkan linen infeksius', 'Timbang dan catat', 'Cuci dengan air panas', 'Keringkan dan setrika', 'Simpan di lemari bersih')),
+         ('Barang masuk', cokelat, ('Cocokkan dengan pesanan', 'Periksa kemasan dan jumlah', 'Periksa tanggal kedaluwarsa', 'Catat di sistem gudang', 'Simpan sesuai jenisnya')),
+         ('Sebelum alat dipakai lagi', teal, ('Bersihkan dan disinfeksi', 'Perbaiki kerusakan', 'Uji keamanan listrik', 'Kalibrasi hasil ukur', 'Tempel label layak pakai'))]
+    for i, (t, w, isi) in enumerate(S):
+        x, y = i % 2 * 348, 484 + i // 2 * 210
+        d.rectangle([x, y, x + 343, y + 205], fill=(249, 250, 246))
+        d.rectangle([x, y, x + 343, y + 41], fill=w)
+        d.text((x + 14, y + 21), t, font=muat(t, 27, 316), fill='white', anchor='lm')
+        for j, b in enumerate(isi):
+            q = y + 59 + j * 32
+            d.ellipse([x + 12, q - 13, x + 38, q + 13], fill=w)
+            d.text((x + 25, q), str(j + 1), font=font(19), fill='white', anchor='mm')
+            d.text((x + 48, q), b, font=muat(b, 22, 286, 'SemiBold'), fill=(24, 48, 50), anchor='lm')
+    # layar mesin sterilisasi uap
+    x, y = 700, 484
+    d.rectangle([x, y, x + 319, y + 199], fill=(10, 26, 34))
+    d.text((x + 14, y + 22), 'Sterilisasi uap', font=font(25), fill=(198, 220, 29), anchor='lm')
+    for i, (a, b) in enumerate((('Suhu', '134 °C'), ('Tekanan', '2,1 bar'))):
+        q = x + 14 + i * 150
+        d.text((q, y + 52), a, font=font(18, 'SemiBold'), fill=(170, 200, 206), anchor='lm')
+        d.text((q, y + 80), b, font=font(32), fill=(120, 230, 150), anchor='lm')
+    K = [(0, 80), (30, 30), (45, 60), (62, 22), (78, 56), (120, 6), (205, 6), (235, 70), (290, 80)]
+    d.line([(x + 14 + a, y + 108 + b) for a, b in K], fill=(240, 190, 70), width=4, joint='curve')
+    d.line([(x + 14, y + 190), (x + 306, y + 190)], fill=(90, 120, 130), width=2)
+    # tanda bahaya listrik
+    x, y = 700, 690
+    d.rectangle([x, y, x + 319, y + 99], fill=(244, 200, 30))
+    d.polygon([(x + 50, y + 10), (x + 92, y + 86), (x + 8, y + 86)], fill=(30, 30, 30))
+    d.polygon([(x + 50, y + 22), (x + 82, y + 80), (x + 18, y + 80)], fill=(244, 200, 30))
+    d.polygon([(x + 56, y + 32), (x + 40, y + 56), (x + 50, y + 56), (x + 44, y + 77), (x + 62, y + 50), (x + 52, y + 50)], fill=(30, 30, 30))
+    d.text((x + 106, y + 38), 'Bahaya listrik', font=muat('Bahaya listrik', 32, 200), fill=(30, 30, 30), anchor='lm')
+    d.text((x + 106, y + 70), 'Khusus petugas', font=muat('Khusus petugas', 24, 200, 'SemiBold'), fill=(30, 30, 30), anchor='lm')
+    # syarat ruang simpan steril
+    x, y = 700, 796
+    d.rectangle([x, y, x + 319, y + 99], fill=(249, 250, 246))
+    d.text((x + 14, y + 20), 'Ruang simpan steril', font=font(24), fill=hijau, anchor='lm')
+    for i, (a, b) in enumerate((('Suhu', '18–22 °C'), ('Kelembapan', '35–75%'))):
+        q = x + 10 + i * 153
+        d.rounded_rectangle([q, y + 38, q + 146, y + 93], 8, fill=hijau)
+        d.text((q + 73, y + 52), a, font=font(17, 'SemiBold'), fill='white', anchor='mm')
+        d.text((q + 73, y + 76), b, font=font(24), fill='white', anchor='mm')
+    # petunjuk arah di lobi: pengunjung membelakangi lift, jadi sayap timur ada di kirinya
+    x, y = 0, 904
+    d.rectangle([x, y, x + 639, y + 119], fill=(0, 72, 72))
+    for j, (t, s, w) in enumerate((('Instalasi gizi', -1, (46, 112, 54)), ('Sanitasi dan IPAL', 1, biru), ('CSSD dan laundry', -1, teal), ('Logistik dan IPSRS', 1, cokelat))):
+        q, r = x + 6 + j % 2 * 316, y + 6 + j // 2 * 55
+        d.rounded_rectangle([q, r, q + 311, r + 51], 8, fill=w)
+        a = q + 32 if s < 0 else q + 279
+        d.line([(a - 13, r + 26), (a + 13, r + 26)], fill='white', width=6)
+        d.line([(a, r + 13), (a + s * 13, r + 26), (a, r + 39)], fill='white', width=6)
+        d.text((q + 58, r + 26) if s < 0 else (q + 253, r + 26), t, font=muat(t, 28, 240), fill='white', anchor='lm' if s < 0 else 'rm')
+    # label rak gudang
+    for i, (t, w) in enumerate((('Obat', biru), ('APD', hijau), ('Kertas', jingga), ('Kebersihan', teal), ('Suku cadang', cokelat), ('Linen', merah))):
+        x, y = 650 + i % 3 * 124, 904 + i // 3 * 60
+        d.rectangle([x, y, x + 119, y + 55], fill=w)
+        d.text((x + 60, y + 28), t, font=muat(t, 25, 106), fill='white', anchor='mm')
+    A.save(OUT + 'tanda-dukungan.webp', quality=88, method=6)
+
+
 def tanda_poli():
     """Papan modul tiap poli (gambar kartu milik proyek), pelat nama, dan layar antrean."""
     A = Image.new('RGB', (1024, 1024), (0, 92, 90))
@@ -1166,5 +1247,5 @@ def tanda_poli():
     A.save(OUT + 'tanda-poli.webp', quality=88, method=6)
 
 
-for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun, tanda_poli, lantai_dalam, plafon, pantul_ruang, tanda_lab, tanda_farmasi, tanda_lift, tanda_kritis, tanda_bedah, tanda_basement, tanda_akademik, tanda_kelas, tanda_ibuanak, tanda_dewasa):
+for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun, tanda_poli, lantai_dalam, plafon, pantul_ruang, tanda_lab, tanda_farmasi, tanda_lift, tanda_kritis, tanda_bedah, tanda_basement, tanda_akademik, tanda_kelas, tanda_ibuanak, tanda_dewasa, tanda_dukungan):
     f()

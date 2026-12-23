@@ -1,12 +1,12 @@
 /* AVATAR Virtual Hospital · A04.1 — Basement: lobi lift, instalasi gizi di sayap timur, sanitasi dan IPAL di sayap barat.
    Diunduh saat pengunjung naik lift ke B1. Koordinat sama dengan lantai lain: lobi x -16..16, z -4..4; sayap |x| 17,75..38,1, z -12..10.
-   CSSD, laundry, logistik, dan IPSRS dibangun pada tahap berikutnya; pintunya di ujung koridor diberi keterangan. */
+   Ujung koridor timur berlanjut ke CSSD dan laundry (a08-cssd-laundry.js), ujung barat ke logistik dan IPSRS (a08-logistik-ipsrs.js). */
 (function(){
 const VH=window.VH;VH.mulaiLantai(0);
 const {W,BAHAN,L0:c,papan,pot,bangku,N,Alat,layar,kursiKerja,kursiTamu,wastafel,sekat}=VH.ALAT,{titik,lokal,halang,sekatX,lemari,lis,PUTIH,ABU,HITAM,GELAP,KRIM,KROM,ARAH}=VH.ALAT2,PI=Math.PI;
 const X0=17.75,X1=38.1,Z0=-11.85,Z1=9.9,ATAP=3.6,KU=-.42,KS=2.42; /* batas sayap (nilai mutlak x) dan dinding koridor */
 const BAJA=N.logam,HIJAU=0xb5d3a8,BIRU=0x9cc3e0,JINGGA=0xf0c49a;
-const tanda=(B,r,ar,x,y,z,w,h)=>papan(B,r,ar,x,y,z,w,h,'tanda10'),pelat=i=>[i%3*341,Math.floor(i/3)*120,340,119],BAK=i=>[i*204,484,200,60],WADAH=i=>[i*204,548,200,60],LAYAR_IPAL=[0,612,400,260],PIRINGKU=[410,612,260,260],SANITASI=[680,612,255,255],ARAHAN=[0,878,500,146],SUHU=[510,878,514,146];
+const tanda=(B,r,ar,x,y,z,w,h)=>papan(B,r,ar,x,y,z,w,h,'tanda10'),pelat=i=>[i%3*341,Math.floor(i/3)*120,340,119],BAK=i=>[i*204,484,200,60],WADAH=i=>[i*204,548,200,60],LAYAR_IPAL=[0,612,400,260],PIRINGKU=[410,612,260,260],SANITASI=[680,612,255,255],SUHU=[510,878,514,146];
 const baja=(r=.012)=>Object.assign({r},KROM),pipa=(A,P,r,w,n)=>A.p(P,r,w,{n:n||P.length*4,seg:8});
 
 /* ---- dapur ---- */
@@ -54,29 +54,32 @@ function tong(B,x,z,ar,w){const A=new Alat(B,x,z,ARAH[ar]);A.l(0,.06,.0,[[0,0],[
 /* autoklaf limbah: silinder mendatar dengan pintu bulat */
 function autoklaf(B,x,z,ar){const A=new Alat(B,x,z,ARAH[ar]);for(const a of[-.45,.45])A.b(a,.3,.75,.16,.5,1.2,GELAP,{r:.02});A.s(0,1.0,.72,.55,1.35,BAJA,Object.assign({rx:PI/2,seg:24},KROM));A.l(0,1.0,1.4,[[.6,0],[.62,.03],[.6,.1],[.45,.15],[0,.18]],0xc9d2d4,{rx:PI/2,seg:24});for(let i=0;i<6;i++){const q=i*PI/3;A.s(Math.cos(q)*.55,1.0+Math.sin(q)*.55,1.5,.035,.08,GELAP,{rx:PI/2,seg:8})}A.l(0,1.0,1.6,[[.15,0],[.17,.02],[.15,.04],[.13,.02]],0xc23b3b,{rx:PI/2,seg:16});A.b(.85,1.1,1.2,.3,.9,.3,PUTIH,{r:.03});A.k(.85,1.3,1.352,.2,.14,.006,0x7fd0c4,{terang:1});for(let i=0;i<3;i++)A.s(.78+i*.07,1.08,1.355,.022,.02,[0x3f8f4a,0xd9b23c,0xc23b3b][i],{rx:PI/2,seg:8});pipa(A,[[.2,1.5,.4],[.2,2.2,.4],[.2,2.3,.2],[.2,2.3,.0]],.04,0xc96a3a,12);halang(A,B,-.65,1.05,0,1.65)}
 
-/* ---- susunan ---- */
+
 const dinding=B=>(a,b,d,e,y0=c,y1=ATAP)=>B.kotak(a,b,y0,y1,d,e,N.dinding,{gain:1.85}),lampu=B=>(x,z,p=0)=>B.kotak(x-(p?.3:.6),x+(p?.3:.6),ATAP-.04,ATAP,z-(p?.7:.3),z+(p?.7:.3),0xffffff,{terang:1.3});
 /* pipa gedung di bawah plafon: air bersih biru, pemadam merah, air limbah abu-abu */
 const pipaPlafon=(B,x0,x1,z)=>[[0,0x3f7fc0,.045],[.16,0xc23b3b,.055],[.33,0x7d888c,.06]].forEach(([d,w,r])=>B.silinder((x0+x1)/2,3.34-(x1-x0)/2,z+d,r,x1-x0,w,{rz:PI/2,seg:8}));
 
+VH.ALAT0={mejaBaja,bakBaja,kulkas,rakGudang,pompaAir,troliMakan,tong,baja,pipa,bulat,dinding,lampu,pipaPlafon};
+
+/* ---- susunan ---- */
 function lobi(B){const dd=dinding(B),nyala=lampu(B);B.kotak(-16,16,.02,c,-4,4,N.lantai,{k:'lantai'});B.kotak(-15.8,15.8,ATAP,ATAP+.1,-3.9,3.9,0xfcfaf4,{k:'plafon',gain:3});
  for(const s of[-1,1])B.kotak(Math.min(s,s*15.8),Math.max(s,s*15.8),c,ATAP,-4,-3.88,W.kayuM,{gain:1.5});B.kotak(-1,1,2.5,ATAP,-4,-3.88,W.kayuM,{gain:1.5});for(const s of[-1,1])B.kotak(s*1.02-.06,s*1.02+.06,c,2.62,-3.9,-3.82,W.gelap);B.kotak(-1.08,1.08,2.5,2.62,-3.9,-3.82,W.gelap);
  for(const x of[-3.4,3.4]){B.kotak(x-1.05,x+1.05,c,2.65,-3.88,-3.82,W.gelap);for(const q of[-.46,.46])B.kotak(x+q-.44,x+q+.44,c+.02,2.5,-3.82,-3.79,0xb9c0c2);B.kotak(x-.3,x+.3,2.72,2.86,-3.88,-3.83,W.lime,{terang:1})}for(const x of[-2.1,1.4])B.kotak(x-.07,x+.07,1.1,1.4,-3.88,-3.84,0xdfe6e6);
  papan(B,VH.PAPAN_LIFT.pelat(5),'u',0,3.22,-3.81,1.55,.54,'tanda7');
- dd(-15.8,15.8,3.88,4);B.halang(-16,16,3.8,4.5);B.kotak(-15.8,15.8,c,c+1.05,3.84,3.88,0xb9d3cf,{gain:1.2});B.kotak(-15.8,15.8,c+1.03,c+1.08,3.83,3.88,W.kayu);B.kotak(-1.9,1.9,1.38,2.58,3.83,3.87,W.kayuM,{gain:1.3});tanda(B,ARAHAN,'s',0,1.98,3.82,3.6,1.05);
+ dd(-15.8,15.8,3.88,4);B.halang(-16,16,3.8,4.5);B.kotak(-15.8,15.8,c,c+1.05,3.84,3.88,0xb9d3cf,{gain:1.2});B.kotak(-15.8,15.8,c+1.03,c+1.08,3.83,3.88,W.kayu);B.kotak(-2.45,2.45,1.45,2.52,3.83,3.87,W.kayuM,{gain:1.3});papan(B,[0,904,640,120],'s',0,1.985,3.82,4.7,.88,'tanda15');
  for(const s of[-1,1]){const a=s<0?-16:15.8;for(const[p,q]of[[-4,-.3],[2.3,4]])dd(a,a+.2,p,q);dd(a,a+.2,-.3,2.3,2.6);B.halang(s<0?-17:15.7,s<0?-15.7:17,-4,-.3);B.halang(s<0?-17:15.7,s<0?-15.7:17,2.3,4.3)}
  tanda(B,pelat(0),'t',15.77,3.05,1,1.9,.66);tanda(B,pelat(1),'b',-15.77,3.05,1,1.9,.66);
  /* garis petunjuk di lantai: hijau ke gizi, biru ke sanitasi */B.kotak(-.18,.18,c,c+.012,-3.6,.82,0xd9b23c);B.kotak(.18,15.8,c,c+.012,.82,1.06,0x4f9a5a);B.kotak(-15.8,-.18,c,c+.012,.82,1.06,0x3f7fb8);B.kotak(-.18,.18,c,c+.012,.82,1.06,0xd9b23c);
  pipaPlafon(B,-15.8,15.8,3.2);for(const x of[-12,-8,-4,0,4,8,12]){nyala(x,-1);nyala(x,1.6)}for(const x of[-9.4,-6,6,9.4])bangku(B,x,3.2,4,-1);pot(B,-3.4,3.3,.9);pot(B,3.4,3.3,.9);pot(B,-15.1,-3.2,1);pot(B,15.1,-3.2,1);troliMakan(B,13.6,-3.2,0,0x6fa58a)}
 
-/* kulit satu sayap: s = 1 timur, -1 barat; lantai, plafon, dinding keliling, koridor, dan pintu ujung yang belum tersedia */
+/* kulit satu sayap: s = 1 timur, -1 barat; lantai, plafon, dinding keliling, koridor, dan bukaan ujung ke bagian berikutnya */
 function kulit(B,s,no,utara,selatan,warna){const dd=dinding(B),nyala=lampu(B),M=(a,b)=>[Math.min(s*a,s*b),Math.max(s*a,s*b)],h=(a,b,d,e)=>B.halang(...M(a,b),d,e);
  B.kotak(...M(15.8,38.3),.02,c,-11.95,9.95,N.lantai,{k:'lantai'});B.kotak(...M(X0,X1),ATAP,ATAP+.1,Z0,Z1,0xfcfaf4,{k:'plafon',gain:3});B.kotak(...M(15.9,X0),2.6,2.7,-.3,2.3,0xfaf4e8,{terang:.95});for(const[p,q]of[[-.42,-.3],[2.3,2.42]])dd(...M(16,X0),p,q,c,2.7);h(15.7,X0+.1,-.6,-.25);h(15.7,X0+.1,2.25,2.6);
- dd(...M(17.6,X0),-11.9,-.3);dd(...M(17.6,X0),2.3,9.9);dd(...M(17.6,X0),-.3,2.3,2.6);h(17,X0,-12,-.3);h(17,X0,2.3,10);dd(...M(17.6,38.3),-12,Z0);h(17,39,-12.5,-11.8);dd(...M(17.6,38.3),Z1,10.05);h(17,39,9.85,10.5);dd(...M(X1,38.3),Z0,Z1);h(X1,39,Z0,Z1);
- sekatX(B,dd,KU,-1,...M(X0,X1),utara);sekatX(B,dd,KS,1,...M(X0,X1),selatan);for(let x=20;x<38;x+=4)nyala(s*x,1);pipaPlafon(B,...M(X0,X1),KS-.5);B.kotak(...M(X0,37.9),c,c+.012,.82,1.06,warna);
- /* pintu ujung koridor */const e=s*(X1-.04);B.kotak(...M(X1-.08,X1),c,2.55,-.1,2.1,0x8a9496,{gain:1.2});B.kotak(...M(X1-.1,X1-.08),c,2.55,.985,1.015,GELAP);for(const z of[.45,1.55])B.kotak(...M(X1-.1,X1-.08),1.3,2.2,z-.3,z+.3,0xdff0ef,{terang:.75});for(const z of[-.15,2.15])B.kotak(...M(X1-.13,X1),c,2.65,z-.05,z+.05,W.kayu);B.kotak(...M(X1-.13,X1),2.55,2.65,-.2,2.2,W.kayu);tanda(B,pelat(no),s>0?'t':'b',e,3.02,1,1.55,.54);tanda(B,pelat(11),s>0?'b':'t',s*(X0+.03),3.08,1,1.55,.54);return{dd,nyala}}
+ dd(...M(17.6,X0),-11.9,-.3);dd(...M(17.6,X0),2.3,9.9);dd(...M(17.6,X0),-.3,2.3,2.6);h(17,X0,-12,-.3);h(17,X0,2.3,10);dd(...M(17.6,38.3),-12,Z0);h(17,39,-12.5,-11.8);dd(...M(17.6,38.3),Z1,10.05);h(17,39,9.85,10.5);for(const[p,q]of[[Z0,-.1],[2.1,Z1]]){dd(...M(X1,38.3),p,q);h(X1,38.3,p,q)}dd(...M(X1,38.3),-.1,2.1,2.55);
+ sekatX(B,dd,KU,-1,...M(X0,X1),utara);sekatX(B,dd,KS,1,...M(X0,X1),selatan);for(let x=20;x<38;x+=4)nyala(s*x,1);pipaPlafon(B,...M(X0,X1),KS-.5);B.kotak(...M(X0,38.3),c,c+.012,.82,1.06,warna);
+ /* bukaan ujung koridor berbingkai kayu di kedua sisi */const e=s*(X1-.04);for(const[p,q]of[[X1-.05,X1],[38.3,38.35]]){for(const z of[-.15,2.15])B.kotak(...M(p,q),c,2.65,z-.05,z+.05,W.kayu);B.kotak(...M(p,q),2.55,2.65,-.2,2.2,W.kayu)}papan(B,pelat(no),s>0?'t':'b',e,3.02,1,1.55,.54,'tanda15');tanda(B,pelat(11),s>0?'b':'t',s*(X0+.03),3.08,1,1.55,.54);return{dd,nyala}}
 
-function timur(B){const{dd,nyala}=kulit(B,1,9,[['pintu',19.2,21.2],['kaca',23.6,28.8],['kaca',30.4,36]],[['pintu',18.6,20.6],['pintu',25,26.8],['kaca',27.4,30.4],['pintu',32.4,34.4]],0x4f9a5a);
+function timur(B){const{dd,nyala}=kulit(B,1,0,[['pintu',19.2,21.2],['kaca',23.6,28.8],['kaca',30.4,36]],[['pintu',18.6,20.6],['pintu',25,26.8],['kaca',27.4,30.4],['pintu',32.4,34.4]],0x4f9a5a);
  tanda(B,pelat(2),'u',20.2,2.98,KU+.03,1.55,.54);tanda(B,pelat(3),'s',19.6,2.98,KS-.03,1.55,.54);tanda(B,pelat(4),'s',25.9,2.98,KS-.03,1.55,.54);tanda(B,pelat(5),'s',33.4,2.98,KS-.03,1.55,.54);
  /* dapur produksi: dinding berlapis keramik putih setinggi 2,1 m */
  B.kotak(X0,X1,c,2.25,Z0,Z0+.03,0xeaf1ee,{gain:1.5});B.kotak(X1-.03,X1,c,2.25,Z0,KU-.12,0xeaf1ee,{gain:1.5});B.kotak(X0,X0+.03,c,2.25,Z0,KU-.12,0xeaf1ee,{gain:1.5});B.kotak(X0,X1,2.22,2.3,Z0,Z0+.04,0x5f9f6a);
@@ -95,7 +98,7 @@ function timur(B){const{dd,nyala}=kulit(B,1,9,[['pintu',19.2,21.2],['kaca',23.6,
  /* cuci alat makan: dari kotor (barat) ke bersih (timur) */
  B.kotak(31.32,X1,c,2.25,Z1-.03,Z1,0xeaf1ee,{gain:1.5});B.kotak(X1-.03,X1,c,2.25,KS+.12,Z1,0xeaf1ee,{gain:1.5});bakBaja(B,32.6,Z1-.04,'s',2);mesinPiring(B,34.2,Z1-.04,'s');{const A=mejaBaja(B,35.9,Z1-.42,2.2,.7);for(let j=0;j<3;j++){for(let i=0;i<7;i++)A.l(-.7+j*.45,.885+i*.018,0,[[0,0],[.08,0],[.13,.016],[.125,.018],[0,.005]],0xffffff,{seg:14})}for(let i=0;i<6;i++)A.l(.6+(i%3)*.13,.885,-.12+Math.floor(i/3)*.2,[[0,0],[.035,0],[.045,.09],[.04,.09],[.03,.01]],0xdfe9ec,{seg:12});for(let i=0;i<8;i++)A.e(0,.28+i*.03,0,.46,.02,.34,0x5f8f8a,{r:.012})}troliMakan(B,36.8,4,PI/2,0x7fa0b8);troliMakan(B,36.8,5.6,PI/2,0x7fa0b8);for(const x of[33,36.4])for(const z of[4.4,7.8])nyala(x,z)}
 
-function barat(B){const{dd,nyala}=kulit(B,-1,10,[['kaca',-36.4,-31.4],['kaca',-30,-25],['pintu',-22.2,-20.2]],[['kaca',-37,-32.4],['pintu',-30.8,-28.8],['pintu',-27.6,-25.6],['kaca',-24.6,-20]],0x3f7fb8);
+function barat(B){const{dd,nyala}=kulit(B,-1,1,[['kaca',-36.4,-31.4],['kaca',-30,-25],['pintu',-22.2,-20.2]],[['kaca',-37,-32.4],['pintu',-30.8,-28.8],['pintu',-27.6,-25.6],['kaca',-24.6,-20]],0x3f7fb8);
  tanda(B,pelat(6),'u',-21.2,2.98,KU+.03,1.55,.54);tanda(B,pelat(7),'s',-29.8,2.98,KS-.03,1.55,.54);tanda(B,pelat(8),'s',-26.6,2.98,KS-.03,1.55,.54);
  /* IPAL: air mengalir dari bak 1 di timur ke bak 5 di barat */
  lis(B,-X1,-X0,Z0,Z0+.04,BIRU);const Zb=-7.5,air=[0x6f5f42,0x74764e,0x5d8a6c,0x4c9a92,0x4fa9d0],BX=i=>[-21.9-i*4,-18.5-i*4];
@@ -134,7 +137,6 @@ const TAHAP=['Bak pengumpul: air limbah dari seluruh gedung masuk ke sini, dan s
 const LIMBAH=['Wadah kuning: limbah infeksius dan patologis, misalnya kasa bekas luka.','Wadah ungu: limbah sitotoksik, misalnya sisa obat kemoterapi.','Wadah cokelat: limbah kimia dan farmasi, misalnya obat kedaluwarsa.','Wadah merah: limbah radioaktif, disimpan sampai aktivitasnya turun ke batas aman.','Wadah hitam: limbah umum yang tidak berbahaya, misalnya kertas dan kemasan makanan.'];
 VH.selesaiLantai(0,{
  tinggi:(x,z)=>{const a=Math.abs(x);return(a<15.9&&z>-4&&z<3.9)||(a>=15.8&&a<17.8&&z>-.3&&z<2.3)||(a>17.6&&a<38.2&&z>-12&&z<10)?c:0},
- pintu:{cssd:{nama:'CSSD dan laundry',p:[38,1.4,1],u:[.3,2.6,2.4]},logistik:{nama:'Logistik dan IPSRS',p:[-38,1.4,1],u:[.3,2.6,2.4]}},
  papan:[{f:'digesti.html',t:'Sistem digesti',p:[31.14,1.75,4.4],u:[.3,1.8,1.8]},{f:'absorpsi.html',t:'Digesti dan absorpsi',p:[31.14,1.75,6.4],u:[.3,1.8,1.8]},{f:'sanitasi.html',t:'AVATAR Sanitation Explorer',p:[-17.8,1.75,5.8],u:[.3,1.8,1.8]}],
  ket:[...TAHAP.map((t,i)=>ket(t,[-20.2-i*4,1.1,-8.6],[3.3,1.3,2.4],IP)),...LIMBAH.map((t,i)=>ket(t,[-36.9+i*1.3,1.2,9.3],[1.1,1.8,1],LM)),
   ket('Blower: mengirim udara ke bak aerasi.',[-24.9,.8,-1.35],[1.6,1.4,.9],IP),ket('Tabung penyaring pasir dan karbon: menahan sisa partikel, bau, dan warna.',[-29.15,1.1,-1.25],[2,1.9,.9],IP),ket('Tangki klorin: larutan disinfektan ditambahkan sedikit demi sedikit dengan pompa takar.',[-31.3,.8,-1.25],[1,1.4,.9],IP),ket('Kolam uji: ikan yang tetap sehat menjadi penanda sederhana mutu air olahan. Uji laboratorium tetap diperlukan.',[-35.2,.9,-1.55],[2.5,1.2,1.4],IP),ket('Panel pemantauan: menampilkan pH, oksigen larut, sisa klorin, dan debit air. Angka di layar adalah contoh.',[-18.3,1.3,-3.9],[.6,2,2],IP),

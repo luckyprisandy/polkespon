@@ -267,7 +267,7 @@ console.timeEnd('tanah');
 
 /* ---- peta cahaya lantai dalam dan peta pantulan plafon ---- */
 if (!mau || mau === 'lantai') (async () => {
-const Q = VH.LANTAI, H = VH.CAHAYA, LX = 2048, LZ = Math.round(LX * (Q.z1 - Q.z0) / (Q.x1 - Q.x0)), y = VH.LANTAI_LOBI + .03;
+const Q = VH.luasLantai(LT), H = VH.CAHAYA, LX = 1024 * Math.round((Q.x1 - Q.x0) / 40), LZ = Math.round(LX * (Q.z1 - Q.z0) / (Q.x1 - Q.x0)), y = VH.LANTAI_LOBI + .03;
 const X = i => Q.x0 + (i + .5) / LX * (Q.x1 - Q.x0), Z = j => Q.z0 + (j + .5) / LZ * (Q.z1 - Q.z0);
 if (bagian >= 0) {
   const j0 = Math.floor(LZ / 2 * bagian / NB) * 2, j1 = Math.floor(LZ / 2 * (bagian + 1) / NB) * 2, g = new Float32Array((j1 - j0) * LX * 3);
