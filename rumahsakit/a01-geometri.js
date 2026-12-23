@@ -12,7 +12,7 @@ VH.SUN=SUN;
 /* cahaya langit dan matahari (linear); dipakai juga oleh alat/cahaya.js */
 VH.CAHAYA={langit:[1.02,1.14,1.3],matahari:[.98,.87,.7],skala:1.4,luas:80};
 /* permukaan yang memancarkan cahaya sendiri tidak diberi bayangan */
-const pancar=(k,o)=>o.terang&&(k==='padat'||k==='jendela'||k==='kaca');
+const pancar=(k,o)=>o.terang&&(k==='padat'||k==='jendela'||k==='kaca'||k==='tanda2');
 const cahaya=(k,n)=>k==='daun'?[.6,.42]:[.5+.1*n.y,Math.max(0,n.dot(SUN))];
 const BOX=new THREE.BoxGeometry(1,1,1),G={};
 const geo=(k,f)=>G[k]||(G[k]=f());
@@ -28,10 +28,10 @@ const petaCahaya=tx('cahaya-tanah.jpg'),tanahOpt={lightMap:petaCahaya,lightMapIn
 /* pantulan langit pada kaca */
 const pantul=tx('langit.jpg',true);pantul.mapping=THREE.EquirectangularReflectionMapping;
 VH.MAT={batu:bahan('batu.jpg'),kayu:bahan('kayu.jpg'),jendela:bahan('jendela.jpg',{envMap:pantul,combine:THREE.MixOperation,reflectivity:.13}),tanah:bahan('tanah.jpg',tanahOpt),trotoar:bahan('batu.jpg',tanahOpt),pita:bahan('pita.jpg'),
- tanda:bahan('tanda.webp',{alphaTest:.5}),daun:bahan('daun.webp',{alphaTest:.42,side:THREE.DoubleSide}),
+ tanda2:bahan('tanda-dalam.webp'),tanda:bahan('tanda.webp',{alphaTest:.5}),daun:bahan('daun.webp',{alphaTest:.42,side:THREE.DoubleSide}),
  padat:new THREE.MeshBasicMaterial({vertexColors:true}),kaca:new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.34,depthWrite:false,side:THREE.DoubleSide})};
 /* bidang yang paling banyak menutupi digambar dulu supaya piksel di belakangnya tidak dihitung dua kali */
-const URUT={tanda:1,trotoar:2,tanah:3,daun:4,kaca:5};
+const URUT={tanda:1,tanda2:1,trotoar:2,tanah:3,daun:4,kaca:5};
 VH.Zona=class{
  constructor(nama,bahan){this.nama=nama;this.bahan=bahan||{};this.m={};this.halangan=[]}
  buf(k){return this.m[k]||(this.m[k]={p:[],c:[],i:[],t:[],n:[],l:[]})}
@@ -61,7 +61,7 @@ VH.Zona=class{
  silinder(x,y0,z,r,h,col,o={}){const s=o.seg||10,r2=o.r2===undefined?r:o.r2;return this.mesh(geo('c'+s+(r2/r).toFixed(2),()=>new THREE.CylinderGeometry(r2/r,1,1,s)),this.mx(x,y0+h/2,z,r,h,r,o),col,o)}
  bola(x,y,z,r,col,o={}){return this.mesh(geo('s'+(o.seg||7),()=>new THREE.SphereGeometry(1,o.seg||7,5)),this.mx(x,y,z,r*(o.sx||1),r*(o.sy||1),r*(o.sz||1),o),col,o)}
  /* bidang beralpha dari atlas 1024 px. r=[x,y,lebar,tinggi] piksel; P = kiri bawah, kanan bawah, kanan atas, kiri atas */
- atlas(k,P,r,o={}){const u0=r[0]/1024,u1=(r[0]+r[2])/1024,a=1-(r[1]+r[3])/1024,b=1-r[1]/1024;return this.poli(P,o.warna||0xffffff,{k,terang:o.terang||1,g:o.g,uv:[[u0,a],[u1,a],[u1,b],[u0,b]]})}
+ atlas(k,P,r,o={}){const u0=r[0]/1024,u1=(r[0]+r[2])/1024,a=1-(r[1]+r[3])/1024,b=1-r[1]/1024;return this.poli(P,o.warna||0xffffff,{k,terang:o.terang||1,gain:o.gain,g:o.g,uv:[[u0,a],[u1,a],[u1,b],[u0,b]]})}
  /* prisma: penampang [[z,y],...] diekstrusi dari x0 ke x1 */
  prisma(x0,x1,S,col,o={}){let a=0;S.forEach((p,i)=>{const q=S[(i+1)%S.length];a+=p[0]*q[1]-q[0]*p[1]});const T=a>0?S.slice().reverse():S;this.poli(T.map(p=>[x1,p[1],p[0]]),col,o);this.poli(T.slice().reverse().map(p=>[x0,p[1],p[0]]),col,o);T.forEach((p,i)=>{const q=T[(i+1)%T.length];this.poli([[x1,p[1],p[0]],[x0,p[1],p[0]],[x0,q[1],q[0]],[x1,q[1],q[0]]],col,o)});return this}
  /* prisma sepanjang z: penampang [[x,y],...] */

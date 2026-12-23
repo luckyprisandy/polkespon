@@ -210,6 +210,45 @@ def tanda():
     A.save(OUT + 'tanda.webp', quality=86, alpha_quality=95, method=6, exact=True)
 
 
+def tanda_dalam():
+    A = Image.new('RGBA', (1024, 1024), (0, 92, 90, 255))
+    d = ImageDraw.Draw(A)
+    # direktori lantai, isi mengikuti DESIGN_SPEC bagian 3
+    d.rectangle([0, 0, 599, 799], fill=(0, 72, 72, 255))
+    d.text((36, 74), 'Direktori lantai', font=font(52), fill='white', anchor='ls')
+    isi = [('5', 'Pusat akademik dan simulasi', ''), ('4', 'Rawat inap dewasa', ''), ('3', 'Ibu dan anak', ''),
+           ('2', 'Kamar operasi, ICU,', 'NICU/PICU, persalinan'), ('1', 'Lobi, IGD, poliklinik, farmasi,', 'laboratorium, radiologi, hemodialisis'),
+           ('B1', 'CSSD, laundry, logistik,', 'instalasi gizi')]
+    for i, (n, a, b) in enumerate(isi):
+        y = 110 + i * 104
+        ini = n == '1'
+        d.rounded_rectangle([28, y, 571, y + 92], 14, fill=(198, 220, 29, 255) if ini else (0, 98, 96, 255))
+        w = (10, 50, 50) if ini else (255, 255, 255)
+        d.text((78, y + 46), n, font=font(50), fill=w, anchor='mm')
+        if b:
+            d.text((134, y + 40), a, font=font(25, 'SemiBold'), fill=w, anchor='ls')
+            d.text((134, y + 72), b, font=font(23, 'Medium'), fill=w, anchor='ls')
+        else:
+            d.text((134, y + 46), a, font=font(28, 'SemiBold'), fill=w, anchor='lm')
+    d.text((36, 772), 'Baru lobi lantai 1 yang bisa dimasuki', font=font(27, 'SemiBold'), fill=(226, 240, 130), anchor='ls')
+    # pelat
+    for i, (a, b) in enumerate([('Lift', 'Belum tersedia'), ('Koridor IGD', 'Belum tersedia'), ('Poliklinik', 'Belum tersedia'), ('Pendaftaran', 'Kios mandiri'), ('Ruang tunggu', ''), ('Informasi', ''), ('Lobi utama', 'Silakan masuk')]):
+        y = i * 100
+        d.rectangle([612, y, 1023, y + 98], fill=(0, 92, 90, 255))
+        d.rectangle([612, y, 622, y + 98], fill=(198, 220, 29, 255))
+        d.text((644, y + (46 if b else 50)), a, font=font(40), fill='white', anchor='ls' if b else 'lm')
+        if b:
+            d.text((644, y + 84), b, font=font(29, 'SemiBold'), fill=(226, 240, 130), anchor='ls')
+    # layar kios dan monitor
+    d.rectangle([612, 712, 851, 1023], fill=(238, 246, 246, 255))
+    d.rectangle([612, 712, 851, 772], fill=(0, 107, 104, 255))
+    d.text((732, 742), 'Pendaftaran', font=font(30), fill='white', anchor='mm')
+    for i, t in enumerate(['Pasien baru', 'Pasien lama', 'Jadwal dokter']):
+        d.rounded_rectangle([632, 792 + i * 74, 831, 852 + i * 74], 12, fill=(28, 166, 156, 255))
+        d.text((732, 822 + i * 74), t, font=font(25, 'SemiBold'), fill='white', anchor='mm')
+    A.save(OUT + 'tanda-dalam.webp', quality=88, method=6)
+
+
 # ---------- daun ----------
 def daun():
     W = 1024
@@ -277,5 +316,5 @@ def daun():
     rgb.save(OUT + 'daun.webp', quality=86, alpha_quality=95, method=6, exact=True)
 
 
-for f in (batu, kayu, jendela, tanah, langit, pita, tanda, daun):
+for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, daun):
     f()

@@ -15,17 +15,17 @@ const A = 512;
 const alfa = execFileSync('python3', ['-c', `import sys;from PIL import Image;sys.stdout.buffer.write(Image.open(sys.argv[1]).convert('RGBA').getchannel('A').resize((${A},${A})).tobytes())`, path.join(akar, 'rumahsakit/tekstur/daun.webp')], { maxBuffer: 1 << 24 });
 
 /* ---- segitiga penghalang ---- */
-const T = [], K = [], UV = [];                       // K: 0 padat, 1 tanah, 2 daun
+const T = [], K = [], UV = [];                       // K: 0 padat, 1 tanah, 2 daun, 3 bercahaya
 for (const m of M) {
   const k = m.name.slice(m.parent.name.length + 1);
-  if (k === 'kaca' || k === 'tanda') continue;            // kaca dan papan tipis tidak menghalangi cahaya
+  if (k === 'kaca' || k.startsWith('tanda')) continue;            // kaca dan papan tipis tidak menghalangi cahaya
   const p = m.geometry.attributes.position.array, t = m.geometry.attributes.uv.array, ix = m.geometry.index.array;
   const jenis = k === 'daun' ? 2 : k === 'tanah' || k === 'trotoar' ? 1 : 0;
   for (let i = 0; i < ix.length; i += 3) {
     const v = [ix[i], ix[i + 1], ix[i + 2]];
     T.push(...v.flatMap(a => [p[a * 3], p[a * 3 + 1], p[a * 3 + 2]]));
     UV.push(...v.flatMap(a => [t[a * 2], t[a * 2 + 1]]));
-    K.push(jenis);
+    K.push(jenis === 0 && m.userData.dasar.l[v[0] * 2 + 1] < 0 ? 3 : jenis);
   }
 }
 const N = K.length, tri = new Float64Array(T);
@@ -54,7 +54,7 @@ const kotak = [], simpul = [];
 })(0, N);
 const KB = Float64Array.from(kotak.flat()), SP = Int32Array.from(simpul.flat()), tumpuk = new Int32Array(128);
 
-/* hasil: 0 lolos, 1 kena sisi depan, 2 kena tanah, 3 kena sisi belakang, 4 kena daun. teduh=true berhenti di hit pertama */
+/* hasil: 0 lolos, 1 kena sisi depan, 2 kena tanah, 3 kena sisi belakang, 4 kena daun, 5 kena lampu. teduh=true berhenti di hit pertama */
 function sinar(ox, oy, oz, dx, dy, dz, teduh) {
   const ix = 1 / dx, iy = 1 / dy, iz = 1 / dz;
   let n = 1, dekat = 1e9, hasil = 0;
@@ -84,7 +84,7 @@ function sinar(ox, oy, oz, dx, dy, dz, teduh) {
       }
       if (teduh) return 1;
       dekat = t;
-      hasil = K[f] === 1 ? 2 : K[f] === 2 ? 4 : det > 0 ? 1 : 3;
+      hasil = K[f] === 3 && det > 0 ? 5 : K[f] === 1 ? 2 : K[f] === 2 ? 4 : det > 0 ? 1 : 3;
     }
   }
   return hasil;
@@ -101,7 +101,7 @@ const matahari = (x, y, z, n, r) => {
   }
   return k / n;
 };
-const NILAI = [1, .3, .62, 0, .38];                 // cahaya yang datang dari tiap jenis hit
+const NILAI = [1, .42, .62, 0, .38, 1.35];                 // cahaya yang datang dari tiap jenis hit
 function langit(x, y, z, nx, ny, nz, n) {
   let k = 0, balik = 0;
   for (let i = 0; i < n; i++) {
