@@ -230,9 +230,9 @@ def tanda_dalam():
             d.text((134, y + 72), b, font=font(23, 'Medium'), fill=w, anchor='ls')
         else:
             d.text((134, y + 46), a, font=font(28, 'SemiBold'), fill=w, anchor='lm')
-    d.text((36, 772), 'Baru lobi lantai 1 yang bisa dimasuki', font=font(27, 'SemiBold'), fill=(226, 240, 130), anchor='ls')
+    d.text((36, 772), 'Sudah dibuka: lobi dan IGD lantai 1', font=font(27, 'SemiBold'), fill=(226, 240, 130), anchor='ls')
     # pelat
-    for i, (a, b) in enumerate([('Lift', 'Belum tersedia'), ('Koridor IGD', 'Belum tersedia'), ('Poliklinik', 'Belum tersedia'), ('Pendaftaran', 'Kios mandiri'), ('Ruang tunggu', ''), ('Informasi', ''), ('Lobi utama', 'Silakan masuk')]):
+    for i, (a, b) in enumerate([('Lift', 'Belum tersedia'), ('Koridor IGD', 'Silakan masuk'), ('Poliklinik', 'Belum tersedia'), ('Pendaftaran', 'Kios mandiri'), ('Ruang tunggu', ''), ('Informasi', ''), ('Lobi utama', 'Silakan masuk')]):
         y = i * 100
         d.rectangle([612, y, 1023, y + 98], fill=(0, 92, 90, 255))
         d.rectangle([612, y, 622, y + 98], fill=(198, 220, 29, 255))
@@ -247,6 +247,53 @@ def tanda_dalam():
         d.rounded_rectangle([632, 792 + i * 74, 831, 852 + i * 74], 12, fill=(28, 166, 156, 255))
         d.text((732, 822 + i * 74), t, font=font(25, 'SemiBold'), fill='white', anchor='mm')
     A.save(OUT + 'tanda-dalam.webp', quality=88, method=6)
+
+
+def tanda_igd():
+    """Papan masuk modul (gambar kartu milik proyek), pelat zona, dan layar monitor."""
+    A = Image.new('RGB', (1024, 1024), (0, 92, 90))
+    d = ImageDraw.Draw(A)
+    isi = [('m-triase', 'Kecelakaan', 'lalu lintas'), ('m-triase-bus', 'Bus terguling', ''), ('m-triase-motor', 'Tabrakan', 'beruntun motor'),
+           ('m-triase-mobil', 'Tabrakan', 'beruntun mobil'), ('m-bhd', 'BHD dan RJP', 'dewasa')]
+    for i, (f, a, b) in enumerate(isi):
+        x, y = i % 3 * 341, i // 3 * 330
+        d.rectangle([x, y, x + 339, y + 328], fill=(0, 72, 72))
+        d.rectangle([x + 10, y + 10, x + 329, y + 170], fill=(226, 242, 240))
+        g = Image.open(f'img/{f}.png').convert('RGBA')
+        g.thumbnail((312, 152), Image.LANCZOS)
+        A.paste(g, (x + 170 - g.width // 2, y + 90 - g.height // 2), g)
+        d.text((x + 18, y + 208), a, font=font(33), fill='white', anchor='ls')
+        d.text((x + 18, y + 246), b, font=font(33), fill='white', anchor='ls')
+        d.rounded_rectangle([x + 14, y + 268, x + 326, y + 316], 24, fill=(198, 220, 29))
+        d.text((x + 170, y + 292), 'Buka modul', font=font(27), fill=(10, 50, 50), anchor='mm')
+    # layar monitor pasien
+    x, y = 682, 330
+    d.rectangle([x, y, 1023, y + 328], fill=(8, 18, 22))
+    for j, (w, n, u) in enumerate([((70, 220, 110), '82', 'HR'), ((90, 200, 240), '98', 'SpO2'), ((240, 200, 80), '18', 'RR')]):
+        yy = y + 62 + j * 100
+        P = []
+        for t in range(0, 226, 2):
+            f = t % 56 / 56
+            v = {0: (60 * math.exp(-((f - .4) / .03) ** 2) - 14 * math.exp(-((f - .48) / .03) ** 2) + 9 * math.exp(-((f - .7) / .07) ** 2)),
+                 1: 34 * math.sin(math.pi * min(1, f * 1.6)) ** 2, 2: 22 * math.sin(t / 34)}[j]
+            P.append((x + 10 + t, yy + 22 - v * .8))
+        d.line(P, fill=w, width=4)
+        d.text((x + 330, yy + 26), n, font=font(56), fill=w, anchor='rs')
+        d.text((x + 330, yy - 28), u, font=font(20, 'SemiBold'), fill=w, anchor='rs')
+    # pelat
+    P = [('Zona merah', 'Resusitasi', (176, 32, 38), 'white'), ('Zona kuning', 'Gawat', (244, 196, 48), (40, 34, 10)), ('Zona hijau', 'Kasus ringan', (46, 125, 60), 'white'),
+         ('IGD', 'Silakan masuk', (158, 34, 38), 'white'), ('Triase', 'Pemilahan pasien', (0, 92, 90), 'white'), ('Pos perawat', '', (0, 92, 90), 'white'),
+         ('Radiologi', 'Belum tersedia', (0, 92, 90), 'white'), ('Latihan triase START', 'Pilih kejadian', (0, 92, 90), 'white'), ('Lobi utama', 'Lewat koridor ini', (0, 92, 90), 'white')]
+    for i, (a, b, w, t) in enumerate(P):
+        x, y = i % 3 * 341, 662 + i // 3 * 120
+        d.rectangle([x, y, x + 339, y + 118], fill=w)
+        u = 40
+        while font(u).getlength(a) > 304:
+            u -= 1
+        d.text((x + 18, y + (56 if b else 59)), a, font=font(u), fill=t, anchor='ls' if b else 'lm')
+        if b:
+            d.text((x + 18, y + 96), b, font=font(28, 'SemiBold'), fill=t, anchor='ls')
+    A.save(OUT + 'tanda-igd.webp', quality=88, method=6)
 
 
 # ---------- daun ----------
@@ -316,5 +363,5 @@ def daun():
     rgb.save(OUT + 'daun.webp', quality=86, alpha_quality=95, method=6, exact=True)
 
 
-for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, daun):
+for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun):
     f()

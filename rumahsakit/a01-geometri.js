@@ -10,9 +10,9 @@ VH.lin=c=>new THREE.Color(c).convertSRGBToLinear();
 const SUN=V(-.42,.74,.55).normalize();
 VH.SUN=SUN;
 /* cahaya langit dan matahari (linear); dipakai juga oleh alat/cahaya.js */
-VH.CAHAYA={langit:[1.02,1.14,1.3],matahari:[.98,.87,.7],skala:1.4,luas:80};
+VH.CAHAYA={langit:[1.02,1.14,1.3],lampu:[1.24,1.2,1.13],matahari:[.98,.87,.7],skala:1.4,luas:80};
 /* permukaan yang memancarkan cahaya sendiri tidak diberi bayangan */
-const pancar=(k,o)=>o.terang&&(k==='padat'||k==='jendela'||k==='kaca'||k==='tanda2');
+const pancar=(k,o)=>o.terang&&(k==='padat'||k==='jendela'||k==='kaca'||k==='tanda2'||k==='tanda3');
 const cahaya=(k,n)=>k==='daun'?[.6,.42]:[.5+.1*n.y,Math.max(0,n.dot(SUN))];
 const BOX=new THREE.BoxGeometry(1,1,1),G={};
 const geo=(k,f)=>G[k]||(G[k]=f());
@@ -28,10 +28,10 @@ const petaCahaya=tx('cahaya-tanah.jpg'),tanahOpt={lightMap:petaCahaya,lightMapIn
 /* pantulan langit pada kaca */
 const pantul=tx('langit.jpg',true);pantul.mapping=THREE.EquirectangularReflectionMapping;
 VH.MAT={batu:bahan('batu.jpg'),kayu:bahan('kayu.jpg'),jendela:bahan('jendela.jpg',{envMap:pantul,combine:THREE.MixOperation,reflectivity:.13}),tanah:bahan('tanah.jpg',tanahOpt),trotoar:bahan('batu.jpg',tanahOpt),pita:bahan('pita.jpg'),
- tanda2:bahan('tanda-dalam.webp'),tanda:bahan('tanda.webp',{alphaTest:.5}),daun:bahan('daun.webp',{alphaTest:.42,side:THREE.DoubleSide}),
+ tanda3:bahan('tanda-igd.webp'),tanda2:bahan('tanda-dalam.webp'),tanda:bahan('tanda.webp',{alphaTest:.5}),daun:bahan('daun.webp',{alphaTest:.42,side:THREE.DoubleSide}),
  padat:new THREE.MeshBasicMaterial({vertexColors:true}),kaca:new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.34,depthWrite:false,side:THREE.DoubleSide})};
 /* bidang yang paling banyak menutupi digambar dulu supaya piksel di belakangnya tidak dihitung dua kali */
-const URUT={tanda:1,tanda2:1,trotoar:2,tanah:3,daun:4,kaca:5};
+const URUT={tanda:1,tanda2:1,tanda3:1,trotoar:2,tanah:3,daun:4,kaca:5};
 VH.Zona=class{
  constructor(nama,bahan){this.nama=nama;this.bahan=bahan||{};this.m={};this.halangan=[]}
  buf(k){return this.m[k]||(this.m[k]={p:[],c:[],i:[],t:[],n:[],l:[]})}
@@ -72,11 +72,11 @@ VH.Zona=class{
   if(k==='jendela')q.setAttribute('normal',new THREE.Float32BufferAttribute(b.n,3));
   if(VH.MAT[k].lightMap){const L=VH.CAHAYA.luas,u=[];for(let i=0;i<n;i++)u.push((b.p[i*3]+L)/(2*L),(L-b.p[i*3+2])/(2*L));q.setAttribute('uv2',new THREE.Float32BufferAttribute(u,2))}
   q.setAttribute('color',new THREE.Float32BufferAttribute(n*3,3));q.setIndex(b.i);
-  const m=new THREE.Mesh(q,VH.MAT[k]);m.name=this.nama+'-'+k;m.matrixAutoUpdate=false;m.userData.dasar={c:b.c,l:b.l};if(VH.SIMPAN)m.userData.dasar.n=b.n;warnai(m,null,0);m.renderOrder=URUT[k]||0;g.add(m)}this.m={};return g}
+  const m=new THREE.Mesh(q,VH.MAT[k]);m.name=this.nama+'-'+k;m.matrixAutoUpdate=false;m.userData.dasar={c:b.c,l:b.l,dalam:this.dalam};if(VH.SIMPAN)m.userData.dasar.n=b.n;warnai(m,null,0);m.renderOrder=URUT[k]||0;g.add(m)}this.m={};return g}
 };
 /* warna akhir = warna dasar x (langit x keterbukaan + matahari x bayangan). Tanpa data, dipakai cahaya merata. */
-function warnai(m,data,o){const{c,l}=m.userData.dasar,a=m.geometry.attributes.color.array,H=VH.CAHAYA,datar=!!m.material.lightMap;
- for(let i=0;i<l.length/2;i++){const am=l[i*2],nd=l[i*2+1];for(let j=0;j<3;j++)a[i*3+j]=c[i*3+j]*(datar||nd<0?1:data?H.langit[j]*am*data[o+i*2+1]/255+H.matahari[j]*nd*data[o+i*2]/255:am+.52*nd)}m.geometry.attributes.color.needsUpdate=true}
+function warnai(m,data,o){const{c,l}=m.userData.dasar,a=m.geometry.attributes.color.array,H=VH.CAHAYA,L=m.userData.dasar.dalam?H.lampu:H.langit,datar=!!m.material.lightMap;
+ for(let i=0;i<l.length/2;i++){const am=l[i*2],nd=l[i*2+1];for(let j=0;j<3;j++)a[i*3+j]=c[i*3+j]*(datar||nd<0?1:data?L[j]*am*data[o+i*2+1]/255+H.matahari[j]*nd*data[o+i*2]/255:am+.52*nd)}m.geometry.attributes.color.needsUpdate=true}
 /* segitiga yang seluruhnya terkubur di dalam benda lain tidak pernah terlihat, jadi dibuang. Satu bit per segitiga, 1 = terlihat. */
 function pangkas(m,bit,t){const a=m.geometry.index.array,b=[];for(let i=0;i<a.length;i+=3,t++)if(bit[t>>3]>>(t&7)&1)b.push(a[i],a[i+1],a[i+2]);if(b.length<a.length)m.geometry.setIndex(b);return t}
 /* data cahaya: dua byte per verteks (matahari, keterbukaan), berurutan menurut zona dan bahan, lalu bit segitiga terlihat */

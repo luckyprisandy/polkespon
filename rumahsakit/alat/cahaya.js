@@ -1,12 +1,12 @@
 /* Menghitung cahaya A01 di muka: bayangan matahari dan keterbukaan langit untuk tiap verteks,
    serta peta cahaya tanah. Jalankan ulang setiap kali a01-massa.js atau daun.webp berubah.
    Dari akar repo: node rumahsakit/alat/cahaya.js [verteks|tanah]   (tanpa pilihan: keduanya; butuh python3 + Pillow untuk membaca/menulis gambar) */
-const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync, spawn } = require('child_process');
 const akar = path.resolve(__dirname, '../..');
 const THREE = global.THREE = require(path.join(akar, 'three.min.js'));
 global.window = global;
 THREE.TextureLoader.prototype.load = () => new THREE.Texture();
-for (const f of ['a01-geometri.js', 'a01-massa.js']) (0, eval)(fs.readFileSync(path.join(akar, 'rumahsakit', f), 'utf8'));
+for (const f of ['a01-geometri.js', 'a01-massa.js', 'a02-igd.js']) (0, eval)(fs.readFileSync(path.join(akar, 'rumahsakit', f), 'utf8'));
 VH.SIMPAN = true;
 VH.bangun(new THREE.Scene());
 const M = VH.semuaMesh();
@@ -117,15 +117,25 @@ function langit(x, y, z, nx, ny, nz, n) {
 
 /* ---- verteks ---- */
 const mau = process.argv[2];
-if (mau !== 'tanah') {
+const bagian = process.argv[3] === undefined ? -1 : +process.argv[3], NB = Math.max(1, Math.min(4, os.cpus().length));
+const sementara = i => path.join(os.tmpdir(), `a01-cahaya-${i}.json`);
+/* pekerjaan dibagi rata ke beberapa proses menurut jumlah verteks */
+const milik = new Map(), beban = Array(NB).fill(0);
+for (const m of [...M].sort((a, b) => b.userData.dasar.l.length - a.userData.dasar.l.length)) { const i = beban.indexOf(Math.min(...beban)); milik.set(m, i); beban[i] += m.userData.dasar.l.length; }
+if (mau !== 'tanah') (async () => {
 console.time('verteks');
-const keluar = [], tampak = [];
+const hasilMesh = {};
 /* titik periksa: dulu bagian dalam segitiga, lalu rapat di sepanjang tepinya supaya celah sempit tidak terlewat */
 const CONTOH = [];
 for (let g = 0; g < 5; g++) for (let h = 0; h < 5 - g; h++) CONTOH.push([(g + .4) / 5.2, (h + .4) / 5.2]);
 for (let g = 0; g < 10; g++) { const q = (g + .5) / 10 * .98 + .005; CONTOH.push([q, .006], [.006, q], [q * .988 + .003, (1 - q) * .988 + .003]); }
 let buruk = 0;
-for (const m of M) {
+if (bagian < 0) {
+  await Promise.all(beban.map((_, i) => new Promise((ok, gagal) => spawn(process.execPath, [__filename, 'verteks', i], { stdio: 'inherit' }).on('exit', c => c ? gagal(Error('proses ' + i)) : ok()))));
+  for (let i = 0; i < NB; i++) { const j = JSON.parse(fs.readFileSync(sementara(i))); buruk += j.buruk; Object.assign(hasilMesh, j.hasilMesh); fs.unlinkSync(sementara(i)); }
+} else for (const m of M) {
+  if (milik.get(m) !== bagian) continue;
+  const tampak = [];
   const k = m.name.slice(m.parent.name.length + 1), { l, n } = m.userData.dasar, p = m.geometry.attributes.position.array, J = l.length / 2;
   const a = new Float32Array(J * 2).fill(1);
   if (k !== 'kaca' && k !== 'tanah' && k !== 'trotoar') {
@@ -171,8 +181,10 @@ for (const m of M) {
     for (let i = 0; i < J; i++) if (a[i * 2 + 1] < 0) { a[i * 2] = 0; a[i * 2 + 1] = .35; }
   }
   else for (let i = 0; i < m.geometry.index.count; i += 3) tampak.push(1);
-  keluar.push(Uint8Array.from(a, v => Math.round(Math.min(1, v) * 255)));
+  hasilMesh[m.name] = [Array.from(a, v => Math.round(Math.min(1, v) * 255)), tampak];
 }
+if (bagian >= 0) { fs.writeFileSync(sementara(bagian), JSON.stringify({ buruk, hasilMesh })); return; }
+const keluar = M.map(m => hasilMesh[m.name][0]), tampak = M.flatMap(m => hasilMesh[m.name][1]);
 /* pengaman: segitiga yang bersinggungan dengan segitiga terlihat tetap disimpan */
 {
   const kunci = (m, v) => [0, 1, 2].map(c => Math.round(m.geometry.attributes.position.array[v * 3 + c] * 50)).join();
@@ -195,8 +207,7 @@ tampak.forEach((v, i) => { if (v) bit[i >> 3] |= 1 << (i & 7); });
 fs.writeFileSync(path.join(akar, 'rumahsakit/cahaya.bin'), Buffer.concat([...keluar.map(b => Buffer.from(b)), bit]));
 console.timeEnd('verteks');
 console.log('segitiga', N, '| segitiga dibuang', buruk);
-
-}
+})().catch(e => { console.error(e); process.exit(1); });
 
 /* ---- peta cahaya tanah ---- */
 if (mau !== 'verteks') {
