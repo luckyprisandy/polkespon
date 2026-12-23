@@ -1,6 +1,6 @@
 /* Menghitung cahaya A01 di muka: bayangan matahari dan keterbukaan langit untuk tiap verteks,
-   serta peta cahaya tanah. Jalankan ulang setiap kali a01-massa.js atau daun.png berubah.
-   Dari akar repo: node rumahsakit/alat/cahaya.js   (butuh python3 + Pillow untuk membaca/menulis gambar) */
+   serta peta cahaya tanah. Jalankan ulang setiap kali a01-massa.js atau daun.webp berubah.
+   Dari akar repo: node rumahsakit/alat/cahaya.js [verteks|tanah]   (tanpa pilihan: keduanya; butuh python3 + Pillow untuk membaca/menulis gambar) */
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const akar = path.resolve(__dirname, '../..');
 const THREE = global.THREE = require(path.join(akar, 'three.min.js'));
@@ -12,13 +12,13 @@ VH.bangun(new THREE.Scene());
 const M = VH.semuaMesh();
 
 const A = 512;
-const alfa = execFileSync('python3', ['-c', `import sys;from PIL import Image;sys.stdout.buffer.write(Image.open(sys.argv[1]).convert('RGBA').getchannel('A').resize((${A},${A})).tobytes())`, path.join(akar, 'rumahsakit/tekstur/daun.png')], { maxBuffer: 1 << 24 });
+const alfa = execFileSync('python3', ['-c', `import sys;from PIL import Image;sys.stdout.buffer.write(Image.open(sys.argv[1]).convert('RGBA').getchannel('A').resize((${A},${A})).tobytes())`, path.join(akar, 'rumahsakit/tekstur/daun.webp')], { maxBuffer: 1 << 24 });
 
 /* ---- segitiga penghalang ---- */
 const T = [], K = [], UV = [];                       // K: 0 padat, 1 tanah, 2 daun
 for (const m of M) {
   const k = m.name.slice(m.parent.name.length + 1);
-  if (k === 'kaca') continue;
+  if (k === 'kaca' || k === 'tanda') continue;            // kaca dan papan tipis tidak menghalangi cahaya
   const p = m.geometry.attributes.position.array, t = m.geometry.attributes.uv.array, ix = m.geometry.index.array;
   const jenis = k === 'daun' ? 2 : k === 'tanah' || k === 'trotoar' ? 1 : 0;
   for (let i = 0; i < ix.length; i += 3) {
@@ -116,8 +116,14 @@ function langit(x, y, z, nx, ny, nz, n) {
 }
 
 /* ---- verteks ---- */
+const mau = process.argv[2];
+if (mau !== 'tanah') {
 console.time('verteks');
-const keluar = [];
+const keluar = [], tampak = [];
+/* titik periksa: dulu bagian dalam segitiga, lalu rapat di sepanjang tepinya supaya celah sempit tidak terlewat */
+const CONTOH = [];
+for (let g = 0; g < 5; g++) for (let h = 0; h < 5 - g; h++) CONTOH.push([(g + .4) / 5.2, (h + .4) / 5.2]);
+for (let g = 0; g < 10; g++) { const q = (g + .5) / 10 * .98 + .005; CONTOH.push([q, .006], [.006, q], [q * .988 + .003, (1 - q) * .988 + .003]); }
 let buruk = 0;
 for (const m of M) {
   const k = m.name.slice(m.parent.name.length + 1), { l, n } = m.userData.dasar, p = m.geometry.attributes.position.array, J = l.length / 2;
@@ -131,6 +137,7 @@ for (const m of M) {
       a[i * 2 + 1] = d ? Math.max(.45, Math.abs(o)) : o;
       a[i * 2] = d ? .35 + .65 * matahari(x, y, z, 8, .12) : l[i * 2 + 1] > 0 ? matahari(x, y, z, 12, .05) : 0;
     }
+    const asli = Array.from({ length: J }, (_, i) => a[i * 2 + 1] < 0);
     /* verteks yang terbenam di benda lain mengambil nilai tetangganya */
     const ix = m.geometry.index.array;
     for (let u = 0; u < 12; u++) {
@@ -143,15 +150,56 @@ for (const m of M) {
       if (!jml.size) break;
       for (const [t, g] of jml) { a[t * 2] = g[0] / g[2]; a[t * 2 + 1] = g[1] / g[2]; }
     }
-    for (let i = 0; i < J; i++) if (a[i * 2 + 1] < 0) { a[i * 2] = 0; a[i * 2 + 1] = .35; buruk++; }
+    /* segitiga yang ketiga titiknya terbenam: periksa bagian tengahnya, karena sudutnya saja yang bisa tertutup */
+    const titik = i => [0, 1, 2].map(c => p[i * 3 + c]), isi = new Map();
+    for (let i = 0; i < ix.length; i += 3) {
+      const v = [ix[i], ix[i + 1], ix[i + 2]];
+      if (!v.every(e => asli[e])) { tampak.push(1); continue; }
+      const P = v.map(titik), e = v[0], nx = n[e * 3], ny = n[e * 3 + 1], nz = n[e * 3 + 2];
+      let jml = 0, so = 0, ss = 0;
+      for (const [s, t] of CONTOH) {
+        const w = 1 - s - t;
+        const [x, y, z] = [0, 1, 2].map(c => P[0][c] * w + P[1][c] * s + P[2][c] * t + [nx, ny, nz][c] * .02);
+        const o = langit(x, Math.max(.02, y), z, nx, ny, nz, 24);
+        if (o >= 0) { jml++; so += o; ss += l[e * 2 + 1] > 0 ? matahari(x, y, z, 4, .05) : 0; if (jml > 5) break; }
+      }
+      tampak.push(jml ? 1 : 0);
+      if (jml) for (const e of v) if (a[e * 2 + 1] < 0) { const q = isi.get(e) || [0, 0, 0]; q[0] += ss; q[1] += so; q[2] += jml; isi.set(e, q); }
+      if (!jml) buruk++;
+    }
+    for (const [e, q] of isi) { a[e * 2] = q[0] / q[2]; a[e * 2 + 1] = q[1] / q[2]; }
+    for (let i = 0; i < J; i++) if (a[i * 2 + 1] < 0) { a[i * 2] = 0; a[i * 2 + 1] = .35; }
   }
+  else for (let i = 0; i < m.geometry.index.count; i += 3) tampak.push(1);
   keluar.push(Uint8Array.from(a, v => Math.round(Math.min(1, v) * 255)));
 }
-fs.writeFileSync(path.join(akar, 'rumahsakit/cahaya.bin'), Buffer.concat(keluar.map(b => Buffer.from(b))));
+/* pengaman: segitiga yang bersinggungan dengan segitiga terlihat tetap disimpan */
+{
+  const kunci = (m, v) => [0, 1, 2].map(c => Math.round(m.geometry.attributes.position.array[v * 3 + c] * 50)).join();
+  const lihat = new Set(), ubah = [];
+  for (const babak of [0, 1]) {
+    let t = 0;
+    for (const m of M) {
+      const ix = m.geometry.index.array;
+      for (let i = 0; i < ix.length; i += 3, t++) for (let q = 0; q < 3; q++) {
+        const h = m.id + ':' + kunci(m, ix[i + q]);
+        if (babak === 0) { if (tampak[t]) lihat.add(h); } else if (!tampak[t] && lihat.has(h)) { ubah.push(t); break; }
+      }
+    }
+  }
+  for (const t of ubah) tampak[t] = 1;
+  console.log('dibuang setelah pengaman', tampak.filter(v => !v).length);
+}
+const bit = Buffer.alloc(Math.ceil(tampak.length / 8));
+tampak.forEach((v, i) => { if (v) bit[i >> 3] |= 1 << (i & 7); });
+fs.writeFileSync(path.join(akar, 'rumahsakit/cahaya.bin'), Buffer.concat([...keluar.map(b => Buffer.from(b)), bit]));
 console.timeEnd('verteks');
-console.log('segitiga', N, '| terbenam penuh', buruk);
+console.log('segitiga', N, '| segitiga dibuang', buruk);
+
+}
 
 /* ---- peta cahaya tanah ---- */
+if (mau !== 'verteks') {
 console.time('tanah');
 const R = 1024, r = 256, L = VH.CAHAYA.luas, H = VH.CAHAYA, ao = new Float32Array(r * r);
 for (let j = 0; j < r; j++) for (let i = 0; i < r; i++) ao[j * r + i] = Math.abs(langit((i + .5) / r * 2 * L - L, .06, (j + .5) / r * 2 * L - L, 0, 1, 0, 48));
@@ -165,3 +213,4 @@ for (let j = 0; j < R; j++) for (let i = 0; i < R; i++) {
 }
 execFileSync('python3', ['-c', `import sys;from PIL import Image;Image.frombytes('RGB',(${R},${R}),sys.stdin.buffer.read()).save(sys.argv[1],quality=88)`, path.join(akar, 'rumahsakit/tekstur/cahaya-tanah.jpg')], { input: g });
 console.timeEnd('tanah');
+}

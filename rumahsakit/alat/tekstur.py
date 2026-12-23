@@ -207,7 +207,7 @@ def tanda():
     # panel ukir
     A.paste(ukiran(400, 412, (0, 98, 96), (214, 190, 150), 8, .27, .84, .62), (0, 612))
     A.paste(ukiran(216, 412, (196, 176, 142), (150, 122, 86), 7, .72, .82, 1.3), (412, 612))
-    A.save(OUT + 'tanda.png')
+    A.save(OUT + 'tanda.webp', quality=86, alpha_quality=95, method=6, exact=True)
 
 
 # ---------- daun ----------
@@ -274,7 +274,7 @@ def daun():
     rgb = rgb.resize((W, W), Image.LANCZOS)
     al = al.resize((W, W), Image.LANCZOS)
     rgb.putalpha(al)
-    rgb.save(OUT + 'daun.png')
+    rgb.save(OUT + 'daun.webp', quality=86, alpha_quality=95, method=6, exact=True)
 
 
 for f in (batu, kayu, jendela, tanah, langit, pita, tanda, daun):

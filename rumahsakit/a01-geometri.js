@@ -28,8 +28,10 @@ const petaCahaya=tx('cahaya-tanah.jpg'),tanahOpt={lightMap:petaCahaya,lightMapIn
 /* pantulan langit pada kaca */
 const pantul=tx('langit.jpg',true);pantul.mapping=THREE.EquirectangularReflectionMapping;
 VH.MAT={batu:bahan('batu.jpg'),kayu:bahan('kayu.jpg'),jendela:bahan('jendela.jpg',{envMap:pantul,combine:THREE.MixOperation,reflectivity:.13}),tanah:bahan('tanah.jpg',tanahOpt),trotoar:bahan('batu.jpg',tanahOpt),pita:bahan('pita.jpg'),
- tanda:bahan('tanda.png',{alphaTest:.5}),daun:bahan('daun.png',{alphaTest:.42,side:THREE.DoubleSide}),
+ tanda:bahan('tanda.webp',{alphaTest:.5}),daun:bahan('daun.webp',{alphaTest:.42,side:THREE.DoubleSide}),
  padat:new THREE.MeshBasicMaterial({vertexColors:true}),kaca:new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.34,depthWrite:false,side:THREE.DoubleSide})};
+/* bidang yang paling banyak menutupi digambar dulu supaya piksel di belakangnya tidak dihitung dua kali */
+const URUT={tanda:1,trotoar:2,tanah:3,daun:4,kaca:5};
 VH.Zona=class{
  constructor(nama,bahan){this.nama=nama;this.bahan=bahan||{};this.m={};this.halangan=[]}
  buf(k){return this.m[k]||(this.m[k]={p:[],c:[],i:[],t:[],n:[],l:[]})}
@@ -70,12 +72,14 @@ VH.Zona=class{
   if(k==='jendela')q.setAttribute('normal',new THREE.Float32BufferAttribute(b.n,3));
   if(VH.MAT[k].lightMap){const L=VH.CAHAYA.luas,u=[];for(let i=0;i<n;i++)u.push((b.p[i*3]+L)/(2*L),(L-b.p[i*3+2])/(2*L));q.setAttribute('uv2',new THREE.Float32BufferAttribute(u,2))}
   q.setAttribute('color',new THREE.Float32BufferAttribute(n*3,3));q.setIndex(b.i);
-  const m=new THREE.Mesh(q,VH.MAT[k]);m.name=this.nama+'-'+k;m.matrixAutoUpdate=false;m.userData.dasar={c:b.c,l:b.l};if(VH.SIMPAN)m.userData.dasar.n=b.n;warnai(m,null,0);if(k==='kaca')m.renderOrder=5;g.add(m)}this.m={};return g}
+  const m=new THREE.Mesh(q,VH.MAT[k]);m.name=this.nama+'-'+k;m.matrixAutoUpdate=false;m.userData.dasar={c:b.c,l:b.l};if(VH.SIMPAN)m.userData.dasar.n=b.n;warnai(m,null,0);m.renderOrder=URUT[k]||0;g.add(m)}this.m={};return g}
 };
 /* warna akhir = warna dasar x (langit x keterbukaan + matahari x bayangan). Tanpa data, dipakai cahaya merata. */
 function warnai(m,data,o){const{c,l}=m.userData.dasar,a=m.geometry.attributes.color.array,H=VH.CAHAYA,datar=!!m.material.lightMap;
  for(let i=0;i<l.length/2;i++){const am=l[i*2],nd=l[i*2+1];for(let j=0;j<3;j++)a[i*3+j]=c[i*3+j]*(datar||nd<0?1:data?H.langit[j]*am*data[o+i*2+1]/255+H.matahari[j]*nd*data[o+i*2]/255:am+.52*nd)}m.geometry.attributes.color.needsUpdate=true}
-/* data cahaya: dua byte per verteks (matahari, keterbukaan), berurutan menurut zona dan bahan */
+/* segitiga yang seluruhnya terkubur di dalam benda lain tidak pernah terlihat, jadi dibuang. Satu bit per segitiga, 1 = terlihat. */
+function pangkas(m,bit,t){const a=m.geometry.index.array,b=[];for(let i=0;i<a.length;i+=3,t++)if(bit[t>>3]>>(t&7)&1)b.push(a[i],a[i+1],a[i+2]);if(b.length<a.length)m.geometry.setIndex(b);return t}
+/* data cahaya: dua byte per verteks (matahari, keterbukaan), berurutan menurut zona dan bahan, lalu bit segitiga terlihat */
 VH.semuaMesh=()=>Object.values(VH.zona).flatMap(g=>g.children);
-VH.pasangCahaya=async()=>{try{const r=await fetch('rumahsakit/cahaya.bin');if(!r.ok)throw r.status;const d=new Uint8Array(await r.arrayBuffer()),M=VH.semuaMesh(),n=M.reduce((s,m)=>s+m.userData.dasar.l.length,0);if(d.length!==n)throw 'jumlah verteks berbeda, jalankan alat/cahaya.js';let o=0;for(const m of M){warnai(m,d,o);o+=m.userData.dasar.l.length}VH.cahayaSiap=true}catch(e){console.warn('Cahaya A01 tidak terpasang:',e)}for(const m of VH.semuaMesh())delete m.userData.dasar};
+VH.pasangCahaya=async()=>{try{const r=await fetch('rumahsakit/cahaya.bin');if(!r.ok)throw r.status;const d=new Uint8Array(await r.arrayBuffer()),M=VH.semuaMesh(),n=M.reduce((s,m)=>s+m.userData.dasar.l.length,0);const nt=M.reduce((s,m)=>s+m.geometry.index.count/3,0);if(d.length!==n+Math.ceil(nt/8))throw 'jumlah verteks berbeda, jalankan alat/cahaya.js';const bit=d.subarray(n);let o=0,t=0;for(const m of M){warnai(m,d,o);t=pangkas(m,bit,t);o+=m.userData.dasar.l.length}VH.cahayaSiap=true}catch(e){console.warn('Cahaya A01 tidak terpasang:',e)}for(const m of VH.semuaMesh())delete m.userData.dasar};
 })();
