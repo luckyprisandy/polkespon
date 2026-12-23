@@ -6,24 +6,29 @@ const E=HJ.gnEase,cl=x=>Math.max(0,Math.min(1,x)),M=HJ.gnMat,S=.04;
 const boneM=o=>new THREE.MeshStandardMaterial(Object.assign({color:lin(0xe9dcc2),roughness:.7},o||{}));
 const tube=(pts,r,mat,closed)=>{const c=new THREE.CatmullRomCurve3(pts.map(p=>Array.isArray(p)?V(...p):p),!!closed);return new THREE.Mesh(new THREE.TubeGeometry(c,Math.max(24,pts.length*12),r,10,!!closed),mat)};
 /* sumbu jalan lahir (kurva Carus) */
-const CARUS=new THREE.CatmullRomCurve3([V(0,9,-1),V(0,0,-.5),V(0,-5,-1),V(0,-9,1.2),V(0,-11.5,5.5),V(0,-12,11),V(0,-11,17)]);
+const CARUS=new THREE.CatmullRomCurve3([V(0,9,1.3),V(0,0,0),V(0,-4.8,-.6),V(0,-8.4,1.0),V(0,-10.6,5.5),V(0,-11.2,11),V(0,-10.2,17)]);
 function pelvis(A,pre,o={}){const g=new THREE.Group(),bm=boneM(o.op?{transparent:true,opacity:o.op,depthWrite:false}:{});const parts={};
   const add=(m,k,prio)=>{g.add(m);(parts[k]=parts[k]||[]).push(m);if(A)A.pk(m,pre+k,prio);return m};
   /* tulang dari SDF (permukaan menyatu): sakrum + koksigis, os coxae kiri & kanan. Proksi tak terlihat untuk pick kecil (tuberositas, spina). */
   const bv=bm.clone();bv.vertexColors=true;const ghost=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
-  add(new THREE.Mesh(GNSdf.sacrum(),bv),'sakrum');
-  for(const s of[-1,1]){add(new THREE.Mesh(GNSdf.hipBone(s),bv),'panggul');
-    const tb=new THREE.Mesh(new THREE.SphereGeometry(2,10,8),ghost);tb.scale.set(.85,1,1.3);tb.position.set(s*5.9,-9.4,0);add(tb,'pbp',1);
-    const sp=new THREE.Mesh(new THREE.SphereGeometry(1.1,8,6),ghost);sp.position.set(s*5.4,-5.4,-2.4);add(sp,'spina',2)}
-  const sym=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),boneM({color:lin(0xcfdde6),roughness:.45}));sym.scale.set(.75,2.3,.95);sym.position.set(0,-2.6,5.5);add(sym,'simfisis',2);
+  const scM=add(new THREE.Mesh(GNSdf.sacrum(),bv),'sakrum'),hipM={};
+  /* bila GLB panggul wanita (HRA, CC BY 4.0) termuat, geometri SDF diganti tulang hasil rekonstruksi Visible Human Female */
+  if(window.GNAssets){const show=v=>[scM,hipM[1],hipM[-1]].forEach(m=>m.visible=v);let done=false;setTimeout(()=>{if(!done)show(false)},0);const fb=setTimeout(()=>{if(!done)show(true)},4000);
+    GNAssets.pelvis().then(G=>{done=true;clearTimeout(fb);scM.geometry=G.sac;hipM[1].geometry=G.L;hipM[-1].geometry=G.R;show(true);g.userData.real=true}).catch(e=>{done=true;show(true);console.warn('panggul GLB tidak termuat, memakai model prosedural',e)})}
+  for(const s of[-1,1]){hipM[s]=add(new THREE.Mesh(GNSdf.hipBone(s),bv),'panggul');
+    const tb=new THREE.Mesh(new THREE.SphereGeometry(2,10,8),ghost);tb.scale.set(.85,1,1.3);tb.position.set(s*6.4,-9.7,5);add(tb,'pbp',1);
+    const sp=new THREE.Mesh(new THREE.SphereGeometry(1.1,8,6),ghost);sp.position.set(s*5.15,-4.8,-5.5);add(sp,'spina',2)}
+  const sym=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),boneM({color:lin(0xcfdde6),roughness:.45}));sym.scale.set(.6,2.0,.8);sym.position.set(0,-3.0,6.2);add(sym,'simfisis',2);
   /* cincin bidang panggul */
   const ring=(pts,c,k)=>{const m=tube(pts,.28,new THREE.MeshStandardMaterial({color:lin(c),emissive:lin(c),emissiveIntensity:.3,transparent:true,opacity:.9}),true);add(m,k,1);return m};
-  const inlet=[];for(let i=0;i<24;i++){const a=i/24*Math.PI*2;inlet.push(V(Math.sin(a)*6.5,-.2,Math.cos(a)*5.5+(Math.cos(a)<0?.3:0)))}parts.ringIn=ring(inlet,0x7fd6cf,'pap');
-  const mid=[];for(let i=0;i<24;i++){const a=i/24*Math.PI*2;mid.push(V(Math.sin(a)*5,-5.6+Math.cos(a)*-.2,Math.cos(a)*5.8-.6))}parts.ringMid=ring(mid,0xf0c96a,'spina');
-  const out=[V(0,-4.6,5.4),V(3.5,-7.2,3.2),V(5.8,-9.4,.2),V(3,-10.2,-2.5),V(0,-10.6,-4.4),V(-3,-10.2,-2.5),V(-5.8,-9.4,.2),V(-3.5,-7.2,3.2)];parts.ringOut=ring(out,0xe3a98c,'pbp');
+  /* bidang diukur pada panggul HRA (VH Female) setelah transformasi; dibuat simetris */
+  const sym2=a=>[...a,...a.slice(1,-1).reverse().map(p=>[-p[0],p[1],p[2]])].map(p=>V(...p));
+  const inlet=sym2([[0,-1.9,5.6],[2.6,-1.9,5.4],[4.4,-1.6,4.4],[5.9,-1.2,2.8],[6.9,-1,.8],[7.0,-.9,-1.2],[6.5,-.5,-3.4],[4.4,.2,-5.3],[2,.5,-5.4],[0,.3,-5.1]]);parts.ringIn=ring(inlet,0x7fd6cf,'pap');
+  const mid=sym2([[0,-4.5,6.6],[3.4,-4.5,5.4],[5.8,-4.5,3.2],[6.4,-4.8,.5],[5.9,-4.8,-3],[5.0,-4.8,-5.4],[2.6,-4.7,-6.2],[0,-4.6,-6.2]]);parts.ringMid=ring(mid,0xf0c96a,'spina');
+  const out=sym2([[0,-4.7,7.0],[3.4,-6.8,6.2],[5.9,-9.4,4.9],[4.0,-10.4,.6],[1.8,-10.6,-2.6],[0,-10.7,-3.6]]);parts.ringOut=ring(out,0xe3a98c,'pbp');
   const carus=tube(CARUS.getPoints(40),.22,new THREE.MeshBasicMaterial({color:0xc9a8ff,transparent:true,opacity:.75}));g.add(carus);parts.carus=carus;
   const dia=(a,b,c)=>{const m=tube([a,b],.12,new THREE.MeshBasicMaterial({color:c}));g.add(m);return m};
-  parts.d={cj:dia(V(0,.4,-5.4),V(0,-1.4,4.8),0xff8a8a),tr:dia(V(-6.4,-.2,-.6),V(6.4,-.2,-.6),0x8aff9a),is:dia(V(-4.2,-5.6,-2.6),V(4.2,-5.6,-2.6),0xffd27a),it:dia(V(-5.2,-9.4,-.3),V(5.2,-9.4,-.3),0x9ad0ff)};
+  parts.d={cj:dia(V(0,.3,-5.1),V(0,-1.7,5.0),0xff8a8a),tr:dia(V(-6.9,-.9,-1.1),V(6.9,-.9,-1.1),0x8aff9a),is:dia(V(-5.0,-4.8,-5.4),V(5.0,-4.8,-5.4),0xffd27a),it:dia(V(-5.8,-9.4,4.8),V(5.8,-9.4,4.8),0x9ad0ff)};
   g.userData={parts};return g}
 GNBio.pelvis=pelvis;
 /* kepala janin aterm (cm): +z oksiput, +y verteks, wajah ke −z/−y */
@@ -45,7 +50,7 @@ GNBio.fetalHead=fetalHead;
 /* ======================= SCENE 02 — PANGGUL WANITA ======================= */
 HJ.gnScene({id:'g07-pelvis',journey:'G07',n:'02',title:'Panggul wanita',place:'G07 · Scene 02 · Panggul ginekoid (1 m ≈ 25 cm; skematis)',ambient:'hub',
   stage:{top:'#1a1626',bot:'#06050a'},steps:'pelvis',
-  intro:['Panggul tampak depan-atas. Simfisis menghadap Anda; sakrum di belakang. Kiri ibu tampak di kanan Anda.'],
+  intro:['Panggul tampak depan-atas. Simfisis menghadap Anda; sakrum di belakang. Kiri ibu tampak di kanan Anda.','Model 3D panggul wanita Visible Human Female: Human Reference Atlas (HuBMAP), CC BY 4.0, disederhanakan.'],
   next:{id:'g07-terms',label:'Scene 03 · Letak & presentasi',text:['Scene 03 · Letak, presentasi, sikap, posisi','terminologi obstetri']},
   build(ctx,A){const C=V(0,1.45,-1.55),p=pelvis(A,'p:');const root=new THREE.Group();root.position.copy(C);root.scale.setScalar(S);root.rotation.x=.45;root.add(p);A.add(root);const P=p.userData.parts;
     const W=v=>{root.updateMatrixWorld(true);return root.localToWorld(v.clone())};

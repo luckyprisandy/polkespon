@@ -72,3 +72,5 @@ Hal yang sengaja dinyatakan sebagai ketidakpastian atau variasi: proporsi pintas
 - [ ] Nomor halaman/volume rujukan R17–R28
 - [ ] Ukuran & waktu (rentang rujukan)
 - [ ] Bahasa Indonesia & istilah Latin
+- [ ] Model HRA (CC BY 4.0): panggul G07 (bidang & sumbu Carus diukur ulang pada model; CV ±11,6 cm, interspina ±10 cm), plasenta G05, ruang jantung G06/G08 (bentuk **dewasa** di atas skema sirkulasi janin) — layak dipakai?
+- [ ] Bentuk organik buatan sendiri (SDF): janin, bayi baru lahir, embrio CS10–CS23 — proporsi wajar?

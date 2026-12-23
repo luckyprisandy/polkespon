@@ -27,6 +27,12 @@ const SEG=[
 function circuit(A,pre){const root=new THREE.Group(),segs=[],flows=[],ch={};
   const ball=(k,p,r,c,op=.55)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),new THREE.MeshStandardMaterial({color:lin(c),transparent:true,opacity:op,roughness:.4,depthWrite:false}));m.position.set(...p);root.add(m);if(A)A.pk(m,pre+k);return m};
   ch.ra=ball('atrium_kanan',[.0,.42,0],.07,0x9a6ab8);ch.la=ball('atrium_kiri',[.2,.5,-.03],.065,0xc06a9a);ch.rv=ball('ventrikel_kanan',[.05,.28,.05],.085,0x6a7ac8);ch.lv=ball('ventrikel_kiri',[.2,.3,0],.085,0xc85a7a);
+  /* ruang jantung dari model HRA (CC BY 4.0) bila termuat; bola skematis sebagai cadangan */
+  if(window.GNAssets){const balls=[ch.ra,ch.la,ch.rv,ch.lv];let done=false;setTimeout(()=>{if(!done)balls.forEach(m=>m.visible=false)},0);const fb=setTimeout(()=>{if(!done)balls.forEach(m=>m.visible=true)},4000);
+    GNAssets.heart({ra:[0,.42,0],la:[.2,.5,-.03],rv:[.05,.28,.05],lv:[.2,.3,0]}).then(H=>{done=true;clearTimeout(fb);
+      for(const k of['ra','la','rv','lv']){const m=ch[k];m.geometry=H[k].clone().translate(-m.position.x,-m.position.y,-m.position.z);m.material.opacity=.42;m.material.side=THREE.DoubleSide;m.visible=true}
+      const xm=new THREE.MeshStandardMaterial({color:lin(0xd8b0b8),transparent:true,opacity:.35,roughness:.5,depthWrite:false,side:THREE.DoubleSide});root.add(new THREE.Mesh(H.sep,xm),new THREE.Mesh(H.valves,xm));root.userData.real=true})
+    .catch(e=>{done=true;balls.forEach(m=>m.visible=true);console.warn('jantung GLB tidak termuat',e)})}
   const lung=(x)=>{const m=new THREE.Mesh(sblob(.15,2,.1,3,.8,1.2,.7,x*10+3),new THREE.MeshStandardMaterial({color:lin(0xc89aa0),transparent:true,opacity:.5,roughness:.7,depthWrite:false}));m.position.set(x,.52,-.2);root.add(m);if(A)A.pk(m,pre+'paru_janin');return m};
   ch.lungs=[lung(-.24),lung(.64)];
   const head=ball('otak_janin',[.15,1.12,-.02],.15,0xe8c4b0,.35);const low=ball('tubuh_bawah',[.36,-.52,-.02],.12,0xe8c4b0,.35);
@@ -69,7 +75,7 @@ HJ.gnScene({id:'g06-map',journey:'G06',n:'02',title:'Peta sirkulasi janin',place
 /* ======================= SCENE 03 — JANTUNG JANIN ======================= */
 HJ.gnScene({id:'g06-heart',journey:'G06',n:'03',title:'Jantung janin',place:'G06 · Scene 03 · Jantung janin (skema diperbesar)',ambient:'hub',
   stage:{top:'#200c18',bot:'#060306'},steps:'heart',
-  intro:['Skema jantung janin diperbesar. Ruang jantung dibuat tembus pandang agar aliran terlihat.'],
+  intro:['Skema jantung janin diperbesar. Ruang jantung dibuat tembus pandang agar aliran terlihat.','Model 3D ruang jantung (bentuk dewasa): Human Reference Atlas (HuBMAP), CC BY 4.0, disederhanakan.'],
   next:{id:'g06-compare',label:'Scene 04 · Janin vs setelah lahir',text:['Scene 04 · Janin vs setelah lahir','transisi sirkulasi']},
   build(ctx,A){const S=1.6,C=V(-.3,1.4,-1.85);const c=circuit(A,'h:');c.root.scale.setScalar(S);c.root.position.copy(C).sub(V(.15,.48,0).multiplyScalar(S));A.add(c.root);
     const flap=new THREE.Mesh(new THREE.CircleGeometry(.03,20,0,Math.PI),M(0xf0d0e0,{side:THREE.DoubleSide,transparent:true,opacity:.85}));const hinge=new THREE.Group();hinge.position.set(.12,.475,-.02);hinge.add(flap);flap.position.set(0,-.0,0);c.root.add(hinge);A.pk(flap,'h:foramen_ovale',2);

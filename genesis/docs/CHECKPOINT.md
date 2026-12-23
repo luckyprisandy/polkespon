@@ -16,7 +16,7 @@ G01–G08 **selesai dibangun di cabang `genesis`** dan diuji otomatis di desktop
   - G08 The First Breath — cairan paru & surfaktan, PVR/SVR & penutupan shunt, termoregulasi & rantai hangat, sebelum vs sesudah.
 
 ## Keterbatasan
-- Semua model prosedural & skematis (ditulis di layar). Tidak ada model embrio/janin/panggul hasil pemindaian.
+- Model 3D sebagian besar prosedural & skematis (ditulis di layar). Sejak 23 Des 2026: panggul wanita (G07), plasenta (G05), dan ruang jantung (G06/G08) memakai model Human Reference Atlas (CC BY 4.0). Embrio, janin, bayi tetap buatan sendiri (tidak ada sumber terbuka yang sesuai).
 - Tahap realisme (19 Des 2026): janin, bayi baru lahir, kepala/badan janin G07, embrio G03, dan tulang panggul kini berkulit organik menyatu (SDF, `genesis/gn-sdf.js`); plasenta punya pembuluh bercabang dan kotiledon tak beraturan. Tetap buatan sendiri, bukan pemindaian.
 - Rujukan R17–R28 sebagian belum dicek nomor halaman/DOI (lihat AKADEMIK.md).
 - Quest 2 belum diuji; scene terberat G01 Scene 03 (±120 rb segitiga), G05 Scene 06 (±75 rb), G07 Scene 04 (±66 rb), G08 Scene 05 (±150 draw call).

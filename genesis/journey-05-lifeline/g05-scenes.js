@@ -39,6 +39,11 @@ function placenta(A,pre,o={}){const g=new THREE.Group(),R=11;
   /* tali pusat: tiga pembuluh berpilin dalam selubung */
   const cord=new THREE.Group();g.add(cord);const H=o.cordLen||14;const sh=new THREE.Mesh(new THREE.CylinderGeometry(.85,.85,H,20,1,true),new THREE.MeshStandardMaterial({color:lin(0xdde6f0),transparent:true,opacity:.45,roughness:.3,depthWrite:false,side:THREE.DoubleSide}));sh.position.set(ins.x,ins.y+H/2,ins.z);cord.add(sh);
   const cv=[];[[BLUE,.3,0],[BLUE,.3,2.1],[RED,.42,4.2]].forEach(([c,r,ph])=>{const p=[];for(let k=0;k<=40;k++){const y=k/40*H,a=ph+k/40*H*.7;p.push(V(ins.x+Math.cos(a)*.45,ins.y+y,ins.z+Math.sin(a)*.45))}const m=HJ.gnVessel(p,r,0,{mat:M(c,{roughness:.35}),seg:120,rad:8});cord.add(m);cv.push(m)});
+  /* bila GLB plasenta HRA (CC BY 4.0) termuat: permukaan & pembuluh korion diganti model rekonstruksi; tali pusat skematis dipindah ke titik insersinya */
+  if(window.GNAssets){let done=false;const parts=[top,bot,vA,vV];setTimeout(()=>{if(!done)parts.forEach(m=>m.visible=false)},0);const fb=setTimeout(()=>{if(!done)parts.forEach(m=>m.visible=true)},4000);
+    GNAssets.placenta().then(G=>{done=true;clearTimeout(fb);top.geometry=G.top;bot.geometry=G.bot;vA.geometry=G.ves;vA.material=M(0x6a2a4a,{roughness:.3});vV.visible=false;[top,bot,vA].forEach(m=>m.visible=true);
+      cots.forEach(m=>m.position.y=-1.4);if(G.ins)cord.position.set(G.ins.x-ins.x,G.ins.y-ins.y,G.ins.z-ins.z);g.userData.real=true})
+    .catch(e=>{done=true;parts.forEach(m=>m.visible=true);console.warn('plasenta GLB tidak termuat',e)})}
   if(A){A.pk(top,pre+'permukaan_fetal');A.pk(bot,pre+'permukaan_maternal');cots.forEach(m=>A.pk(m,pre+'kotiledon',1));vs.forEach(m=>A.pk(m,pre+'pembuluh_korion',2));[sh,...cv].forEach(m=>A.pk(m,pre+'tali_pusat',2))}
   g.userData={cord,ins};return g}
 GNBio.placenta=placenta;
@@ -46,7 +51,7 @@ GNBio.placenta=placenta;
 /* ======================= SCENE 02 — PLASENTA ======================= */
 HJ.gnScene({id:'g05-placenta',journey:'G05',n:'02',title:'Plasenta',place:'G05 · Scene 02 · Plasenta aterm (1 m ≈ 30 cm)',ambient:'hub',
   stage:{top:'#2a1220',bot:'#080306'},steps:'pl',
-  intro:['Spesimen plasenta aterm yang telah lahir, diperbesar ±3,3×.'],
+  intro:['Spesimen plasenta aterm yang telah lahir, diperbesar ±3,3×.','Model 3D plasenta: Human Reference Atlas (HuBMAP), CC BY 4.0, disederhanakan.'],
   next:{id:'g05-villi',label:'Scene 03 · Vili & ruang intervili',text:['Scene 03 · Vili & ruang intervili','memperbesar satu kotiledon']},
   build(ctx,A){const C=V(0,1.2,-1.55);const p=placenta(A,'p:');const root=new THREE.Group();root.position.copy(C);root.scale.setScalar(CM*1.15);root.add(p);A.add(root);
     A.D('Permukaan fetal (amnion)',C.clone().add(V(-.5,.2,.1)),()=>T.f<.5,.045);A.D('Pembuluh korion',C.clone().add(V(.45,.25,.1)),()=>T.f<.5,.045);A.D('Tali pusat',C.clone().add(V(.25,.45,0)),()=>T.f<.5,.045);

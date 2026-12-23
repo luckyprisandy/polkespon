@@ -1,7 +1,23 @@
 # AVATAR GENESIS — Aset & lisensi
 
 ## Ringkasan
-Semua model 3D GENESIS G01–G08 **dibuat dari kode (prosedural)** di `genesis/gn-bio.js` dan `genesis/journey-0N-*/gNN-scenes.js`. Tidak ada aset eksternal baru, tidak ada pembelian, tidak ada unduhan.
+Sebagian besar model 3D GENESIS G01–G08 **dibuat dari kode (prosedural)** di `genesis/gn-bio.js`, `genesis/gn-sdf.js`, dan `genesis/journey-0N-*/gNN-scenes.js`.
+Sejak 23 Desember 2026 ada tiga model eksternal berlisensi terbuka (tabel di bawah). Tidak ada pembelian.
+
+## Aset eksternal (CC BY 4.0)
+Sumber: **Human Reference Atlas — HuBMAP CCF 3D Reference Object Library** (github.com/hubmapconsortium/ccf-3d-reference-object-library), lisensi **Creative Commons Attribution 4.0 International** (berkas LICENSE di repositori tersebut). Diunduh dari GitHub pada 23 Des 2026.
+Perubahan oleh AVATAR: disederhanakan dengan gltf-transform + meshoptimizer (simplify), bagian tertentu dibuang, diubah ke satuan cm, diputar/digeser ke kerangka scene. Kredit ditampilkan di teks pembuka scene.
+
+| Berkas di situs | Asal | Isi yang dipakai | Segitiga (asli → dipakai) | Dipakai di |
+|---|---|---|---|---|
+| `hra-panggul-wanita.glb` | `VH_Female/v1.2/VH_F_Pelvis.glb` (Visible Human Female) | sakrum, koksigis, os coxae (ilium, iskium, pubis) — tulang kompakta saja | ±87 rb → ±20 rb | G07 Scene 02, 04, 06 |
+| `hra-plasenta.glb` | `VH_Female/v1.2/VH_F_Placenta.glb` | lempeng korion, lempeng basal, pembuluh korion (amnion dibuang; tali pusat tetap skematis) | ±188 rb → ±26 rb | G05 Scene 02, 06 |
+| `hra-jantung.glb` | `VH_Female/v1.2/VH_F_Heart.glb` (jantung **dewasa**) | 4 ruang jantung, septum interventrikular, katup (otot papilaris dibuang) | ±86 rb → ±19 rb | G06 & G08 (skema sirkulasi) |
+
+Catatan akademik:
+- Panggul berasal dari satu individu (Visible Human Female); bidang panggul, spina iskiadika, dan sumbu Carus di G07 diukur ulang pada model ini. Ukuran: konjugata vera ±11,6 cm, jarak interspina ±10 cm.
+- Jantung adalah bentuk **dewasa**; dipakai hanya sebagai ruang jantung pada skema sirkulasi janin. Foramen ovale, duktus arteriosus, dan pembuluh besar tetap skematis. Perlu disebut saat validasi dosen.
+- Bila GLB gagal dimuat, model prosedural tampil sebagai cadangan.
 
 | Aset | Sumber | Lisensi | Catatan |
 |---|---|---|---|
@@ -29,10 +45,11 @@ Semua model 3D GENESIS G01–G08 **dibuat dari kode (prosedural)** di `genesis/g
 - Catatan lama tetap terbuka: situs menulis BodyParts3D CC BY 4.0, dokumen lain menulis CC BY-SA; perlu satu sumber resmi.
 
 ## Kebutuhan aset berikutnya (opsional, belum diperoleh)
-Seluruh journey kini memakai model prosedural yang dinyatakan skematis di layar. Bila ingin meningkatkan realisme, kandidat berikut perlu dicek lisensinya dulu (tidak ada yang dibeli atau diunduh):
+Panggul, plasenta, dan ruang jantung sudah memakai model HRA (lihat atas). Yang masih prosedural:
 | Kebutuhan | Journey | Opsi |
 |---|---|---|
-| Embrio bertahap hasil rekonstruksi | G03 | 3D Atlas of Human Embryology (de Bakker dkk. 2016) — cek lisensi |
-| Janin per usia hasil pemindaian | G04 | Repositori akademik berlisensi terbuka |
-| Panggul wanita anatomis | G07 | Turunan BodyParts3D/Z-Anatomy versi wanita — cek lisensi |
-Akses jaringan sesi ini dibatasi (Sketchfab, NIH 3D, dsb. tidak dapat diakses langsung). Pengunduhan model berlisensi terbuka lewat laptop pemilik proyek menunggu persetujuan. Tidak ada aset berbayar yang dibeli.
+| Embrio bertahap hasil rekonstruksi | G03 | 3D Atlas of Human Embryology (de Bakker dkk. 2016) — cek lisensi, situs tidak terjangkau dari sesi ini |
+| Janin per usia hasil pemindaian | G04, G07 | Belum ditemukan sumber berlisensi terbuka |
+| Jantung janin (dengan foramen ovale & duktus) | G06 | Belum ditemukan sumber berlisensi terbuka |
+| Ovarium, tuba, uterus | G01 | HRA punya VH_F_Ovary/Fallopian_Tube/Uterus (CC BY 4.0); belum dipakai karena G01 memakai potongan penampang & animasi fimbria pada model prosedural |
+NIH 3D dan Sketchfab tidak terjangkau dari sesi ini; laptop pemilik proyek diizinkan untuk unduhan, tetapi sedang tidak aktif. Tidak ada aset berbayar yang dibeli.
