@@ -12,7 +12,7 @@ VH.SUN=SUN;
 /* cahaya langit dan matahari (linear); dipakai juga oleh alat/cahaya.js */
 VH.CAHAYA={langit:[1.02,1.14,1.3],lampu:[1.56,1.54,1.47],matahari:[.98,.87,.7],skala:1.4,luas:80};
 /* permukaan yang memancarkan cahaya sendiri tidak diberi bayangan */
-const pancar=(k,o)=>o.terang&&(k==='padat'||k==='jendela'||k==='kaca'||k==='tanda2'||k==='tanda3'||k==='tanda4'||k==='tanda5'||k==='tanda6'||k==='tanda7'||k==='tanda8');
+const pancar=(k,o)=>o.terang&&(k==='padat'||k==='jendela'||k==='kaca'||k==='tanda2'||k==='tanda3'||k==='tanda4'||k==='tanda5'||k==='tanda6'||k==='tanda7'||k==='tanda8'||k==='tanda9');
 /* peta cahaya lantai dalam: x -40..40, z -30..30 */
 VH.LANTAI={x0:-40,x1:40,z0:-30,z1:30,plafon:3.6};
 const cahaya=(k,n)=>k==='daun'?[.6,.42]:[.5+.1*n.y,Math.max(0,n.dot(SUN))];
@@ -39,10 +39,10 @@ const ruang=tx('pantul-ruang.jpg',true);ruang.mapping=THREE.EquirectangularRefle
 /* peta cahaya dan pantulan lantai, satu pasang untuk tiap lantai gedung */
 VH.bahanLantai=a=>kilap(bahan('lantai.jpg',{lightMap:tx(`cahaya-lantai${a}.jpg`),lightMapIntensity:1.12}),tx(`pantul-lantai${a}.jpg`));
 VH.MAT={lantai:VH.bahanLantai(''),plafon:bahan('plafon.jpg'),logam:new THREE.MeshBasicMaterial({vertexColors:true,envMap:ruang,combine:THREE.MixOperation,reflectivity:.55}),batu:bahan('batu.jpg'),kayu:bahan('kayu.jpg'),jendela:bahan('jendela.jpg',{envMap:pantul,combine:THREE.MixOperation,reflectivity:.13}),tanah:bahan('tanah.jpg',tanahOpt),trotoar:bahan('batu.jpg',tanahOpt),pita:bahan('pita.jpg'),
-tanda8:bahan('tanda-kritis.webp'),tanda7:bahan('tanda-lift.webp'),tanda6:bahan('tanda-farmasi.webp'),tanda5:bahan('tanda-lab.webp'),tanda4:bahan('tanda-poli.webp'),tanda3:bahan('tanda-igd.webp'),tanda2:bahan('tanda-dalam.webp'),tanda:bahan('tanda.webp',{alphaTest:.5}),daun:bahan('daun.webp',{alphaTest:.42,side:THREE.DoubleSide}),
+tanda9:bahan('tanda-bedah.webp'),tanda8:bahan('tanda-kritis.webp'),tanda7:bahan('tanda-lift.webp'),tanda6:bahan('tanda-farmasi.webp'),tanda5:bahan('tanda-lab.webp'),tanda4:bahan('tanda-poli.webp'),tanda3:bahan('tanda-igd.webp'),tanda2:bahan('tanda-dalam.webp'),tanda:bahan('tanda.webp',{alphaTest:.5}),daun:bahan('daun.webp',{alphaTest:.42,side:THREE.DoubleSide}),
  padat:new THREE.MeshBasicMaterial({vertexColors:true}),kaca:new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.34,depthWrite:false,side:THREE.DoubleSide})};
 /* bidang yang paling banyak menutupi digambar dulu supaya piksel di belakangnya tidak dihitung dua kali */
-const URUT={tanda:1,tanda2:1,tanda3:1,tanda4:1,tanda5:1,tanda6:1,tanda7:1,tanda8:1,trotoar:2,tanah:3,daun:4,kaca:5};
+const URUT={tanda:1,tanda2:1,tanda3:1,tanda4:1,tanda5:1,tanda6:1,tanda7:1,tanda8:1,tanda9:1,trotoar:2,tanah:3,daun:4,kaca:5};
 VH.Zona=class{
  constructor(nama,bahan){this.nama=nama;this.lt=VH.ltBangun||1;this.bahan=bahan||{};this.m={};this.halangan=[]}
  buf(k){return this.m[k]||(this.m[k]={p:[],c:[],i:[],t:[],n:[],l:[]})}

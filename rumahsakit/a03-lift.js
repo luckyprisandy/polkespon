@@ -3,7 +3,7 @@
    dan lantai lama (selain lantai 1) dilepas dari memori. Gedung dan kawasan diturunkan setinggi lantai itu supaya pemandangan jendela tetap benar. */
 (function(){
 const VH=window.VH,{W,BAHAN,L0:c,papan,N,Alat}=VH.ALAT,PI=Math.PI,KROM={k:'logam'};
-VH.LANTAI_GEDUNG={1:{nama:'Lantai 1'},2:{no:2,nama:'Lantai 2',skrip:['a03-lantai2.js','a03-lantai2-barat.js'],akhiran:'-l2'}};
+VH.LANTAI_GEDUNG={1:{nama:'Lantai 1'},2:{no:2,nama:'Lantai 2',skrip:['a03-lantai2.js','a03-lantai2-barat.js','a03-lantai2-bedah.js'],akhiran:'-l2'}};
 /* potongan atlas tanda-lift.webp */
 const PANEL=[0,490,256,420],INDIKATOR=n=>[(n-1)*170,930,160,64];
 VH.PAPAN_LIFT={pelat:i=>[i%3*341,Math.floor(i/3)*120,340,119],GENESIS:[600,490,255,255],DIREKTORI:[270,490,320,420],CTG:[600,760,330,160]};

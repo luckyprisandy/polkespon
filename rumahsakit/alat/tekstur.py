@@ -618,7 +618,7 @@ def tanda_lift():
     x, y = 270, 490
     d.rectangle([x, y, x + 319, y + 419], fill=(0, 72, 72))
     d.text((x + 18, y + 34), 'Lantai 2', font=font(38), fill='white', anchor='lm')
-    for i, (a, b, ada) in enumerate((('Kamar bersalin', 'Sayap timur', 1), ('NICU', 'Sayap timur', 1), ('ICU, HCU, PICU', 'Sayap barat', 1), ('Kamar operasi', 'Belum tersedia', 0))):
+    for i, (a, b, ada) in enumerate((('Kamar bersalin', 'Sayap timur', 1), ('NICU', 'Sayap timur', 1), ('ICU, HCU, PICU', 'Sayap barat', 1), ('Kamar operasi', 'Sayap barat', 1))):
         yy = y + 70 + i * 86
         d.rounded_rectangle([x + 12, yy, x + 307, yy + 76], 10, fill=(198, 220, 29) if ada else (0, 98, 96))
         w = (10, 50, 50) if ada else (214, 230, 228)
@@ -656,7 +656,7 @@ def tanda_kritis():
     """Pelat ICU, HCU, PICU, kartu modul Pengkajian awal, layar ventilator dan monitor sentral, serta gambar dinding PICU."""
     A = Image.new('RGB', (1024, 1024), (0, 92, 90))
     d = ImageDraw.Draw(A)
-    teal, biru, hijau, jingga, abu = (0, 92, 90), (30, 74, 128), (24, 98, 84), (176, 84, 22), (84, 96, 100)
+    teal, biru, hijau, jingga = (0, 92, 90), (30, 74, 128), (24, 98, 84), (176, 84, 22)
 
     def muat(teks, u, lebar, tebal='Bold'):
         while font(u, tebal).getlength(teks) > lebar:
@@ -664,7 +664,7 @@ def tanda_kritis():
         return font(u, tebal)
 
     P = [('ICU', 'Perawatan intensif dewasa', biru), ('HCU', 'Perawatan intermediat', hijau), ('PICU', 'Perawatan intensif anak', jingga),
-         ('ICU, HCU, dan PICU', 'Silakan masuk', teal), ('Kamar operasi', 'Belum tersedia', abu), ('Cuci tangan', 'Sebelum dan sesudah merawat', biru)]
+         ('ICU, HCU, dan PICU', 'Silakan masuk', teal), ('Kamar operasi', 'Silakan masuk', hijau), ('Cuci tangan', 'Sebelum dan sesudah merawat', biru)]
     for i, (a, b, w) in enumerate(P):
         x, y = i % 3 * 341, i // 3 * 120
         d.rectangle([x, y, x + 339, y + 118], fill=w)
@@ -739,6 +739,61 @@ def tanda_kritis():
     A.save(OUT + 'tanda-kritis.webp', quality=88, method=6)
 
 
+def tanda_bedah():
+    """Pelat kamar operasi, papan keselamatan bedah, batas zona bersih, dan layar laparoskopi."""
+    A = Image.new('RGB', (1024, 1024), (24, 98, 84))
+    d = ImageDraw.Draw(A)
+    hijau, biru, ungu, merah = (24, 98, 84), (30, 74, 128), (92, 62, 142), (168, 40, 40)
+
+    def muat(teks, u, lebar, tebal='Bold'):
+        while font(u, tebal).getlength(teks) > lebar:
+            u -= 1
+        return font(u, tebal)
+
+    P = [('Kamar operasi 1', 'Bedah umum', hijau), ('Kamar operasi 2', 'Bedah laparoskopi', hijau), ('Ruang pulih', 'Pemantauan setelah operasi', biru),
+         ('Cuci bedah', 'Sebelum masuk kamar operasi', biru), ('Ruang ganti', 'Baju, topi, dan alas kaki', ungu), ('Zona bersih', 'Kenakan pakaian bedah', merah)]
+    for i, (a, b, w) in enumerate(P):
+        x, y = i % 3 * 341, i // 3 * 120
+        d.rectangle([x, y, x + 339, y + 118], fill=w)
+        d.text((x + 18, y + 56), a, font=muat(a, 42, 304), fill='white', anchor='ls')
+        d.text((x + 18, y + 96), b, font=muat(b, 28, 304, 'SemiBold'), fill='white', anchor='ls')
+    # papan keselamatan bedah: tiga tahap
+    x, y, w, h = 0, 250, 1024, 440
+    d.rectangle([x, y, x + w, y + h], fill=(246, 248, 246))
+    d.rectangle([x, y, x + w, y + 70], fill=(0, 92, 90))
+    d.text((x + 24, y + 36), 'Keselamatan bedah: tiga tahap pemeriksaan', font=font(38), fill='white', anchor='lm')
+    T = [('Sign in', 'Sebelum pembiusan', biru, ('Identitas pasien', 'Lokasi dan prosedur', 'Persetujuan tindakan', 'Riwayat alergi')),
+         ('Time out', 'Sebelum sayatan', (176, 84, 22), ('Tim saling mengenal', 'Pasien dan lokasi benar', 'Antibiotik pencegahan', 'Risiko perdarahan')),
+         ('Sign out', 'Sebelum pasien keluar', (24, 98, 84), ('Nama tindakan', 'Jumlah alat dan kasa', 'Label spesimen', 'Rencana pemulihan'))]
+    for i, (a, b, f, L) in enumerate(T):
+        q = x + 16 + i * 336
+        d.rounded_rectangle([q, y + 86, q + 320, y + 424], 14, fill=(255, 255, 255), outline=f, width=4)
+        d.rounded_rectangle([q, y + 86, q + 320, y + 180], 14, fill=f)
+        d.text((q + 18, y + 126), a, font=font(38), fill='white', anchor='ls')
+        d.text((q + 18, y + 164), b, font=font(25, 'SemiBold'), fill='white', anchor='ls')
+        for j, t in enumerate(L):
+            r = y + 214 + j * 54
+            d.rectangle([q + 18, r - 12, q + 42, r + 12], outline=f, width=4)
+            d.line([(q + 22, r), (q + 29, r + 7), (q + 39, r - 8)], fill=f, width=4)
+            d.text((q + 54, r), t, font=muat(t, 25, 254, 'SemiBold'), fill=(30, 44, 48), anchor='lm')
+    # layar laparoskopi: pandangan bulat dan dua alat
+    x, y = 0, 704
+    G = Image.new('RGB', (840, 600), (6, 8, 10))
+    g = ImageDraw.Draw(G)
+    for r in range(280, 0, -4):
+        k = 1 - (r / 280) ** 2
+        g.ellipse([420 - r, 300 - r, 420 + r, 300 + r], fill=(int(120 + 110 * k), int(44 + 86 * k), int(44 + 70 * k)))
+    for a, b, r, f in ((330, 370, 92, (196, 104, 78)), (480, 400, 110, (214, 128, 92)), (420, 230, 80, (226, 150, 116))):
+        g.ellipse([a - r, b - r * .7, a + r, b + r * .7], fill=f)
+        g.ellipse([a - r * .5, b - r * .5, a - r * .1, b - r * .3], fill=(246, 206, 186))
+    for a, b, s in ((170, 150, 1), (676, 140, -1)):
+        g.line([(a, b), (420 - s * 40, 290)], fill=(166, 176, 182), width=20)
+        g.line([(420 - s * 46, 284), (420 - s * 12, 296)], fill=(220, 226, 230), width=9)
+        g.line([(420 - s * 46, 290), (420 - s * 18, 320)], fill=(220, 226, 230), width=9)
+    A.paste(G.resize((420, 300), Image.LANCZOS), (x, y))
+    A.save(OUT + 'tanda-bedah.webp', quality=88, method=6)
+
+
 def tanda_poli():
     """Papan modul tiap poli (gambar kartu milik proyek), pelat nama, dan layar antrean."""
     A = Image.new('RGB', (1024, 1024), (0, 92, 90))
@@ -781,5 +836,5 @@ def tanda_poli():
     A.save(OUT + 'tanda-poli.webp', quality=88, method=6)
 
 
-for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun, tanda_poli, lantai_dalam, plafon, pantul_ruang, tanda_lab, tanda_farmasi, tanda_lift, tanda_kritis):
+for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun, tanda_poli, lantai_dalam, plafon, pantul_ruang, tanda_lab, tanda_farmasi, tanda_lift, tanda_kritis, tanda_bedah):
     f()

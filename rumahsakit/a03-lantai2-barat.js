@@ -1,6 +1,6 @@
 /* AVATAR Virtual Hospital · A03.2 — Lantai 2 sayap barat: ICU, HCU, dan PICU.
    Dimuat setelah a03-lantai2.js. Sayap barat x -38,1..-17,75, z -12..10, masuk dari lobi lift lewat koridor z -0,42..2,42.
-   Kamar operasi dibangun pada tahap berikutnya; pintunya di ujung lorong utara diberi keterangan. */
+   Ujung lorong utara terbuka ke kamar operasi (a03-lantai2-bedah.js). */
 (function(){
 const VH=window.VH;VH.mulaiLantai(2);
 const {W,BAHAN,L0:c,papan,pot,N,Alat,layar,monitorPasien,tiangInfus,kursiKerja,kursiTamu,troli,wastafel,defib,ranjang,sekat}=VH.ALAT,{titik,lokal,halang,sekatX,bola,PUTIH,ABU,HITAM,GELAP,KRIM,KROM,ARAH}=VH.ALAT2,PI=Math.PI;
@@ -49,10 +49,12 @@ function luar(B,dd,jendela){let z=Z0-.05;for(const[p,q]of jendela){dd(X0-.2,X0,z
 /* bidang warna setinggi pinggang pada dinding, dengan lis kayu */
 const lis=(B,x0,x1,z0,z1,w)=>{const t=x1-x0<.1;B.kotak(x0,x1,c,c+1.05,z0,z1,w,{gain:1.2});B.kotak(x0-(t?.005:0),x1+(t?.005:0),c+1.03,c+1.08,z0-(t?0:.005),z1+(t?0:.005),W.kayu)};
 
+Object.assign(VH.ALAT2,{pompa,kepalaRawat,sekatKaca,pos,lemari,lis,tandaKritis:tanda,MODUL_AE,VENT});
+
 function barat(B){const dd=(a,b,d,e,y0=c,y1=ATAP)=>B.kotak(a,b,y0,y1,d,e,N.dinding,{gain:1.85}),nyala=(x,z)=>B.kotak(x-.6,x+.6,ATAP-.04,ATAP,z-.3,z+.3,0xffffff,{terang:1.3});
  /* lantai, plafon, sambungan ke lobi lift, dan dinding luar */
  B.kotak(-38.3,-15.8,.02,c,-11.95,9.95,N.lantai,{k:'lantai'});B.kotak(X0,X1,ATAP,ATAP+.1,Z0,Z1,0xfcfaf4,{k:'plafon',gain:3});B.kotak(X1,-15.9,2.6,2.7,-.3,2.3,0xfaf4e8,{terang:.95});for(const[p,q]of[[-.42,-.3],[2.3,2.42]])dd(X1,-16,p,q,c,2.7);B.halang(X1-.1,-15.7,-.6,-.25);B.halang(X1-.1,-15.7,2.25,2.6);
- dd(X1,-17.6,-11.9,-.3);dd(X1,-17.6,2.3,9.9);dd(X1,-17.6,-.3,2.3,2.6);B.halang(X1,-17,-12,-.3);B.halang(X1,-17,2.3,10);dd(-38.3,-17.6,-12,Z0);B.halang(-39,-17,-12.5,-11.8);dd(-38.3,-17.6,Z1,10.05);B.halang(-39,-17,9.85,10.5);
+ dd(X1,-17.6,-11.9,-.3);dd(X1,-17.6,2.3,9.9);dd(X1,-17.6,-.3,2.3,2.6);B.halang(X1,-17,-12,-.3);B.halang(X1,-17,2.3,10);dd(-38.3,-20.7,-12,Z0);/* tidak menyentuh kusen dan dinding luar, supaya cahayanya terhitung */dd(-18.228,-17.752,-12,Z0);dd(-20.7,-18.228,-12,Z0,2.6);B.halang(-39,-20.7,-12.15,-11.8);B.halang(-18.3,-17,-12.15,-11.8);dd(-38.3,-17.6,Z1,10.05);B.halang(-39,-17,9.85,10.5);
  luar(B,dd,[[-10.6,-7.8],[-5.4,-2.6],[-.1,2.1],[4.0,6.8]]);papan(B,VH.PAPAN_LIFT.pelat(10),'t',X1-.03,3.08,1,1.55,.54,'tanda7');
 
  /* koridor */
@@ -62,9 +64,9 @@ function barat(B){const dd=(a,b,d,e,y0=c,y1=ATAP)=>B.kotak(a,b,y0,y1,d,e,N.dindi
  tanda(B,pelat(0),'u',-23.5,2.98,KU+.03,1.55,.54);tanda(B,pelat(1),'s',-29.8,2.98,KS-.03,1.55,.54);tanda(B,pelat(2),'s',-26.8,2.98,KS-.03,1.55,.54);tanda(B,pelat(4),'u',-19.5,2.98,KU+.03,1.55,.54);
  pot(B,-37.5,1,.8);
 
- /* lorong utara menuju kamar operasi (belum tersedia) */
+ /* lorong utara menuju kamar operasi */
  sekat(B,dd,XI,1,Z0,KU-.12,[]);for(const z of[-3.4,-8.4])nyala(-19.4,z);
- B.kotak(-20.7,-18.3,c,2.6,Z0,Z0+.08,0x8fb3ae,{gain:1.2});for(const x of[-20.1,-18.9])B.kotak(x-.35,x+.35,1.2,2.3,Z0+.08,Z0+.1,0xdff0ef,{terang:.8});B.kotak(-19.515,-19.485,c,2.6,Z0+.08,Z0+.11,GELAP);for(const x of[-20.75,-18.25])B.kotak(x-.05,x+.05,c,2.68,Z0,Z0+.13,W.kayu);B.kotak(-20.8,-18.2,2.6,2.68,Z0,Z0+.13,W.kayu);tanda(B,pelat(4),'u',-19.5,3.02,Z0+.04,1.55,.54);
+ for(const x of[-20.72,-18.28])B.kotak(x-.05,x+.05,c,2.68,-12.03,Z0+.03,W.kayu);B.kotak(-20.77,-18.23,2.58,2.68,-12.03,Z0+.03,W.kayu);B.kotak(-20.67,-18.33,c,c+.012,-11.6,-11.48,0xc23b3b);tanda(B,pelat(4),'u',-19.5,3.02,Z0+.04,1.55,.54);
  lemari(B,XI+.14,-8.6,'b');ranjang(B,-18.35,-6.2,'z',0x7aa79c,.2);
 
  /* ICU: empat tempat rawat di dinding utara, pos perawat menghadap semuanya */
@@ -94,7 +96,6 @@ VH.zonaRuang('l2barat',barat,BAHAN,{icu1:[-38.4,-30.3,-12,-7.5],icu2:[-30.3,-21.
 const VT='Ventilator: membantu atau menggantikan napas pasien. Layarnya menampilkan tekanan, aliran, dan volume udara.';
 VH.selesaiLantai(2,{
  tinggi:(x,z)=>(x>-17.8&&x<=-15.8&&z>-.3&&z<2.3)||(x>-38.2&&x<-17.6&&z>-12&&z<10)?c:0,
- pintu:{operasi:{nama:'Kamar operasi',p:[-19.5,1.4,-11.7],u:[2.6,2.6,.3]}},
  papan:[{f:'keperawatan.html',t:'Pengkajian awal A sampai E',p:[-21.26,1.75,-4.5],u:[.3,1.8,1.8]}],
  ket:[...[-36,-28.4,-24.6].map(x=>ket(VT,[x-1.05,1.2,-11],[.7,1.5,.8],ICU)),...[-36,-32.2,-28.4,-24.6].map(x=>ket('Tempat tidur ICU: kepala ditinggikan 30 sampai 45 derajat, bila tidak ada larangan, untuk membantu mencegah pneumonia terkait ventilator.',[x,.9,-10.4],[1,.9,1.9],ICU)),
   ...[-36,-32.2,-28.4,-24.6].map(x=>ket('Pompa suntik: memberikan obat dengan kecepatan tetap dan sangat teliti, misalnya obat penopang tekanan darah.',[x+1,1.3,-11.2],[.5,1.4,.6],ICU)),ket('Monitor sentral: menampilkan tanda vital semua tempat tidur di pos perawat.',[-30.4,2.2,-6.35],[1.6,1,.3],ICU),ket('Troli gawat darurat dan defibrilator: siap dipakai saat pasien henti jantung.',[-25.6,.9,-6],[.9,1.6,.8],ICU),
