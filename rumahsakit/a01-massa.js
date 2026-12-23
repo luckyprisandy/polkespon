@@ -3,7 +3,7 @@
 (function(){
 const VH=window.VH;
 const U=VH.UKURAN={X:40,Z:30,SAYAP:24,FH:4.5,LANTAI:5,TINGGI:22.5,KAWASAN:75,BENTANG:6,MIRING:4};
-const W={batu:0xdccdb3,batuT:0xc9b797,putih:0xf3efe4,kayu:0x9a5f33,kayuM:0xb67a45,kaca:0x2c4a50,kacaT:0x7fb6b5,atap:0x34393c,atapA:0x59626a,teal:0x006b68,tealM:0x1ca69c,lime:0xc6dc1d,merah:0x9e2a2b,hijau:0x4f7c42,hijauM:0x6b9a4e,tanah:0x6a5138,aspal:0x565b5e,pave:0xc9c1b1,rumput:0x86a862,gelap:0x23292b,hangat:0xffe2ae};
+const W={batu:0xdccdb3,batuT:0xc9b797,putih:0xf3efe4,kayu:0x9a5f33,kayuM:0xb67a45,kaca:0x2c4a50,kacaT:0x7fb6b5,atap:0x34393c,atapA:0x59626a,teal:0x006b68,tealM:0x1ca69c,lime:0xc6dc1d,merah:0x9e2a2b,hijau:0x4f7c42,hijauM:0x6b9a4e,tanah:0x6a5138,aspal:0x565b5e,pave:0xc9c1b1,rumput:0x6c9449,gelap:0x23292b,hangat:0xffe2ae};
 /* warna -> bahan bertekstur */
 const BAHAN={[W.batu]:'batu',[W.batuT]:'batu',[W.pave]:'batu',[W.kayu]:'kayu',[W.kayuM]:'kayu',[W.kaca]:'jendela',[W.rumput]:'tanah',[W.aspal]:'tanah'};
 /* potongan atlas (piksel) */
@@ -21,7 +21,7 @@ VH.ANCHOR={lobi:{p:[8,0,28.2],t:'Lobi utama'},igd:{p:[-17.2,0,21.5],t:'Instalasi
 /* atap lebar: sisi bawah kayu naik ke arah tepi, tepi charcoal, atas landai */
 function atap(B,x0,x1,z0,z1,y,o={}){const ov=o.ov||6,ox0=x0-(o.w||ov),ox1=x1+(o.e||ov),oz0=z0-(o.n||ov),oz1=z1+(o.s||ov+1),up=o.naik||.9,f=o.depan||.9,t=.5;const hs=y+up+f,hn=y+up;
  const I=[[x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0]],O=[[ox0,hs,oz1],[ox1,hs,oz1],[ox1,hn,oz0],[ox0,hn,oz0]],T=O.map(p=>[p[0],p[1]+t,p[2]]);
- for(let i=0;i<4;i++){const j=(i+1)%4;B.poli([I[i],O[i],O[j],I[j]].reverse(),W.kayuM,{gain:i===0?1.7:1.5,g:[.62,1.05,1.05,.62].reverse()});B.poli([O[i],O[j],T[j],T[i]],W.atap)}
+ for(let i=0;i<4;i++){const j=(i+1)%4;B.poli([I[i],O[i],O[j],I[j]].reverse(),W.kayuM,{gain:i===0?2.5:2.2,g:[.62,1.05,1.05,.62].reverse()});B.poli([O[i],O[j],T[j],T[i]],W.atap)}
  const d=5,R=[[x0+d,y+up+1.9,z1-d],[x1-d,y+up+1.9,z1-d],[x1-d,y+up+1.9,z0+d],[x0+d,y+up+1.9,z0+d]];for(let i=0;i<4;i++){const j=(i+1)%4;B.poli([T[i],T[j],R[j],R[i]],W.atapA)}B.poli(R,W.atapA,{gain:1.12})}
 
 /* panel kisi kayu: dinding kayu gelap tipis + bilah menonjol. arah: 'x' (menghadap ±z) atau 'z' (menghadap ±x) */
@@ -88,8 +88,7 @@ function hub(){const B=new VH.Zona('hub',BAHAN),zb=-14,zf=6,zi=-4;
  B.atlas('tanda',[[1.9,3.15,zb-.25],[-1.9,3.15,zb-.25],[-1.9,4.14,zb-.25],[1.9,4.14,zb-.25]],T.courtyard);gantung(B,'x',-6.4,-.2,5.2,30.65,1.1);B.kotak(-6.6,16,4.4,5.1,zf+.2,30.6,W.atap);B.kotak(-5.6,15,5.1,5.7,zf+1.5,26.5,W.hijau);
  B.halang(-16.4,16.4,zb-.3,zf+.3);B.halang(-6.3,16.4,zf,28.1);for(let i=0;i<14;i++)rumpun(B,-4+(i%7)*3,5.6,11+(i>6?10:0),2.8,1.7,D.perdu,i);
  /* kanopi drop-off: atap lebar rendah di atas pilar batu miring */
- const c=[0,29,30.4,46],y=5.5;B.poli([[c[0],y,c[2]],[c[1],y,c[2]],[c[1],y+.9,c[3]],[c[0],y+.9,c[3]]],W.kayuM,{gain:2});for(let x=3.5;x<28;x+=5.5)for(const z of[33.5,42.5]){const h=y+(z-30.4)/15.6*.9-.04;B.kotak(x-.25,x+.25,h-.03,h,z-.25,z+.25,0xfff4dd,{terang:1.25})}
- B.poli([[c[0],.07,46],[c[1],.07,46],[c[1],.07,30.4],[c[0],.07,30.4]],0x16201f,{k:'kaca',terang:.6});
+ const c=[0,29,30.4,46],y=5.5;B.poli([[c[0],y,c[2]],[c[1],y,c[2]],[c[1],y+.9,c[3]],[c[0],y+.9,c[3]]],W.kayuM,{gain:2.7});for(let x=3.5;x<28;x+=5.5)for(const z of[33.5,42.5]){const h=y+(z-30.4)/15.6*.9-.04;B.kotak(x-.25,x+.25,h-.03,h,z-.25,z+.25,0xfff4dd,{terang:1.25})}
  B.poli([[c[0],y+.9,c[3]],[c[1],y+.9,c[3]],[c[1],y+1.6,c[3]],[c[0],y+1.6,c[3]]],W.atap);B.poli([[c[0],y,c[2]],[c[0],y+.9,c[3]],[c[0],y+1.6,c[3]],[c[0],y+.7,c[2]]],W.atap);B.poli([[c[1],y+.9,c[3]],[c[1],y,c[2]],[c[1],y+.7,c[2]],[c[1],y+1.6,c[3]]],W.atap);B.poli([[c[0],y+1.6,c[3]],[c[1],y+1.6,c[3]],[c[1],y+.7,c[2]],[c[0],y+.7,c[2]]],W.atap,{gain:1.25});
  for(let i=0;i<7;i++){const x=5.5+i*3;B.balok(x,y+.33,38,.35,.22,11,W.kayu,{rx:-.0577})}
  for(const x of[3.2,25.8])for(const z of[32.6,44.2]){const t=x<5?1:-1,h=y+(z-30.4)/15.6*.9;B.poli([[x-1.1,0,z+.9],[x+1.1,0,z+.9],[x+1.1+t*.9,h,z+.9],[x-1.1+t*.9,h,z+.9]],W.batu);B.poli([[x+1.1,0,z-.9],[x-1.1,0,z-.9],[x-1.1+t*.9,h,z-.9],[x+1.1+t*.9,h,z-.9]],W.batu);B.poli([[x+1.1,0,z+.9],[x+1.1,0,z-.9],[x+1.1+t*.9,h,z-.9],[x+1.1+t*.9,h,z+.9]],W.batu);B.poli([[x-1.1,0,z-.9],[x-1.1,0,z+.9],[x-1.1+t*.9,h,z+.9],[x-1.1+t*.9,h,z-.9]],W.batu);B.halang(x-1.3,x+1.3,z-1.1,z+1.1)}
@@ -97,7 +96,7 @@ function hub(){const B=new VH.Zona('hub',BAHAN),zb=-14,zf=6,zi=-4;
 
 /* kawasan 150 x 150 m */
 function kawasan(){const B=new VH.Zona('kawasan',BAHAN);let sd=5;const r=()=>(sd=sd*16807%2147483647)/2147483647;
- const rata=(x0,x1,z0,z1,y,c,g=1)=>B.poli([[x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0]],c,{terang:.95*g});
+ const rata=(x0,x1,z0,z1,y,c,g=1)=>B.poli([[x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0]],c,{k:c===W.pave?'trotoar':'tanah',terang:g});
  rata(-420,420,-420,420,-.06,W.rumput);
  rata(-75,75,50,58,.0,W.aspal);rata(-58,58,-44,-37,.0,W.aspal);rata(-58,-51,-37,50,.0,W.aspal);rata(51,58,-37,50,.0,W.aspal);
  rata(-51,51,36.5,44,.0,W.aspal);rata(-51,-44,44,50,.0,W.aspal);rata(44,51,44,50,.0,W.aspal);rata(-2,20,44,50,.0,W.aspal);rata(-15.8,-6.6,6.5,36.5,.05,W.aspal,.9);

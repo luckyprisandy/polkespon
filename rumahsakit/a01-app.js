@@ -6,7 +6,7 @@ const K=VRKit.create({id:'a01-hospital',title:'AVATAR Virtual Hospital',short:'A
  modes:{a01:{pick:true,explode:false,view:()=>view(),onPick:(k,h)=>onPick(k,h)}}});
 const {S,cam,rig,R}=K,XR=()=>R.xr.isPresenting;
 cam.near=.08;cam.far=600;S.children.forEach(o=>{if(o.isMesh&&o.geometry.type==='CircleGeometry')o.visible=false});if(K.logo3d)K.logo3d.visible=false;K.panel.material.depthTest=false;K.panel.renderOrder=50;
-VH.bangun(S);
+VH.bangun(S);VH.pasangCahaya();
 /* langit dan kabut jarak jauh */
 S.fog=new THREE.Fog(VH.lin(0xd8eaf2),150,410);
 VH.LANGIT.repeat.set(2,1);const langit=new THREE.Mesh(new THREE.SphereGeometry(440,32,12,0,PI*2,0,PI/2+.02),new THREE.MeshBasicMaterial({map:VH.LANGIT,side:THREE.BackSide,fog:false,depthWrite:false}));langit.renderOrder=-10;S.add(langit);
