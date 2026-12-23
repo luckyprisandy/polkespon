@@ -1,0 +1,38 @@
+/* AVATAR Virtual Hospital · A01.1 — halaman tinjau: enam kamera, jalan kaki, dan angka performa. Memakai vrkit.js apa adanya. */
+(function(){
+const VH=window.VH,PI=Math.PI,V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const TAMPAK={perspektif:{t:'Perspektif',p:[30,4,88],l:[2,10,6],f:46},depan:{t:'Depan',p:[0,16,150],l:[0,9,0],f:27},kanan:{t:'Kanan',p:[150,26,3],l:[0,8,3],f:27},kiri:{t:'Kiri',p:[-150,26,3],l:[0,8,3],f:27},belakang:{t:'Belakang',p:[0,30,-150],l:[0,8,0],f:27},atas:{t:'Atas',p:[0,190,30],l:[0,0,9],f:38},jalan:{t:'Jalan kaki'}};
+const K=VRKit.create({id:'a01-hospital',title:'AVATAR Virtual Hospital',short:'AVATAR Virtual Hospital',subtitle:'A01.1 Blockout eksterior · untuk ditinjau',tag:'A01.1',intro:'Blockout eksterior.',accent:'#006b68',menu:[],quiz:[],world:true,env:false,pedestal:false,rotate:false,bg:0xbfe0f2,update:dt=>update(dt),
+ modes:{a01:{pick:true,explode:false,view:()=>view(),onPick:(k,h)=>onPick(k,h)}}});
+const {S,cam,rig,R}=K,XR=()=>R.xr.isPresenting;
+cam.near=.08;cam.far=600;S.children.forEach(o=>{if(o.isMesh&&o.geometry.type==='CircleGeometry')o.visible=false});if(K.logo3d)K.logo3d.visible=false;K.panel.material.depthTest=false;K.panel.renderOrder=50;
+VH.bangun(S);
+/* tanah jauh & langit sederhana */
+const jauh=new THREE.Mesh(new THREE.CircleGeometry(420,40),new THREE.MeshBasicMaterial({color:VH.lin(0x7c9c62)}));jauh.rotation.x=-PI/2;jauh.position.y=-.35;S.add(jauh);S.fog=new THREE.Fog(VH.lin(0xcfe6f0),170,430);
+/* bidang ketuk untuk berpindah */
+const lantai=new THREE.Mesh(new THREE.PlaneGeometry(150,150),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));lantai.rotation.x=-PI/2;lantai.position.y=.05;S.add(lantai);K.pick(lantai,'tanah');
+let kini='perspektif',fov=46,panel=false;const kep=V(0,0,0),arah=V(0,0,0);
+const boleh=(x,z)=>Math.abs(x)<73&&Math.abs(z)<73&&!VH.halangan.some(o=>x>o[0]-.35&&x<o[1]+.35&&z>o[2]-.35&&z<o[3]+.35);
+function hadap(p,l){const d=V(l[0]-p[0],l[1]-p[1],l[2]-p[2]);rig.rotation.y=Math.atan2(-d.x,-d.z);cam.rotation.set(Math.atan2(d.y,Math.hypot(d.x,d.z)),0,0)}
+function tampak(k){kini=k;const t=TAMPAK[k];if(k==='jalan'||XR()){fov=70;rig.position.set(0,0,66);cam.position.set(0,1.6,0);rig.rotation.y=0;if(!XR())cam.rotation.set(.1,0,0)}else{fov=t.f;cam.position.set(0,0,0);rig.position.set(...t.p);hadap(t.p,t.l)}tombol()}
+const klik=(x,z)=>{cam.getWorldPosition(kep);if(boleh(x,z)){rig.position.x+=x-kep.x;rig.position.z+=z-kep.z}};
+function onPick(k,h){if(k==='tanah'&&(kini==='jalan'||XR()))klik(h.point.x,h.point.z)}
+function langkah(dx,dz){cam.getWorldPosition(kep);const x=kep.x,z=kep.z;if(boleh(x+dx,z+dz)){rig.position.x+=dx;rig.position.z+=dz}else if(boleh(x+dx,z))rig.position.x+=dx;else if(boleh(x,z+dz))rig.position.z+=dz}
+const maju=(f,s)=>{cam.getWorldDirection(arah);arah.y=0;arah.normalize();langkah(arah.x*f-arah.z*s,arah.z*f+arah.x*s)};
+K.walk=d=>{if(kini==='jalan')for(let i=0;i<4;i++)maju(d*.25,0)};
+const tk={};const isi=e=>/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'');addEventListener('keydown',e=>{if(isi(e))return;tk[e.key.toLowerCase()]=1;if(e.key.startsWith('Arrow'))e.preventDefault()});addEventListener('keyup',e=>{tk[e.key.toLowerCase()]=0});addEventListener('blur',()=>{for(const k in tk)tk[k]=0});
+function view(){return{tag:'A01.1 · Blockout',title:'AVATAR Virtual Hospital',body:['Gedung 80 × 60 m, 5 lantai di atas tanah. Basement dan interior belum dibangun.','Arahkan ke tanah lalu tekan pelatuk untuk berpindah.'],opts:[{t:'Kembali ke halaman depan',fn:()=>tampak('jalan')}]}}
+K.placeUI=paksa=>{const p=K.panel;if(!p||K.panelGrabbing()||!XR())return;cam.getWorldPosition(kep);cam.getWorldDirection(arah);const y=Math.atan2(-arah.x,-arah.z);const w=kep.clone().add(V(.6,-.32,-1.2).applyAxisAngle(V(0,1,0),y));paksa?p.position.copy(w):p.position.lerp(w,.06);p.lookAt(kep)};
+/* tombol tampak */
+const ui=document.createElement('div');ui.id='a01-ui';ui.innerHTML='<div id="a01-tampak" role="group" aria-label="Pilih tampak">'+Object.keys(TAMPAK).map(k=>`<button data-k="${k}">${TAMPAK[k].t}</button>`).join('')+'</div><p id="a01-info"></p>';document.getElementById('vk-stage').appendChild(ui);
+ui.querySelectorAll('button').forEach(b=>b.onclick=()=>tampak(b.dataset.k));const info=ui.querySelector('#a01-info');function tombol(){ui.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===kini))}
+const tip=document.getElementById('vk-tip');if(tip)tip.style.display='none';
+let snap=0,tik=0,acc=0,n=0;
+function update(dt){K.panel.visible=XR();if(!XR()&&(cam.fov!==fov||cam.far!==600)){cam.far=600;cam.fov=fov;cam.updateProjectionMatrix()}
+ if(XR()){const ss=R.xr.getSession();if(ss)for(const i of ss.inputSources){const g=i.gamepad;if(!g||g.axes.length<4)continue;const x=g.axes[2],y=g.axes[3];if(i.handedness==='left'&&Math.hypot(x,y)>.2)maju(-y*2*dt,x*2*dt);if(i.handedness==='right'){snap-=dt;if(Math.abs(x)>.7&&snap<=0){snap=.35;cam.getWorldPosition(kep);const a=kep.clone();rig.rotation.y-=Math.sign(x)*PI/6;rig.updateMatrixWorld(true);cam.getWorldPosition(kep);rig.position.x+=a.x-kep.x;rig.position.z+=a.z-kep.z}}}}
+ else if(kini==='jalan'){const v=(tk.shift?7:3)*dt,f=(tk.w||tk.arrowup?1:0)-(tk.s||tk.arrowdown?1:0),b=(tk.a||tk.arrowleft?1:0)-(tk.d||tk.arrowright?1:0);if(f)maju(f*v,0);if(b)rig.rotation.y+=b*1.5*dt}
+ K.placeUI(false);acc+=dt;n++;if((tik+=dt)>.5){const r=R.info.render;info.textContent=`${r.triangles.toLocaleString('id-ID')} segitiga · ${r.calls} draw call · ${Math.round(n/acc)} fps di perangkat ini`+(kini==='jalan'?' · W A S D untuk jalan, seret untuk menoleh, ketuk tanah untuk pindah':'');tik=acc=n=0}}
+R.xr.addEventListener('sessionstart',()=>setTimeout(()=>{tampak('jalan');K.placeUI(true)},120));R.xr.addEventListener('sessionend',()=>setTimeout(()=>tampak('jalan'),120));
+K.start();K.go('a01');rig.rotation.order='YXZ';tampak(TAMPAK[new URLSearchParams(location.search).get('tampak')]?new URLSearchParams(location.search).get('tampak'):'perspektif');
+window.__A01={K,VH,tampak,boleh,klik};
+})();
