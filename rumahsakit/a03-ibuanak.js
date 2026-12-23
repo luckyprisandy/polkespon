@@ -1,4 +1,4 @@
-/* AVATAR Virtual Hospital · A06 — bagian bersama lantai ibu dan anak (lantai 2 dan 3): lobi lift di tepi atrium, bayi, penghangat bayi, kursi rebah, tempat tidur anak, dan meja bermain. */
+/* AVATAR Virtual Hospital · A06 — bagian bersama lantai 2 sampai 4: lobi lift di tepi atrium, bayi, penghangat bayi, kursi rebah, tempat tidur anak, dan meja bermain. */
 (function(){
 const VH=window.VH,{W,D,rumpun,L0:c,papan,pot,bangku,N,Alat,MONITOR}=VH.ALAT,{lokal,halang,bening,PUTIH,ABU,HITAM,GELAP,KROM,ARAH}=VH.ALAT2,PI=Math.PI,ATAP=3.6;
 const dinding=B=>(a,b,d,e,y0=c,y1=ATAP)=>B.kotak(a,b,y0,y1,d,e,N.dinding,{gain:1.85});
@@ -37,7 +37,7 @@ function lobiAtrium(B,o){const lt=o.lt,bawah=-4.5*(lt-1)+.1,atas=22.5-4.5*lt,dd=
  o.sisi(B);
  /* bak tanaman di tepi atrium, tepat di bawah rumpun yang sudah ada pada pelat lantai gedung */
  for(const x of[-13,-6.5,6.5,13]){B.kotak(x-1.6,x+1.6,c,c+.5,2.5,3.35,W.batu,{gain:1.1});B.kotak(x-1.5,x+1.5,c+.5,c+.53,2.58,3.27,W.tanah);B.halang(x-1.7,x+1.7,2.4,4)}B.halang(-16.5,16.5,3.45,4.6);
- /* lantai 3: balkon gedung dilepas (VH.potongHub), jadi tepi lantai, pagar kaca, dan perdunya dibuat di sini */if(o.balkon){B.kotak(-16,16,-.4,.02,3.6,3.9,0xfbefdc,{gain:1.35});B.kotak(-16,16,c,1.15,3.82,3.88,W.kacaT,{k:'kaca'});B.kotak(-16,16,1.15,1.2,3.8,3.9,W.kayuM,{gain:1.4});for(const x of[-13,-6.5,6.5,13])for(const q of[-.8,.8])rumpun(B,x+q,c+.45,2.92,1.9,1.25,D.perdu,x+q);/* tajuk pohon atrium di luar pagar */for(const x of[-9,9]){B.silinder(x,-8.9,4.85,.15,9.9,W.tanah,{seg:6,r2:.08});rumpun(B,x,.2,4.85,1.9,2.9,D.tajuk,.5)}}
+ /* lantai 3 dan 4: balkon gedung dilepas (VH.potongHub), jadi tepi lantai, pagar kaca, dan perdunya dibuat di sini */if(o.balkon){B.kotak(-16,16,-.4,.02,3.6,3.9,0xfbefdc,{gain:1.35});B.kotak(-16,16,c,1.15,3.82,3.88,W.kacaT,{k:'kaca'});B.kotak(-16,16,1.15,1.2,3.8,3.9,W.kayuM,{gain:1.4});for(const x of[-13,-6.5,6.5,13])for(const q of[-.8,.8])rumpun(B,x+q,c+.45,2.92,1.9,1.25,D.perdu,x+q);/* tajuk pohon atrium di luar pagar */if(lt===3)for(const x of[-9,9]){B.silinder(x,-8.9,4.85,.15,9.9,W.tanah,{seg:6,r2:.08});rumpun(B,x,.2,4.85,1.9,2.9,D.tajuk,.5)}}
  for(const x of[-12,-6,0,6,12])nyala(x,-1);for(const x of[-9,-3,3,9])nyala(x,1);
  /* muka dalam kedua sayap, terlihat menyerong lewat tirai kaca */
  for(const s of[-1,1]){const K=(p,q,...r)=>B.kotak(Math.min(s*p,s*q),Math.max(s*p,s*q),...r);K(16.3,17.2,bawah,atas,6.3,25.8,W.kaca);for(let n=2-lt;n<6-lt;n++)K(16.1,17.2,n*4.5-.35,n*4.5+.75,6.3,26.2,W.putih);for(let n=2-lt;n<5-lt;n++)for(let z=8;z<25;z+=6)for(let i=0;i<6;i++)K(16,16.3,n*4.5+.6,n*4.5+4.3,z+i*.5,z+i*.5+.2,W.kayu)}

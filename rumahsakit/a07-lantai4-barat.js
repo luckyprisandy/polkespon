@@ -1,0 +1,32 @@
+/* AVATAR Virtual Hospital · A07.1 — Lantai 4 sayap barat: rawat inap bedah, isolasi dengan ruang antara, rehabilitasi, dan pos perawat. Dimuat setelah a07-lantai4-timur.js. */
+(function(){
+const VH=window.VH;VH.mulaiLantai(4);
+const {W,BAHAN,L0:c,papan,pot,N,Alat,troli,wastafel,treadmill,kursiTamu}=VH.ALAT,{sekatX,bola,pos,lemari,lis,GELAP,PUTIH,KROM,sekatKaca}=VH.ALAT2,PI=Math.PI;
+const {X0,X1,Z0,Z1,KU,KS,kulitSayap,jam,sofa,kursiRoda,walker,pegangan,lemariApd,sampah,palang,sepeda,tangga,matras,rakBeban,palangDinding}=VH.ALAT3,{tanda,pelat,nama,poster,rawatDewasa}=VH.ALAT4,HIJAU=0xa9d3c4,MERAH=0xe0a9a2,BIRU=0xa9cfd6;
+const TT=[-36.1,-32.3,-28.5],XI=-26,ZA=-4; /* XI: batas bedah dan isolasi, ZA: batas ruang antara */
+/* troli perawatan luka: laci dan baki steril di atasnya */
+function troliLuka(B,x,z){troli(B,x,z,0x3f8f7c);const A=new Alat(B,x,z);A.b(0,.965,0,.5,.02,.38,N.logam,Object.assign({r:.006},KROM));A.b(-.08,.98,0,.3,.012,.32,0x8fc0de,{r:.004});A.l(-.12,.985,.06,[[0,0],[.045,0],[.07,.045],[.066,.045],[.04,.008],[0,.006]],N.logam,Object.assign({seg:14},KROM));A.b(-.08,1.0,-.08,.12,.03,.09,0xffffff,{r:.01});for(let i=0;i<3;i++)A.e(.02+i*.03,.99,.03,.008,.006,.15,N.logam,Object.assign({r:.002},KROM));A.b(.17,1.03,.08,.07,.12,.07,0xa8643a,{r:.02});A.b(.17,1.03,-.05,.07,.12,.07,0xe8f0f2,{r:.02})}
+function bedah(B,nyala){lis(B,-X1,XI,Z0,Z0+.04,HIJAU);TT.forEach((x,i)=>{rawatDewasa(B,x,'u',{kain:0x7fae9c,infus:i!==1,monitor:i===0,meja:i===1})});for(const x of[-34.2,-30.4])sekatKaca(B,x,Z0+.04,-9.4);troliLuka(B,-30.0,-7.6);troliLuka(B,-34.0,-6.4);lemari(B,XI-.02,-7.8,'t',2.4);poster(B,3,'t',XI-.03,1.95,-4.4,1.9);wastafel(B,-27.1,KU-.12,-1);sofa(B,-X1+.02,-6.7,'b',0x7fa89c,1.5);walker(B,-37.3,-2.0,PI/2);jam(B,-30.4,2.6,Z0,'u');for(const x of TT)for(const z of[-9.6,-6,-2.4])nyala(x,z)}
+/* isolasi: ruang antara untuk memakai APD, lalu ruang rawat bertekanan negatif */
+function isolasi(B,dd,nyala){const x0=XI+.12,x1=-X0;dd(XI,x0,Z0,KU-.12);B.halang(XI-.1,x0+.1,Z0,KU);sekatX(B,dd,ZA,-1,x0,x1,[['pintu',-24.8,-23],['kaca',-22,-18.6]]);lemariApd(B,-X0-.02,-2.3,'t');wastafel(B,-22.6,KU-.12,-1);poster(B,0,'b',x0+.03,1.85,-2.3,1.9);sampah(B,-25.4,-1.0,0x4a5558);nama(B,10,'u',-23.9,ZA+.03);B.kotak(-24.75,-23.05,c,c+.012,ZA+.06,ZA+.18,0xc23b3b);tanda(B,pelat(12),'u',-21.2,2.98,ZA+.03,1.2,.42);
+ lis(B,x0,x1,Z0,Z0+.04,MERAH);rawatDewasa(B,-21.8,'u',{kain:0xc9a08f,infus:1,monitor:1});sampah(B,-25.4,-5.0,0xe0b93a);poster(B,1,'b',x0+.03,1.85,-7.0,1.9);kursiTamu(B,-18.6,-6.6,'t',0x8a6f5f);
+ /* kisi udara buang rendah di dinding dekat kepala pasien */{const A=new Alat(B,-X0-.02,-10.2,-PI/2);A.b(0,.5,.03,1.1,.7,.05,PUTIH,{r:.015});for(let i=0;i<7;i++)A.k(0,.25+i*.085,.062,.98,.03,.02,0x8d989b,{rx:.5})}
+ nyala(-23.9,-2.3);nyala(-20,-2.3);for(const x of[-23.6,-20])for(const z of[-9.4,-6.2])nyala(x,z)}
+/* rehabilitasi: palang sejajar di depan cermin, tangga latihan, sepeda, treadmill, dan meja matras */
+function rehab(B,nyala){const xb=-24;lis(B,-X1,xb,Z1-.04,Z1,BIRU);palang(B,-27.1,5.9);B.kotak(xb-.05,xb,c+.25,2.45,4.7,7.1,W.kayuM,{gain:1.3});B.kotak(xb-.06,xb-.05,c+.31,2.39,4.76,7.04,0xc6d4d6,{k:'logam'});kursiRoda(B,-29.9,6.8,PI*.45);
+ matras(B,-36.9,8.6);matras(B,-34.9,8.6);tangga(B,-32.2,8.9);sepeda(B,-36.9,3.6,-PI/2);sepeda(B,-36.9,5.0,-PI/2);treadmill(B,-33.4,5.3,'t');rakBeban(B,-29.7,Z1-.02,'s');palangDinding(B,-27.8,Z1-.02,'s');palangDinding(B,-26.6,Z1-.02,'s');bola(B,-24.7,9.2);pot(B,-31.6,3.1,.7);for(const x of[-36.4,-32.8,-29.2,-25.8])for(const z of[4.2,7.8])nyala(x,z)}
+function posPerawat(B,nyala){pos(B,-21.9,-18.3,5.0,1,[-21,-19.2]);lemari(B,-20.6,Z1-.02,'s',3.6);troliLuka(B,-18.4,8.2);kursiRoda(B,-23,8.6,PI/2);for(const z of[4.2,7.8])nyala(-20.6,z)}
+
+function barat(B){const{dd,nyala}=kulitSayap(B,-1,{warna:0x3f8f7c,jendela:[[-10.6,-7.8],[-5.4,-2.6],[-.1,2.1],[4.0,6.8]],utara:[['kaca',-37,-32.8],['pintu',-30.6,-28.4],['pintu',-20.8,-19]],selatan:[['kaca',-37,-32.6],['pintu',-30.8,-28.6],['kaca',-27.8,-24.9],['kaca',-23.4,-20.8],['pintu',-20.2,-18.4]]});
+ papan(B,VH.PAPAN_LIFT.pelat(5),'t',-X0-.03,3.08,1,1.55,.54,'tanda7');nama(B,4,'u',-29.5,KU+.03);nama(B,9,'u',-19.9,KU+.03);nama(B,5,'u',-22.6,KU+.03);nama(B,6,'s',-29.7,KS-.03);nama(B,8,'s',-19.3,KS-.03);for(const[p,q]of[[-28.2,-21.2],[-32.6,-30.8]])pegangan(B,'u',p,q,KU);pegangan(B,'s',-32.4,-31,KS);
+ dd(-24,-23.88,KS+.12,Z1);B.halang(-24.1,-23.78,KS,Z1);bedah(B,nyala);isolasi(B,dd,nyala);rehab(B,nyala);posPerawat(B,nyala)}
+
+const BD=[-38.2,-25.9,-12,-.4],AN=[-26,-17.7,-4.1,-.4],IS=[-26,-17.7,-12,-4],RH=[-38.2,-23.9,KS,10],ket=(t,p,u,q)=>({t,p,u,q});
+VH.zonaRuang('l4barat',barat,BAHAN,{bedah:[-38.4,-25.94,-12,-7.7],bedahtengah:[-38.4,-25.94,-7.7,-.4],antara:[-25.94,-17,-4.06,-.4],isolasi:[-25.94,-17,-12,-4.06],rehab:[-38.4,-23.94,KS,10],pos:[-23.94,-17,KS,10]});
+const TL='Troli perawatan luka: alat steril disiapkan di baki, lalu balutan diganti dengan teknik aseptik.';
+VH.selesaiLantai(4,{
+ tinggi:(x,z)=>(x>-17.8&&x<=-15.8&&z>-.3&&z<2.3)||(x>-38.2&&x<-17.6&&z>-12&&z<10)?c:0,
+ ket:[...TT.map(x=>ket('Tempat tidur rawat inap bedah: perawat memantau nyeri, luka operasi, dan membantu pasien bergerak sedini mungkin sesuai kondisinya.',[x,.9,-10.5],[1,.9,2],BD)),ket(TL,[-30,.8,-7.6],[.8,1.2,.7],BD),ket(TL,[-34,.8,-6.4],[.8,1.2,.7],BD),
+  ket('Lemari APD: gaun, masker, pelindung mata, dan sarung tangan dipakai di ruang antara sebelum menemui pasien.',[-18,1.2,-2.3],[.6,2,1.8],AN),ket('Tempat tidur isolasi: dipakai untuk pasien dengan penyakit yang menular lewat udara. Pintu selalu ditutup kembali setelah dilewati.',[-21.8,.9,-10.5],[1,.9,2],IS),ket('Kisi udara buang: udara ditarik keluar lewat penyaring supaya kuman tidak mengalir ke koridor.',[-17.9,.65,-10.2],[.4,.8,1.2],IS),ket('Tempat sampah kuning: khusus untuk limbah infeksius, termasuk APD bekas pakai.',[-25.4,.5,-5],[.5,.8,.5],IS),
+  ket('Palang sejajar: pasien berlatih berdiri dan berjalan sambil berpegangan pada kedua sisi. Cermin membantu memeriksa posisi tubuh.',[-27.1,.7,5.9],[3.7,.7,.9],RH),ket('Tangga latihan: melatih kekuatan tungkai dan rasa percaya diri sebelum pasien pulang.',[-32.2,.8,8.9],[2,1.3,1],RH),ket('Sepeda latihan: melatih daya tahan dengan beban ringan yang ditambah bertahap.',[-36.9,.8,4.3],[1.2,1.2,2.2],RH),ket('Treadmill: melatih pola jalan dengan kecepatan yang diatur dan selalu diawasi petugas.',[-33.4,.8,5.3],[2,1.4,1],RH),ket('Meja matras: tempat latihan gerak sendi, duduk, dan berpindah posisi.',[-35.9,.6,8.6],[3.4,.6,2.1],RH)]});
+})();

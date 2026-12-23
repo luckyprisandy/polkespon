@@ -606,14 +606,13 @@ def tanda_lift():
         d.text((x + 18, y + (56 if b else 59)), a, font=muat(a, 42, 304), fill='white', anchor='ls' if b else 'lm')
         if b:
             d.text((x + 18, y + 96), b, font=muat(b, 28, 304, 'SemiBold'), fill='white', anchor='ls')
-    # panel tombol kabin: 5 4 / 3 2 / 1 B1, yang belum dibangun diredupkan
+    # panel tombol kabin: 5 4 / 3 2 / 1 B1
     d.rectangle([0, 490, 255, 909], fill=(206, 212, 213))
     d.text((128, 520), 'Pilih lantai', font=font(32), fill=(20, 40, 44), anchor='mm')
     for i, t in enumerate(('5', '4', '3', '2', '1', 'B1')):
         x, y = 70 + i % 2 * 116, 606 + i // 2 * 122
-        ada = t in ('1', '2', '3', '5', 'B1')
-        d.ellipse([x - 49, y - 49, x + 49, y + 49], fill=(0, 107, 104) if ada else (168, 176, 178), outline=(198, 220, 29) if ada else (150, 158, 160), width=5)
-        d.text((x, y), t, font=font(46), fill='white' if ada else (222, 226, 227), anchor='mm')
+        d.ellipse([x - 49, y - 49, x + 49, y + 49], fill=(0, 107, 104), outline=(198, 220, 29), width=5)
+        d.text((x, y), t, font=font(46), fill='white', anchor='mm')
     # direktori lantai 2
     x, y = 270, 490
     d.rectangle([x, y, x + 319, y + 419], fill=(0, 72, 72))
@@ -1076,6 +1075,55 @@ def tanda_ibuanak():
     A.save(OUT + 'tanda-ibuanak.webp', quality=88, method=6)
 
 
+def tanda_dewasa():
+    """Pelat ruangan dan direktori lantai 4, serta poster APD, cegah jatuh, dan lima momen cuci tangan."""
+    A = Image.new('RGB', (1024, 1024), (0, 92, 90))
+    d = ImageDraw.Draw(A)
+    teal, merah, jingga, biru, hijau = (0, 92, 90), (156, 40, 40), (150, 84, 22), (30, 74, 128), (24, 98, 84)
+
+    def muat(teks, u, lebar, tebal='Bold'):
+        while font(u, tebal).getlength(teks) > lebar:
+            u -= 1
+        return font(u, tebal)
+
+    P = [('Interna dan geriatri', 'Silakan masuk', teal), ('Bedah dan rehabilitasi', 'Silakan masuk', teal), ('Rawat inap interna', 'Penyakit dalam', biru),
+         ('Geriatri', 'Perawatan lanjut usia', jingga), ('Rawat inap bedah', 'Perawatan setelah operasi', hijau), ('Isolasi', 'Lapor ke perawat dulu', merah),
+         ('Rehabilitasi', 'Latihan gerak dan jalan', teal), ('Pos perawat', 'Interna dan geriatri', biru), ('Pos perawat', 'Bedah dan isolasi', hijau),
+         ('Ruang antara', 'Pakai APD di sini', merah), ('Ruang isolasi', 'Tutup kembali pintunya', merah), ('Lobi lift', 'Lantai 4', teal),
+         ('Tekanan negatif', 'Udara mengalir ke dalam', biru)]
+    for i, (a, b, w) in enumerate(P):
+        x, y = i % 3 * 341, i // 3 * 120
+        d.rectangle([x, y, x + 339, y + 118], fill=w)
+        d.text((x + 18, y + 56), a, font=muat(a, 42, 304), fill='white', anchor='ls')
+        d.text((x + 18, y + 96), b, font=muat(b, 28, 304, 'SemiBold'), fill='white', anchor='ls')
+    # direktori lantai 4
+    x, y = 0, 604
+    d.rectangle([x, y, x + 319, y + 419], fill=(0, 72, 72))
+    d.text((x + 18, y + 34), 'Lantai 4', font=font(38), fill='white', anchor='lm')
+    for i, (a, b) in enumerate((('Interna, geriatri', 'Sayap timur'), ('Rawat inap bedah', 'Sayap barat'), ('Isolasi', 'Sayap barat'), ('Rehabilitasi', 'Sayap barat'))):
+        yy = y + 70 + i * 86
+        d.rounded_rectangle([x + 12, yy, x + 307, yy + 76], 10, fill=(198, 220, 29))
+        d.text((x + 26, yy + 34), a, font=font(27), fill=(10, 50, 50), anchor='ls')
+        d.text((x + 26, yy + 62), b, font=font(22, 'SemiBold'), fill=(10, 50, 50), anchor='ls')
+    # poster edukasi: lima baris, bernomor bila berurutan
+    S = [('Urutan memakai APD', biru, 1, ('Cuci tangan', 'Gaun pelindung', 'Masker atau respirator', 'Pelindung mata', 'Sarung tangan')),
+         ('Urutan melepas APD', merah, 1, ('Sarung tangan', 'Pelindung mata', 'Gaun pelindung', 'Masker, setelah keluar ruangan', 'Cuci tangan')),
+         ('Cegah lansia jatuh', jingga, 0, ('Lantai kering dan terang', 'Alas kaki tidak licin', 'Barang mudah dijangkau', 'Duduk dulu sebelum berdiri', 'Tekan bel jika perlu bantuan')),
+         ('Lima momen cuci tangan', hijau, 1, ('Sebelum menyentuh pasien', 'Sebelum tindakan aseptik', 'Setelah terkena cairan tubuh', 'Setelah menyentuh pasien', 'Setelah menyentuh sekitar pasien'))]
+    for i, (t, w, nomor, isi) in enumerate(S):
+        x, y = 328 + i % 2 * 348, 604 + i // 2 * 210
+        d.rectangle([x, y, x + 343, y + 205], fill=(249, 250, 246))
+        d.rectangle([x, y, x + 343, y + 41], fill=w)
+        d.text((x + 14, y + 21), t, font=muat(t, 27, 316), fill='white', anchor='lm')
+        for j, b in enumerate(isi):
+            q = y + 59 + j * 32
+            d.ellipse([x + 12, q - 13, x + 38, q + 13] if nomor else [x + 16, q - 8, x + 32, q + 8], fill=w)
+            if nomor:
+                d.text((x + 25, q), str(j + 1), font=font(19), fill='white', anchor='mm')
+            d.text((x + 48, q), b, font=muat(b, 22, 286, 'SemiBold'), fill=(24, 48, 50), anchor='lm')
+    A.save(OUT + 'tanda-dewasa.webp', quality=88, method=6)
+
+
 def tanda_poli():
     """Papan modul tiap poli (gambar kartu milik proyek), pelat nama, dan layar antrean."""
     A = Image.new('RGB', (1024, 1024), (0, 92, 90))
@@ -1118,5 +1166,5 @@ def tanda_poli():
     A.save(OUT + 'tanda-poli.webp', quality=88, method=6)
 
 
-for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun, tanda_poli, lantai_dalam, plafon, pantul_ruang, tanda_lab, tanda_farmasi, tanda_lift, tanda_kritis, tanda_bedah, tanda_basement, tanda_akademik, tanda_kelas, tanda_ibuanak):
+for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun, tanda_poli, lantai_dalam, plafon, pantul_ruang, tanda_lab, tanda_farmasi, tanda_lift, tanda_kritis, tanda_bedah, tanda_basement, tanda_akademik, tanda_kelas, tanda_ibuanak, tanda_dewasa):
     f()

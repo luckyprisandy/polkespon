@@ -3,7 +3,7 @@
    dan lantai lama (selain lantai 1) dilepas dari memori. Gedung dan kawasan diturunkan setinggi lantai itu supaya pemandangan jendela tetap benar. */
 (function(){
 const VH=window.VH,{W,BAHAN,L0:c,papan,N,Alat}=VH.ALAT,PI=Math.PI,KROM={k:'logam'};
-VH.LANTAI_GEDUNG={0:{no:0,nama:'Basement 1',skrip:['a03-bagian.js','a04-basement.js'],akhiran:'-b1'},1:{nama:'Lantai 1'},2:{no:2,nama:'Lantai 2',skrip:['a03-bagian.js','a03-ibuanak.js','a03-lantai2.js','a03-lantai2-barat.js','a03-lantai2-bedah.js'],akhiran:'-l2'},3:{no:3,nama:'Lantai 3',potong:[[-16.1,16.1,8.55,13.05,-4,3.9],[-12,12,8.3,14.1,3.9,5.9],[8.7,9.3,3,8.3,4.3,4.9],[-9.3,-8.7,3,8.3,4.3,4.9]],skrip:['a03-bagian.js','a03-ibuanak.js','a06-sayap.js','a06-lantai3-ibu.js','a06-lantai3-anak.js'],akhiran:'-l3'},5:{no:5,nama:'Lantai 5',skrip:['a03-bagian.js','a05-lantai5.js','a05-osce.js','a05-organ.js','a05-kelas.js'],akhiran:'-l5'}};
+VH.LANTAI_GEDUNG={0:{no:0,nama:'Basement 1',skrip:['a03-bagian.js','a04-basement.js'],akhiran:'-b1'},1:{nama:'Lantai 1'},2:{no:2,nama:'Lantai 2',skrip:['a03-bagian.js','a03-ibuanak.js','a03-lantai2.js','a03-lantai2-barat.js','a03-lantai2-bedah.js'],akhiran:'-l2'},3:{no:3,nama:'Lantai 3',potong:[[-16.1,16.1,8.55,13.05,-4,3.9],[-12,12,8.3,14.1,3.9,5.9],[8.7,9.3,3,8.3,4.3,4.9],[-9.3,-8.7,3,8.3,4.3,4.9]],skrip:['a03-bagian.js','a03-ibuanak.js','a06-sayap.js','a06-lantai3-ibu.js','a06-lantai3-anak.js'],akhiran:'-l3'},4:{no:4,nama:'Lantai 4',potong:[[-16.1,16.1,13.05,17.55,-4,4.05],[-12,12,8.3,14.2,3,5.9],[8.7,9.3,3,8.3,4.3,4.9],[-9.3,-8.7,3,8.3,4.3,4.9]],skrip:['a03-bagian.js','a03-ibuanak.js','a06-sayap.js','a07-alat.js','a07-lantai4-timur.js','a07-lantai4-barat.js'],akhiran:'-l4'},5:{no:5,nama:'Lantai 5',skrip:['a03-bagian.js','a05-lantai5.js','a05-osce.js','a05-organ.js','a05-kelas.js'],akhiran:'-l5'}};
 /* potongan atlas tanda-lift.webp */
 const PANEL=[0,490,256,420],INDIKATOR=n=>[(n?n-1:5)*170,930,160,64]/* 0 = basement */;
 VH.PAPAN_LIFT={pelat:i=>[i%3*341,Math.floor(i/3)*120,340,119],GENESIS:[600,490,255,255],DIREKTORI:[270,490,320,420],CTG:[600,760,330,160]};
@@ -26,7 +26,7 @@ VH.buatLift=()=>{const zona=f=>{const z=new VH.Zona('lift-gerak',BAHAN);f(z);ret
  const angka=Object.keys(VH.LANTAI_GEDUNG).map(n=>{const g=zona(z=>{papan(z,INDIKATOR(+n),'s',0,2.45,-4.21,.5,.2,'tanda7');papan(z,INDIKATOR(+n),'u',0,2.79,-3.8,.4,.16,'tanda7')});g.userData.n=+n;return g});
  const tutup=zona(z=>z.kotak(-1.25,1.25,4.5,7.2,-4.04,-4,0xaab4b7,{terang:.72,k:'padat'}));return{daun,angka,tutup}};
 
-/* balkon atrium lantai 3 pada gedung luar lebih sempit daripada lobi liftnya: segitiga gedung di dalam kotak-kotak L.potong (koordinat gedung) tidak digambar selama pengunjung di lantai itu */
+/* balkon atrium lantai 3 pada gedung luar lebih sempit daripada lobi liftnya, dan perdu lantai 4 menutupi pandangan dari lift: segitiga gedung di dalam kotak-kotak L.potong (koordinat gedung) tidak digambar selama pengunjung di lantai itu */
 VH.potongHub=n=>{const q=VH.LANTAI_GEDUNG[n].potong;for(const m of VH.zona.hub.children){const g=m.geometry,u=m.userData;u.penuh=u.penuh||g.index;if(!q){g.setIndex(u.penuh);continue}u.potong=u.potong||{};if(!u.potong[n]){const a=u.penuh.array,p=g.attributes.position.array,b=[];for(let i=0;i<a.length;i+=3){const t=[0,1,2].map(k=>(p[a[i]*3+k]+p[a[i+1]*3+k]+p[a[i+2]*3+k])/3);if(!q.some(q=>t.every((v,k)=>v>=q[k*2]&&v<=q[k*2+1])))b.push(a[i],a[i+1],a[i+2])}u.potong[n]=b.length===a.length?u.penuh:new THREE.BufferAttribute(new a.constructor(b),1)}g.setIndex(u.potong[n])}};
 
 /* ---- pendaftaran dan pemuatan lantai ---- */
