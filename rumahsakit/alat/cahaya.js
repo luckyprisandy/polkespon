@@ -8,9 +8,9 @@ global.window = global;
 THREE.TextureLoader.prototype.load = () => new THREE.Texture();
 for (const f of ['a01-geometri.js', 'a01-massa.js', 'a02-alat.js', 'a02-igd.js', 'a02-poli.js', 'a02-lab.js', 'a02-farmasi.js', 'a03-lift.js']) (0, eval)(fs.readFileSync(path.join(akar, 'rumahsakit', f), 'utf8'));
 VH.SIMPAN = true;
-/* LANTAI=2 menghitung lantai 2 saja (berkas berakhiran -l2). Lantai atas berdiri sendiri, jadi langit dan matahari masuk lewat jendelanya. */
-const LT = +process.env.LANTAI || 1, AKHIR = LT > 1 ? VH.LANTAI_GEDUNG[LT].akhiran : '';
-if (LT > 1) {
+/* LANTAI=2 menghitung lantai 2 saja (berkas berakhiran -l2), LANTAI=0 basement (-b1). Lantai atas berdiri sendiri, jadi langit dan matahari masuk lewat jendelanya. */
+const LT = process.env.LANTAI === undefined ? 1 : +process.env.LANTAI, AKHIR = LT !== 1 ? VH.LANTAI_GEDUNG[LT].akhiran : '';
+if (LT !== 1) {
   for (const f of VH.LANTAI_GEDUNG[LT].skrip) (0, eval)(fs.readFileSync(path.join(akar, 'rumahsakit', f), 'utf8'));
   const L = VH.bangunLantai(LT, new THREE.Scene());
   VH.zona = L.zona; VH.ALAT_BAGIAN = L.bagian; VH.lantaiKini = LT;
@@ -273,7 +273,7 @@ if (bagian >= 0) {
   const j0 = Math.floor(LZ / 2 * bagian / NB) * 2, j1 = Math.floor(LZ / 2 * (bagian + 1) / NB) * 2, g = new Float32Array((j1 - j0) * LX * 3);
   benih += bagian * 7919;
   for (let j = j0; j < j1; j += 2) for (let i = 0; i < LX; i += 2) {
-    const x = X(i + .5), z = Z(j + .5), samping = Math.abs(x) > 16.9 || VH.diLift(x, z);
+    const x = X(i + .5), z = Z(j + .5), samping = LT === 0 || Math.abs(x) > 16.9 || VH.diLift(x, z);
     if (!VH.tinggi(x, z)) continue;
     const o = langit(x, y, z, 0, 1, 0, 44);
     if (o < 0) continue;                                       // di dalam perabot atau dinding
@@ -316,7 +316,8 @@ P = Image.new('RGB', (W, H), (196, 190, 178))
 d = ImageDraw.Draw(P)
 px = lambda x: (x - Q['x0']) / (Q['x1'] - Q['x0']) * W
 pz = lambda z: (z - Q['z0']) / (Q['z1'] - Q['z0']) * H
-d.rectangle([px(-16), pz(-4), px(16), pz(6)], fill=(206, 222, 224))
+if A != '-b1':
+    d.rectangle([px(-16), pz(-4), px(16), pz(6)], fill=(206, 222, 224))
 for z in range(9, 27, 3) if not A else ():
     for x in (-3.4, 1.4, 14):
         d.rectangle([px(x - .9), pz(z - .14), px(x + .9), pz(z + .14)], fill=(255, 255, 255))

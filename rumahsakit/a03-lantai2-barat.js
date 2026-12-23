@@ -3,7 +3,7 @@
    Ujung lorong utara terbuka ke kamar operasi (a03-lantai2-bedah.js). */
 (function(){
 const VH=window.VH;VH.mulaiLantai(2);
-const {W,BAHAN,L0:c,papan,pot,N,Alat,layar,monitorPasien,tiangInfus,kursiKerja,kursiTamu,troli,wastafel,defib,ranjang,sekat}=VH.ALAT,{titik,lokal,halang,sekatX,bola,PUTIH,ABU,HITAM,GELAP,KRIM,KROM,ARAH}=VH.ALAT2,PI=Math.PI;
+const {W,BAHAN,L0:c,papan,pot,N,Alat,layar,monitorPasien,tiangInfus,kursiKerja,kursiTamu,troli,wastafel,defib,ranjang,sekat}=VH.ALAT,{titik,lokal,halang,sekatX,bola,pos,lemari,lis,PUTIH,ABU,HITAM,GELAP,KRIM,KROM,ARAH}=VH.ALAT2,PI=Math.PI;
 const X0=-38.1,X1=-17.75,Z0=-11.85,Z1=9.9,ATAP=3.6,KU=-.42,KS=2.42,XI=-21.2,XP=-28.4; /* XI: batas timur ICU, XP: batas HCU dan PICU */
 const BIRU=0x9cc3e0,HIJAU=0xa3d3c4,JINGGA=0xf2c58f;
 const tanda=(B,r,ar,x,y,z,w,h)=>papan(B,r,ar,x,y,z,w,h,'tanda8'),pelat=i=>[i%3*341,Math.floor(i/3)*120,340,119],MODUL_AE=[0,370,255,255],VENT=[270,370,320,240],SENTRAL=[600,370,420,240],LUKISAN=[0,640,1024,200];
@@ -38,18 +38,9 @@ function ranjangAnak(B,x,z,ar,kain){const A=new Alat(B,x,z,ARAH[ar]);for(const a
  for(const s of[.08,1.58]){A.b(0,.93,s,.86,.62,.05,kain,{r:.024});A.b(0,1.0,s,.6,.3,.06,0xffffff,{r:.024})}
  /* boneka beruang */const C=(a,y,s,r,w)=>A.m(VH.geo('bulat-kecil',()=>new THREE.SphereGeometry(1,8,6)),a,y,s,r,r,r,w);C(.2,.86,.62,.085,0xb98a5a);C(.2,.985,.6,.065,0xc79a68);for(const s of[-1,1]){C(.2+s*.05,1.035,.59,.025,0xb98a5a);C(.2+s*.075,.84,.68,.035,0xc79a68)}C(.2,.975,.655,.028,0xf0dcc0);
  halang(A,B,-.48,.48,0,1.66)}
-/* meja pos perawat: muka kayu di z muka, petugas di sisi lain (s = arah petugas) */
-function pos(B,x0,x1,z,s,monitor){const a=Math.min(z,z+s*.3),b=a+.3;B.kotak(x0,x1,c,c+1.0,a,b,W.kayuM,{gain:1.4});const m=s>0?a-.04:b;for(let x=x0+.2;x<x1;x+=.42)B.kotak(x-.05,x+.05,c+.1,c+.95,m,m+.04,W.kayu);B.kotak(x0-.1,x1+.1,c+1.0,c+1.05,a-.1,b+.1,0xeae6da);const d=z+s*.3,e=z+s*1.0;B.kotak(x0,x1,c+.7,c+.75,Math.min(d,e),Math.max(d,e),0xeae6da);for(const x of[x0+.03,x1-.03])B.kotak(x-.03,x+.03,c,c+.7,Math.min(d,e),Math.max(d,e),PUTIH);B.halang(x0-.1,x1+.1,Math.min(z,e),Math.max(z,e));
- for(const x of monitor){layar(B,x,z+s*.55,s>0?'u':'s',.75);kursiKerja(B,x,z+s*1.6,s>0?'s':'u',0x4f7fa8)}}
-/* lemari alat bersih, muka ke +z lokal */
-function lemari(B,x,z,ar,w=1.8){const A=new Alat(B,x,z,ARAH[ar]),n=Math.round(w/.6);A.b(0,1.0,.2,w,2.0,.38,KRIM,{r:.02});for(let i=0;i<n;i++){const a=-w/2+(i+.5)*w/n;A.e(a,1.0,.395,w/n-.03,1.88,.014,0xfaf6ec,{r:.006});A.e(a+w/n*.36,1.05,.41,.015,.14,.02,N.logam,Object.assign({r:.005},KROM))}halang(A,B,-w/2-.05,w/2+.05,0,.45)}
-
 /* dinding luar barat dengan jendela ke halaman: jendela = [z awal, z akhir] */
 function luar(B,dd,jendela){let z=Z0-.05;for(const[p,q]of jendela){dd(X0-.2,X0,z,p);dd(X0-.2,X0,p,q,c,1.05);dd(X0-.2,X0,p,q,2.75);B.poli([[X0-.1,1.05,p],[X0-.1,1.05,q],[X0-.1,2.75,q],[X0-.1,2.75,p]],0xd9eeec,{k:'kaca',terang:1});B.kotak(X0-.2,X0+.08,1.0,1.06,p,q,W.kayuM,{gain:1.3});for(const e of[p,(p+q)/2,q])B.kotak(X0-.14,X0-.05,1.05,2.75,e-.035,e+.035,N.logam);z=q}dd(X0-.2,X0,z,Z1);B.halang(X0-1,X0,Z0,Z1)}
-/* bidang warna setinggi pinggang pada dinding, dengan lis kayu */
-const lis=(B,x0,x1,z0,z1,w)=>{const t=x1-x0<.1;B.kotak(x0,x1,c,c+1.05,z0,z1,w,{gain:1.2});B.kotak(x0-(t?.005:0),x1+(t?.005:0),c+1.03,c+1.08,z0-(t?0:.005),z1+(t?0:.005),W.kayu)};
-
-Object.assign(VH.ALAT2,{pompa,kepalaRawat,sekatKaca,pos,lemari,lis,tandaKritis:tanda,MODUL_AE,VENT});
+Object.assign(VH.ALAT2,{pompa,kepalaRawat,sekatKaca,tandaKritis:tanda,MODUL_AE,VENT});
 
 function barat(B){const dd=(a,b,d,e,y0=c,y1=ATAP)=>B.kotak(a,b,y0,y1,d,e,N.dinding,{gain:1.85}),nyala=(x,z)=>B.kotak(x-.6,x+.6,ATAP-.04,ATAP,z-.3,z+.3,0xffffff,{terang:1.3});
  /* lantai, plafon, sambungan ke lobi lift, dan dinding luar */

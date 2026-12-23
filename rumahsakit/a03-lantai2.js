@@ -4,21 +4,9 @@
 (function(){
 const VH=window.VH;VH.mulaiLantai(2);
 const {W,BAHAN,L0:c,papan,pot,bangku,N,Alat,MONITOR,layar,monitorPasien,tiangInfus,kursiKerja,kursiTamu,kursiBundar,troli,tirai,wastafel,isiRak,mejaLab,sekat}=VH.ALAT,PI=Math.PI,{pelat,GENESIS,DIREKTORI,CTG}=VH.PAPAN_LIFT;
+const {titik,lokal,halang,bening,sekatX,bola,PUTIH,ABU,HITAM,GELAP,KRIM,KROM,ARAH,ROSA}=VH.ALAT2;
 const X0=17.75,X1=38.1,ATAP=3.6,KU=-.42,KS=2.42; /* koridor sayap timur: dinding utara dan selatan */
-const PUTIH=0xf3f4f0,ABU=0xc3cacb,HITAM=0x24292b,GELAP=0x3a4245,KRIM=0xf1ece0,KROM={k:'logam'},ARAH={u:0,s:PI,b:PI/2,t:-PI/2},ROSA=0xdf9fbd;
 const tanda=(B,r,ar,x,y,z,w,h)=>papan(B,r,ar,x,y,z,w,h,'tanda7');
-const titik=(A,x,y,z)=>new THREE.Vector3(x,y,z).applyMatrix4(A.M);
-const lokal=(A,B,r,ar,x,y,z,w,h,k='tanda7')=>{const p=titik(A,x,y,z);papan(B,r,ar,p.x,p.y,p.z,w,h,k)};
-const halang=(A,B,x0,x1,z0,z1)=>{const p=titik(A,x0,0,z0),q=titik(A,x1,0,z1);B.halang(Math.min(p.x,q.x),Math.max(p.x,q.x),Math.min(p.z,q.z),Math.max(p.z,q.z))};
-/* kotak bening: empat sisi dan tutup */
-const bening=(A,B,x0,x1,y0,y1,z0,z1,tutup=1)=>{const f=(...P)=>B.poli(P.map(p=>titik(A,...p).toArray()),0xd9f0f2,{k:'kaca',terang:.95});f([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]);f([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]);f([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]);f([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]);if(tutup)f([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0])};
-
-/* dinding sepanjang x di z..z+s*0,12 dengan pintu dan jendela: buka = [jenis, x awal, x akhir] */
-function sekatX(B,dd,z,s,x0,x1,buka){const a=Math.min(z,z+s*.12),b=a+.12,y=c+.95;let x=x0;for(const[j,p,q]of buka){if(p>x)dd(x,p,a,b);dd(p,q,a,b,2.5);
-  if(j==='pintu'){for(const e of[p,q])B.kotak(e-.05,e+.05,c,2.55,a-.03,b+.03,W.kayu);B.kotak(p,q,2.47,2.55,a-.03,b+.03,W.kayu)}
-  else{dd(p,q,a,b,c,y);const m=z+s*.06;B.poli([[p,y,m],[q,y,m],[q,2.5,m],[p,2.5,m]],0xd9eeec,{k:'kaca',terang:.95});for(const[f,g]of[[y-.03,y+.03],[2.46,2.52]])B.kotak(p,q,f,g,a-.03,b+.03,W.kayu);const n=Math.max(1,Math.round((q-p)/2.2));for(let i=0;i<=n;i++){const e=p+(q-p)*i/n;B.kotak(e-.035,e+.035,y,2.5,a-.02,b+.02,W.kayu)}}
-  B.halang(x,j==='pintu'?p:q,z-.15,z+.15);x=q}
- if(x<x1){dd(x,x1,a,b);B.halang(x,x1,z-.15,z+.15)}}
 /* dinding luar timur dengan jendela ke halaman: jendela = [z awal, z akhir] */
 function luar(B,dd,z0,z1,jendela){let z=z0;for(const[p,q]of jendela){dd(X1,X1+.2,z,p);dd(X1,X1+.2,p,q,c,1.05);dd(X1,X1+.2,p,q,2.75);B.poli([[X1+.1,1.05,q],[X1+.1,1.05,p],[X1+.1,2.75,p],[X1+.1,2.75,q]],0xd9eeec,{k:'kaca',terang:1});B.kotak(X1-.08,X1+.2,1.0,1.06,p,q,W.kayuM,{gain:1.3});for(const e of[p,(p+q)/2,q])B.kotak(X1+.05,X1+.14,1.05,2.75,e-.035,e+.035,N.logam);z=q}dd(X1,X1+.2,z,z1);B.halang(X1,X1+1,z0,z1)}
 
@@ -43,8 +31,6 @@ function penghangat(B,x,z,ar){const A=new Alat(B,x,z,ARAH[ar]);for(const a of[-.
 /* troli alat persalinan: baki, kom, dan klem */
 function troliPartus(B,x,z){const A=new Alat(B,x,z);for(const a of[-.32,.32])for(const s of[-.2,.2]){A.roda(a,s,.045);A.s(a,.47,s,.012,.8,N.logam,Object.assign({seg:6},KROM))}for(const y of[.3,.86])A.e(0,y,0,.72,.025,.48,N.logam,Object.assign({r:.006},KROM));A.b(0,.885,0,.66,.02,.42,0x7fb0a8,{r:.008});for(const q of[-.2,.02])A.l(q,.895,.06,[[0,0],[.06,0],[.095,.07],[.09,.07],[.055,.012],[0,.01]],N.logam,Object.assign({seg:16},KROM));
  for(let i=0;i<5;i++){A.e(.16+i*.03,.9,-.05,.008,.006,.17,N.logam,Object.assign({r:.002},KROM));A.p([[.16+i*.03,.9,.04],[.15+i*.03,.9,.07],[.17+i*.03,.9,.07],[.16+i*.03,.9,.04]],.003,N.logam,Object.assign({n:6},KROM))}A.b(-.1,.36,0,.4,.1,.3,0x8fb7cf,{r:.03});B.halang(x-.4,x+.4,z-.28,z+.28)}
-/* bola latihan persalinan dan alasnya */
-function bola(B,x,z){const A=new Alat(B,x,z);A.m(VH.geo('bola-besar',()=>new THREE.SphereGeometry(1,20,14)),0,.35,0,.33,.32,.33,0x8a6fb0);A.l(0,.01,0,[[.17,.0],[.23,.01],[.23,.06],[.17,.05]],ABU,{seg:18});B.halang(x-.35,x+.35,z-.35,z+.35)}
 /* kursi rebah untuk perawatan metode kanguru, bayi didekap orang tua di atasnya */
 function kursiKanguru(B,x,z,ar,jok=0x8a9fc4){const A=new Alat(B,x,z,ARAH[ar]);A.b(0,.2,.05,.66,.28,.62,jok,{r:.07});A.b(0,.4,.08,.56,.16,.6,jok,{r:.065});A.b(0,.8,-.3,.58,.86,.17,jok,{r:.07,rx:-.3});A.b(0,1.12,-.36,.36,.2,.1,0xffffff,{r:.045,rx:-.3});for(const s of[-1,1])A.b(s*.36,.5,.02,.15,.5,.66,jok,{r:.06});A.b(0,.3,.62,.5,.14,.42,jok,{r:.055,rx:.35});halang(A,B,-.45,.45,-.5,.85)}
 
@@ -61,8 +47,6 @@ function inkubator(B,x,z,ar,biru,w){const A=new Alat(B,x,z,ARAH[ar]);
  /* pompa suntik pada tiang */A.s(-.68,.95,.5,.016,1.5,N.logam,Object.assign({seg:8},KROM));A.e(-.68,.2,.5,.3,.03,.3,ABU,{r:.01});for(const y of[1.05,1.25,1.45]){A.b(-.68,y,.56,.27,.11,.12,PUTIH,{r:.025});A.k(-.72,y+.01,.622,.1,.04,.003,0x7fd0c4,{terang:.9});A.s(-.66,y+.065,.58,.012,.18,0xf0f4f4,{rz:PI/2,seg:8})}A.p([[-.55,1.31,.58],[-.5,1.42,.6],[-.46,1.3,.62],[-.3,1.1,.66]],.004,0xdcebee,{n:9});
  if(biru){A.p([[.62,.1,.35],[.62,1.6,.35],[.58,1.72,.42],[.3,1.74,.62]],.02,PUTIH,{n:9});A.b(0,1.73,.67,.7,.08,.34,PUTIH,{r:.03});A.e(0,1.685,.67,.62,.012,.27,0x4f86ff,{r:.003,terang:1.4})}
  halang(A,B,-.85,.62,0,1.02)}
-
-VH.ALAT2={tanda,titik,lokal,halang,bening,sekatX,bola,PUTIH,ABU,HITAM,GELAP,KRIM,KROM,ARAH};
 
 /* ---- susunan lantai ---- */
 const dinding=B=>(a,b,d,e,y0=c,y1=ATAP)=>B.kotak(a,b,y0,y1,d,e,N.dinding,{gain:1.85});

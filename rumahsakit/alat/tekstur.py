@@ -611,7 +611,7 @@ def tanda_lift():
     d.text((128, 520), 'Pilih lantai', font=font(32), fill=(20, 40, 44), anchor='mm')
     for i, t in enumerate(('5', '4', '3', '2', '1', 'B1')):
         x, y = 70 + i % 2 * 116, 606 + i // 2 * 122
-        ada = t in '12'
+        ada = t in ('1', '2', 'B1')
         d.ellipse([x - 49, y - 49, x + 49, y + 49], fill=(0, 107, 104) if ada else (168, 176, 178), outline=(198, 220, 29) if ada else (150, 158, 160), width=5)
         d.text((x, y), t, font=font(46), fill='white' if ada else (222, 226, 227), anchor='mm')
     # direktori lantai 2
@@ -646,9 +646,9 @@ def tanda_lift():
     d.line([(x + i, y + 138 - 44 * max(0, math.sin(i * .04)) ** 4) for i in range(0, 331, 2)], fill=(160, 40, 70), width=3)
     d.text((x + 322, y + 66), '142', font=font(26), fill=(20, 60, 110), anchor='rt')
     # penunjuk lantai di atas pintu
-    for i in range(5):
+    for i in range(6):
         d.rectangle([i * 170, 930, i * 170 + 160, 994], fill=(14, 26, 28))
-        d.text((i * 170 + 80, 962), f'Lantai {i + 1}', font=font(34), fill=(198, 220, 29), anchor='mm')
+        d.text((i * 170 + 80, 962), f'Lantai {i + 1}' if i < 5 else 'Basement', font=font(34 if i < 5 else 29), fill=(198, 220, 29), anchor='mm')
     A.save(OUT + 'tanda-lift.webp', quality=88, method=6)
 
 
@@ -794,6 +794,94 @@ def tanda_bedah():
     A.save(OUT + 'tanda-bedah.webp', quality=88, method=6)
 
 
+def tanda_basement():
+    """Pelat basement, label bak IPAL dan wadah limbah, layar IPAL, Isi Piringku, kartu Sanitation Explorer, petunjuk arah, dan suhu aman makanan."""
+    A = Image.new('RGB', (1024, 1024), (0, 92, 90))
+    d = ImageDraw.Draw(A)
+    teal, biru, hijau, jingga, abu, cokelat = (0, 92, 90), (30, 74, 128), (46, 112, 54), (176, 84, 22), (84, 96, 100), (112, 72, 40)
+
+    def muat(teks, u, lebar, tebal='Bold'):
+        while font(u, tebal).getlength(teks) > lebar:
+            u -= 1
+        return font(u, tebal)
+
+    P = [('Instalasi gizi', 'Silakan masuk', hijau), ('Sanitasi dan IPAL', 'Silakan masuk', biru), ('Dapur produksi', 'Persiapan, masak, pemorsian', hijau),
+         ('Gudang bahan', 'Bahan kering dan dingin', cokelat), ('Ahli gizi', 'Konsultasi dan rencana diet', hijau), ('Cuci alat makan', 'Dari kotor ke bersih', biru),
+         ('IPAL', 'Pengolahan air limbah', biru), ('Limbah medis', 'Pemilahan dan penyimpanan', jingga), ('Kesehatan lingkungan', 'Pemantauan air dan udara', teal),
+         ('CSSD dan laundry', 'Belum tersedia', abu), ('Logistik dan IPSRS', 'Belum tersedia', abu), ('Lobi lift', 'Basement', teal)]
+    for i, (a, b, w) in enumerate(P):
+        x, y = i % 3 * 341, i // 3 * 120
+        d.rectangle([x, y, x + 339, y + 118], fill=w)
+        d.text((x + 18, y + 56), a, font=muat(a, 42, 304), fill='white', anchor='ls')
+        d.text((x + 18, y + 96), b, font=muat(b, 28, 304, 'SemiBold'), fill='white', anchor='ls')
+    # label bak IPAL, lalu label wadah limbah medis
+    for i, t in enumerate(('1  Pengumpul', '2  Ekualisasi', '3  Aerasi', '4  Pengendapan', '5  Disinfeksi')):
+        d.rectangle([i * 204, 484, i * 204 + 200, 543], fill=(20, 44, 70))
+        d.text((i * 204 + 100, 514), t, font=muat(t, 27, 184), fill='white', anchor='mm')
+    for i, (t, w, f) in enumerate((('Infeksius', (240, 200, 40), (40, 34, 10)), ('Sitotoksik', (112, 62, 150), 'white'), ('Kimia dan farmasi', (128, 82, 48), 'white'), ('Radioaktif', (190, 40, 40), 'white'), ('Umum', (36, 40, 42), 'white'))):
+        d.rectangle([i * 204, 548, i * 204 + 200, 607], fill=w)
+        d.text((i * 204 + 100, 578), t, font=muat(t, 27, 184), fill=f, anchor='mm')
+    # layar panel IPAL: alur dan angka pemantauan
+    x, y = 0, 612
+    d.rectangle([x, y, x + 399, y + 259], fill=(10, 26, 34))
+    d.text((x + 14, y + 22), 'Pemantauan IPAL', font=font(24), fill=(198, 220, 29), anchor='lm')
+    for i, w in enumerate(((120, 100, 70), (110, 116, 84), (86, 132, 110), (70, 144, 140), (70, 160, 200))):
+        q = x + 14 + i * 76
+        d.rectangle([q, y + 52, q + 60, y + 108], outline=(150, 176, 184), width=3)
+        d.rectangle([q + 3, y + 66 + i % 2 * 4, q + 57, y + 105], fill=w)
+        d.text((q + 30, y + 88), str(i + 1), font=font(22), fill='white', anchor='mm')
+        if i < 4:
+            d.line([(q + 62, y + 80), (q + 74, y + 80)], fill=(198, 220, 29), width=5)
+    for i, (a, b) in enumerate((('pH', '7,2'), ('Oksigen larut', '3,4 mg/L'), ('Sisa klorin', '0,5 mg/L'), ('Debit', '6 m³/jam'))):
+        q, r = x + 14 + i % 2 * 190, y + 122 + i // 2 * 68
+        d.rounded_rectangle([q, r, q + 180, r + 60], 8, fill=(22, 46, 56))
+        d.text((q + 10, r + 17), a, font=font(17, 'SemiBold'), fill=(170, 200, 206), anchor='lm')
+        d.text((q + 10, r + 42), b, font=font(25), fill=(120, 230, 150), anchor='lm')
+    # Isi Piringku
+    x, y = 410, 612
+    G = Image.new('RGB', (520, 520), (238, 246, 240))
+    g = ImageDraw.Draw(G)
+    g.ellipse([30, 80, 490, 540 - 40], fill=(255, 255, 255), outline=(190, 206, 200), width=6)
+    K = [52, 102, 468, 478]
+    for a, b, w in ((-90, 30, (96, 166, 76)), (30, 90, (230, 120, 60)), (90, 150, (190, 84, 70)), (150, 270, (232, 196, 104))):
+        g.pieslice(K, a, b, fill=w, outline=(255, 255, 255), width=6)
+    for t, a, b in (('Sayur', 350, 210), ('Buah', 312, 400), ('Lauk', 208, 400), ('Makanan', 166, 196), ('pokok', 166, 228)):
+        g.text((a, b), t, font=font(32), fill='white' if t in ('Sayur', 'Buah', 'Lauk') else (70, 50, 10), anchor='mm')
+    g.text((260, 40), 'Isi Piringku', font=font(48), fill=(0, 92, 90), anchor='mm')
+    A.paste(G.resize((260, 260), Image.LANCZOS), (x, y))
+    # kartu Sanitation Explorer
+    x, y = 680, 612
+    d.rectangle([x, y, x + 254, y + 254], fill=(0, 72, 72))
+    d.rectangle([x + 8, y + 8, x + 246, y + 142], fill=(226, 242, 240))
+    g = Image.open('img/m-sanitasi.png').convert('RGBA')
+    g.thumbnail((230, 128), Image.LANCZOS)
+    A.paste(g, (x + 127 - g.width // 2, y + 75 - g.height // 2), g)
+    for j, t in enumerate(('Sanitation', 'Explorer')):
+        d.text((x + 12, y + 170 + j * 28), t, font=font(26), fill='white', anchor='ls')
+    d.rounded_rectangle([x + 10, y + 208, x + 244, y + 246], 19, fill=(198, 220, 29))
+    d.text((x + 127, y + 227), 'Buka modul', font=font(22), fill=(10, 50, 50), anchor='mm')
+    # petunjuk arah di lobi: pengunjung membelakangi lift
+    x, y = 0, 878
+    d.rectangle([x, y, x + 499, y + 145], fill=(0, 72, 72))
+    for j, (t, s, w) in enumerate((('Instalasi gizi', -1, hijau), ('Sanitasi dan IPAL', 1, biru))):
+        r = y + 10 + j * 64
+        d.rounded_rectangle([x + 12, r, x + 488, r + 58], 8, fill=w)
+        a = x + 44 if s < 0 else x + 456
+        d.line([(a - 14, r + 29), (a + 14, r + 29)], fill='white', width=7)
+        d.line([(a, r + 15), (a + s * 15, r + 29), (a, r + 43)], fill='white', width=7)
+        d.text((x + 78, r + 29) if s < 0 else (x + 422, r + 29), t, font=font(34), fill='white', anchor='lm' if s < 0 else 'rm')
+    # suhu aman makanan
+    x, y = 510, 878
+    d.rectangle([x, y, x + 513, y + 145], fill=(250, 250, 246))
+    d.text((x + 14, y + 22), 'Suhu aman makanan', font=font(27), fill=(0, 92, 90), anchor='lm')
+    for j, (a, b, w) in enumerate((('Dingin', 'di bawah 5 °C', (47, 110, 178)), ('Bahaya', '5 sampai 60 °C', (194, 59, 59)), ('Panas', 'di atas 60 °C', (217, 120, 40)))):
+        q = x + 10 + j * 167
+        d.rounded_rectangle([q, y + 44, q + 160, y + 134], 10, fill=w)
+        d.text((q + 80, y + 74), a, font=font(29), fill='white', anchor='mm')
+        d.text((q + 80, y + 108), b, font=font(20, 'SemiBold'), fill='white', anchor='mm')
+    A.save(OUT + 'tanda-basement.webp', quality=88, method=6)
+
+
 def tanda_poli():
     """Papan modul tiap poli (gambar kartu milik proyek), pelat nama, dan layar antrean."""
     A = Image.new('RGB', (1024, 1024), (0, 92, 90))
@@ -836,5 +924,5 @@ def tanda_poli():
     A.save(OUT + 'tanda-poli.webp', quality=88, method=6)
 
 
-for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun, tanda_poli, lantai_dalam, plafon, pantul_ruang, tanda_lab, tanda_farmasi, tanda_lift, tanda_kritis, tanda_bedah):
+for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun, tanda_poli, lantai_dalam, plafon, pantul_ruang, tanda_lab, tanda_farmasi, tanda_lift, tanda_kritis, tanda_bedah, tanda_basement):
     f()
