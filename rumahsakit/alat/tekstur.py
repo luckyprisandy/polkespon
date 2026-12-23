@@ -404,6 +404,22 @@ def plafon():
     simpan(np.dstack([a, a, a * .985]), 'plafon.jpg', 88)
 
 
+def pantul_ruang():
+    """Panorama kecil ruangan berlampu untuk pantulan logam."""
+    w, h = 512, 256
+    A = Image.new('RGB', (w, h), (214, 205, 190))
+    d = ImageDraw.Draw(A)
+    d.rectangle([0, 0, w, 100], fill=(188, 188, 180))
+    for i in range(8):
+        for y0, y1, l in ((18, 34, 34), (56, 66, 24), (80, 85, 16)):
+            d.rectangle([i * 64 + 32 - l // 2, y0, i * 64 + 32 + l // 2, y1], fill=(255, 255, 255))
+    d.rectangle([0, 128, w, 150], fill=(120, 96, 74))
+    d.rectangle([0, 150, w, h], fill=(150, 150, 142))
+    for x, l, f in ((40, 30, (40, 50, 54)), (130, 46, (0, 92, 90)), (250, 26, (60, 48, 38)), (330, 60, (232, 236, 234)), (440, 34, (36, 44, 48))):
+        d.rectangle([x, 104, x + l, 156], fill=f)
+    A.filter(ImageFilter.GaussianBlur(2.2)).save(OUT + 'pantul-ruang.jpg', quality=88)
+
+
 def tanda_poli():
     """Papan modul tiap poli (gambar kartu milik proyek), pelat nama, dan layar antrean."""
     A = Image.new('RGB', (1024, 1024), (0, 92, 90))
@@ -446,5 +462,5 @@ def tanda_poli():
     A.save(OUT + 'tanda-poli.webp', quality=88, method=6)
 
 
-for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun, tanda_poli, lantai_dalam, plafon):
+for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun, tanda_poli, lantai_dalam, plafon, pantul_ruang):
     f()

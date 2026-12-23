@@ -6,7 +6,7 @@ const akar = path.resolve(__dirname, '../..');
 const THREE = global.THREE = require(path.join(akar, 'three.min.js'));
 global.window = global;
 THREE.TextureLoader.prototype.load = () => new THREE.Texture();
-for (const f of ['a01-geometri.js', 'a01-massa.js', 'a02-igd.js', 'a02-poli.js']) (0, eval)(fs.readFileSync(path.join(akar, 'rumahsakit', f), 'utf8'));
+for (const f of ['a01-geometri.js', 'a01-massa.js', 'a02-alat.js', 'a02-igd.js', 'a02-poli.js']) (0, eval)(fs.readFileSync(path.join(akar, 'rumahsakit', f), 'utf8'));
 VH.SIMPAN = true;
 VH.bangun(new THREE.Scene());
 const M = VH.semuaMesh();
@@ -18,7 +18,7 @@ const alfa = execFileSync('python3', ['-c', `import sys;from PIL import Image;sy
 const T = [], K = [], UV = [];                       // K: 0 padat, 1 tanah, 2 daun, 3 bercahaya
 for (const m of M) {
   const k = m.name.slice(m.parent.name.length + 1);
-  if (k === 'kaca' || k.startsWith('tanda')) continue;            // kaca dan papan tipis tidak menghalangi cahaya
+  if (k === 'kaca' || k.startsWith('tanda') || m.parent.name.endsWith('-jauh')) continue;            // kaca dan papan tipis tidak menghalangi cahaya
   const p = m.geometry.attributes.position.array, t = m.geometry.attributes.uv.array, ix = m.geometry.index.array;
   const jenis = k === 'daun' ? 2 : k === 'tanah' || k === 'trotoar' ? 1 : 0;
   for (let i = 0; i < ix.length; i += 3) {
@@ -169,14 +169,14 @@ if (bagian < 0) {
   if (milik.get(m) !== bagian) continue;
   const tampak = [];
   const k = m.name.slice(m.parent.name.length + 1), { l, n } = m.userData.dasar, p = m.geometry.attributes.position.array, J = l.length / 2;
-  const a = new Float32Array(J * 2).fill(1);
-  if (k !== 'kaca' && k !== 'tanah' && k !== 'trotoar') {
+  const a = new Float32Array(J * 2).fill(1), alat = m.parent.name in VH.ALAT_BAGIAN;   // alat kecil cukup dengan sampel lebih sedikit
+  if (k !== 'kaca' && k !== 'tanah' && k !== 'trotoar' && !m.parent.name.endsWith('-jauh')) {
     for (let i = 0; i < J; i++) {
       if (l[i * 2 + 1] < 0) continue;
       const nx = n[i * 3], ny = n[i * 3 + 1], nz = n[i * 3 + 2], d = k === 'daun';
       const x = p[i * 3] + nx * .07, y = Math.max(.02, p[i * 3 + 1] + ny * .07 + (d ? .15 : 0)), z = p[i * 3 + 2] + nz * .07;
-      let o = d ? langit(x, y, z, 0, 1, 0, 24) : langit(x, y, z, nx, ny, nz, m.userData.dasar.dalam ? 96 : 64);
-      if (o >= 0 && m.userData.dasar.dalam) o = gabung(o, d ? .03 : lampu(x, y, z, nx, ny, nz, 4));
+      let o = d ? langit(x, y, z, 0, 1, 0, 24) : langit(x, y, z, nx, ny, nz, m.userData.dasar.dalam && !alat ? 96 : alat ? 40 : 64);
+      if (o >= 0 && m.userData.dasar.dalam) o = gabung(o, d ? .03 : lampu(x, y, z, nx, ny, nz, alat ? 2 : 4));
       a[i * 2 + 1] = d ? Math.max(.45, Math.abs(o)) : o;
       a[i * 2] = d ? .35 + .65 * matahari(x, y, z, 8, .12) : l[i * 2 + 1] > 0 ? matahari(x, y, z, 12, .05) : 0;
     }

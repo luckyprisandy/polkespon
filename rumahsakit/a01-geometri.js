@@ -17,7 +17,7 @@ const pancar=(k,o)=>o.terang&&(k==='padat'||k==='jendela'||k==='kaca'||k==='tand
 VH.LANTAI={x0:-40,x1:40,z0:-6,z1:30,plafon:3.6};
 const cahaya=(k,n)=>k==='daun'?[.6,.42]:[.5+.1*n.y,Math.max(0,n.dot(SUN))];
 const BOX=new THREE.BoxGeometry(1,1,1),G={};
-const geo=(k,f)=>G[k]||(G[k]=f());
+const geo=VH.geo=(k,f)=>G[k]||(G[k]=f());
 /* tekstur: abu-abu terang yang dikalikan warna verteks, kecuali jendela, pita, tanda, daun, dan langit yang berwarna sendiri */
 const TL=new THREE.TextureLoader(),tx=(f,ulang)=>{const t=TL.load('rumahsakit/tekstur/'+f);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;if(ulang)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
 const bahan=(f,o)=>new THREE.MeshBasicMaterial(Object.assign({map:tx(f,!(o&&o.alphaTest)),vertexColors:true},o));
@@ -35,8 +35,10 @@ const kilap=m=>{m.onBeforeCompile=s=>{const L=VH.LANTAI,f=v=>`(${v.toFixed(3)})`
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vArah;varying vec3 vTitik;').replace('#include <project_vertex>','#include <project_vertex>\nvTitik=(modelMatrix*vec4(transformed,1.)).xyz;vec3 gs=viewMatrix[3].xyz;vArah=vTitik+vec3(dot(viewMatrix[0].xyz,gs),dot(viewMatrix[1].xyz,gs),dot(viewMatrix[2].xyz,gs));');
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vArah;varying vec3 vTitik;uniform sampler2D pantulan;').replace('#include <envmap_fragment>',`{vec3 a=normalize(vArah);float c=clamp(-a.y,.02,1.);vec2 g=a.xz*(${f(L.plafon-.15)}/c),t=vTitik.xz+g;float jauh=smoothstep(5.,13.,length(g));
  vec3 p=mix(texture2D(pantulan,vec2((t.x-${f(L.x0)})/${f(L.x1-L.x0)},(${f(L.z1)}-t.y)/${f(L.z1-L.z0)})).rgb,vec3(.62,.58,.5),jauh);p*=p*1.75;outgoingLight=mix(outgoingLight,p,.07+.55*pow(1.-c,3.));}`)};return m};
+/* logam mengilap: pantulan ruangan berlampu, gambar kecil yang sama untuk semua ruang */
+const ruang=tx('pantul-ruang.jpg',true);ruang.mapping=THREE.EquirectangularReflectionMapping;
 const cahayaLantai=tx('cahaya-lantai.jpg');
-VH.MAT={lantai:kilap(bahan('lantai.jpg',{lightMap:cahayaLantai,lightMapIntensity:1.12})),plafon:bahan('plafon.jpg'),batu:bahan('batu.jpg'),kayu:bahan('kayu.jpg'),jendela:bahan('jendela.jpg',{envMap:pantul,combine:THREE.MixOperation,reflectivity:.13}),tanah:bahan('tanah.jpg',tanahOpt),trotoar:bahan('batu.jpg',tanahOpt),pita:bahan('pita.jpg'),
+VH.MAT={lantai:kilap(bahan('lantai.jpg',{lightMap:cahayaLantai,lightMapIntensity:1.12})),plafon:bahan('plafon.jpg'),logam:new THREE.MeshBasicMaterial({vertexColors:true,envMap:ruang,combine:THREE.MixOperation,reflectivity:.55}),batu:bahan('batu.jpg'),kayu:bahan('kayu.jpg'),jendela:bahan('jendela.jpg',{envMap:pantul,combine:THREE.MixOperation,reflectivity:.13}),tanah:bahan('tanah.jpg',tanahOpt),trotoar:bahan('batu.jpg',tanahOpt),pita:bahan('pita.jpg'),
  tanda4:bahan('tanda-poli.webp'),tanda3:bahan('tanda-igd.webp'),tanda2:bahan('tanda-dalam.webp'),tanda:bahan('tanda.webp',{alphaTest:.5}),daun:bahan('daun.webp',{alphaTest:.42,side:THREE.DoubleSide}),
  padat:new THREE.MeshBasicMaterial({vertexColors:true}),kaca:new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.34,depthWrite:false,side:THREE.DoubleSide})};
 /* bidang yang paling banyak menutupi digambar dulu supaya piksel di belakangnya tidak dihitung dua kali */
@@ -66,10 +68,11 @@ VH.Zona=class{
   if((D[0]>4.6&&D[1]>.9||this.dalam&&D[0]>1.7&&D[1]>1.1)&&!o.rx&&!o.ry&&!o.rz){const q=(...P)=>this.poli(P,col,o);q([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]);q([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]);q([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]);q([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]);q([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]);q([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]);return this}
   return this.mesh(BOX,this.mx((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0,y1-y0,z1-z0,o),col,o)}
  /* kotak bersudut tumpul untuk jok, bantal, dan kasur; r = jari-jari sudut */
- empuk(x,y,z,w,h,d,col,o={}){const r=Math.min(o.r||.035,w/2.1,h/2.1,d/2.1),g=geo('e'+[w,h,d,r].map(v=>v.toFixed(3)),()=>{const q=new THREE.BufferGeometry(),P=[],M=[],I=[],s=[-1,1],H=[w/2,h/2,d/2],id=(i,a)=>i*3+a;for(let i=0;i<8;i++){const t=[s[i&1],s[i>>1&1],s[i>>2&1]];for(let a=0;a<3;a++){for(let b=0;b<3;b++)P.push(t[b]*(H[b]-(b===a?0:r)));const n=V(...t.map((v,b)=>v*(b===a?1:.28))).normalize();M.push(n.x,n.y,n.z)}}
+ geoEmpuk(w,h,d,r0){const r=Math.min(r0||.035,w/2.1,h/2.1,d/2.1);return geo('e'+[w,h,d,r].map(v=>v.toFixed(3)),()=>{const q=new THREE.BufferGeometry(),P=[],M=[],I=[],s=[-1,1],H=[w/2,h/2,d/2],id=(i,a)=>i*3+a;for(let i=0;i<8;i++){const t=[s[i&1],s[i>>1&1],s[i>>2&1]];for(let a=0;a<3;a++){for(let b=0;b<3;b++)P.push(t[b]*(H[b]-(b===a?0:r)));const n=V(...t.map((v,b)=>v*(b===a?1:.28))).normalize();M.push(n.x,n.y,n.z)}}
    const tri=(a,b,c)=>{const A=V(...P.slice(a*3,a*3+3)),B=V(...P.slice(b*3,b*3+3)),C=V(...P.slice(c*3,c*3+3));B.clone().sub(A).cross(C.clone().sub(A)).dot(A.clone().add(B).add(C))>0?I.push(a,b,c):I.push(a,c,b)},quad=(a,b,c,e)=>{tri(a,b,c);tri(a,c,e)};
    for(let a=0;a<3;a++){const b=(a+1)%3,c=(a+2)%3;for(const u of[0,1]){const f=(i,j)=>id(u<<a|i<<b|j<<c,a);quad(f(0,0),f(1,0),f(1,1),f(0,1));for(const v of[0,1]){const e=i=>u<<b|v<<c|i<<a;quad(id(e(0),b),id(e(1),b),id(e(1),c),id(e(0),c))}}}for(let i=0;i<8;i++)tri(id(i,0),id(i,1),id(i,2));
-   q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(M,3));q.setIndex(I);return q});return this.mesh(g,this.mx(x,y,z,1,1,1,o),col,o)}
+   q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(M,3));q.setIndex(I);return q})}
+ empuk(x,y,z,w,h,d,col,o={}){return this.mesh(this.geoEmpuk(w,h,d,o.r),this.mx(x,y,z,1,1,1,o),col,o)}
  /* kotak menurut pusat, untuk bentuk miring */
  balok(x,y,z,w,h,d,col,o={}){return this.mesh(BOX,this.mx(x,y,z,w,h,d,o),col,o)}
  silinder(x,y0,z,r,h,col,o={}){const s=o.seg||10,r2=o.r2===undefined?r:o.r2;return this.mesh(geo('c'+s+(r2/r).toFixed(2),()=>new THREE.CylinderGeometry(r2/r,1,1,s)),this.mx(x,y0+h/2,z,r,h,r,o),col,o)}
@@ -83,7 +86,7 @@ VH.Zona=class{
  halang(x0,x1,z0,z1){this.halangan.push([x0,x1,z0,z1]);return this}
  bangun(){const g=new THREE.Group();g.name=this.nama;for(const k in this.m){const b=this.m[k],q=new THREE.BufferGeometry(),n=b.p.length/3;
   q.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(b.t,2));
-  if(k==='jendela')q.setAttribute('normal',new THREE.Float32BufferAttribute(b.n,3));
+  if(k==='jendela'||k==='logam')q.setAttribute('normal',new THREE.Float32BufferAttribute(b.n,3));
   if(VH.MAT[k].lightMap){const L=VH.CAHAYA.luas,u=[],P=k==='lantai'?VH.LANTAI:{x0:-L,x1:L,z0:-L,z1:L};for(let i=0;i<n;i++)u.push((b.p[i*3]-P.x0)/(P.x1-P.x0),(P.z1-b.p[i*3+2])/(P.z1-P.z0));q.setAttribute('uv2',new THREE.Float32BufferAttribute(u,2))}
   q.setAttribute('color',new THREE.Float32BufferAttribute(n*3,3));q.setIndex(b.i);
   const m=new THREE.Mesh(q,VH.MAT[k]);m.name=this.nama+'-'+k;m.matrixAutoUpdate=false;m.userData.dasar={c:b.c,l:b.l,dalam:this.dalam};if(VH.SIMPAN)m.userData.dasar.n=b.n;warnai(m,null,0);m.renderOrder=URUT[k]||0;g.add(m)}this.m={};return g}

@@ -47,9 +47,14 @@ const ui=document.createElement('div');ui.id='a01-ui';ui.innerHTML='<div id="a01
 ui.querySelectorAll('button').forEach(b=>b.onclick=()=>tampak(b.dataset.k));const info=ui.querySelector('#a01-info'),kabar=ui.querySelector('#a01-kabar');addEventListener('resize',()=>{if(!XR()&&!jalanKah())tampak(kini)});function tombol(){ui.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===kini))}
 const tip=document.getElementById('vk-tip');if(tip)tip.style.display='none';
 let snap=0,tik=0,acc=0,n=0;
-/* ruang dalam yang jauh tidak digambar: dari luar hanya tampak lewat pintu yang dekat */
+/* yang tidak mungkin terlihat tidak digambar: ruang dalam yang jauh, alat di ruangan lain, dan sayap seberang bila sedang di dalam sayap */
 const RUANG_DALAM={igd:[-38,-15.8,-5,27.4],poli:[15.8,38,-5,28.4]};
-function pilihZona(){cam.getWorldPosition(kep);const batas=!VH.tinggi(kep.x,kep.z)?18:Math.abs(kep.x)<16&&kep.z<6?36:27;for(const k in RUANG_DALAM){const q=RUANG_DALAM[k];VH.zona[k].visible=Math.hypot(Math.max(q[0]-kep.x,0,kep.x-q[1]),kep.y-1.6,Math.max(q[2]-kep.z,0,kep.z-q[3]))<batas}}
+const jarak=q=>Math.hypot(Math.max(q[0]-kep.x,0,kep.x-q[1]),kep.y-1.6,Math.max(q[2]-kep.z,0,kep.z-q[3]));
+function pilihZona(){cam.getWorldPosition(kep);const dalam=VH.tinggi(kep.x,kep.z)>0,batas=!dalam?18:Math.abs(kep.x)<16&&kep.z<6?36:27;
+ for(const k in RUANG_DALAM)VH.zona[k].visible=jarak(RUANG_DALAM[k])<batas;for(const k in VH.ALAT_BAGIAN)VH.zona[k].visible=jarak(VH.ALAT_BAGIAN[k])<(k==='igd-tengah'?18:dalam?10:5);
+ /* aula IGD terbuka: di dalamnya semua alat rinci, dari luar cukup bentuk ringkasnya */
+ const diIgd=dalam&&kep.x<-17.5;for(const k of['utara','selatan','merah'])VH.zona['igd-'+k].visible=diIgd;VH.zona['igd-jauh'].visible=VH.zona.igd.visible&&!diIgd;
+ VH.zona['sayap-timur'].visible=!(dalam&&kep.x<-18);VH.zona['sayap-barat'].visible=!(dalam&&kep.x>18)}
 function update(dt){pilihZona();catat();K.panel.visible=XR();if(!XR()&&(cam.fov!==fov||cam.far!==600)){cam.far=600;cam.fov=fov;cam.updateProjectionMatrix()}
  if(XR()){const ss=R.xr.getSession();if(ss)for(const i of ss.inputSources){const g=i.gamepad;if(!g||g.axes.length<4)continue;const x=g.axes[2],y=g.axes[3];if(i.handedness==='left'&&Math.hypot(x,y)>.2)maju(-y*2*dt,x*2*dt);if(i.handedness==='right'){snap-=dt;if(Math.abs(x)>.7&&snap<=0){snap=.35;cam.getWorldPosition(kep);const a=kep.clone();rig.rotation.y-=Math.sign(x)*PI/6;rig.updateMatrixWorld(true);cam.getWorldPosition(kep);rig.position.x+=a.x-kep.x;rig.position.z+=a.z-kep.z}}}}
  else if(jalanKah()){const v=(tk.shift?7:3)*dt,f=(tk.w||tk.arrowup?1:0)-(tk.s||tk.arrowdown?1:0),b=(tk.a||tk.arrowleft?1:0)-(tk.d||tk.arrowright?1:0);if(f)maju(f*v,0);if(b)rig.rotation.y+=b*1.5*dt}
