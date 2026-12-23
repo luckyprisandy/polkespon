@@ -8,7 +8,7 @@ global.window = global;
 THREE.TextureLoader.prototype.load = () => new THREE.Texture();
 for (const f of ['a01-geometri.js', 'a01-massa.js', 'a02-alat.js', 'a02-igd.js', 'a02-poli.js', 'a02-lab.js', 'a02-farmasi.js', 'a03-lift.js']) (0, eval)(fs.readFileSync(path.join(akar, 'rumahsakit', f), 'utf8'));
 VH.SIMPAN = true;
-/* LANTAI=2 menghitung lantai 2 saja (berkas berakhiran -l2), LANTAI=0 basement (-b1), LANTAI=5 lantai 5 (-l5). Lantai atas berdiri sendiri, jadi langit dan matahari masuk lewat jendelanya. */
+/* LANTAI=2 menghitung lantai 2 saja (berkas berakhiran -l2), LANTAI=0 basement (-b1), LANTAI=3 lantai 3 (-l3), LANTAI=5 lantai 5 (-l5). Lantai atas berdiri sendiri, jadi langit dan matahari masuk lewat jendelanya. */
 const LT = process.env.LANTAI === undefined ? 1 : +process.env.LANTAI, AKHIR = LT !== 1 ? VH.LANTAI_GEDUNG[LT].akhiran : '';
 if (LT !== 1) {
   for (const f of VH.LANTAI_GEDUNG[LT].skrip) (0, eval)(fs.readFileSync(path.join(akar, 'rumahsakit', f), 'utf8'));

@@ -4,7 +4,7 @@
 (function(){
 const VH=window.VH;VH.mulaiLantai(2);
 const {W,BAHAN,L0:c,papan,pot,bangku,N,Alat,MONITOR,layar,monitorPasien,tiangInfus,kursiKerja,kursiTamu,kursiBundar,troli,tirai,wastafel,isiRak,mejaLab,sekat}=VH.ALAT,PI=Math.PI,{pelat,GENESIS,DIREKTORI,CTG}=VH.PAPAN_LIFT;
-const {titik,lokal,halang,bening,sekatX,bola,PUTIH,ABU,HITAM,GELAP,KRIM,KROM,ARAH,ROSA}=VH.ALAT2;
+const {titik,lokal,halang,bening,sekatX,bola,PUTIH,ABU,HITAM,GELAP,KRIM,KROM,ARAH,ROSA,dinding,lampu,bayi,penghangat,kursiKanguru,lobiAtrium}=VH.ALAT2;
 const X0=17.75,X1=38.1,ATAP=3.6,KU=-.42,KS=2.42; /* koridor sayap timur: dinding utara dan selatan */
 const tanda=(B,r,ar,x,y,z,w,h)=>papan(B,r,ar,x,y,z,w,h,'tanda7');
 /* dinding luar timur dengan jendela ke halaman: jendela = [z awal, z akhir] */
@@ -22,18 +22,9 @@ function ranjangBersalin(B,x,z,ar,jok=0xc9708f){const A=new Alat(B,x,z,ARAH[ar])
 /* CTG beroda dengan dua sensor dan kertas rekaman */
 function ctg(B,x,z,ar){const A=new Alat(B,x,z,ARAH[ar]);A.bintang(0,0,.27);A.s(0,.5,0,.022,.8,N.logam,Object.assign({seg:8},KROM));A.b(0,.9,0,.46,.03,.38,PUTIH,{r:.012});A.b(0,1.0,-.02,.4,.16,.32,PUTIH,{r:.04});A.b(0,1.22,-.08,.42,.3,.05,GELAP,{r:.018,rx:-.18});lokal(A,B,CTG,ar,0,1.225,-.035,.37,.2);A.e(-.05,1.0,.15,.2,.012,.12,0xfdf3ee,{r:.003,rx:.5});for(let i=0;i<3;i++)A.k(.1+i*.035,1.02,.142,.022,.022,.006,[0x3f8f4a,0xd9b23c,0x2f62a8][i]);
  A.b(0,.55,.02,.36,.14,.28,ABU,{r:.02});for(const[s,w]of[[-1,0x2f62a8],[1,ROSA]]){A.l(s*.24,.94,.1,[[0,0],[.04,0],[.045,.015],[.03,.03],[0,.032]],w,{seg:14});A.p([[s*.24,.96,.1],[s*.32,.8,.16],[s*.26,.66,.12],[s*.16,.95,.12]],.006,0x9aa7ab,{n:9})}halang(A,B,-.3,.3,-.28,.28)}
-/* bayi terbungkus selimut di (x, y, z) lokal, kepala ke -z lokal */
-function bayi(A,x,y,z,w=0xf3dbe6){A.b(x,y+.055,z+.08,.17,.11,.34,w,{r:.05});A.b(x,y+.075,z-.03,.13,.08,.1,0xffffff,{r:.035});A.m(VH.geo('kepala',()=>new THREE.SphereGeometry(1,12,9)),x,y+.075,z-.14,.055,.055,.06,0xd9a37f);A.l(x,y+.078,z-.15,[[.057,0],[.056,.02],[.04,.045],[0,.058]],w===0xf3dbe6?0xc9708f:0x7fa9c9,{rx:-1.35,seg:12})}
-/* penghangat bayi: kasur berdinding akrilik di bawah pemanas pancaran */
-function penghangat(B,x,z,ar){const A=new Alat(B,x,z,ARAH[ar]);for(const a of[-.3,.3])for(const s of[-.05,.6])A.roda(a,s,.055);A.b(0,.17,.28,.7,.08,.8,ABU,{r:.03});A.b(0,.5,.0,.3,.6,.16,PUTIH,{r:.04});A.b(0,.62,.3,.6,.2,.5,PUTIH,{r:.03});for(const y of[.575,.67])A.e(0,y,.553,.54,.08,.01,0xe4e9e7,{r:.004});A.b(0,.86,.32,.76,.1,.66,PUTIH,{r:.035});A.b(0,.93,.32,.66,.05,.56,0xffffff,{r:.022});bayi(A,0,.95,.36);
- bening(A,B,-.37,.37,.91,1.1,.0,.64,0);A.b(0,1.4,-.08,.16,1.3,.1,PUTIH,{r:.03});A.b(0,2.06,.2,.72,.13,.36,PUTIH,{r:.045});A.e(0,1.99,.22,.56,.012,.14,0xff9a5a,{r:.003,terang:1.1});for(const s of[-1,1])A.e(s*.25,1.992,.34,.1,.01,.05,0xfff6dd,{r:.003,terang:1.3});
- A.b(0,1.52,-.0,.36,.26,.06,GELAP,{r:.02});lokal(A,B,MONITOR,ar,0,1.52,.034,.3,.21,'tanda3');A.s(.27,1.3,.0,.045,.2,0x2f8f4a,{seg:12});A.p([[.27,1.2,.02],[.34,1.05,.1],[.3,.98,.26],[.16,.99,.3]],.007,0xb8e0c0,{n:9});halang(A,B,-.45,.45,-.2,.72)}
 /* troli alat persalinan: baki, kom, dan klem */
 function troliPartus(B,x,z){const A=new Alat(B,x,z);for(const a of[-.32,.32])for(const s of[-.2,.2]){A.roda(a,s,.045);A.s(a,.47,s,.012,.8,N.logam,Object.assign({seg:6},KROM))}for(const y of[.3,.86])A.e(0,y,0,.72,.025,.48,N.logam,Object.assign({r:.006},KROM));A.b(0,.885,0,.66,.02,.42,0x7fb0a8,{r:.008});for(const q of[-.2,.02])A.l(q,.895,.06,[[0,0],[.06,0],[.095,.07],[.09,.07],[.055,.012],[0,.01]],N.logam,Object.assign({seg:16},KROM));
  for(let i=0;i<5;i++){A.e(.16+i*.03,.9,-.05,.008,.006,.17,N.logam,Object.assign({r:.002},KROM));A.p([[.16+i*.03,.9,.04],[.15+i*.03,.9,.07],[.17+i*.03,.9,.07],[.16+i*.03,.9,.04]],.003,N.logam,Object.assign({n:6},KROM))}A.b(-.1,.36,0,.4,.1,.3,0x8fb7cf,{r:.03});B.halang(x-.4,x+.4,z-.28,z+.28)}
-/* kursi rebah untuk perawatan metode kanguru, bayi didekap orang tua di atasnya */
-function kursiKanguru(B,x,z,ar,jok=0x8a9fc4){const A=new Alat(B,x,z,ARAH[ar]);A.b(0,.2,.05,.66,.28,.62,jok,{r:.07});A.b(0,.4,.08,.56,.16,.6,jok,{r:.065});A.b(0,.8,-.3,.58,.86,.17,jok,{r:.07,rx:-.3});A.b(0,1.12,-.36,.36,.2,.1,0xffffff,{r:.045,rx:-.3});for(const s of[-1,1])A.b(s*.36,.5,.02,.15,.5,.66,jok,{r:.06});A.b(0,.3,.62,.5,.14,.42,jok,{r:.055,rx:.35});halang(A,B,-.45,.45,-.5,.85)}
-
 /* ---- NICU ---- */
 /* satu tempat rawat: inkubator di depan dinding, monitor dan panel gas, pompa; biru = dengan lampu fototerapi */
 function inkubator(B,x,z,ar,biru,w){const A=new Alat(B,x,z,ARAH[ar]);
@@ -49,28 +40,6 @@ function inkubator(B,x,z,ar,biru,w){const A=new Alat(B,x,z,ARAH[ar]);
  halang(A,B,-.85,.62,0,1.02)}
 
 /* ---- susunan lantai ---- */
-const dinding=B=>(a,b,d,e,y0=c,y1=ATAP)=>B.kotak(a,b,y0,y1,d,e,N.dinding,{gain:1.85});
-const lampu=B=>(x,z,p=0)=>B.kotak(x-(p?.3:.6),x+(p?.3:.6),ATAP-.04,ATAP,z-(p?.7:.3),z+(p?.7:.3),0xffffff,{terang:1.3});
-
-/* lobi lift: balkon di atas atrium, dengan pagar kaca, tanaman, dan pandangan ke halaman lewat tirai kaca */
-function lobi(B){const dd=dinding(B),nyala=lampu(B);
- B.kotak(-16,16,.02,c,-4,3.9,N.lantai,{k:'lantai'});B.kotak(-15.8,15.8,ATAP,ATAP+.1,-3.9,2,0xfcfaf4,{k:'plafon',gain:3});B.kotak(-16,16,ATAP-.02,ATAP+.42,1.9,2.02,W.kayuM,{gain:1.4});
- for(const s of[-1,1])B.kotak(Math.min(s,s*15.8),Math.max(s,s*15.8),c,ATAP,-4,-3.88,W.kayuM,{gain:1.5});B.kotak(-1,1,2.5,ATAP,-4,-3.88,W.kayuM,{gain:1.5});for(let x=-15.4;x<15.6;x+=.55)if(Math.abs(x)>5.4&&(x<-12.2||x>-7.8)&&(x<7.6||x>12.4))B.kotak(x-.05,x+.05,c,ATAP,-3.88,-3.83,W.kayu);
- for(const s of[-1,1])B.kotak(s*1.02-.06,s*1.02+.06,c,2.62,-3.9,-3.82,W.gelap);B.kotak(-1.08,1.08,2.5,2.62,-3.9,-3.82,W.gelap);
- for(const x of[-3.4,3.4]){B.kotak(x-1.05,x+1.05,c,2.65,-3.88,-3.82,W.gelap);for(const q of[-.46,.46])B.kotak(x+q-.44,x+q+.44,c+.02,2.5,-3.82,-3.79,0xb9c0c2);B.kotak(x-.3,x+.3,2.72,2.86,-3.88,-3.83,W.lime,{terang:1})}for(const x of[-2.1,1.4])B.kotak(x-.07,x+.07,1.1,1.4,-3.88,-3.84,0xdfe6e6);
- tanda(B,pelat(5),'u',0,3.22,-3.81,1.55,.54);B.kotak(-11.25,-8.75,.62,3.12,-3.88,-3.84,W.kayuM,{gain:1.2});tanda(B,DIREKTORI,'u',-10,1.9,-3.83,1.78,2.34);tanda(B,pelat(10),'u',10,2.5,-3.83,2.6,.91);
- /* dinding samping, terbuka ke koridor kedua sayap */
- for(const s of[-1,1]){const a=s<0?-16:15.8;sisi=(p,q,y0,y1)=>B.kotak(a,a+.2,y0,y1,p,q,N.dinding,{gain:1.35});sisi(-4,-.3,c,ATAP);sisi(2.3,4,c,ATAP);sisi(-.3,2.3,2.6,ATAP);/* menerus sampai tirai kaca dan atap atrium */sisi(4,6.3,-4.4,13.5);sisi(1.95,4,ATAP,13.5);sisi(1.95,4,-4.4,c);B.halang(s<0?-17:15.7,s<0?-15.7:17,-4,-.3);B.halang(s<0?-17:15.7,s<0?-15.7:17,2.3,4.3)}
- tanda(B,pelat(8),'t',15.77,3.05,1,1.9,.66);papan(B,pelat(3),'b',-15.77,3.05,1,1.9,.66,'tanda8');
- /* bak tanaman di tepi atrium, tepat di bawah rumpun yang sudah ada pada pelat lantai gedung */
- for(const x of[-13,-6.5,6.5,13]){B.kotak(x-1.6,x+1.6,c,c+.5,2.5,3.35,W.batu,{gain:1.1});B.kotak(x-1.5,x+1.5,c+.5,c+.53,2.58,3.27,W.tanah);B.halang(x-1.7,x+1.7,2.4,4)}B.halang(-16.5,16.5,3.45,4.6);
- for(const x of[-12,-6,0,6,12])nyala(x,-1);for(const x of[-9,-3,3,9])nyala(x,1);
- /* muka dalam kedua sayap, terlihat menyerong lewat tirai kaca */
- for(const s of[-1,1]){const K=(p,q,...r)=>B.kotak(Math.min(s*p,s*q),Math.max(s*p,s*q),...r);K(16.3,17.2,-4.4,13.5,6.3,25.8,W.kaca);for(let n=0;n<4;n++)K(16.1,17.2,n*4.5-.35,n*4.5+.75,6.3,26.2,W.putih);for(let n=0;n<3;n++)for(let z=8;z<25;z+=6)for(let i=0;i<6;i++)K(16,16.3,n*4.5+.6,n*4.5+4.3,z+i*.5,z+i*.5+.2,W.kayu)}
- /* ruang tunggu keluarga */for(const x of[-9.7,-6.3])bangku(B,x,1.4,4,-1);for(const x of[6.3,9.7])bangku(B,x,1.4,4,-1);B.kotak(-11.6,-4.4,c,c+.012,.4,2.2,0x9dbfb6,{k:'lantai'});B.kotak(4.4,11.6,c,c+.012,.4,2.2,0x9dbfb6,{k:'lantai'});tanda(B,pelat(4),'s',8,3.05,1.88,1.55,.54);tanda(B,pelat(4),'s',-8,3.05,1.88,1.55,.54);
- pot(B,-6.6,-3.3,.9);pot(B,6.6,-3.3,.9);pot(B,-15.1,-3.2,1);pot(B,15.1,-3.2,1);
- B.kotak(-.18,.18,c,c+.012,-3.6,1,0xd9b23c)}
-
 const MODUL=[{f:'genesis.html',t:'AVATAR GENESIS',p:[23.6,1.75,-8.6],u:[.3,1.8,1.8]},{f:'genesis.html',t:'AVATAR GENESIS',p:[30.66,1.75,6.2],u:[.3,1.8,1.8]}];
 function timur(B){const dd=dinding(B),nyala=lampu(B);
  B.kotak(15.8,38.3,.02,c,-11.95,9.95,N.lantai,{k:'lantai'});B.kotak(X0,X1,ATAP,ATAP+.1,-11.85,9.9,0xfcfaf4,{k:'plafon',gain:3});B.kotak(15.9,X0,2.6,2.7,-.3,2.3,0xfaf4e8,{terang:.95});for(const[p,q]of[[-.42,-.3],[2.3,2.42]])dd(16,X0,p,q,c,2.7);B.halang(15.7,X0+.1,-.6,-.25);B.halang(15.7,X0+.1,2.25,2.6);
@@ -112,6 +81,8 @@ function timur(B){const dd=dinding(B),nyala=lampu(B);
 
 const NICU=[23.4,38.2,-12,-.4],B1=[23.4,30.75,KS,10],B2=[30.75,38.2,KS,10],ket=(t,p,u,q)=>({t,p,u,q});
 const T={ranjang:'Tempat tidur bersalin: bagian kakinya bisa diturunkan, dengan penyangga tungkai dan pegangan untuk ibu saat mengejan.',hangat:'Penghangat bayi: panas pancaran menjaga suhu bayi baru lahir selama dinilai dan dirawat.',ctg:'CTG (kardiotokografi): merekam denyut jantung janin dan kontraksi rahim.',ink:'Inkubator: menjaga suhu dan kelembapan bagi bayi yang lahir kurang bulan atau belum stabil.',biru:'Fototerapi: cahaya biru membantu menurunkan kadar bilirubin pada bayi kuning.'};
+/* papan khas lantai 2 di lobi lift */
+const lobi=B=>lobiAtrium(B,{lt:2,depan:B=>{tanda(B,DIREKTORI,'u',-10,1.9,-3.83,1.78,2.34);tanda(B,pelat(10),'u',10,2.5,-3.83,2.6,.91)},sisi:B=>{tanda(B,pelat(8),'t',15.77,3.05,1,1.9,.66);papan(B,pelat(3),'b',-15.77,3.05,1,1.9,.66,'tanda8')}});
 VH.zonaRuang('l2lobi',lobi,BAHAN,{lobi:[-16.2,16.2,-4.2,4.2]});
 VH.zonaRuang('l2timur',timur,BAHAN,{bidan:[17,23.46,KS,10],bersalin1:B1,bersalin2:B2,cuci:[17,23.4,-6.1,-.4],nicuutara:[23.4,38.3,-12,-9],nicutengah:[23.4,38.3,-9,-4],nicuselatan:[23.4,38.3,-4,-.4]});
 VH.selesaiLantai(2,{

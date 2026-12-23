@@ -611,7 +611,7 @@ def tanda_lift():
     d.text((128, 520), 'Pilih lantai', font=font(32), fill=(20, 40, 44), anchor='mm')
     for i, t in enumerate(('5', '4', '3', '2', '1', 'B1')):
         x, y = 70 + i % 2 * 116, 606 + i // 2 * 122
-        ada = t in ('1', '2', '5', 'B1')
+        ada = t in ('1', '2', '3', '5', 'B1')
         d.ellipse([x - 49, y - 49, x + 49, y + 49], fill=(0, 107, 104) if ada else (168, 176, 178), outline=(198, 220, 29) if ada else (150, 158, 160), width=5)
         d.text((x, y), t, font=font(46), fill='white' if ada else (222, 226, 227), anchor='mm')
     # direktori lantai 2
@@ -1029,6 +1029,53 @@ def tanda_kelas():
     A.save(OUT + 'tanda-kelas.webp', quality=88, method=6)
 
 
+def tanda_ibuanak():
+    """Pelat ruangan dan direktori lantai 3, serta empat poster edukasi ibu dan anak."""
+    A = Image.new('RGB', (1024, 1024), (0, 92, 90))
+    d = ImageDraw.Draw(A)
+    teal, ungu, rosa, jingga, biru, hijau = (0, 92, 90), (92, 62, 142), (150, 48, 92), (176, 84, 22), (30, 88, 150), (46, 112, 54)
+
+    def muat(teks, u, lebar, tebal='Bold'):
+        while font(u, tebal).getlength(teks) > lebar:
+            u -= 1
+        return font(u, tebal)
+
+    P = [('Perawatan ibu', 'Silakan masuk', teal), ('Perawatan anak', 'Silakan masuk', teal), ('Nifas 1', 'Rawat gabung ibu dan bayi', rosa),
+         ('Nifas 2', 'Rawat gabung ibu dan bayi', rosa), ('Perinatologi', 'Perawatan bayi baru lahir', ungu), ('Konseling', 'Menyusui, KB, dan gizi', hijau),
+         ('Rawat inap anak', 'Empat tempat tidur', jingga), ('Kamar anak', 'Dua tempat tidur', jingga), ('Ruang bermain', 'Didampingi keluarga', hijau),
+         ('Ruang tindakan anak', 'Pemeriksaan dan tindakan', biru), ('Pos bidan', 'Perawatan nifas', rosa), ('Pos perawat', 'Perawatan anak', biru),
+         ('Lobi lift', 'Lantai 3', teal), ('Cuci tangan', 'Sebelum menyentuh bayi', ungu), ('Ruang menyusui', 'Ketuk pintu dulu', hijau)]
+    for i, (a, b, w) in enumerate(P):
+        x, y = i % 3 * 341, i // 3 * 120
+        d.rectangle([x, y, x + 339, y + 118], fill=w)
+        d.text((x + 18, y + 56), a, font=muat(a, 42, 304), fill='white', anchor='ls')
+        d.text((x + 18, y + 96), b, font=muat(b, 28, 304, 'SemiBold'), fill='white', anchor='ls')
+    # direktori lantai 3
+    x, y = 0, 604
+    d.rectangle([x, y, x + 319, y + 419], fill=(0, 72, 72))
+    d.text((x + 18, y + 34), 'Lantai 3', font=font(38), fill='white', anchor='lm')
+    for i, (a, b) in enumerate((('Nifas, konseling', 'Sayap timur'), ('Perinatologi', 'Sayap timur'), ('Rawat inap anak', 'Sayap barat'), ('Ruang bermain', 'Sayap barat'))):
+        yy = y + 70 + i * 86
+        d.rounded_rectangle([x + 12, yy, x + 307, yy + 76], 10, fill=(198, 220, 29))
+        d.text((x + 26, yy + 34), a, font=font(27), fill=(10, 50, 50), anchor='ls')
+        d.text((x + 26, yy + 62), b, font=font(22, 'SemiBold'), fill=(10, 50, 50), anchor='ls')
+    # poster edukasi
+    S = [('Perlekatan yang baik', hijau, ('Mulut bayi terbuka lebar', 'Dagu menempel payudara', 'Bibir bawah terputar keluar', 'Ibu tidak merasa nyeri')),
+         ('Bahaya pada bayi baru lahir', rosa, ('Tidak mau menyusu', 'Napas cepat atau sesak', 'Demam atau badan dingin', 'Kejang atau makin kuning')),
+         ('KB setelah melahirkan', teal, ('AKDR dan implan', 'Pil atau suntik progestin', 'Kondom, MAL, dan steril', 'Pilih bersama bidan')),
+         ('Cegah anak jatuh', jingga, ('Pagar tempat tidur terpasang', 'Roda tempat tidur terkunci', 'Lantai selalu kering', 'Anak selalu didampingi'))]
+    for i, (t, w, isi) in enumerate(S):
+        x, y = 328 + i % 2 * 348, 604 + i // 2 * 210
+        d.rectangle([x, y, x + 343, y + 205], fill=(249, 250, 246))
+        d.rectangle([x, y, x + 343, y + 45], fill=w)
+        d.text((x + 14, y + 23), t, font=muat(t, 27, 316), fill='white', anchor='lm')
+        for j, b in enumerate(isi):
+            q = y + 66 + j * 38
+            d.ellipse([x + 14, q - 9, x + 32, q + 9], fill=w)
+            d.text((x + 44, q), b, font=muat(b, 23, 290, 'SemiBold'), fill=(24, 48, 50), anchor='lm')
+    A.save(OUT + 'tanda-ibuanak.webp', quality=88, method=6)
+
+
 def tanda_poli():
     """Papan modul tiap poli (gambar kartu milik proyek), pelat nama, dan layar antrean."""
     A = Image.new('RGB', (1024, 1024), (0, 92, 90))
@@ -1071,5 +1118,5 @@ def tanda_poli():
     A.save(OUT + 'tanda-poli.webp', quality=88, method=6)
 
 
-for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun, tanda_poli, lantai_dalam, plafon, pantul_ruang, tanda_lab, tanda_farmasi, tanda_lift, tanda_kritis, tanda_bedah, tanda_basement, tanda_akademik, tanda_kelas):
+for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun, tanda_poli, lantai_dalam, plafon, pantul_ruang, tanda_lab, tanda_farmasi, tanda_lift, tanda_kritis, tanda_bedah, tanda_basement, tanda_akademik, tanda_kelas, tanda_ibuanak):
     f()
