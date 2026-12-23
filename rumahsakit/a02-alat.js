@@ -26,7 +26,7 @@ class Alat{
  /* kaki lima beroda */
  bintang(x,z,R,o={}){for(let i=0;i<5;i++){const a=i*PI*.4+.3,C=Math.cos(a),S=Math.sin(a);this.e(x+C*R/2,.095,z+S*R/2,R,.035,.05,o.col||GELAP,Object.assign({r:.012,ry:-a,rz:-.06},o.mat));this.s(x+C*R*.95,.035,z+S*R*.95,.035,.045,HITAM,{rx:PI/2,seg:6})}return this}
  /* bentuk ringkas pengganti bila dilihat dari jauh; warnanya tetap, tanpa hitungan cahaya */
- jauh(B,x,y,z,w,h,d,col,t=.62){const J=B.jauh;if(J)J.mesh(VH.geo('kubus',()=>new THREE.BoxGeometry(1,1,1)),this.M.clone().multiply(J.mx(x,y,z,w,h,d,{})),col,{terang:t,k:'padat'});return this}
+ jauh(B,x,y,z,w,h,d,col,t=.62){const q=new THREE.Vector3(x,y,z).applyMatrix4(this.M),J=B.pilihJauh&&B.pilihJauh(q.x,q.z);if(J)J.mesh(VH.geo('kubus',()=>new THREE.BoxGeometry(1,1,1)),this.M.clone().multiply(J.mx(x,y,z,w,h,d,{})),col,{terang:t,k:'padat'});return this}
  /* papan bergambar di zona utama, posisi lokal dan arah hadap dunia */
  papan(B,r,ar,x,y,z,w,h){const p=V(x,y,z).applyMatrix4(this.M);papan(B,r,ar,p.x,p.y,p.z,w,h,'tanda3');return this}
 }
@@ -134,7 +134,6 @@ Object.assign(VH.ALAT,{Alat,N,MONITOR,ranjang,tiangInfus,monitorPasien,troli,lay
 /* zona ruang beserta zona alatnya. bagian: {nama: [x0,x1,z0,z1]}; alat tiap bagian hanya digambar bila pengunjung dekat */
 VH.ALAT_BAGIAN={};
 VH.zonaRuang=(nama,isi,bahan,bagian,jauh)=>{const simpan={};
- VH.MODUL_ZONA[nama]=()=>{const B=new VH.Zona(nama,bahan);B.dalam=true;for(const k in bagian){const C=simpan[k]=new VH.Zona(nama+'-'+k,bahan);C.dalam=true}B.pilihAlat=(x,z)=>{for(const k in bagian){const q=bagian[k];if(x>=q[0]&&x<=q[1]&&z>=q[2]&&z<=q[3])return simpan[k]}return B};if(jauh)B.jauh=simpan.jauh=new VH.Zona(nama+'-jauh',bahan);isi(B);return B};
- if(jauh)VH.MODUL_ZONA[nama+'-jauh']=()=>simpan.jauh;
- for(const k in bagian){VH.ALAT_BAGIAN[nama+'-'+k]=bagian[k];VH.MODUL_ZONA[nama+'-'+k]=()=>simpan[k]}};
+ VH.MODUL_ZONA[nama]=()=>{const B=new VH.Zona(nama,bahan);B.dalam=true;for(const k in bagian){const C=simpan[k]=new VH.Zona(nama+'-'+k,bahan);C.dalam=true}B.pilihAlat=(x,z)=>{for(const k in bagian){const q=bagian[k];if(x>=q[0]&&x<=q[1]&&z>=q[2]&&z<=q[3])return simpan[k]}return B};if(jauh)B.pilihJauh=(x,z)=>{const C=B.pilihAlat(x,z);return C===B?null:C.jauh=C.jauh||new VH.Zona(C.nama+'-jauh',bahan)};isi(B);return B};
+ for(const k in bagian){if(jauh)VH.MODUL_ZONA[nama+'-'+k+'-jauh']=()=>simpan[k].jauh||new VH.Zona(nama+'-'+k+'-jauh',bahan);VH.ALAT_BAGIAN[nama+'-'+k]=bagian[k];VH.MODUL_ZONA[nama+'-'+k]=()=>simpan[k]}};
 })();

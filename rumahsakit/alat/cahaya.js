@@ -6,7 +6,7 @@ const akar = path.resolve(__dirname, '../..');
 const THREE = global.THREE = require(path.join(akar, 'three.min.js'));
 global.window = global;
 THREE.TextureLoader.prototype.load = () => new THREE.Texture();
-for (const f of ['a01-geometri.js', 'a01-massa.js', 'a02-alat.js', 'a02-igd.js', 'a02-poli.js']) (0, eval)(fs.readFileSync(path.join(akar, 'rumahsakit', f), 'utf8'));
+for (const f of ['a01-geometri.js', 'a01-massa.js', 'a02-alat.js', 'a02-igd.js', 'a02-poli.js', 'a02-lab.js']) (0, eval)(fs.readFileSync(path.join(akar, 'rumahsakit', f), 'utf8'));
 VH.SIMPAN = true;
 VH.bangun(new THREE.Scene());
 const M = VH.semuaMesh();
@@ -310,7 +310,7 @@ P = Image.new('RGB', (W, H), (196, 190, 178))
 d = ImageDraw.Draw(P)
 px = lambda x: (x - Q['x0']) / (Q['x1'] - Q['x0']) * W
 pz = lambda z: (z - Q['z0']) / (Q['z1'] - Q['z0']) * H
-d.rectangle([px(-16), 0, px(16), pz(6)], fill=(206, 222, 224))
+d.rectangle([px(-16), pz(-4), px(16), pz(6)], fill=(206, 222, 224))
 for z in range(9, 27, 3):
     for x in (-3.4, 1.4, 14):
         d.rectangle([px(x - .9), pz(z - .14), px(x + .9), pz(z + .14)], fill=(255, 255, 255))

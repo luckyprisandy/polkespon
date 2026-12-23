@@ -230,7 +230,7 @@ def tanda_dalam():
             d.text((134, y + 72), b, font=font(23, 'Medium'), fill=w, anchor='ls')
         else:
             d.text((134, y + 46), a, font=font(28, 'SemiBold'), fill=w, anchor='lm')
-    d.text((36, 772), 'Sudah dibuka: lobi, IGD, dan poliklinik', font=font(27, 'SemiBold'), fill=(226, 240, 130), anchor='ls')
+    d.text((36, 772), 'Sudah dibuka: lobi, IGD, poliklinik, dan lab', font=font(27, 'SemiBold'), fill=(226, 240, 130), anchor='ls')
     # pelat
     for i, (a, b) in enumerate([('Lift', 'Belum tersedia'), ('Koridor IGD', 'Silakan masuk'), ('Poliklinik', 'Silakan masuk'), ('Pendaftaran', 'Kios mandiri'), ('Ruang tunggu', ''), ('Informasi', ''), ('Lobi utama', 'Silakan masuk')]):
         y = i * 100
@@ -283,7 +283,7 @@ def tanda_igd():
     # pelat
     P = [('Zona merah', 'Resusitasi', (176, 32, 38), 'white'), ('Zona kuning', 'Gawat', (244, 196, 48), (40, 34, 10)), ('Zona hijau', 'Kasus ringan', (46, 125, 60), 'white'),
          ('IGD', 'Silakan masuk', (158, 34, 38), 'white'), ('Triase', 'Pemilahan pasien', (0, 92, 90), 'white'), ('Pos perawat', '', (0, 92, 90), 'white'),
-         ('Radiologi', 'Belum tersedia', (0, 92, 90), 'white'), ('Latihan triase START', 'Pilih kejadian', (0, 92, 90), 'white'), ('Lobi utama', 'Lewat koridor ini', (0, 92, 90), 'white')]
+         ('Lab dan radiologi', 'Silakan masuk', (0, 92, 90), 'white'), ('Latihan triase START', 'Pilih kejadian', (0, 92, 90), 'white'), ('Lobi utama', 'Lewat koridor ini', (0, 92, 90), 'white')]
     for i, (a, b, w, t) in enumerate(P):
         x, y = i % 3 * 341, 662 + i // 3 * 120
         d.rectangle([x, y, x + 339, y + 118], fill=w)
@@ -420,6 +420,102 @@ def pantul_ruang():
     A.filter(ImageFilter.GaussianBlur(2.2)).save(OUT + 'pantul-ruang.jpg', quality=88)
 
 
+def tanda_lab():
+    """Pelat ruang lab dan radiologi, serta citra buatan: rontgen dada, irisan CT, layar analisis, dan sel darah."""
+    n = 1024
+    A = Image.new('RGB', (n, n), (0, 92, 90))
+    d = ImageDraw.Draw(A)
+    P = [('Rontgen', '', (30, 88, 150)), ('CT scan', '', (30, 88, 150)), ('Laboratorium klinik', '', (92, 62, 142)), ('Pengambilan sampel', '', (0, 92, 90)), ('Bank darah', '', (158, 34, 38)),
+         ('Ruang baca', 'Radiologi', (30, 88, 150)), ('IGD', 'Lewat pintu ini', (158, 34, 38)), ('Awas radiasi', 'Jangan masuk saat lampu menyala', (240, 190, 30)), ('Lab dan radiologi', 'Lantai 1', (0, 92, 90))]
+    for i, (a, b, w) in enumerate(P):
+        x, y = i % 3 * 341, i // 3 * 120
+        t = (40, 34, 10) if i == 7 else 'white'
+        d.rectangle([x, y, x + 339, y + 118], fill=w)
+        u, v = 42, 28
+        while font(u).getlength(a) > 304:
+            u -= 1
+        while b and font(v, 'SemiBold').getlength(b) > 304:
+            v -= 1
+        d.text((x + 18, y + (56 if b else 59)), a, font=font(u), fill=t, anchor='ls' if b else 'lm')
+        if b:
+            d.text((x + 18, y + 96), b, font=font(v, 'SemiBold'), fill=t, anchor='ls')
+
+    def elips(w, h, cx, cy, rx, ry, tepi=.12, putar=0.0):
+        yy, xx = np.mgrid[0:h, 0:w]
+        c, s = math.cos(putar), math.sin(putar)
+        u, v = ((xx - cx) * c + (yy - cy) * s) / rx, (-(xx - cx) * s + (yy - cy) * c) / ry
+        return np.clip((1 - np.hypot(u, v)) / tepi, 0, 1)
+
+    # rontgen dada
+    w, h = 330, 400
+    f = np.zeros((h, w))
+    f += 120 * np.maximum(elips(w, h, 165, 260, 150, 250, .25), elips(w, h, 165, 90, 62, 90, .3))
+    for s in (-1, 1):
+        f -= 82 * elips(w, h, 165 + s * 66, 205, 52, 128, .3, s * -.1)
+        for i in range(8):
+            im = Image.new('L', (w, h), 0)
+            q = ImageDraw.Draw(im)
+            y = 78 + i * 28
+            q.arc([165 - 128 - i * 2, y - 26, 165 + 128 + i * 2, y + 64], 188 if s < 0 else 280, 260 if s < 0 else 352, fill=255, width=9)
+            f += np.asarray(im.filter(ImageFilter.GaussianBlur(2.2)), float) / 255 * 34
+        im = Image.new('L', (w, h), 0)
+        ImageDraw.Draw(im).line([(165 + s * 12, 74), (165 + s * 70, 54), (165 + s * 128, 62)], fill=255, width=11)
+        f += np.asarray(im.filter(ImageFilter.GaussianBlur(2)), float) / 255 * 60
+        f += 80 * elips(w, h, 165 + s * 70, 372, 84, 60, .5)
+    f += 66 * elips(w, h, 184, 262, 58, 66, .4, .5) + 50 * elips(w, h, 165, 210, 15, 230, .5)
+    for i in range(15):
+        f += 22 * elips(w, h, 165, 44 + i * 24, 13, 8, .4)
+    f = np.clip(f + 5 * noise(w, h, .6), 0, 235)
+    A.paste(Image.fromarray(np.dstack([f * .93, f * .98, f]).astype('uint8')).filter(ImageFilter.GaussianBlur(.8)), (0, 364))
+    d.text((14, 374), 'R', font=font(26), fill='white', anchor='lt')
+    # irisan CT dada
+    w = h = 330
+    f = 108 * elips(w, h, 165, 170, 150, 112, .05) + 34 * elips(w, h, 165, 170, 134, 97, .06)
+    for s in (-1, 1):
+        f = np.where(elips(w, h, 165 + s * 70, 168, 50, 74, .05, s * .12) > .3, 24, f)
+        for i in range(7):
+            a = -1.1 + i * .37
+            f += 100 * elips(w, h, 165 + s * 141 * math.cos(a), 170 + 103 * math.sin(a), 13, 6, .4, s * (a + 1.57))
+    f += 24 * elips(w, h, 176, 140, 46, 40, .2) + 110 * elips(w, h, 165, 236, 21, 17, .3) + 60 * elips(w, h, 165, 262, 7, 20, .4)
+    f -= 60 * elips(w, h, 165, 236, 0.1 + 5, 5, .4)
+    f = np.clip(f + 14 * (noise(w, h, .4) - .5) * (f > 12), 0, 245)
+    A.paste(Image.fromarray(np.dstack([f, f, f]).astype('uint8')), (341, 364))
+    # layar analisis
+    x, y = 682, 364
+    d.rectangle([x, y, x + 341, y + 199], fill=(238, 246, 246))
+    d.rectangle([x, y, x + 341, y + 34], fill=(0, 92, 90))
+    d.text((x + 12, y + 18), 'Kimia klinik', font=font(21), fill='white', anchor='lm')
+    for i, (a, v) in enumerate([('Glukosa', .55), ('Kolesterol', .72), ('Ureum', .38), ('Kreatinin', .3), ('SGOT', .46)]):
+        yy = y + 54 + i * 30
+        d.text((x + 12, yy), a, font=font(18, 'SemiBold'), fill=(20, 60, 60), anchor='lm')
+        d.rounded_rectangle([x + 130, yy - 8, x + 326, yy + 8], 8, fill=(208, 224, 224))
+        d.rounded_rectangle([x + 130, yy - 8, x + 130 + int(196 * v), yy + 8], 8, fill=(28, 166, 156))
+    # layar kendali
+    x, y = 682, 570
+    d.rectangle([x, y, x + 341, y + 199], fill=(16, 30, 38))
+    for i, (a, b) in enumerate([('Tegangan', 'kV'), ('Arus', 'mA'), ('Waktu', 'ms')]):
+        d.rounded_rectangle([x + 12 + i * 110, y + 14, x + 112 + i * 110, y + 92], 8, fill=(30, 56, 66))
+        d.text((x + 62 + i * 110, y + 34), a, font=font(16, 'SemiBold'), fill=(150, 200, 205), anchor='mm')
+        d.text((x + 62 + i * 110, y + 66), b, font=font(30), fill='white', anchor='mm')
+    d.rounded_rectangle([x + 12, y + 112, x + 162, y + 180], 10, fill=(198, 220, 29))
+    d.text((x + 87, y + 146), 'Siap', font=font(28), fill=(10, 50, 50), anchor='mm')
+    d.rounded_rectangle([x + 178, y + 112, x + 330, y + 180], 10, fill=(158, 34, 38))
+    d.text((x + 254, y + 146), 'Berhenti', font=font(24), fill='white', anchor='mm')
+    # apusan darah
+    im = Image.new('RGB', (320, 320), (246, 236, 232))
+    q = ImageDraw.Draw(im)
+    for _ in range(120):
+        a, b, r = random.uniform(0, 320), random.uniform(0, 320), random.uniform(13, 17)
+        q.ellipse([a - r, b - r, a + r, b + r], fill=(222, 132, 130), outline=(204, 108, 110))
+        q.ellipse([a - r * .42, b - r * .42, a + r * .42, b + r * .42], fill=(238, 178, 172))
+    for a, b in ((96, 120), (230, 214)):
+        q.ellipse([a - 30, b - 30, a + 30, b + 30], fill=(212, 190, 226))
+        for u, v in ((-9, -8), (10, -4), (0, 11)):
+            q.ellipse([a + u - 12, b + v - 11, a + u + 12, b + v + 11], fill=(104, 60, 150))
+    A.paste(im.filter(ImageFilter.GaussianBlur(.9)), (341, 700))
+    A.save(OUT + 'tanda-lab.webp', quality=88, method=6)
+
+
 def tanda_poli():
     """Papan modul tiap poli (gambar kartu milik proyek), pelat nama, dan layar antrean."""
     A = Image.new('RGB', (1024, 1024), (0, 92, 90))
@@ -462,5 +558,5 @@ def tanda_poli():
     A.save(OUT + 'tanda-poli.webp', quality=88, method=6)
 
 
-for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun, tanda_poli, lantai_dalam, plafon, pantul_ruang):
+for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun, tanda_poli, lantai_dalam, plafon, pantul_ruang, tanda_lab):
     f()

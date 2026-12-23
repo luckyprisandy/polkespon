@@ -16,7 +16,7 @@ function rumpun(B,x,y,z,w,h,r,a=0){for(let i=0;i<2;i++){const t=a+i*1.57,c=Math.
 function gantung(B,ar,a0,a1,y,m,h=1.7){const n=Math.max(1,Math.round((a1-a0)/3.4)),d=(a1-a0)/n;for(let i=0;i<n;i++){const p=a0+i*d,q=p+d,g=[.8,.8,1.1,1.1],k=h*(.75+.25*((i*7)%4)/3);B.atlas('daun',ar==='x'?[[p,y-k,m],[q,y-k,m],[q,y,m],[p,y,m]]:[[m,y-k,p],[m,y-k,q],[m,y,q],[m,y,p]],D.gantung,{g})}}
 const FH=U.FH,Y5=18; /* L1–L4 menyatu di fasad, L5 mundur di bawah atap */
 /* titik sambung untuk tahap berikutnya */
-VH.ANCHOR={lobi:{p:[8,0,25.4],t:'Lobi utama'},igd:{p:[-19,0,21.5],t:'Instalasi Gawat Darurat'},servis:{p:[-28,0,-30.2],t:'Akses servis dan basement'},courtyard:{p:[0,0,-14.2],t:'Pintu courtyard'},lift:{p:[0,0,-3.8],t:'Lift'},koridorIgd:{p:[-17,0,1],t:'Koridor IGD'},radiologi:{p:[-23,0,-4.7],t:'Radiologi'},poli:{p:[17,0,1],t:'Poliklinik'}};
+VH.ANCHOR={lobi:{p:[8,0,25.4],t:'Lobi utama'},igd:{p:[-19,0,21.5],t:'Instalasi Gawat Darurat'},servis:{p:[-28,0,-30.2],t:'Akses servis dan basement'},courtyard:{p:[0,0,-14.2],t:'Pintu courtyard'},lift:{p:[0,0,-3.8],t:'Lift'},koridorIgd:{p:[-17,0,1],t:'Koridor IGD'},lab:{p:[-23,0,-5],t:'Laboratorium dan radiologi'},poli:{p:[17,0,1],t:'Poliklinik'}};
 
 /* atap lebar: sisi bawah kayu naik ke arah tepi, tepi charcoal, atas landai */
 function atap(B,x0,x1,z0,z1,y,o={}){const ov=o.ov||6,ox0=x0-(o.w||ov),ox1=x1+(o.e||ov),oz0=z0-(o.n||ov),oz1=z1+(o.s||ov+1),up=o.naik||.9,f=o.depan||.9,t=.5;const hs=y+up+f,hn=y+up;
@@ -35,10 +35,9 @@ function sayap(s){const B=new VH.Zona(s<0?'sayap-barat':'sayap-timur',BAHAN);con
   B.kotak(17.6,38.4,0,FH,zb+1,-5,W.kaca);B.kotak(17.5,38.5,0,.5,zb+.9,-5.05,W.batuT);
   const dd=(a,b,c,d,y0=0,y1=FH)=>{B.kotak(a,b,y0,y1,c,d,W.kaca);if(!y0)B.kotak(a-(a<18?.1:0),b+(b>38?.1:0),0,.5,c,d+(d>28?.1:0),W.batuT)};
   dd(38.25,38.4,-5,28.4);dd(17.6,26,28.25,28.4);dd(29,38.4,28.25,28.4);dd(26,29,28.25,28.4,3);for(const[c,d]of[[-5,-.3],[2.3,28.4]])dd(17.6,17.68,c,d);dd(17.6,17.68,-.3,2.3,3)}
- else{/* sayap barat: bagian depan berongga untuk IGD (a02-igd.js), bagian belakang masih tertutup */
-  B.kotak(-38.4,-17.6,0,FH,zb+1,-5,W.kaca);B.kotak(-38.5,-17.5,0,.5,zb+.9,-5.05,W.batuT);
+ else{/* sayap barat: bagian depan berongga untuk IGD (a02-igd.js), bagian belakang untuk lab dan radiologi (a02-lab.js) */
   const dd=(a,b,c,d,y0=0,y1=FH)=>{B.kotak(a,b,y0,y1,c,d,W.kaca);if(!y0)B.kotak(a-(a<-38?.1:0),b+(b>-18?.1:0),0,.5,c,d+(d>28?.1:0),W.batuT)};
-  dd(-38.4,-38.25,-5,28.4);dd(-38.4,-17.6,28.25,28.4);for(const[c,d]of[[-5,-.3],[2.3,18],[25,28.4]])dd(-17.68,-17.6,c,d);dd(-17.68,-17.6,18,25,3.1);dd(-17.68,-17.6,-.3,2.3,3)}
+  dd(-38.4,-38.25,-29,28.4);dd(-38.4,-17.6,-29,-28.85);B.kotak(-38.5,-17.5,0,.5,-29.1,-29,W.batuT);dd(-17.68,-17.6,-29,-5);dd(-38.4,-17.6,28.25,28.4);for(const[c,d]of[[-5,-.3],[2.3,18],[25,28.4]])dd(-17.68,-17.6,c,d);dd(-17.68,-17.6,18,25,3.1);dd(-17.68,-17.6,-.3,2.3,3)}
  for(let z=zb+3;z<zf;z+=U.BENTANG)for(const x of[x0+.8,x1-.8])if(s>0||z!==21||x<-20)B.kotak(x-.45,x+.45,0,FH,z-.45,z+.45,W.batu);
  for(const x of[x0+.8,x0+8,x1-8,x1-.8])B.prisma(x-.6,x+.6,[[28,0],[29.6,0],[30,FH],[27.4,FH]],W.batu);
  /* L2–L4: inti kaca gelap + pelat putih tiap lantai */
@@ -73,12 +72,13 @@ function sayap(s){const B=new VH.Zona(s<0?'sayap-barat':'sayap-timur',BAHAN);con
   /* dok servis dan landaian basement (reservasi) di belakang */
   B.kotak(-34,-22,0,3.8,-30.6,-28.9,W.gelap);for(const x of[-31,-25])B.kotak(x-2,x+2,0,3.4,-30.75,-30.6,0x9aa4a6);B.kotak(-36,-20,3.9,4.3,-35,-29.5,W.atap);B.atlas('tanda',[[-26,2.2,-30.8],[-30,2.2,-30.8],[-30,3.24,-30.8],[-26,3.24,-30.8]],T.servis);
  }
- if(s>0){B.halang(15.6,40.4,zb-.9,-4.85);B.halang(38,40.4,-5,29.7);B.halang(15.6,26,27.2,29.7);B.halang(29,40.4,27.2,29.7);for(const[c,d]of[[-5,-.3],[2.3,29.7]])B.halang(15.6,17.9,c,d)}else{B.halang(-40.4,-15.6,zb-.9,-4.85);B.halang(-40.4,-38,-5,29.7);B.halang(-40.4,-15.6,27.2,29.7);for(const[c,d]of[[-5,-.3],[2.3,18],[25,29.7]])B.halang(-17.9,-15.6,c,d)}return B}
+ if(s>0){B.halang(15.6,40.4,zb-.9,-4.85);B.halang(38,40.4,-5,29.7);B.halang(15.6,26,27.2,29.7);B.halang(29,40.4,27.2,29.7);for(const[c,d]of[[-5,-.3],[2.3,29.7]])B.halang(15.6,17.9,c,d)}else{B.halang(-40.4,-15.6,zb-.9,-28.6);B.halang(-40.4,-38,-29,29.7);B.halang(-17.8,-15.6,-29,-4.85);B.halang(-40.4,-24.2,-5.15,-4.85);B.halang(-21.8,-15.6,-5.15,-4.85);B.halang(-40.4,-15.6,27.2,29.7);for(const[c,d]of[[-5,-.3],[2.3,18],[25,29.7]])B.halang(-17.9,-15.6,c,d)}return B}
 
 /* lobi utama dan atrium lantai 1. Lantai jadi di y = 0,15; langit-langit lobi 4,25. */
 const L0=VH.LANTAI_LOBI=.15,X0=-5.6,X1=15.8,Z1=27.6;
-VH.tinggi=(x,z)=>(x>X0&&x<16&&z>6&&z<27.9)||(Math.abs(x)<16&&z>-4&&z<=6)||VH.diIGD(x,z)||VH.diPoli(x,z)?L0:0;
+VH.tinggi=(x,z)=>(x>X0&&x<16&&z>6&&z<27.9)||(Math.abs(x)<16&&z>-4&&z<=6)||VH.diIGD(x,z)||VH.diPoli(x,z)||VH.diLab(x,z)?L0:0;
 VH.diIGD=(x,z)=>(x<-17.5&&x>-38.2&&z>-5&&z<27.4)||(x<=-15.9&&x>-18&&z>-.4&&z<2.4);
+VH.diLab=(x,z)=>x<-17.6&&x>-38.2&&z>-28.9&&z<=-5;
 VH.diPoli=(x,z)=>(x>17.5&&x<38.2&&z>-5&&z<27.4)||(x>=15.9&&x<18&&z>-.4&&z<2.4)||(x>26&&x<29&&z>=27.4&&z<28.6);
 const D2=VH.PELAT={direktori:[0,0,600,800],lift:[612,0,412,99],igd:[612,100,412,99],poli:[612,200,412,99],daftar:[612,300,412,99],tunggu:[612,400,412,99],info:[612,500,412,99],lobi:[612,600,412,99],kios:[612,712,240,312]};
 /* papan dalam: menghadap 'u' (+z), 's' (-z), 'b' (+x), 't' (-x); c = pusat */

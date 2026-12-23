@@ -23,9 +23,9 @@ function igd(B){const lantai=(a,b,d,e,w,y=.012)=>B.kotak(a,b,c,c+y,d,e,w,{k:'lan
  /* selubung */
  B.kotak(-38.2,-17.6,0,c,-5,28,N.lantai,{k:'lantai'});B.kotak(X0,X1,ATAP,ATAP+.1,Z0,Z1,0xfcfaf4,{k:'plafon',gain:3});
  const dd=(a,b,d,e,y0=c,y1=ATAP)=>B.kotak(a,b,y0,y1,d,e,N.dinding,{gain:1.6});
- dd(-38.2,X0,Z0,Z1);dd(-38.2,-17.6,-5,Z0);dd(-38.2,-17.6,Z1,27.4);for(const[d,e]of[[Z0,-.3],[2.3,18],[25,Z1]])dd(X1,-17.7,d,e);dd(X1,-17.7,18,25,3.1);dd(X1,-17.7,-.3,2.3,2.9);
+ dd(-38.2,X0,Z0,Z1);dd(-38.2,-24.2,-5,Z0);dd(-21.8,-17.6,-5,Z0);dd(-24.2,-21.8,-5,Z0,2.6);dd(-38.2,-17.6,Z1,27.4);for(const[d,e]of[[Z0,-.3],[2.3,18],[25,Z1]])dd(X1,-17.7,d,e);dd(X1,-17.7,18,25,3.1);dd(X1,-17.7,-.3,2.3,2.9);
  /* pelindung dinding dari kayu setinggi pinggang di sisi publik */
- for(const[d,e]of[[Z0,-.3],[2.3,18],[25,Z1]])B.kotak(X1-.04,X1,c+.75,c+.95,d,e,W.kayuM,{gain:1.4});B.kotak(-29,X1,c+.75,c+.95,Z0,Z0+.04,W.kayuM,{gain:1.4});
+ for(const[d,e]of[[Z0,-.3],[2.3,18],[25,Z1]])B.kotak(X1-.04,X1,c+.75,c+.95,d,e,W.kayuM,{gain:1.4});for(const[a,b]of[[-29,-25.6],[-20.4,X1]])B.kotak(a,b,c+.75,c+.95,Z0,Z0+.04,W.kayuM,{gain:1.4});
  for(let z=-2;z<27;z+=4)for(const x of[-35.6,-31,-26,-21])B.kotak(x-.6,x+.6,ATAP-.04,ATAP,z-.3,z+.3,0xffffff,{terang:1.3});
  /* koridor pendek dari atrium lobi */
  B.kotak(-17.8,-15.8,0,c,-.3,2.3,N.lantai,{k:'lantai'});for(const[d,e]of[[-.4,-.3],[2.3,2.4]])B.kotak(-17.75,-15.95,c,2.9,d,e,N.dinding,{gain:1.3});B.kotak(-17.75,-15.95,2.9,3,-.3,2.3,0xfaf4e8,{terang:.95});tanda(B,P.lobi,'t',X1-.03,3.24,1,1.9,.6);
@@ -50,8 +50,8 @@ function igd(B){const lantai=(a,b,d,e,w,y=.012)=>B.kotak(a,b,c,c+y,d,e,w,{k:'lan
  B.kotak(-28.4,-27,c,c+.75,6,7.4,W.kayuM,{gain:1.3});B.halang(-28.4,-27,6,7.4);B.kotak(-30.4,-25,3.2,3.28,3.4,3.5,W.kayu);B.kotak(-30.4,-25,3.2,3.28,9.9,10,W.kayu);for(let x=-30.2;x<-25;x+=.6)B.kotak(x-.05,x+.05,3.1,3.2,3.4,10,W.kayu);
  /* zona hijau: kasus ringan */
  lantai(-22.6,X1,4.2,13.4,N.hijau);for(const[z,a]of[[6,1],[8.4,-1],[11,1]])bangku(B,-20.6,z,5,a);tanda(B,P.hijau,'t',X1-.03,2.65,8.8,2.1,.73);
- /* pintu ke radiologi, masih tertutup */
- B.kotak(-24.2,-21.8,c,2.6,Z0,Z0+.08,W.kacaT);B.kotak(-23.03,-22.97,c,2.6,Z0+.08,Z0+.11,W.gelap);tanda(B,P.radiologi,'u',-23,3.08,Z0+.05,1.8,.63);
+ /* rel pintu geser otomatis ke lab dan radiologi */
+ B.kotak(-25.5,-20.5,2.62,2.72,Z0,Z0+.1,N.logam);tanda(B,P.radiologi,'u',-23,3.08,Z0+.05,1.8,.63);
  pot(B,-18.5,-4,1);pot(B,-28.2,-4.1,1);pot(B,-18.5,3.3,1);pot(B,-24,15,1);}
 VH.ALAT.meja=meja;
 VH.zonaRuang('igd',igd,BAHAN,{utara:[-39,-34,-5,5.2],selatan:[-39,-34,5.2,15.4],merah:[-39,-29.1,15.4,27.4],tengah:[-34,-17,-5,27.4]},true);
