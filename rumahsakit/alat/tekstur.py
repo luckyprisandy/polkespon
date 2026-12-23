@@ -29,70 +29,126 @@ def simpan(a, nama, q=86):
 
 
 def batu():
-    a = 208 + 34 * (noise(512, 512, .8) - .5) + 26 * (noise(512, 512, 1.7) - .5)
-    y, baris = 0, [64, 64, 64, 64, 64, 64, 64, 64]
-    for i, h in enumerate(baris):
-        x = -random.randint(0, 90)
+    """Batu alam berpasangan bata, 4 x 4 m: tiap balok punya rona, urat, dan pori sendiri; nat berceruk dengan tepi tertangkap cahaya."""
+    n, R = 1024, random.Random(4)
+    kasar, halus, awan = noise(n, n, .75), noise(n, n, .3), noise(n, n, 1.6)
+    # urat mendatar khas travertin
+    urat = np.asarray(Image.fromarray((noise(128, n, 1.1) * 255).astype('uint8')).resize((n, n), Image.BICUBIC), float) / 255
+    a = 206 + 30 * (kasar - .5) + 20 * (halus - .5) + 24 * (awan - .5) + 26 * (urat - .5)
+    a -= 34 * np.clip((.2 - halus) / .2, 0, 1) * (urat > .45)
+    warna = np.zeros((n, n))
+    for i in range(8):
+        y, x = i * 128, R.randint(0, 200)
         batas = []
-        while x < 512:
+        while x < n + 40:
             batas.append(x)
-            x += random.choice([96, 128, 160])
+            x += R.choice([192, 256, 320])
+        batas = [b for b in batas if b <= n - 130] or [0]
         for j, x0 in enumerate(batas):
-            x1 = batas[j + 1] if j + 1 < len(batas) else 512 + batas[0]
-            t = random.uniform(-15, 15)
-            for s in (x0,):
-                a[y:y + h, max(0, s):min(512, x1)] += t
-            if x0 > 0:
-                a[y:y + h, x0:x0 + 2] -= 48
-                a[y:y + h, x0 + 2:x0 + 4] += 14
-        a[y:y + 2] -= 48
-        a[y + 2:y + 4] += 14
-        y += h
-    simpan(np.dstack([a, a, a]), 'batu.jpg')
+            x1 = batas[j + 1] if j + 1 < len(batas) else n + batas[0]
+            t, w = R.uniform(-19, 17), R.uniform(-1, 1)
+            for s in (0, -n):
+                p, q = max(0, x0 + s), min(n, x1 + s)
+                if p < q:
+                    a[y:y + 128, p:q] += t
+                    warna[y:y + 128, p:q] = w
+            a[y:y + 128, x0:x0 + 4] -= np.array([52, 74, 52, 20])
+            a[y:y + 128, x0 + 4:x0 + 7] += 16
+        a[y:y + 4] -= np.array([52, 74, 52, 20])[:, None]
+        a[y + 4:y + 7] += 16
+    simpan(np.dstack([a + 3 * warna, a, a - 5 * warna - 2]), 'batu.jpg', 84)
 
 
 def kayu():
-    a = np.zeros((512, 512))
+    """Papan kayu tegak, 16 bilah: serat memanjang, urat gelap, dan sesekali mata kayu."""
+    n, R = 1024, random.Random(9)
+    a, xx, yy = np.zeros((n, n)), *np.meshgrid(np.arange(64), np.arange(n))
     for i in range(16):
-        g = np.array(Image.fromarray((noise(32, 64, 1.0) * 255).astype('uint8')).resize((32, 512), Image.BICUBIC)) / 255.
-        a[:, i * 32:(i + 1) * 32] = 205 + random.uniform(-20, 20) + 44 * (g - .5)
-        a[:, i * 32:i * 32 + 2] = 105
-        a[:, i * 32 + 2:i * 32 + 4] += 14
-    simpan(np.dstack([a, a, a]), 'kayu.jpg')
+        s = np.asarray(Image.fromarray((noise(64, 64, .9) * 255).astype('uint8')).resize((64, n), Image.BICUBIC), float) / 255
+        g = np.asarray(Image.fromarray((noise(64, 32, 1.5) * 255).astype('uint8')).resize((64, n), Image.BICUBIC), float) / 255
+        u = xx + 9 * np.sin(yy / n * 2 * np.pi + i) + 16 * g
+        if R.random() < .4:
+            cx, cy = R.uniform(18, 46), R.uniform(120, 900)
+            q = np.hypot((xx - cx) / 9, (yy - cy) / 26)
+            u = u + 22 * np.exp(-q * q)
+        b = 200 + R.uniform(-24, 22) + 34 * (s - .5) + 13 * np.sin(u * .55 + 5 * g) * (.35 + g)
+        b[:, 0:3] = 84
+        b[:, 3:6] += 16
+        b[:, 61:] -= 26
+        a[:, i * 64:(i + 1) * 64] = b
+    simpan(np.dstack([a * 1.02, a, a * .97]), 'kayu.jpg', 82)
 
 
 def jendela():
-    """Satu lantai: lebar 6 m, tinggi 4,5 m."""
-    W = H = 512
-    g = np.linspace(0, 1, H)[:, None, None]
-    a = np.ones((H, W, 3)) * (np.array([96, 142, 150]) * (1 - g) + np.array([26, 52, 58]) * g)
-    im = Image.fromarray(a.astype('uint8'))
+    """Kaca satu lantai, 6 x 4,5 m: ruang dalam yang hangat di balik kaca gelap, tirai, dan rangka aluminium hitam."""
+    W, H, R = 1024, 768, random.Random(12)
+    im = Image.new('RGB', (W, H), (34, 44, 46))
     d = ImageDraw.Draw(im)
-    for i in range(4):
-        x = i * 128
-        if i != 2:
-            d.rectangle([x + 10, 150, x + 118, 158], fill=(255, 226, 170))
-        if i in (0, 3):
-            d.rectangle([x + 14, 240, x + 60, 420], fill=(150, 128, 92))
-        if i == 1:
-            d.rectangle([x + 10, 180, x + 54, 430], fill=(188, 198, 190))
-        if i == 2:
-            d.rectangle([x + 70, 300, x + 112, 430], fill=(64, 92, 80))
-    im = im.filter(ImageFilter.GaussianBlur(9))
-    a = np.asarray(im).astype(float)
+    # dua ruang per 6 m: plafon, dinding belakang, lantai, dan dinding samping dalam perspektif sederhana
+    for i, (dinding, hangat) in enumerate((((128, 116, 98), 1.0), ((104, 112, 108), .82))):
+        x0, x1 = i * 512, i * 512 + 512
+        a, b, t, l = x0 + 92, x1 - 92, 238, 560
+        f = lambda c, k: tuple(int(v * k * hangat) for v in c)
+        d.polygon([(x0, 60), (x1, 60), (b, t), (a, t)], fill=f((150, 142, 126), .9))
+        d.polygon([(x0, 768), (x1, 768), (b, l), (a, l)], fill=f((92, 84, 72), .7))
+        d.polygon([(x0, 60), (a, t), (a, l), (x0, 768)], fill=f(dinding, .62))
+        d.polygon([(x1, 60), (b, t), (b, l), (x1, 768)], fill=f(dinding, .72))
+        d.rectangle([a, t, b, l], fill=f(dinding, .95))
+        for k in range(3):
+            y = 92 + k * 46
+            s = (y - 60) / 178
+            for u in (-1, 1):
+                c, w = (x0 + x1) / 2 + u * (150 - 62 * s), 62 - 26 * s
+                d.polygon([(c - w, y), (c + w, y), (c + w * .86, y + 17 - 6 * s), (c - w * .86, y + 17 - 6 * s)], fill=(255, 238, 200))
+        d.rectangle([a + 24, 300, a + 118, 402], fill=f((176, 160, 128), 1))
+        d.rectangle([b - 96, 312, b - 30, l], fill=f((96, 66, 42), 1))
+        d.rectangle([a + 10, 470, a + 190, 500], fill=f((190, 186, 174), .9))
+        d.rectangle([a + 20, 500, a + 180, l + 14], fill=f((70, 74, 74), .8))
+        d.ellipse([b - 170, 420, b - 110, 500], fill=(52, 84, 48))
+        d.rectangle([b - 150, 495, b - 128, l], fill=(60, 52, 44))
+    im = im.filter(ImageFilter.GaussianBlur(5))
+    d = ImageDraw.Draw(im)
+    # tirai gulung putih dan tirai kain di sebagian petak
+    k = Image.new('L', (W, H), 0)
+    e = ImageDraw.Draw(k)
+    e.rectangle([256, 0, 511, 250], fill=150)
+    e.rectangle([768, 0, 1023, 180], fill=135)
+    a = np.asarray(im, float)
+    m = np.asarray(k.filter(ImageFilter.GaussianBlur(2)), float)[..., None] / 255
+    a = a * (1 - m) + np.array([196, 190, 174]) * m
     xx, yy = np.meshgrid(np.arange(W), np.arange(H))
-    a += (((xx + yy * .55) % 256 < 62) * 16)[..., None]
+    for x0, w in ((8, 74), (700, 62)):
+        q = ((xx >= x0) & (xx < x0 + w))[..., None] * .72
+        lipat = 158 + 34 * np.sin((xx - x0) * .55)
+        a = a * (1 - q) + np.dstack([lipat, lipat * .97, lipat * .88]) * q
+    # kaca gelap: ruang dalam diredam, lalu pantulan langit di atas dan pepohonan di bawah
+    a = a * np.array([.92, .84, .70]) + 5
+    langit_ = np.clip(1 - yy / 430, 0, 1)[..., None]
+    a = a * (1 - .16 * langit_) + np.array([150, 176, 190]) * .16 * langit_
+    pohon = noise(W, H, 1.25)
+    batas = 520 + 70 * (noise(W, 4, 1.2)[0] - .5)
+    a -= (np.clip((yy - batas) / 40, 0, 1) * (10 + 16 * pohon))[..., None]
+    kilat = ((xx + yy * .6) % 512 < 96) * np.clip(1 - yy / 768, .1, 1) * 15 + ((xx + yy * .6) % 512 > 470) * 8
+    a += kilat[..., None]
     im = Image.fromarray(np.clip(a, 0, 255).astype('uint8'))
     d = ImageDraw.Draw(im)
+    # rangka: batang gelap dengan garis terang tipis di sisi kiri dan bayangan di sisi kanan
     for i in range(5):
-        d.rectangle([i * 128 - 4, 0, i * 128 + 4, H], fill=(28, 34, 36))
-    d.rectangle([0, 352, W, 359], fill=(28, 34, 36))
-    im.save(OUT + 'jendela.jpg', quality=88)
+        x, w = i * 256, 11 if i % 2 == 0 else 7
+        d.rectangle([x - w, 0, x + w, H], fill=(30, 33, 35))
+        d.line([(x - w + 2, 0), (x - w + 2, H)], fill=(78, 84, 86), width=2)
+        d.rectangle([x + w + 1, 0, x + w + 4, H], fill=(18, 24, 26))
+    for y, w in ((112, 8), (560, 7)):
+        d.rectangle([0, y - w, W, y + w], fill=(30, 33, 35))
+        d.line([(0, y - w + 2), (W, y - w + 2)], fill=(78, 84, 86), width=2)
+        d.rectangle([0, y + w + 1, W, y + w + 5], fill=(18, 24, 26))
+    im.save(OUT + 'jendela.jpg', quality=84)
 
 
 def tanah():
-    a = 212 + 60 * (noise(512, 512, .45) - .5) + 34 * (noise(512, 512, 1.6) - .5)
-    simpan(np.dstack([a, a, a]), 'tanah.jpg', 80)
+    n = 1024
+    a = 210 + 74 * (noise(n, n, .35) - .5) + 30 * (noise(n, n, .9) - .5) + 30 * (noise(n, n, 1.6) - .5)
+    simpan(np.dstack([a, a, a]), 'tanah.jpg', 74)
 
 
 def langit():
@@ -297,70 +353,189 @@ def tanda_igd():
 
 
 # ---------- daun ----------
+def helai_nyata(dr, da, S, x, y, a, p, l, warna, lengkung=.3, gelap=1., bentuk=.42, tulang=True, urat=0):
+    """Satu helai daun melengkung: terang di pangkal ke ujung, dua belahan berbeda gelap, tulang daun, dan urat halus."""
+    n = max(5, min(12, int(p / 14)))
+    P, q = [], a
+    cx, cy = x, y
+    for i in range(n + 1):
+        t = i / n
+        w = l * (t / bentuk) ** .6 if t < bentuk else l * max(0, 1 - ((t - bentuk) / (1 - bentuk)) ** 1.7)
+        P.append((cx, cy, q, w))
+        cx += math.cos(q) * p / n
+        cy += math.sin(q) * p / n
+        q += lengkung / n
+    c = np.array(warna, float) * gelap
+    f = lambda v: tuple(int(max(0, min(255, k))) for k in v)
+    A = [(px - math.sin(r) * w, py + math.cos(r) * w) for px, py, r, w in P]
+    B = [(px + math.sin(r) * w, py - math.cos(r) * w) for px, py, r, w in P]
+    s = lambda T: [(u * S, v * S) for u, v in T]
+    da.polygon(s(A + B[::-1]), fill=255)
+    for i in range(n):
+        g = .72 + .42 * i / n
+        o, e = (P[i][0], P[i][1]), (P[i + 1][0], P[i + 1][1])
+        dr.polygon(s([o, e, A[i + 1], A[i]]), fill=f(c * g * .8))
+        dr.polygon(s([o, e, B[i + 1], B[i]]), fill=f(c * g * 1.08 + 5))
+        if urat and i % 2 == 0 and i:
+            for T, k in ((A, .7), (B, .94)):
+                j = min(n, i + 1)
+                dr.line(s([o, T[j]]), fill=f(c * g * k * 1.22), width=max(1, S // 2))
+    if tulang:
+        dr.line(s([(u, v) for u, v, _, _ in P[:-1]]), fill=f(c * 1.32 + 12), width=max(1, int(S * max(.7, l / 16))))
+
+
+def warna_daun(R, t, hangat=0.):
+    """Hijau tropis dari tua (0) ke muda (1), dengan sedikit variasi rona."""
+    a = np.array([28, 62, 30]) * (1 - t) + np.array([124, 160, 62]) * t
+    return a * np.array([1 + hangat * .3, 1, 1 - hangat * .2]) + np.array([R.uniform(-7, 7), R.uniform(-5, 5), R.uniform(-5, 5)])
+
+
+def simpan_daun(rgb, al, nama):
+    """Warna di luar daun diisi hijau rata-rata, supaya tepinya tidak berbingkai saat diperkecil."""
+    W = rgb.size[0] // 3
+    a = np.asarray(al, float) / 255
+    k = np.asarray(rgb, float)
+    m = Image.fromarray((k * a[..., None]).astype('uint8')).filter(ImageFilter.GaussianBlur(18))
+    b = Image.fromarray((a * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(18))
+    isi = np.asarray(m, float) / np.maximum(np.asarray(b, float)[..., None] / 255, .04)
+    rgb = Image.fromarray(np.where((a > .5)[..., None], k, np.clip(isi, 24, 200)).astype('uint8')).resize((W, W), Image.LANCZOS)
+    rgb.putalpha(al.resize((W, W), Image.LANCZOS))
+    rgb.save(OUT + nama, quality=84, alpha_quality=92, method=6, exact=True)
+
+
 def daun():
-    W = 1024
-    S = 2
-    rgb = Image.new('RGB', (W * S, W * S), (58, 104, 48))
-    al = Image.new('L', (W * S, W * S), 0)
+    """Kartu daun bertepi tembus: pelepah palem, tajuk pohon, perdu, perdu berbunga, dan sulur gantung."""
+    W, S, R = 1024, 3, random.Random(21)
+    rgb, al = Image.new('RGB', (W * S, W * S), (46, 82, 38)), Image.new('L', (W * S, W * S), 0)
     dr, da = ImageDraw.Draw(rgb), ImageDraw.Draw(al)
-
-    def helai(x, y, a, p, l, warna, tulang=True):
-        c, s = math.cos(a), math.sin(a)
-        K = [(0, 0), (.15, .55), (.4, 1), (.7, .75), (1, 0), (.7, -.75), (.4, -1), (.15, -.55)]
-        T = lambda u, v: ((x + u * p * c - v * l * s) * S, (y + u * p * s + v * l * c) * S)
-        P = [T(*k) for k in K]
-        dr.polygon(P, fill=warna)
-        da.polygon(P, fill=255)
-        dr.polygon([T(*k) for k in K[:5]], fill=tuple(int(q * .82) for q in warna))
-        if tulang:
-            dr.line([T(0, 0), T(.95, 0)], fill=tuple(min(255, int(q * 1.3)) for q in warna), width=S)
-
-    def hijau(t):
-        return tuple(int(q) for q in (np.array([38, 84, 36]) * (1 - t) + np.array([134, 178, 66]) * t))
-
-    # pelepah palem 0,0 1024x256, pangkal di kiri
-    for i in range(74):
-        t = i / 74
-        x = 30 + t * 930
-        for k in (-1, 1):
-            p = 190 * math.sin(math.pi * min(1, .16 + t * .84)) ** .6 + 25
-            helai(x, 128, k * (1.05 - .55 * t), p * .72, 7.5, hijau(random.uniform(.25, .8)), False)
-    for d_, c in ((dr, (140, 150, 80)), (da, 255)):
-        d_.line([(0, 128 * S), (985 * S, 128 * S)], fill=c, width=7 * S)
-    # gugus tajuk 0,256 512x512
-    for i in range(640):
-        r = 215 * math.sqrt(random.random())
-        a = random.random() * 6.283
-        x, y = 256 + r * math.cos(a), 512 + r * math.sin(a) * .95
-        t = np.clip(.45 - (y - 512) / 560 + random.uniform(-.22, .22) + i / 2600, 0, 1)
-        helai(x, y, random.random() * 6.283, random.uniform(36, 48), 13, hijau(t))
-    # perdu daun lebar 512,256 512x384; perdu berbunga 512,640 512x384
-    for oy, bunga in ((640, False), (1024, True)):
-        for i in range(74):
-            a = -math.pi / 2 + random.uniform(-1.25, 1.25)
-            p = random.uniform(130, 245) * (1 - .25 * abs(a + math.pi / 2))
-            x = 768 + random.uniform(-120, 120)
-            helai(x, oy - 4 - random.uniform(0, 70), a, p, random.uniform(17, 27), hijau(random.uniform(.05, .85)))
+    h = lambda *a, **k: helai_nyata(dr, da, S, *a, **k)
+    # pelepah palem: anak daun ramping yang makin rebah ke ujung, dengan celah di antaranya
+    for lapis in (0, 1):
+        for i in range(62):
+            t = i / 62
+            x = 46 + t * 905
+            p = (128 * math.sin(math.pi * min(1, .2 + t * .8)) ** .55 + 16) * R.uniform(.9, 1.04)
+            for k in (-1, 1):
+                a = k * (1.0 - .62 * t + R.uniform(-.07, .07))
+                h(x + lapis * 7, 128, a, min(p, 118 / max(.35, abs(math.sin(a)))), 5.4, warna_daun(R, R.uniform(.25, .7) + .2 * lapis, .2), lengkung=-k * .22, gelap=.72 + .3 * lapis, bentuk=.3, tulang=False)
+    for d_, c in ((dr, (150, 150, 84)), (da, 255)):
+        d_.polygon([(0, 123 * S), (985 * S, 127 * S), (985 * S, 129 * S), (0, 133 * S)], fill=c)
+    # tajuk pohon: gumpalan daun kecil, bagian dalam dan bawah gelap
+    G = [(256 + math.cos(i * 2.4) * 34 * math.sqrt(i), 505 + math.sin(i * 2.4) * 31 * math.sqrt(i), R.uniform(52, 74)) for i in range(26)]
+    for lapis in range(3):
+        for gx, gy, gr in G:
+            for _ in range(38 if lapis else 30):
+                a, r = R.random() * 6.283, gr * math.sqrt(R.random()) * (1.02 - .12 * lapis)
+                x, y = gx + r * math.cos(a), gy + r * math.sin(a) - lapis * 5
+                if math.hypot(x - 256, (y - 512) * 1.03) > 226:
+                    continue
+                atas = .5 - (y - gy) / gr * .42 - (y - 512) / 900 - (x - gx) / gr * .1
+                h(x, y, R.random() * 6.283, R.uniform(20, 30), R.uniform(6, 8.5), warna_daun(R, float(np.clip(atas * .85 + R.uniform(-.12, .14), 0, 1)), .15), lengkung=R.uniform(-.5, .5), gelap=(.5, .8, 1.06)[lapis], tulang=lapis == 2)
+    # perdu daun lebar dan perdu berbunga: daun belakang gelap dulu, daun depan terang
+    for oy, bunga in ((638, False), (1022, True)):
+        for i in range(92):
+            u = i / 92
+            a = -math.pi / 2 + R.uniform(-1.3, 1.3) * (.75 + .35 * u)
+            p = R.uniform(150, 262) * (1 - .3 * abs(a + math.pi / 2)) * (1 - .28 * u)
+            x = 770 + R.uniform(-105, 105)
+            h(x, oy - R.uniform(0, 34), a, p, R.uniform(15, 25), warna_daun(R, R.uniform(.1, .55) + .35 * u, .1), lengkung=(1 if math.cos(a) > 0 else -1) * R.uniform(.25, .95), gelap=.5 + .56 * u, bentuk=.46, urat=1)
         if bunga:
-            for i in range(9):
-                x, h = 768 + random.uniform(-190, 190), random.uniform(170, 300)
-                for d_, c in ((dr, (90, 120, 50)), (da, 255)):
-                    d_.line([(x * S, (oy - 60) * S), (x * S, (oy - h) * S)], fill=c, width=5 * S)
-                for j in range(6):
-                    helai(x, oy - h + j * 15, -math.pi / 2 + (1 if j % 2 else -1) * .65, 46, 9, (206 - j * 8, 40 + j * 5, 44))
-    # sulur gantung 0,768 512x256, pangkal di atas
-    for i in range(46):
-        x, h = random.uniform(16, 496), random.uniform(90, 235)
-        y = 0
-        while y < h:
-            helai(x + math.sin(y / 30 + i) * 5, 768 + y, random.uniform(.2, 2.9), 22, 8, hijau(random.uniform(.2, .95) * (1 - y / 400)), False)
-            y += 9
-    dr.rectangle([0, 768 * S, 512 * S, 780 * S], fill=hijau(.6))
-    da.rectangle([4 * S, 768 * S, 508 * S, 780 * S], fill=255)
-    rgb = rgb.resize((W, W), Image.LANCZOS)
-    al = al.resize((W, W), Image.LANCZOS)
-    rgb.putalpha(al)
-    rgb.save(OUT + 'daun.webp', quality=86, alpha_quality=95, method=6, exact=True)
+            for i in range(10):
+                x, t = 770 + (i - 4.5) * 40 + R.uniform(-14, 14), R.uniform(190, 316)
+                miring = (x - 770) / 900
+                for d_, c in ((dr, (78, 104, 46)), (da, 255)):
+                    d_.line([((x - miring * 60) * S, (oy - 40) * S), (x * S, (oy - t + 70) * S)], fill=c, width=5 * S)
+                for j in range(7):
+                    k = 1 if j % 2 else -1
+                    q = 1 - j / 9
+                    y = oy - t + 74 - j * 13
+                    h(x, y, -math.pi / 2 + k * (1.0 - .09 * j), 50 * q + 8, 8.5 * q + 1.5, np.array([214, 52 + j * 3, 38]), lengkung=-k * .7, gelap=.84 + .04 * j, bentuk=.3, tulang=False)
+                    h(x + k * 3, y - 2, -math.pi / 2 + k * (.8 - .07 * j), 26 * q + 5, 4 * q, np.array([240, 128, 44]), lengkung=-k * .5, bentuk=.35, tulang=False)
+    # sulur gantung, pangkal di atas
+    for lapis in (0, 1):
+        for i in range(40):
+            x, t = R.uniform(18, 494), R.uniform(80, 236) * (1 if lapis else .85)
+            y, g = 4, R.uniform(.25, .8)
+            while y < t:
+                k = 1 if int(y / 7) % 2 else -1
+                h(x + math.sin(y / 34 + i) * 6, 768 + y, math.pi / 2 - k * R.uniform(.35, 1.2), R.uniform(15, 23), R.uniform(5, 7.5), warna_daun(R, float(np.clip(g + .25 - y / 500, 0, 1))), lengkung=k * .5, gelap=(.62, 1.02)[lapis], tulang=lapis == 1)
+                y += 7
+    for d_, c in ((dr, (70, 104, 46)), (da, 255)):
+        d_.rectangle([4 * S, 768 * S, 508 * S, 777 * S], fill=c)
+    simpan_daun(rgb, al, 'daun.webp')
+
+
+def tanaman():
+    """Kartu taman depan: garis pepohonan jauh, keladi, pakis, puring, bunga rendah, dan rumput hias."""
+    W, S, R = 1024, 3, random.Random(33)
+    rgb, al = Image.new('RGB', (W * S, W * S), (46, 82, 38)), Image.new('L', (W * S, W * S), 0)
+    dr, da = ImageDraw.Draw(rgb), ImageDraw.Draw(al)
+    h = lambda *a, **k: helai_nyata(dr, da, S, *a, **k)
+    # garis pepohonan 1024 x 300: ujung kiri dan kanan bersambung
+    def gumpal(x, y, r, t, g):
+        for dx in (-W, 0, W):
+            if -r < x + dx < W + r:
+                K = [(x + dx + math.cos(b * .52) * r * R.uniform(.86, 1.1), y + math.sin(b * .52) * r * R.uniform(.82, 1.05)) for b in range(12)]
+                da.polygon([(u * S, min(298, max(1, v)) * S) for u, v in K], fill=255)
+                dr.polygon([(u * S, min(298, max(1, v)) * S) for u, v in K], fill=tuple(int(max(0, q)) for q in warna_daun(R, t) * g))
+    for lapis, (y0, jml, g) in enumerate(((112, 13, .82), (158, 15, .72), (206, 17, .62))):
+        for i in range(jml):
+            x, y, r = (i + R.uniform(.1, .9)) * W / jml, y0 + R.uniform(-34, 30), R.uniform(44, 70)
+            gumpal(x, y + 40, r * .95, .08, g * .75)
+            for _ in range(150):
+                a, q = R.random() * 6.283, r * math.sqrt(R.random())
+                u, v = math.cos(a) * q, math.sin(a) * q * .9
+                gumpal(x + u, y + v, R.uniform(4, 9), float(np.clip(.42 - v / r * .4 - u / r * .12 + R.uniform(-.12, .12), 0, 1)), g * 1.08)
+    for i in range(230):
+        gumpal(R.random() * W, R.uniform(248, 296), R.uniform(9, 20), R.uniform(0, .3), .5)
+    # keladi: daun jantung besar bertangkai
+    for i in range(26):
+        u = i / 26
+        a = -math.pi / 2 + R.uniform(-1.05, 1.05)
+        x0, y0, p = 250 + R.uniform(-40, 40), 648, R.uniform(120, 220) * (1 - .3 * u)
+        x, y = x0 + math.cos(a) * p, y0 + math.sin(a) * p
+        for d_, c in ((dr, tuple(int(v) for v in warna_daun(R, .5) * (.5 + .4 * u))), (da, 255)):
+            d_.line([(x0 * S, y0 * S), (x * S, y * S)], fill=c, width=5 * S)
+        k = 1 if x > 250 else -1
+        h(x - k * 12, y - 16, math.pi / 2 - k * R.uniform(.5, 1.15), R.uniform(84, 112), R.uniform(36, 46), warna_daun(R, R.uniform(.25, .6) + .25 * u), lengkung=k * .35, gelap=.55 + .5 * u, bentuk=.26, urat=1)
+    # pakis: pelepah melengkung dengan anak daun rapat
+    for i in range(24):
+        u = i / 24
+        a = -math.pi / 2 + R.uniform(-1.25, 1.25)
+        k, x, y = (1 if math.cos(a) > 0 else -1), 768 + R.uniform(-22, 22), 646
+        p, n, t = R.uniform(210, 285) * (1 - .25 * u), 30, R.uniform(.3, .6) + .25 * u
+        for j in range(n):
+            x += math.cos(a) * p / n
+            y += math.sin(a) * p / n
+            a += k * R.uniform(1.0, 1.5) / n
+            for s in (-1, 1):
+                h(x, y, a + s * 1.15, 34 * math.sin(math.pi * (.12 + .86 * j / n)) + 5, 4.2, warna_daun(R, t, .1), lengkung=-s * .4, gelap=.55 + .5 * u, tulang=False)
+    # puring: daun belang kuning, jingga, dan merah tua
+    for i in range(120):
+        u = i / 120
+        a = -math.pi / 2 + R.uniform(-1.5, 1.5)
+        q = R.choice([(196, 160, 48), (168, 74, 40), (74, 112, 44), (126, 40, 42), (58, 98, 42)])
+        x, y = 170 + R.uniform(-62, 62) * (1.2 - .3 * u), 1006 - R.uniform(0, 210) * (.4 + .6 * u)
+        h(x, y, a, R.uniform(78, 112), R.uniform(10, 15), np.array(q, float), lengkung=R.uniform(-.5, .5), gelap=.55 + .5 * u, urat=1)
+    # bunga rendah: hamparan daun kecil dengan bunga merah muda, merah, dan putih
+    for i in range(420):
+        u = i / 420
+        x = 512 + R.uniform(-152, 152)
+        y = 1016 - R.uniform(0, 190) * math.sqrt(max(0, 1 - ((x - 512) / 165) ** 2)) * (.45 + .55 * u)
+        h(x, y, -math.pi / 2 + R.uniform(-1.6, 1.6), R.uniform(24, 36), R.uniform(6, 9), warna_daun(R, R.uniform(.15, .6) + .2 * u), lengkung=R.uniform(-.5, .5), gelap=.5 + .5 * u, tulang=u > .5)
+        if i > 170 and i % 4 == 0:
+            q = R.choice([(216, 70, 112), (206, 44, 48), (240, 226, 222), (226, 104, 140)])
+            for j in range(5):
+                h(x, y - 8, j * 1.257 + i, 13, 5.4, np.array(q, float), lengkung=.2, bentuk=.6, tulang=False)
+            for d_, c in ((dr, (244, 206, 84)), (da, 255)):
+                d_.ellipse([(x - 2.4) * S, (y - 10.4) * S, (x + 2.4) * S, (y - 5.6) * S], fill=c)
+    # rumput hias: helai panjang melengkung
+    for i in range(170):
+        u = i / 170
+        a = -math.pi / 2 + R.uniform(-.75, .75)
+        k = 1 if math.cos(a) > 0 else -1
+        h(858 + R.uniform(-34, 34), 1016, a, R.uniform(170, 285) * (1 - .3 * abs(a + math.pi / 2)), R.uniform(3, 5), warna_daun(R, R.uniform(.3, .75) + .2 * u, .3), lengkung=k * R.uniform(.4, 1.0), gelap=.55 + .5 * u, bentuk=.3, tulang=False)
+    simpan_daun(rgb, al, 'tanaman.webp')
 
 
 def lantai_dalam():
@@ -1247,5 +1422,5 @@ def tanda_poli():
     A.save(OUT + 'tanda-poli.webp', quality=88, method=6)
 
 
-for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun, tanda_poli, lantai_dalam, plafon, pantul_ruang, tanda_lab, tanda_farmasi, tanda_lift, tanda_kritis, tanda_bedah, tanda_basement, tanda_akademik, tanda_kelas, tanda_ibuanak, tanda_dewasa, tanda_dukungan):
+for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun, tanaman, tanda_poli, lantai_dalam, plafon, pantul_ruang, tanda_lab, tanda_farmasi, tanda_lift, tanda_kritis, tanda_bedah, tanda_basement, tanda_akademik, tanda_kelas, tanda_ibuanak, tanda_dewasa, tanda_dukungan):
     f()

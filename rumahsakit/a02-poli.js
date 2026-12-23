@@ -39,6 +39,7 @@ function ruang(B,r,dd){const s=r.s,xf=s>0?30:25,a=Math.min(xf,xf+s*.12),b=a+.12,
  /* daun pintu terbuka ke dalam */B.kotak(Math.min(b,b+s*1.2),Math.max(b,b+s*1.2),c+.02,2.45,p0-.08,p0-.03,W.kayuM,{gain:1.3});if(s<0)B.kotak(a-1.2,a,c+.02,2.45,p0-.08,p0-.03,W.kayuM,{gain:1.3});
  tanda(B,pelat(r.pelat),s>0?'t':'b',xf-s*.03,3,(p0+p1)/2,1.7,.84*.85);
  const h=s>0?[xf-.1,xf+.25]:[xf-.25,xf+.1];B.halang(h[0],h[1],z0,p0);B.halang(h[0],h[1],p1,z1);
+ VH.lapisDinding(B,s>0?'t':'b',xf,[[z0-.061,p0-.05],[p1+.05,z1+.061]],W.kayuM,[z0-.061,z1+.061]);
  /* dinding belakang */B.kotak(Math.min(xb,xb-s*.03),Math.max(xb,xb-s*.03),c,1.0,z0,z1,r.warna,{gain:1.25});B.kotak(Math.min(xb,xb-s*.05),Math.max(xb,xb-s*.05),.98,1.04,z0,z1,W.kayu);
  for(const o of r.papan){const z=o.p[2];B.kotak(Math.min(xb,xb-s*.07),Math.max(xb,xb-s*.07),1.75-LEBAR/2-.05,1.75+LEBAR/2+.05,z-LEBAR/2-.05,z+LEBAR/2+.05,W.kayuM,{gain:1.3});tanda(B,kartu(o.k),s>0?'t':'b',xb-s*.08,1.75,z,LEBAR,LEBAR)}
  /* jalur lantai dari pintu */B.kotak(Math.min(xf+s*.12,xb-s*.1),Math.max(xf+s*.12,xb-s*.1),c,c+.012,p0,p1,r.warna,{k:'lantai'});

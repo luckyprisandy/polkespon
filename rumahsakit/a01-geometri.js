@@ -15,7 +15,7 @@ VH.CAHAYA={langit:[1.02,1.14,1.3],lampu:[1.56,1.54,1.47],matahari:[.98,.87,.7],s
 const pancar=(k,o)=>o.terang&&(k==='padat'||k==='jendela'||k==='kaca'||k==='tanda2'||k==='tanda3'||k==='tanda4'||k==='tanda5'||k==='tanda6'||k==='tanda7'||k==='tanda8'||k==='tanda9'||k==='tanda10'||k==='tanda11'||k==='tanda12'||k==='tanda13'||k==='tanda14'||k==='tanda15');
 /* peta cahaya lantai dalam: x -40..40, z -30..30 */
 VH.LANTAI={x0:-40,x1:40,z0:-30,z1:30,plafon:3.6};
-const cahaya=(k,n)=>k==='daun'?[.6,.42]:[.5+.1*n.y,Math.max(0,n.dot(SUN))];
+const cahaya=(k,n)=>k==='daun'||k==='tanaman'?[.6,.42]:[.5+.1*n.y,Math.max(0,n.dot(SUN))];
 const BOX=new THREE.BoxGeometry(1,1,1),G={};
 const geo=VH.geo=(k,f)=>G[k]||(G[k]=f());
 /* tekstur: abu-abu terang yang dikalikan warna verteks, kecuali jendela, pita, tanda, daun, dan langit yang berwarna sendiri */
@@ -40,10 +40,11 @@ const ruang=tx('pantul-ruang.jpg',true);ruang.mapping=THREE.EquirectangularRefle
 VH.luasLantai=n=>VH.LANTAI_GEDUNG&&VH.LANTAI_GEDUNG[n]&&VH.LANTAI_GEDUNG[n].luas||VH.LANTAI;
 VH.bahanLantai=(a,luas)=>kilap(bahan('lantai.jpg',{lightMap:tx(`cahaya-lantai${a}.jpg`),lightMapIntensity:1.12}),tx(`pantul-lantai${a}.jpg`),luas);
 VH.MAT={lantai:VH.bahanLantai(''),plafon:bahan('plafon.jpg'),logam:new THREE.MeshBasicMaterial({vertexColors:true,envMap:ruang,combine:THREE.MixOperation,reflectivity:.55}),batu:bahan('batu.jpg'),kayu:bahan('kayu.jpg'),jendela:bahan('jendela.jpg',{envMap:pantul,combine:THREE.MixOperation,reflectivity:.13}),tanah:bahan('tanah.jpg',tanahOpt),trotoar:bahan('batu.jpg',tanahOpt),pita:bahan('pita.jpg'),
-tanda15:bahan('tanda-dukungan.webp'),tanda14:bahan('tanda-dewasa.webp'),tanda13:bahan('tanda-ibuanak.webp'),tanda12:bahan('tanda-kelas.webp'),tanda11:bahan('tanda-akademik.webp'),tanda10:bahan('tanda-basement.webp'),tanda9:bahan('tanda-bedah.webp'),tanda8:bahan('tanda-kritis.webp'),tanda7:bahan('tanda-lift.webp'),tanda6:bahan('tanda-farmasi.webp'),tanda5:bahan('tanda-lab.webp'),tanda4:bahan('tanda-poli.webp'),tanda3:bahan('tanda-igd.webp'),tanda2:bahan('tanda-dalam.webp'),tanda:bahan('tanda.webp',{alphaTest:.5}),daun:bahan('daun.webp',{alphaTest:.42,side:THREE.DoubleSide}),
+tanda15:bahan('tanda-dukungan.webp'),tanda14:bahan('tanda-dewasa.webp'),tanda13:bahan('tanda-ibuanak.webp'),tanda12:bahan('tanda-kelas.webp'),tanda11:bahan('tanda-akademik.webp'),tanda10:bahan('tanda-basement.webp'),tanda9:bahan('tanda-bedah.webp'),tanda8:bahan('tanda-kritis.webp'),tanda7:bahan('tanda-lift.webp'),tanda6:bahan('tanda-farmasi.webp'),tanda5:bahan('tanda-lab.webp'),tanda4:bahan('tanda-poli.webp'),tanda3:bahan('tanda-igd.webp'),tanda2:bahan('tanda-dalam.webp'),tanda:bahan('tanda.webp',{alphaTest:.5}),daun:bahan('daun.webp',{alphaTest:.42,side:THREE.DoubleSide}),tanaman:bahan('tanaman.webp',{alphaTest:.42,side:THREE.DoubleSide}),
+ /* cat mobil, kaca mobil, dan air: memantulkan langit */kilau:new THREE.MeshBasicMaterial({vertexColors:true,envMap:pantul,combine:THREE.MixOperation,reflectivity:.12}),air:new THREE.MeshBasicMaterial({vertexColors:true,envMap:pantul,combine:THREE.MixOperation,reflectivity:.36}),
  padat:new THREE.MeshBasicMaterial({vertexColors:true}),kaca:new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.34,depthWrite:false,side:THREE.DoubleSide})};
 /* bidang yang paling banyak menutupi digambar dulu supaya piksel di belakangnya tidak dihitung dua kali */
-const URUT={tanda:1,tanda2:1,tanda3:1,tanda4:1,tanda5:1,tanda6:1,tanda7:1,tanda8:1,tanda9:1,tanda10:1,tanda11:1,tanda12:1,tanda13:1,tanda14:1,tanda15:1,trotoar:2,tanah:3,daun:4,kaca:5};
+const URUT={tanda:1,tanda2:1,tanda3:1,tanda4:1,tanda5:1,tanda6:1,tanda7:1,tanda8:1,tanda9:1,tanda10:1,tanda11:1,tanda12:1,tanda13:1,tanda14:1,tanda15:1,trotoar:2,tanah:3,daun:4,tanaman:4,kaca:5};
 VH.Zona=class{
  constructor(nama,bahan){this.nama=nama;this.lt=VH.ltBangun===undefined?1:VH.ltBangun;this.bahan=bahan||{};this.m={};this.halangan=[]}
  buf(k){return this.m[k]||(this.m[k]={p:[],c:[],i:[],t:[],n:[],l:[]})}
@@ -52,16 +53,16 @@ VH.Zona=class{
  /* koordinat tekstur dari posisi dunia, menurut arah muka */
  uv(k,n,x,y,z){const u=UKUR[k];if(!u)return[0,0];const ax=Math.abs(n.x),ay=Math.abs(n.y),az=Math.abs(n.z);return ay>.75?[x/u[0],z/u[1]]:ax>az?[z/u[0],y/u[1]]:[x/u[0],y/u[1]]}
  /* segi banyak datar, titik berlawanan arah jarum jam dilihat dari luar */
- poli(P,col,o={}){const k=this.pilih(col,o),b=this.buf(k),c=lin(k==='jendela'&&!o.k?0xffffff:col),v=P.map(p=>V(...p));
+ poli(P,col,o={}){const k=this.pilih(col,o),b=this.buf(k),c=lin(k==='jendela'&&!o.k?0xffe6c8:col),v=P.map(p=>V(...p));
   const n=v[1].clone().sub(v[0]).cross(v[2].clone().sub(v[0])).normalize(),s=(o.gain||1)*(TERANG[k]||1)*(pancar(k,o)||k==='tanah'||k==='trotoar'||k==='lantai'?o.terang||1:1),l=pancar(k,o)?[1,-1]:cahaya(k,n);
   const titik=(p,g,t)=>{b.p.push(p.x,p.y,p.z);b.n.push(n.x,n.y,n.z);b.l.push(l[0],l[1]);b.c.push(c[0]*s*g,c[1]*s*g,c[2]*s*g);b.t.push(...(t||this.uv(k,n,p.x,p.y,p.z)))};
   const n0=b.p.length/3,g=o.g||[1,1,1,1];
   /* bidang besar dibagi supaya gradasi bayangan terlihat halus */
-  if(P.length===4&&!/tanah|trotoar|daun|kaca|lantai/.test(k)&&!pancar(k,o)){const d=(a,b)=>v[a].distanceTo(v[b]),U=Math.max(d(0,1),d(2,3)),W=Math.max(d(1,2),d(3,0)),rapat=this.dalam&&k==='padat',m=rapat?1.7:4.6,e=rapat?1.15:2.4,nu=U>m?Math.ceil(U/e):1,nw=W>m?Math.ceil(W/e):1;
+  if(P.length===4&&!/tanah|trotoar|daun|tanaman|kaca|lantai/.test(k)&&!pancar(k,o)){const d=(a,b)=>v[a].distanceTo(v[b]),U=Math.max(d(0,1),d(2,3)),W=Math.max(d(1,2),d(3,0)),rapat=this.dalam&&k==='padat',m=rapat?1.7:4.6,e=rapat?1.15:2.4,nu=U>m?Math.ceil(U/e):1,nw=W>m?Math.ceil(W/e):1;
    if(nu*nw>1){for(let j=0;j<=nw;j++)for(let i=0;i<=nu;i++){const a=i/nu,e=j/nw,w=[(1-a)*(1-e),a*(1-e),a*e,(1-a)*e],p=V(0,0,0);let q=0;const t=o.uv&&[0,0];for(let m=0;m<4;m++){p.addScaledVector(v[m],w[m]);q+=g[m]*w[m];if(t){t[0]+=o.uv[m][0]*w[m];t[1]+=o.uv[m][1]*w[m]}}titik(p,q,t)}
     for(let j=0;j<nw;j++)for(let i=0;i<nu;i++){const a=n0+j*(nu+1)+i,e=a+nu+1;b.i.push(a,a+1,e+1,a,e+1,e)}return this}}
   v.forEach((p,i)=>titik(p,g[i]===undefined?1:g[i],o.uv&&o.uv[i]));for(let i=1;i<P.length-1;i++)b.i.push(n0,n0+i,n0+i+1);return this}
- mesh(g,mx,col,o={}){const k=this.pilih(col,o),b=this.buf(k),n0=b.p.length/3,p=g.attributes.position,q=g.attributes.normal,c=lin(k==='jendela'&&!o.k?0xffffff:col),v=V(),nm=new THREE.Matrix3().getNormalMatrix(mx),s=(o.gain||1)*(TERANG[k]||1)*(pancar(k,o)?o.terang:1);
+ mesh(g,mx,col,o={}){const k=this.pilih(col,o),b=this.buf(k),n0=b.p.length/3,p=g.attributes.position,q=g.attributes.normal,c=lin(k==='jendela'&&!o.k?0xffe6c8:col),v=V(),nm=new THREE.Matrix3().getNormalMatrix(mx),s=(o.gain||1)*(TERANG[k]||1)*(pancar(k,o)?o.terang:1);
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(mx);const X=v.x,Y=v.y,Z=v.z;b.p.push(X,Y,Z);v.fromBufferAttribute(q,i).applyMatrix3(nm).normalize();b.n.push(v.x,v.y,v.z);b.t.push(...this.uv(k,v,X,Y,Z));b.l.push(...(pancar(k,o)?[1,-1]:cahaya(k,v)));b.c.push(c[0]*s,c[1]*s,c[2]*s)}for(let i=0;i<g.index.count;i++)b.i.push(n0+g.index.getX(i));return this}
  mx(x,y,z,a,b,c,o){return new THREE.Matrix4().compose(V(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rx||0,o.ry||0,o.rz||0,'YXZ')),V(a,b,c))}
  /* kotak menurut batas x0..x1, y0..y1, z0..z1 */
@@ -87,7 +88,7 @@ VH.Zona=class{
  halang(x0,x1,z0,z1){this.halangan.push([x0,x1,z0,z1]);return this}
  bangun(){const g=new THREE.Group();g.name=this.nama;for(const k in this.m){const bhn=VH.MAT[k==='lantai'&&this.lt!==1?'lantai-'+this.lt:k],b=this.m[k],q=new THREE.BufferGeometry(),n=b.p.length/3;
   q.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(b.t,2));
-  if(k==='jendela'||k==='logam')q.setAttribute('normal',new THREE.Float32BufferAttribute(b.n,3));
+  if(k==='jendela'||k==='logam'||k==='kilau'||k==='air')q.setAttribute('normal',new THREE.Float32BufferAttribute(b.n,3));
   if(bhn.lightMap){const L=VH.CAHAYA.luas,u=[],P=k==='lantai'?VH.luasLantai(this.lt):{x0:-L,x1:L,z0:-L,z1:L};for(let i=0;i<n;i++)u.push((b.p[i*3]-P.x0)/(P.x1-P.x0),(P.z1-b.p[i*3+2])/(P.z1-P.z0));q.setAttribute('uv2',new THREE.Float32BufferAttribute(u,2))}
   q.setAttribute('color',new THREE.Float32BufferAttribute(n*3,3));q.setIndex(b.i);
   const m=new THREE.Mesh(q,bhn);m.name=this.nama+'-'+k;m.matrixAutoUpdate=false;m.userData.dasar={c:b.c,l:b.l,dalam:this.dalam};if(VH.SIMPAN)m.userData.dasar.n=b.n;warnai(m,null,0);m.renderOrder=URUT[k]||0;g.add(m)}this.m={};return g}
@@ -99,5 +100,8 @@ function warnai(m,data,o){const{c,l}=m.userData.dasar,a=m.geometry.attributes.co
 function pangkas(m,bit,t){const a=m.geometry.index.array,b=[];for(let i=0;i<a.length;i+=3,t++)if(bit[t>>3]>>(t&7)&1)b.push(a[i],a[i+1],a[i+2]);if(b.length<a.length)m.geometry.setIndex(b);return t}
 /* data cahaya: dua byte per verteks (matahari, keterbukaan), berurutan menurut zona dan bahan, lalu bit segitiga terlihat */
 VH.semuaMesh=(zona=VH.zona)=>Object.values(zona).flatMap(g=>g.children);
+/* segitiga di bawah tinggi y ditaruh di depan, supaya bagian atas gedung bisa dilewati lewat drawRange tanpa menambah draw call */
+VH.urutTinggi=(grup,y)=>{for(const m of grup.children){const g=m.geometry,a=g.index.array,p=g.attributes.position,r=[],t=[];for(let i=0;i<a.length;i+=3)(Math.min(p.getY(a[i]),p.getY(a[i+1]),p.getY(a[i+2]))<y?r:t).push(a[i],a[i+1],a[i+2]);m.userData.rendah=r.length;g.setIndex(r.concat(t))}};
+VH.batasTinggi=(grup,rendah)=>{for(const m of grup.children)if(m.userData.rendah!==undefined)m.geometry.setDrawRange(0,rendah?m.userData.rendah:Infinity)};
 VH.pasangCahaya=async(berkas='cahaya.bin',zona=VH.zona)=>{try{const r=await fetch('rumahsakit/'+berkas);if(!r.ok)throw r.status;const d=new Uint8Array(await r.arrayBuffer()),M=VH.semuaMesh(zona),n=M.reduce((s,m)=>s+m.userData.dasar.l.length,0);const nt=M.reduce((s,m)=>s+m.geometry.index.count/3,0);if(d.length!==n+Math.ceil(nt/8))throw 'jumlah verteks berbeda, jalankan alat/cahaya.js';const bit=d.subarray(n);let o=0,t=0;for(const m of M){warnai(m,d,o);t=pangkas(m,bit,t);o+=m.userData.dasar.l.length}VH.cahayaSiap=true}catch(e){console.warn('Cahaya A01 tidak terpasang:',e)}for(const m of VH.semuaMesh(zona))delete m.userData.dasar};
 })();

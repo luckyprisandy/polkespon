@@ -9,7 +9,13 @@ const halang=(A,B,x0,x1,z0,z1)=>{const p=titik(A,x0,0,z0),q=titik(A,x1,0,z1);B.h
 const bening=(A,B,x0,x1,y0,y1,z0,z1,tutup=1)=>{const f=(...P)=>B.poli(P.map(p=>titik(A,...p).toArray()),0xd9f0f2,{k:'kaca',terang:.95});f([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]);f([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]);f([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]);f([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]);if(tutup)f([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0])};
 
 /* dinding sepanjang x di z..z+s*0,12 dengan pintu dan jendela: buka = [jenis, x awal, x akhir] */
-function sekatX(B,dd,z,s,x0,x1,buka){const a=Math.min(z,z+s*.12),b=a+.12,y=c+.95;let x=x0;for(const[j,p,q]of buka){if(p>x)dd(x,p,a,b);dd(p,q,a,b,2.5);
+/* sisi koridor: panel setinggi pinggang, pegangan tangan, dan pita ornamen di bawah plafon. gaya: 'kayu' atau warna panel yang mudah dibersihkan */
+function sisiKoridor(B,z,s,x0,x1,buka,gaya){const kayu=gaya==='kayu',m=(P,e)=>P.map(([x,y])=>[x,y,z-s*e]),bidang=(p,q,y0,y1,e)=>m(s<0?[[p,y0],[q,y0],[q,y1],[p,y1]]:[[q,y0],[p,y0],[p,y1],[q,y1]],e);
+ const ruas=(p,q)=>{if(q-p<.12)return;B.poli(bidang(p,q,c+.1,c+.86,.006),kayu?W.kayuM:gaya,{gain:kayu?1.5:1.15});B.poli(bidang(p,q,c,c+.1,.012),kayu?0x4a3527:0x6d8683);
+  const a=z-s*.045,b=z-s*.085;B.kotak(p+.03,q-.03,c+.84,c+.92,Math.min(a,b),Math.max(a,b),kayu?W.kayu:0xf4f3ec,{gain:1.2});for(const x of[p+.12,q-.12])B.kotak(x-.02,x+.02,c+.86,c+.9,Math.min(z,a),Math.max(z,a),N.logam)};
+ let x=x0;for(const[j,p,q]of buka)if(j==='pintu'){ruas(x,p-.05);x=q+.05}ruas(x,x1);
+ const u=(x1-x0)/.96;B.poli(bidang(x0,x1,3.36,3.6,.008),0xffffff,{k:'pita',gain:1.2,uv:[[0,0],[u,0],[u,1],[0,1]]})}
+function sekatX(B,dd,z,s,x0,x1,buka,gaya){if(gaya)sisiKoridor(B,z,s,x0,x1,buka,gaya);const a=Math.min(z,z+s*.12),b=a+.12,y=c+.95;let x=x0;for(const[j,p,q]of buka){if(p>x)dd(x,p,a,b);dd(p,q,a,b,2.5);
   if(j==='pintu'){for(const e of[p,q])B.kotak(e-.05,e+.05,c,2.55,a-.03,b+.03,W.kayu);B.kotak(p,q,2.47,2.55,a-.03,b+.03,W.kayu)}
   else{dd(p,q,a,b,c,y);const m=z+s*.06;B.poli([[p,y,m],[q,y,m],[q,2.5,m],[p,2.5,m]],0xd9eeec,{k:'kaca',terang:.95});for(const[f,g]of[[y-.03,y+.03],[2.46,2.52]])B.kotak(p,q,f,g,a-.03,b+.03,W.kayu);const n=Math.max(1,Math.round((q-p)/2.2));for(let i=0;i<=n;i++){const e=p+(q-p)*i/n;B.kotak(e-.035,e+.035,y,2.5,a-.02,b+.02,W.kayu)}}
   B.halang(x,j==='pintu'?p:q,z-.15,z+.15);x=q}
@@ -25,5 +31,7 @@ function lemari(B,x,z,ar,w=1.8){const A=new Alat(B,x,z,ARAH[ar]),n=Math.round(w/
 /* bidang warna setinggi pinggang pada dinding, dengan lis kayu */
 const lis=(B,x0,x1,z0,z1,w)=>{const t=x1-x0<.1;B.kotak(x0,x1,c,c+1.05,z0,z1,w,{gain:1.2});B.kotak(x0-(t?.005:0),x1+(t?.005:0),c+1.03,c+1.08,z0-(t?0:.005),z1+(t?0:.005),W.kayu)};
 
-VH.ALAT2={titik,lokal,halang,bening,sekatX,bola,pos,lemari,lis,PUTIH,ABU,HITAM,GELAP,KRIM,KROM,ARAH,ROSA};
+/* dinding lift: pita ornamen di bawah plafon, dan taman tegak di kedua ujungnya bila diminta */
+function hiasLift(B,taman){for(const[a,b]of[[-15.8,-.9],[.9,15.8]])B.poli([[a,3.3,-3.822],[b,3.3,-3.822],[b,3.602,-3.822],[a,3.602,-3.822]],0xffffff,{k:'pita',gain:1.5,uv:[[0,0],[13,0],[13,1],[0,1]]});if(taman)for(const a of[-13.9,10.1])VH.tamanTegak(B,a,-3.83)}
+VH.ALAT2={hiasLift,titik,lokal,halang,bening,sekatX,bola,pos,lemari,lis,PUTIH,ABU,HITAM,GELAP,KRIM,KROM,ARAH,ROSA};
 })();

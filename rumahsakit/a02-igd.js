@@ -27,6 +27,7 @@ function igd(B){const lantai=(a,b,d,e,w,y=.012)=>B.kotak(a,b,c,c+y,d,e,w,{k:'lan
  /* pelindung dinding dari kayu setinggi pinggang di sisi publik */
  for(const[d,e]of[[Z0,-.3],[2.3,18],[25,Z1]])B.kotak(X1-.04,X1,c+.75,c+.95,d,e,W.kayuM,{gain:1.4});for(const[a,b]of[[-29,-25.6],[-20.4,X1]])B.kotak(a,b,c+.75,c+.95,Z0,Z0+.04,W.kayuM,{gain:1.4});
  for(let z=-2;z<27;z+=4)for(const x of[-35.6,-31,-26,-21])B.kotak(x-.6,x+.6,ATAP-.04,ATAP,z-.3,z+.3,0xffffff,{terang:1.3});
+ {const H=0x9fc4bd;VH.lapisDinding(B,'t',X1,[[Z0,-.3],[2.3,18],[25,Z1]],H,[Z0,Z1],.75);VH.lapisDinding(B,'b',X0,[[Z0,Z1]],H,[Z0,Z1]);VH.lapisDinding(B,'u',Z0,[[X0,-24.2],[-21.8,X1]],H,[X0,X1],.75);VH.lapisDinding(B,'s',Z1,[[X0,X1]],H,[X0,X1])}
  /* koridor pendek dari atrium lobi */
  B.kotak(-17.8,-15.8,0,c,-.3,2.3,N.lantai,{k:'lantai'});for(const[d,e]of[[-.4,-.3],[2.3,2.4]])B.kotak(-17.75,-15.95,c,2.9,d,e,N.dinding,{gain:1.3});B.kotak(-17.75,-15.95,2.9,3,-.3,2.3,0xfaf4e8,{terang:.95});tanda(B,P.lobi,'t',X1-.03,3.24,1,1.9,.6);
  /* pintu ambulans: panel geser terbuka */

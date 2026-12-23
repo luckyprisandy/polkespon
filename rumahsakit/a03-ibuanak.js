@@ -31,7 +31,7 @@ function lobiAtrium(B,o){const lt=o.lt,bawah=-4.5*(lt-1)+.1,atas=22.5-4.5*lt,dd=
  for(const s of[-1,1])B.kotak(Math.min(s,s*15.8),Math.max(s,s*15.8),c,ATAP,-4,-3.88,W.kayuM,{gain:1.5});B.kotak(-1,1,2.5,ATAP,-4,-3.88,W.kayuM,{gain:1.5});for(let x=-15.4;x<15.6;x+=.55)if(Math.abs(x)>5.4&&(x<-12.2||x>-7.8)&&(x<7.6||x>12.4))B.kotak(x-.05,x+.05,c,ATAP,-3.88,-3.83,W.kayu);
  for(const s of[-1,1])B.kotak(s*1.02-.06,s*1.02+.06,c,2.62,-3.9,-3.82,W.gelap);B.kotak(-1.08,1.08,2.5,2.62,-3.9,-3.82,W.gelap);
  for(const x of[-3.4,3.4]){B.kotak(x-1.05,x+1.05,c,2.65,-3.88,-3.82,W.gelap);for(const q of[-.46,.46])B.kotak(x+q-.44,x+q+.44,c+.02,2.5,-3.82,-3.79,0xb9c0c2);B.kotak(x-.3,x+.3,2.72,2.86,-3.88,-3.83,W.lime,{terang:1})}for(const x of[-2.1,1.4])B.kotak(x-.07,x+.07,1.1,1.4,-3.88,-3.84,0xdfe6e6);
- papan(B,VH.PAPAN_LIFT.pelat(5),'u',0,3.22,-3.81,1.55,.54,'tanda7');B.kotak(-11.25,-8.75,.62,3.12,-3.88,-3.84,W.kayuM,{gain:1.2});o.depan(B);
+ VH.ALAT2.hiasLift(B);papan(B,VH.PAPAN_LIFT.pelat(5),'u',0,3.22,-3.81,1.55,.54,'tanda7');B.kotak(-11.25,-8.75,.62,3.12,-3.88,-3.84,W.kayuM,{gain:1.2});o.depan(B);
  /* dinding samping, terbuka ke koridor kedua sayap */
  for(const s of[-1,1]){const a=s<0?-16:15.8,sisi=(p,q,y0,y1)=>B.kotak(a,a+.2,y0,y1,p,q,N.dinding,{gain:1.35});sisi(-4,-.3,c,ATAP);sisi(2.3,4,c,ATAP);sisi(-.3,2.3,2.6,ATAP);/* menerus sampai tirai kaca dan atap atrium */sisi(4,6.3,bawah,atas);sisi(1.95,4,ATAP,atas);sisi(1.95,4,bawah,c);B.halang(s<0?-17:15.7,s<0?-15.7:17,-4,-.3);B.halang(s<0?-17:15.7,s<0?-15.7:17,2.3,4.3)}
  o.sisi(B);

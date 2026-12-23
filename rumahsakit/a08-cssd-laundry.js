@@ -10,7 +10,7 @@ const tanda=(B,r,ar,x,y,z,w,h)=>papan(B,r,ar,x,y,z,w,h,'tanda15'),pelat=i=>[i%3*
 function kulit2(B,s,utara,selatan,warna){const dd=dinding(B),nyala=lampu(B),M=(a,b)=>[Math.min(s*a,s*b),Math.max(s*a,s*b)],h=(a,b,d,e)=>B.halang(...M(a,b),d,e);
  B.kotak(...M(X1,X2+.2),.02,c,-11.95,9.95,N.lantai,{k:'lantai'});B.kotak(...M(X1,X2),ATAP,ATAP+.1,Z0,Z1,0xfcfaf4,{k:'plafon',gain:3});
  dd(...M(X1+.002,X2-.002),-12,Z0);h(X1,X2+1,-12.5,-11.8);dd(...M(X1+.002,X2-.002),Z1,10.05);h(X1,X2+1,9.85,10.5);/* ujungnya berhenti di dalam dinding tegak lurusnya, supaya cahaya di sudut tidak bocor */dd(...M(X2,X2+.2),Z0-.05,Z1+.05);h(X2,X2+1,-12,10.05);
- sekatX(B,dd,KU,-1,...M(X1,X2),utara);sekatX(B,dd,KS,1,...M(X1,X2),selatan);for(let x=40.4;x<58;x+=4)nyala(s*x,1);pipaPlafon(B,...M(X1,X2),KS-.5);B.kotak(...M(X1,X2-1.2),c,c+.012,.82,1.06,warna);pot(B,s*(X2-.6),1,.8);
+ sekatX(B,dd,KU,-1,...M(X1,X2),utara,0x9fc4bd);sekatX(B,dd,KS,1,...M(X1,X2),selatan,0x9fc4bd);for(let x=40.4;x<58;x+=4)nyala(s*x,1);pipaPlafon(B,...M(X1,X2),KS-.5);B.kotak(...M(X1,X2-1.2),c,c+.012,.82,1.06,warna);pot(B,s*(X2-.6),1,.8);
  return{dd,nyala}}
 /* dinding pemisah ruang sepanjang z pada x..x+0,12 */
 function pisah(B,dd,x,z0,z1){dd(x,x+.12,z0,z1);B.halang(x-.1,x+.22,z0,z1)}

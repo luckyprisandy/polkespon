@@ -9,7 +9,7 @@ function ujung(B,dd,s,jendela){const a=s>0?X1:-X1-.2,b=a+.2,m=s*(X1+.1),M=(p,q)=
 function kulitSayap(B,s,o){const dd=dinding(B),nyala=lampu(B),M=(a,b)=>[Math.min(s*a,s*b),Math.max(s*a,s*b)],h=(a,b,d,e)=>B.halang(...M(a,b),d,e);
  B.kotak(...M(15.8,X1+.2),.02,c,-11.95,9.95,N.lantai,{k:'lantai'});B.kotak(...M(X0,X1),ATAP,ATAP+.1,Z0,Z1,0xfcfaf4,{k:'plafon',gain:3});B.kotak(...M(15.9,X0),2.6,2.7,-.3,2.3,0xfaf4e8,{terang:.95});for(const[p,q]of[[KU,-.3],[2.3,KS]])dd(...M(16,X0),p,q,c,2.7);h(15.7,X0+.1,-.6,-.25);h(15.7,X0+.1,2.25,2.6);
  dd(...M(17.6,X0),-11.9,-.3);dd(...M(17.6,X0),2.3,Z1);dd(...M(17.6,X0),-.3,2.3,2.6);h(17,X0,-12,-.3);h(17,X0,2.3,10);/* berhenti tepat di muka dinding tegak lurusnya, supaya cahaya di sudut tidak bocor */dd(...M(X0+.002,X1-.002),-12,Z0);h(17,39,-12.5,-11.8);dd(...M(17.6,X1+.2),Z1,10.05);h(17,39,9.85,10.5);ujung(B,dd,s,o.jendela);
- sekatX(B,dd,KU,-1,...M(X0,X1),o.utara);sekatX(B,dd,KS,1,...M(X0,X1),o.selatan);for(let x=20;x<38;x+=4)nyala(s*x,1);B.kotak(...M(X0,X1-.8),c,c+.012,.85,1.03,o.warna);pot(B,s*(X1-.6),1,.8);return{dd,nyala}}
+ sekatX(B,dd,KU,-1,...M(X0,X1),o.utara,'kayu');sekatX(B,dd,KS,1,...M(X0,X1),o.selatan,'kayu');for(let x=20;x<38;x+=4)nyala(s*x,1);B.kotak(...M(X0,X1-.8),c,c+.012,.85,1.03,o.warna);pot(B,s*(X1-.6),1,.8);return{dd,nyala}}
 
 /* ---- perabot rawat inap; semua menempel ke dinding di z lokal 0 dan menghadap +z lokal ---- */
 /* panel kepala tempat tidur: papan kayu, stopkontak, gas, lampu baca, dan bel perawat */

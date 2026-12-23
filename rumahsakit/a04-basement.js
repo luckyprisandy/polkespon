@@ -65,7 +65,7 @@ VH.ALAT0={mejaBaja,bakBaja,kulkas,rakGudang,pompaAir,troliMakan,tong,baja,pipa,b
 function lobi(B){const dd=dinding(B),nyala=lampu(B);B.kotak(-16,16,.02,c,-4,4,N.lantai,{k:'lantai'});B.kotak(-15.8,15.8,ATAP,ATAP+.1,-3.9,3.9,0xfcfaf4,{k:'plafon',gain:3});
  for(const s of[-1,1])B.kotak(Math.min(s,s*15.8),Math.max(s,s*15.8),c,ATAP,-4,-3.88,W.kayuM,{gain:1.5});B.kotak(-1,1,2.5,ATAP,-4,-3.88,W.kayuM,{gain:1.5});for(const s of[-1,1])B.kotak(s*1.02-.06,s*1.02+.06,c,2.62,-3.9,-3.82,W.gelap);B.kotak(-1.08,1.08,2.5,2.62,-3.9,-3.82,W.gelap);
  for(const x of[-3.4,3.4]){B.kotak(x-1.05,x+1.05,c,2.65,-3.88,-3.82,W.gelap);for(const q of[-.46,.46])B.kotak(x+q-.44,x+q+.44,c+.02,2.5,-3.82,-3.79,0xb9c0c2);B.kotak(x-.3,x+.3,2.72,2.86,-3.88,-3.83,W.lime,{terang:1})}for(const x of[-2.1,1.4])B.kotak(x-.07,x+.07,1.1,1.4,-3.88,-3.84,0xdfe6e6);
- papan(B,VH.PAPAN_LIFT.pelat(5),'u',0,3.22,-3.81,1.55,.54,'tanda7');
+ VH.ALAT2.hiasLift(B);papan(B,VH.PAPAN_LIFT.pelat(5),'u',0,3.22,-3.81,1.55,.54,'tanda7');
  dd(-15.8,15.8,3.88,4);B.halang(-16,16,3.8,4.5);B.kotak(-15.8,15.8,c,c+1.05,3.84,3.88,0xb9d3cf,{gain:1.2});B.kotak(-15.8,15.8,c+1.03,c+1.08,3.83,3.88,W.kayu);B.kotak(-2.45,2.45,1.45,2.52,3.83,3.87,W.kayuM,{gain:1.3});papan(B,[0,904,640,120],'s',0,1.985,3.82,4.7,.88,'tanda15');
  for(const s of[-1,1]){const a=s<0?-16:15.8;for(const[p,q]of[[-4,-.3],[2.3,4]])dd(a,a+.2,p,q);dd(a,a+.2,-.3,2.3,2.6);B.halang(s<0?-17:15.7,s<0?-15.7:17,-4,-.3);B.halang(s<0?-17:15.7,s<0?-15.7:17,2.3,4.3)}
  tanda(B,pelat(0),'t',15.77,3.05,1,1.9,.66);tanda(B,pelat(1),'b',-15.77,3.05,1,1.9,.66);
@@ -76,7 +76,7 @@ function lobi(B){const dd=dinding(B),nyala=lampu(B);B.kotak(-16,16,.02,c,-4,4,N.
 function kulit(B,s,no,utara,selatan,warna){const dd=dinding(B),nyala=lampu(B),M=(a,b)=>[Math.min(s*a,s*b),Math.max(s*a,s*b)],h=(a,b,d,e)=>B.halang(...M(a,b),d,e);
  B.kotak(...M(15.8,38.3),.02,c,-11.95,9.95,N.lantai,{k:'lantai'});B.kotak(...M(X0,X1),ATAP,ATAP+.1,Z0,Z1,0xfcfaf4,{k:'plafon',gain:3});B.kotak(...M(15.9,X0),2.6,2.7,-.3,2.3,0xfaf4e8,{terang:.95});for(const[p,q]of[[-.42,-.3],[2.3,2.42]])dd(...M(16,X0),p,q,c,2.7);h(15.7,X0+.1,-.6,-.25);h(15.7,X0+.1,2.25,2.6);
  dd(...M(17.6,X0),-11.9,-.3);dd(...M(17.6,X0),2.3,9.9);dd(...M(17.6,X0),-.3,2.3,2.6);h(17,X0,-12,-.3);h(17,X0,2.3,10);dd(...M(17.6,38.3),-12,Z0);h(17,39,-12.5,-11.8);dd(...M(17.6,38.3),Z1,10.05);h(17,39,9.85,10.5);for(const[p,q]of[[Z0,-.1],[2.1,Z1]]){dd(...M(X1,38.3),p,q);h(X1,38.3,p,q)}dd(...M(X1,38.3),-.1,2.1,2.55);
- sekatX(B,dd,KU,-1,...M(X0,X1),utara);sekatX(B,dd,KS,1,...M(X0,X1),selatan);for(let x=20;x<38;x+=4)nyala(s*x,1);pipaPlafon(B,...M(X0,X1),KS-.5);B.kotak(...M(X0,38.3),c,c+.012,.82,1.06,warna);
+ sekatX(B,dd,KU,-1,...M(X0,X1),utara,0x9fc4bd);sekatX(B,dd,KS,1,...M(X0,X1),selatan,0x9fc4bd);for(let x=20;x<38;x+=4)nyala(s*x,1);pipaPlafon(B,...M(X0,X1),KS-.5);B.kotak(...M(X0,38.3),c,c+.012,.82,1.06,warna);
  /* bukaan ujung koridor berbingkai kayu di kedua sisi */const e=s*(X1-.04);for(const[p,q]of[[X1-.05,X1],[38.3,38.35]]){for(const z of[-.15,2.15])B.kotak(...M(p,q),c,2.65,z-.05,z+.05,W.kayu);B.kotak(...M(p,q),2.55,2.65,-.2,2.2,W.kayu)}papan(B,pelat(no),s>0?'t':'b',e,3.02,1,1.55,.54,'tanda15');tanda(B,pelat(11),s>0?'b':'t',s*(X0+.03),3.08,1,1.55,.54);return{dd,nyala}}
 
 function timur(B){const{dd,nyala}=kulit(B,1,0,[['pintu',19.2,21.2],['kaca',23.6,28.8],['kaca',30.4,36]],[['pintu',18.6,20.6],['pintu',25,26.8],['kaca',27.4,30.4],['pintu',32.4,34.4]],0x4f9a5a);

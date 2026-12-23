@@ -6,7 +6,7 @@ const akar = path.resolve(__dirname, '../..');
 const THREE = global.THREE = require(path.join(akar, 'three.min.js'));
 global.window = global;
 THREE.TextureLoader.prototype.load = () => new THREE.Texture();
-for (const f of ['a01-geometri.js', 'a01-massa.js', 'a02-alat.js', 'a02-igd.js', 'a02-poli.js', 'a02-lab.js', 'a02-farmasi.js', 'a03-lift.js']) (0, eval)(fs.readFileSync(path.join(akar, 'rumahsakit', f), 'utf8'));
+for (const f of ['a01-geometri.js', 'a01-massa.js', 'a02-alat.js', 'a09-taman.js', 'a02-igd.js', 'a02-poli.js', 'a02-lab.js', 'a02-farmasi.js', 'a03-lift.js']) (0, eval)(fs.readFileSync(path.join(akar, 'rumahsakit', f), 'utf8'));
 VH.SIMPAN = true;
 /* LANTAI=2 menghitung lantai 2 saja (berkas berakhiran -l2), LANTAI=0 basement (-b1), LANTAI=3 lantai 3 (-l3), LANTAI=4 lantai 4 (-l4), LANTAI=5 lantai 5 (-l5). Lantai atas berdiri sendiri, jadi langit dan matahari masuk lewat jendelanya. */
 const LT = process.env.LANTAI === undefined ? 1 : +process.env.LANTAI, AKHIR = LT !== 1 ? VH.LANTAI_GEDUNG[LT].akhiran : '';
@@ -18,15 +18,16 @@ if (LT !== 1) {
 const M = VH.semuaMesh();
 
 const A = 512;
-const alfa = execFileSync('python3', ['-c', `import sys;from PIL import Image;sys.stdout.buffer.write(Image.open(sys.argv[1]).convert('RGBA').getchannel('A').resize((${A},${A})).tobytes())`, path.join(akar, 'rumahsakit/tekstur/daun.webp')], { maxBuffer: 1 << 24 });
+const bacaAlfa = f => execFileSync('python3', ['-c', `import sys;from PIL import Image;sys.stdout.buffer.write(Image.open(sys.argv[1]).convert('RGBA').getchannel('A').resize((${A},${A})).tobytes())`, path.join(akar, 'rumahsakit/tekstur', f)], { maxBuffer: 1 << 24 });
+const alfa = { 2: bacaAlfa('daun.webp'), 6: bacaAlfa('tanaman.webp') };
 
 /* ---- segitiga penghalang ---- */
-const T = [], K = [], UV = [];                       // K: 0 padat, 1 tanah, 2 daun, 3 bercahaya
+const T = [], K = [], UV = [];                       // K: 0 padat, 1 tanah, 2 daun, 3 bercahaya, 6 tanaman
 for (const m of M) {
   const k = m.name.slice(m.parent.name.length + 1);
   if (k === 'kaca' || k.startsWith('tanda') || m.parent.name.endsWith('-jauh')) continue;            // kaca dan papan tipis tidak menghalangi cahaya
   const p = m.geometry.attributes.position.array, t = m.geometry.attributes.uv.array, ix = m.geometry.index.array;
-  const jenis = k === 'daun' ? 2 : k === 'tanah' || k === 'trotoar' ? 1 : 0;
+  const jenis = k === 'daun' ? 2 : k === 'tanaman' ? 6 : k === 'tanah' || k === 'trotoar' ? 1 : 0;
   for (let i = 0; i < ix.length; i += 3) {
     const v = [ix[i], ix[i + 1], ix[i + 2]];
     T.push(...v.flatMap(a => [p[a * 3], p[a * 3 + 1], p[a * 3 + 2]]));
@@ -84,13 +85,13 @@ function sinar(ox, oy, oz, dx, dy, dz, teduh) {
       if (v < 0 || u + v > 1) continue;
       const t = (fx * qx + fy * qy + fz * qz) / det;
       if (t < 1e-3 || t > dekat) continue;
-      if (K[f] === 2) {
+      if (K[f] === 2 || K[f] === 6) {
         const w = 1 - u - v, U = UV[f * 6] * w + UV[f * 6 + 2] * u + UV[f * 6 + 4] * v, W = UV[f * 6 + 1] * w + UV[f * 6 + 3] * u + UV[f * 6 + 5] * v;
-        if (alfa[Math.min(A - 1, (1 - W) * A | 0) * A + Math.min(A - 1, U * A | 0)] < 107) continue;
+        if (alfa[K[f]][Math.min(A - 1, (1 - W) * A | 0) * A + Math.min(A - 1, U * A | 0)] < 107) continue;
       }
       if (teduh) return 1;
       dekat = t;
-      hasil = K[f] === 3 && det > 0 ? 5 : K[f] === 1 ? 2 : K[f] === 2 ? 4 : det > 0 ? 1 : 3;
+      hasil = K[f] === 3 && det > 0 ? 5 : K[f] === 1 ? 2 : K[f] === 2 || K[f] === 6 ? 4 : det > 0 ? 1 : 3;
     }
   }
   return hasil;
@@ -179,7 +180,7 @@ if (bagian < 0) {
   if (k !== 'kaca' && k !== 'tanah' && k !== 'trotoar' && !m.parent.name.endsWith('-jauh')) {
     for (let i = 0; i < J; i++) {
       if (l[i * 2 + 1] < 0) continue;
-      const nx = n[i * 3], ny = n[i * 3 + 1], nz = n[i * 3 + 2], d = k === 'daun';
+      const nx = n[i * 3], ny = n[i * 3 + 1], nz = n[i * 3 + 2], d = k === 'daun' || k === 'tanaman';
       const x = p[i * 3] + nx * .07, y = Math.max(.02, p[i * 3 + 1] + ny * .07 + (d ? .15 : 0)), z = p[i * 3 + 2] + nz * .07;
       let o = d ? langit(x, y, z, 0, 1, 0, 24) : langit(x, y, z, nx, ny, nz, m.userData.dasar.dalam && !alat ? 96 : alat ? 40 : 64);
       if (o >= 0 && m.userData.dasar.dalam) o = gabung(o, d ? .03 : lampu(x, y, z, nx, ny, nz, alat ? 2 : 4));

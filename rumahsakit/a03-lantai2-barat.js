@@ -41,7 +41,7 @@ function barat(B){const dd=(a,b,d,e,y0=c,y1=ATAP)=>B.kotak(a,b,y0,y1,d,e,N.dindi
 
  /* koridor */
  for(let x=-20;x>-38;x-=4)nyala(x,1);
- sekatX(B,dd,KU,-1,X0,X1,[['kaca',-37,-32.6],['kaca',-31.4,-27],['pintu',-24.6,-22.4],['pintu',-20.6,-18.4]]);sekatX(B,dd,KS,1,X0,X1,[['kaca',-37,-32.4],['pintu',-30.8,-28.8],['pintu',-27.8,-25.8],['kaca',-24.8,-20.4]]);
+ sekatX(B,dd,KU,-1,X0,X1,[['kaca',-37,-32.6],['kaca',-31.4,-27],['pintu',-24.6,-22.4],['pintu',-20.6,-18.4]],'kayu');sekatX(B,dd,KS,1,X0,X1,[['kaca',-37,-32.4],['pintu',-30.8,-28.8],['pintu',-27.8,-25.8],['kaca',-24.8,-20.4]],'kayu');
  for(const[a,b]of[[-26.8,-24.8],[-22.2,-20.8]])B.kotak(a,b,c+.75,c+.95,KU,KU+.04,W.kayuM,{gain:1.4});for(const[a,b]of[[-32.2,-31],[-20.2,-17.8]])B.kotak(a,b,c+.75,c+.95,KS-.04,KS,W.kayuM,{gain:1.4});
  tanda(B,pelat(0),'u',-23.5,2.98,KU+.03,1.55,.54);tanda(B,pelat(1),'s',-29.8,2.98,KS-.03,1.55,.54);tanda(B,pelat(2),'s',-26.8,2.98,KS-.03,1.55,.54);tanda(B,pelat(4),'u',-19.5,2.98,KU+.03,1.55,.54);
  pot(B,-37.5,1,.8);

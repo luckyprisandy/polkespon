@@ -46,7 +46,7 @@ function timur(B){const dd=dinding(B),nyala=lampu(B);
  dd(17.6,X0,-11.9,-.3);dd(17.6,X0,2.3,9.9);dd(17.6,X0,-.3,2.3,2.6);B.halang(17,X0,-12,-.3);B.halang(17,X0,2.3,10);dd(17.6,38.3,-12,-11.85);B.halang(17,39,-12.5,-11.8);dd(17.6,38.3,9.9,10.05);B.halang(17,39,9.85,10.5);
  luar(B,dd,-11.9,9.9,[[-10.6,-7.8],[-5.4,-2.6],[-.1,2.1],[4.6,7.4]]);tanda(B,pelat(10),'b',X0+.03,3.08,1,1.55,.54);
  /* koridor */
- for(let x=20;x<38;x+=4)nyala(x,1);sekatX(B,dd,KU,-1,X0,X1,[['pintu',19.6,21.2],['kaca',24.6,29.6],['kaca',31.4,36.4]]);sekatX(B,dd,KS,1,X0,X1,[['pintu',18.4,20.2],['kaca',20.8,23],['pintu',24.4,26.2],['pintu',35.4,37.2]]);
+ for(let x=20;x<38;x+=4)nyala(x,1);sekatX(B,dd,KU,-1,X0,X1,[['pintu',19.6,21.2],['kaca',24.6,29.6],['kaca',31.4,36.4]],'kayu');sekatX(B,dd,KS,1,X0,X1,[['pintu',18.4,20.2],['kaca',20.8,23],['pintu',24.4,26.2],['pintu',35.4,37.2]],'kayu');
  for(const[a,b]of[[21.4,24.4],[29.8,31.2]])B.kotak(a,b,c+.75,c+.95,KU,KU+.04,W.kayuM,{gain:1.4});B.kotak(26.5,35.1,c+.75,c+.95,KS-.04,KS,W.kayuM,{gain:1.4});
  tanda(B,pelat(9),'u',20.4,2.98,KU+.03,1.55,.54);tanda(B,pelat(2),'s',19.3,2.98,KS-.03,1.55,.54);tanda(B,pelat(0),'s',25.3,2.98,KS-.03,1.55,.54);tanda(B,pelat(1),'s',36.3,2.98,KS-.03,1.55,.54);tanda(B,pelat(3),'u',27.1,2.98,KU+.03,1.55,.54);
  for(const x of[28.6,32.6]){B.kotak(x-1,x+1,c+.4,c+.47,KS-.55,KS-.13,W.kayuM,{gain:1.4});for(const q of[-.8,.8])B.kotak(x+q-.04,x+q+.04,c,c+.4,KS-.5,KS-.18,W.gelap);B.halang(x-1,x+1,KS-.6,KS)}pot(B,37.5,1.0,.8);
