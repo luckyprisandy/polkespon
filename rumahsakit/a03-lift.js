@@ -3,7 +3,7 @@
    dan lantai lama (selain lantai 1) dilepas dari memori. Gedung dan kawasan diturunkan setinggi lantai itu supaya pemandangan jendela tetap benar. */
 (function(){
 const VH=window.VH,{W,BAHAN,L0:c,papan,N,Alat}=VH.ALAT,PI=Math.PI,KROM={k:'logam'};
-VH.LANTAI_GEDUNG={0:{no:0,nama:'Basement 1',skrip:['a03-bagian.js','a04-basement.js'],akhiran:'-b1'},1:{nama:'Lantai 1'},2:{no:2,nama:'Lantai 2',skrip:['a03-bagian.js','a03-lantai2.js','a03-lantai2-barat.js','a03-lantai2-bedah.js'],akhiran:'-l2'}};
+VH.LANTAI_GEDUNG={0:{no:0,nama:'Basement 1',skrip:['a03-bagian.js','a04-basement.js'],akhiran:'-b1'},1:{nama:'Lantai 1'},2:{no:2,nama:'Lantai 2',skrip:['a03-bagian.js','a03-lantai2.js','a03-lantai2-barat.js','a03-lantai2-bedah.js'],akhiran:'-l2'},5:{no:5,nama:'Lantai 5',skrip:['a03-bagian.js','a05-lantai5.js','a05-osce.js'],akhiran:'-l5'}};
 /* potongan atlas tanda-lift.webp */
 const PANEL=[0,490,256,420],INDIKATOR=n=>[(n?n-1:5)*170,930,160,64]/* 0 = basement */;
 VH.PAPAN_LIFT={pelat:i=>[i%3*341,Math.floor(i/3)*120,340,119],GENESIS:[600,490,255,255],DIREKTORI:[270,490,320,420],CTG:[600,760,330,160]};
@@ -23,7 +23,7 @@ VH.TOMBOL_LIFT=[[5,-4.64,1.63],[4,-4.86,1.63],[3,-4.64,1.4],[2,-4.86,1.4],[1,-4.
 /* bagian yang bergerak: dua daun pintu, penunjuk lantai, dan penutup bukaan lantai 2 bila dilihat dari lobi */
 VH.buatLift=()=>{const zona=f=>{const z=new VH.Zona('lift-gerak',BAHAN);f(z);return z.bangun()};
  const daun=[-1,1].map(s=>{const g=zona(z=>{const a=s<0?-1.01:0,b=a+1.01;z.kotak(a,b,c+.01,2.52,-4.1,-4.05,0xaab4b7,{terang:.72,k:'padat'});for(const y of[.6,1.1,1.6,2.1])z.kotak(a+.03,b-.03,y,y+.012,-4.05,-4.045,0x7d888c,{terang:.7,k:'padat'})});g.userData.s=s;return g});
- const angka=Object.keys(VH.LANTAI_GEDUNG).map(n=>zona(z=>{papan(z,INDIKATOR(+n),'s',0,2.45,-4.21,.5,.2,'tanda7');papan(z,INDIKATOR(+n),'u',0,2.79,-3.8,.4,.16,'tanda7')}));
+ const angka=Object.keys(VH.LANTAI_GEDUNG).map(n=>{const g=zona(z=>{papan(z,INDIKATOR(+n),'s',0,2.45,-4.21,.5,.2,'tanda7');papan(z,INDIKATOR(+n),'u',0,2.79,-3.8,.4,.16,'tanda7')});g.userData.n=+n;return g});
  const tutup=zona(z=>z.kotak(-1.25,1.25,4.5,7.2,-4.04,-4,0xaab4b7,{terang:.72,k:'padat'}));return{daun,angka,tutup}};
 
 /* ---- pendaftaran dan pemuatan lantai ---- */

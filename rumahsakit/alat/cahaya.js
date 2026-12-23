@@ -8,7 +8,7 @@ global.window = global;
 THREE.TextureLoader.prototype.load = () => new THREE.Texture();
 for (const f of ['a01-geometri.js', 'a01-massa.js', 'a02-alat.js', 'a02-igd.js', 'a02-poli.js', 'a02-lab.js', 'a02-farmasi.js', 'a03-lift.js']) (0, eval)(fs.readFileSync(path.join(akar, 'rumahsakit', f), 'utf8'));
 VH.SIMPAN = true;
-/* LANTAI=2 menghitung lantai 2 saja (berkas berakhiran -l2), LANTAI=0 basement (-b1). Lantai atas berdiri sendiri, jadi langit dan matahari masuk lewat jendelanya. */
+/* LANTAI=2 menghitung lantai 2 saja (berkas berakhiran -l2), LANTAI=0 basement (-b1), LANTAI=5 lantai 5 (-l5). Lantai atas berdiri sendiri, jadi langit dan matahari masuk lewat jendelanya. */
 const LT = process.env.LANTAI === undefined ? 1 : +process.env.LANTAI, AKHIR = LT !== 1 ? VH.LANTAI_GEDUNG[LT].akhiran : '';
 if (LT !== 1) {
   for (const f of VH.LANTAI_GEDUNG[LT].skrip) (0, eval)(fs.readFileSync(path.join(akar, 'rumahsakit', f), 'utf8'));
@@ -273,7 +273,7 @@ if (bagian >= 0) {
   const j0 = Math.floor(LZ / 2 * bagian / NB) * 2, j1 = Math.floor(LZ / 2 * (bagian + 1) / NB) * 2, g = new Float32Array((j1 - j0) * LX * 3);
   benih += bagian * 7919;
   for (let j = j0; j < j1; j += 2) for (let i = 0; i < LX; i += 2) {
-    const x = X(i + .5), z = Z(j + .5), samping = LT === 0 || Math.abs(x) > 16.9 || VH.diLift(x, z);
+    const x = X(i + .5), z = Z(j + .5), samping = LT === 0 || LT === 5 || Math.abs(x) > 16.9 || VH.diLift(x, z);
     if (!VH.tinggi(x, z)) continue;
     const o = langit(x, y, z, 0, 1, 0, 44);
     if (o < 0) continue;                                       // di dalam perabot atau dinding

@@ -124,7 +124,7 @@ function lab(B){
  for(const z of[-26.9,-24.3]){B.kotak(-18.5,X1,c+.72,c+.77,z-1.1,z+1.1,W.kayuM,{gain:1.3});for(const q of[-1.05,1.01])B.kotak(-18.45,X1,c,c+.72,z+q,z+q+.04,KRIM);[[-.62,FILM,.42,.5],[0,IRIS,.5,.5],[.62,z<-26?FILM:IRIS,z<-26?.42:.5,.5]].forEach(([q,r,w,h])=>{const A=new Alat(B,-17.98,z+q,-PI/2,c+.77);A.b(0,.01,0,.24,.016,.18,GELAP,{r:.007});A.e(0,.1,-.03,.05,.2,.03,GELAP,{r:.01});A.b(0,.4,0,.56,.58,.035,HITAM,{r:.012});lokal(A,B,r,'t',0,.4,.02,w,h)});const A=new Alat(B,-18.3,z,-PI/2,c+.77);A.b(0,.014,0,.44,.02,.14,GELAP,{r:.008});kursiKerja(B,-19.1,z,'b');B.halang(-19.4,X1,z-1.1,z+1.1)}
  pot(B,-18.3,-20.75,.8);
  B.kotak(-21,-18.6,1.35,2.35,Z0,Z0+.08,PUTIH);for(const x of[-20.4,-19.2])tanda(B,FILM,'u',x,1.85,Z0+.09,.74,.88)}
-Object.assign(VH.ALAT,{mejaLab:meja,kulkasDarah,biosafety,sekat});
+Object.assign(VH.ALAT,{mejaLab:meja,mikroskop,rakTabung,kulkasDarah,biosafety,sekat});
 VH.zonaRuang('lab',lab,BAHAN,{rontgen:[-39,KB,-12.5,-5],ct:[-39,KB,-20.5,-12.5],klinik:[-39,KB,-29,-20.5],sampel:[KT,-17,-13.3,-5],darah:[KT,-17,-20.1,-13.3],baca:[KT,-17,-29,-20.1]});
 
 /* pintu geser otomatis ke ruang belakang (dinding z -5): dua daun, digerakkan a01-app.js menurut jarak pengunjung */
