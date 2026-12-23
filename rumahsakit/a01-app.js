@@ -1,9 +1,9 @@
 /* AVATAR Virtual Hospital · A01 — enam kamera, jalan kaki, pintu, dan angka performa. Memakai vrkit.js apa adanya. */
 (function(){
 const VH=window.VH,PI=Math.PI,V=(x,y,z)=>new THREE.Vector3(x,y,z);
-const TAMPAK={perspektif:{t:'Perspektif',p:[30,4,88],l:[2,10,6],f:46},depan:{t:'Depan',p:[0,16,150],l:[0,9,0],f:27},kanan:{t:'Kanan',p:[150,26,3],l:[0,8,3],f:27},kiri:{t:'Kiri',p:[-150,26,3],l:[0,8,3],f:27},belakang:{t:'Belakang',p:[0,30,-150],l:[0,8,0],f:27},atas:{t:'Atas',p:[0,190,30],l:[0,0,9],f:38},jalan:{t:'Halaman depan'},lobi:{t:'Lobi lantai 1'},lt2:{t:'Lift lantai 2'},igd:{t:'IGD'},poli:{t:'Poliklinik'},lab:{t:'Lab dan radiologi'},farmasi:{t:'Farmasi dan hemodialisis'},bersalin:{t:'Kamar bersalin (lantai 2)'},nicu:{t:'NICU (lantai 2)'}};
+const TAMPAK={perspektif:{t:'Perspektif',p:[30,4,88],l:[2,10,6],f:46},depan:{t:'Depan',p:[0,16,150],l:[0,9,0],f:27},kanan:{t:'Kanan',p:[150,26,3],l:[0,8,3],f:27},kiri:{t:'Kiri',p:[-150,26,3],l:[0,8,3],f:27},belakang:{t:'Belakang',p:[0,30,-150],l:[0,8,0],f:27},atas:{t:'Atas',p:[0,190,30],l:[0,0,9],f:38},jalan:{t:'Halaman depan'},lobi:{t:'Lobi lantai 1'},lt2:{t:'Lift lantai 2'},igd:{t:'IGD'},poli:{t:'Poliklinik'},lab:{t:'Lab dan radiologi'},farmasi:{t:'Farmasi dan hemodialisis'},bersalin:{t:'Kamar bersalin (lantai 2)'},nicu:{t:'NICU (lantai 2)'},icu:{t:'ICU (lantai 2)'},hcu:{t:'HCU (lantai 2)'},picu:{t:'PICU (lantai 2)'}};
 /* titik mulai menjelajah, ruangan yang bisa dituju langsung, dan lantai tiap tujuan (selain lantai 1) */
-const MULAI=['jalan','lobi','lt2'],RUANG=['igd','poli','lab','farmasi','bersalin','nicu'],LANTAI_TUJUAN={lt2:2,bersalin:2,nicu:2};
+const MULAI=['jalan','lobi','lt2'],RUANG=['igd','poli','lab','farmasi','bersalin','nicu','icu','hcu','picu'],LANTAI_TUJUAN={lt2:2,bersalin:2,nicu:2,icu:2,hcu:2,picu:2};
 /* perangkat tanpa WebGL: beri keterangan, bukan layar kosong */
 const henti=(t,ulang)=>{const d=document.createElement('div');d.id='a01-henti';d.setAttribute('role','alert');d.innerHTML='<div><p></p>'+(ulang?'<button onclick="location.reload()">Muat ulang</button> ':'')+'<a href="index.html">Kembali ke Menu AVATAR</a></div>';d.querySelector('p').textContent=t;document.body.appendChild(d)};
 {const c=document.createElement('canvas'),g=c.getContext('webgl2')||c.getContext('webgl');if(!g){henti('Perangkat atau browser ini tidak mendukung tampilan 3D (WebGL).');return}const x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext()}
@@ -33,7 +33,7 @@ const terdaftar={};function daftarkan(n){if(n===1||terdaftar[n])return;terdaftar
 const pintu=VH.PINTU.map(p=>({...p,buka:0,daun:VH.buatPintu(p)}));for(const p of pintu)p.daun.forEach(g=>S.add(g));const [pLab,pFar]=pintu;
 const keluarKe=f=>{const s=XR()&&R.xr.getSession(),ke=()=>location.href=f;s?s.end().then(ke,ke):ke()};
 /* titik mulai di dalam gedung: x, z, arah */
-const DALAM={lobi:[0,-1,PI],lt2:[0,-1,PI],bersalin:[25.3,1.6,PI],nicu:[24.4,-3.6,-PI/2],igd:[-18.6,21.5,PI/2],poli:[18.8,1,-PI/2],lab:[-23,-6.4,0],farmasi:[27.7,-6.4,0]};
+const DALAM={lobi:[0,-1,PI],lt2:[0,-1,PI],bersalin:[25.3,1.6,PI],nicu:[24.4,-3.6,-PI/2],icu:[-23.4,-1.6,PI/4],hcu:[-29.7,3.4,PI*.8],picu:[-26.7,3.4,-PI*.8],igd:[-18.6,21.5,PI/2],poli:[18.8,1,-PI/2],lab:[-23,-6.4,0],farmasi:[27.7,-6.4,0]};
 let kini='perspektif',fov=46,panel=false;const kep=V(0,0,0),arah=V(0,0,0);
 const boleh=(x,z)=>Math.abs(x)<73&&Math.abs(z)<73&&(lt===1||VH.tinggi(x,z)>0)&&!liftMenutup(x,z)&&!VH.halangan.some(o=>x>o[0]-.35&&x<o[1]+.35&&z>o[2]-.35&&z<o[3]+.35);
 function hadap(p,l){const d=V(l[0]-p[0],l[1]-p[1],l[2]-p[2]);rig.rotation.y=Math.atan2(-d.x,-d.z);cam.rotation.set(Math.atan2(d.y,Math.hypot(d.x,d.z)),0,0)}
@@ -100,8 +100,9 @@ function pilihZona(){cam.getWorldPosition(kep);const x=kep.x,z=kep.z,dalam=VH.ti
  atur('igd',belakang?diLab&&pLab.buka>0:jarak(RUANG_DALAM.igd)<batas);atur('poli',belakang?diFar&&pFar.buka>0:jarak(RUANG_DALAM.poli)<batas);atur('lab',diLab||diIgd&&pLab.buka>0);atur('farmasi',diFar||diPoli&&pFar.buka>0);
  for(const k in VH.ALAT_BAGIAN){const induk=VH.zona[k.split('-')[0]].visible,d=jarak(VH.ALAT_BAGIAN[k]),dekat=d<(k==='igd-tengah'?18:diIgd&&k.startsWith('igd')?14:dalam?10:5);atur(k,induk&&dekat&&!(diPoli&&(k==='farmasi-gudang'||k==='farmasi-racik')));if(VH.zona[k+'-jauh'])atur(k+'-jauh',induk&&!dekat&&(dalam||k==='igd-selatan'||k==='igd-tengah'))}
  atur('sayap-timur',!belakang&&!(dalam&&x<-18));atur('sayap-barat',!belakang&&!(dalam&&x>18));atur('hub',!belakang);atur('kawasan',!belakang||diFar&&pFar.buka>0);for(const g of pLab.daun)g.visible=diLab||diIgd;for(const g of pFar.daun)g.visible=diFar||diPoli}
-/* lantai 2 ke atas: gedung lantai 1 disembunyikan, kecuali halaman, tirai kaca, dan sayap barat yang terlihat dari lobi lift */
-function pilihAtas(x,z){const L=VH.LANTAI_GEDUNG[lt],lobi=x<17.7&&!diKabin();for(const k in VH.zona)if(k!=='lift')VH.zona[k].visible=k==='kawasan'?!diKabin()||liftBuka>0:k==='hub'?lobi||liftBuka>0:k==='sayap-barat'?lobi:false;for(const k in L.zona)if(k in L.bagian){const d=jarak(L.bagian[k]);L.zona[k].visible=k.startsWith('l'+lt+'lobi')?x<24:lobi?x>2&&d<9:d<9}for(const p of pintu)for(const g of p.daun)g.visible=false}
+/* lantai 2 ke atas: gedung lantai 1 disembunyikan, kecuali halaman dan tirai kaca yang terlihat dari lobi lift.
+   Sayap seberang hanya digambar bila pengunjung berada di garis koridor, tempat kedua sayap saling terlihat */
+function pilihAtas(x,z){const L=VH.LANTAI_GEDUNG[lt],lobi=Math.abs(x)<17.7&&!diKabin(),lurus=z>-.5&&z<2.5,awal='l'+lt;for(const k in VH.zona)if(k!=='lift')VH.zona[k].visible=k==='kawasan'?!diKabin()||liftBuka>0:k==='hub'&&(lobi||liftBuka>0);for(const k in L.zona)if(k in L.bagian){const d=jarak(L.bagian[k]);L.zona[k].visible=k.startsWith(awal+'lobi')?Math.abs(x)<24:d<9&&(!lobi||Math.abs(x)>2)}else L.zona[k].visible=k===awal+'timur'?x>-17.7||lurus:k===awal+'barat'?x<17.7||lurus:Math.abs(x)<24||lurus;for(const p of pintu)for(const g of p.daun)g.visible=false}
 /* pintu geser otomatis membuka bila pengunjung kurang dari 4 m */
 function gerakPintu(dt){for(const p of pintu){const mau=Math.hypot(kep.x-p.x,kep.z-p.z)<4;p.buka=Math.max(0,Math.min(1,p.buka+(mau?dt:-dt)/.6));const e=p.buka*p.buka*(3-2*p.buka);for(const g of p.daun)g.position.x=g.userData.s*p.lebar*e}}
 function update(dt){pilihZona();gerakPintu(dt);gerakLift(dt);catat();K.panel.visible=XR();if(!XR()&&(cam.fov!==fov||cam.far!==600)){cam.far=600;cam.fov=fov;cam.updateProjectionMatrix()}

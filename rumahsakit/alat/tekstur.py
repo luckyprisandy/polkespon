@@ -618,7 +618,7 @@ def tanda_lift():
     x, y = 270, 490
     d.rectangle([x, y, x + 319, y + 419], fill=(0, 72, 72))
     d.text((x + 18, y + 34), 'Lantai 2', font=font(38), fill='white', anchor='lm')
-    for i, (a, b, ada) in enumerate((('Kamar bersalin', 'Sayap timur', 1), ('NICU', 'Sayap timur', 1), ('ICU, HCU, PICU', 'Belum tersedia', 0), ('Kamar operasi', 'Belum tersedia', 0))):
+    for i, (a, b, ada) in enumerate((('Kamar bersalin', 'Sayap timur', 1), ('NICU', 'Sayap timur', 1), ('ICU, HCU, PICU', 'Sayap barat', 1), ('Kamar operasi', 'Belum tersedia', 0))):
         yy = y + 70 + i * 86
         d.rounded_rectangle([x + 12, yy, x + 307, yy + 76], 10, fill=(198, 220, 29) if ada else (0, 98, 96))
         w = (10, 50, 50) if ada else (214, 230, 228)
@@ -650,6 +650,93 @@ def tanda_lift():
         d.rectangle([i * 170, 930, i * 170 + 160, 994], fill=(14, 26, 28))
         d.text((i * 170 + 80, 962), f'Lantai {i + 1}', font=font(34), fill=(198, 220, 29), anchor='mm')
     A.save(OUT + 'tanda-lift.webp', quality=88, method=6)
+
+
+def tanda_kritis():
+    """Pelat ICU, HCU, PICU, kartu modul Pengkajian awal, layar ventilator dan monitor sentral, serta gambar dinding PICU."""
+    A = Image.new('RGB', (1024, 1024), (0, 92, 90))
+    d = ImageDraw.Draw(A)
+    teal, biru, hijau, jingga, abu = (0, 92, 90), (30, 74, 128), (24, 98, 84), (176, 84, 22), (84, 96, 100)
+
+    def muat(teks, u, lebar, tebal='Bold'):
+        while font(u, tebal).getlength(teks) > lebar:
+            u -= 1
+        return font(u, tebal)
+
+    P = [('ICU', 'Perawatan intensif dewasa', biru), ('HCU', 'Perawatan intermediat', hijau), ('PICU', 'Perawatan intensif anak', jingga),
+         ('ICU, HCU, dan PICU', 'Silakan masuk', teal), ('Kamar operasi', 'Belum tersedia', abu), ('Cuci tangan', 'Sebelum dan sesudah merawat', biru)]
+    for i, (a, b, w) in enumerate(P):
+        x, y = i % 3 * 341, i // 3 * 120
+        d.rectangle([x, y, x + 339, y + 118], fill=w)
+        d.text((x + 18, y + 56), a, font=muat(a, 42, 304), fill='white', anchor='ls')
+        d.text((x + 18, y + 96), b, font=muat(b, 28, 304, 'SemiBold'), fill='white', anchor='ls')
+    # kartu modul Pengkajian awal
+    x, y = 0, 370
+    d.rectangle([x, y, x + 254, y + 254], fill=(0, 72, 72))
+    d.rectangle([x + 8, y + 8, x + 246, y + 142], fill=(226, 242, 240))
+    for i, (h, w) in enumerate(zip('ABCDE', ((194, 59, 59), (217, 120, 40), (47, 98, 168), (92, 62, 142), (63, 143, 74)))):
+        d.rounded_rectangle([x + 16 + i * 45, y + 50, x + 57 + i * 45, y + 100], 9, fill=w)
+        d.text((x + 37 + i * 45, y + 75), h, font=font(32), fill='white', anchor='mm')
+    for j, t in enumerate(('Pengkajian awal', 'A sampai E')):
+        d.text((x + 12, y + 170 + j * 28), t, font=font(26), fill='white', anchor='ls')
+    d.rounded_rectangle([x + 10, y + 208, x + 244, y + 246], 19, fill=(198, 220, 29))
+    d.text((x + 127, y + 227), 'Buka modul', font=font(22), fill=(10, 50, 50), anchor='mm')
+    # layar ventilator: tekanan, aliran, volume
+    x, y = 270, 370
+    d.rectangle([x, y, x + 319, y + 239], fill=(10, 20, 28))
+    for j, (w, n) in enumerate((((240, 200, 60), 'Paw'), ((90, 200, 240), 'Flow'), ((120, 220, 130), 'Vol'))):
+        y0 = y + (66, 134, 222)[j]
+        d.line([(x + 8, y0), (x + 216, y0)], fill=(50, 66, 76))
+        L = []
+        for i in range(0, 208, 2):
+            f = i % 70 / 70
+            tarik = f < .38
+            if j == 0:
+                v = 8 + 40 * (min(1, f * 9) if tarik else math.exp(-(f - .38) * 22))
+            elif j == 1:
+                v = 34 - 40 * f if tarik else -30 * math.exp(-(f - .38) * 9)
+            else:
+                v = 48 * (min(1, f / .36) if tarik else math.exp(-(f - .38) * 8))
+            L.append((x + 8 + i, y0 - v))
+        d.line(L, fill=w, width=3)
+        d.text((x + 12, y0 - 62), n, font=font(16), fill=w)
+    for j, (a, b, w) in enumerate((('PEEP', '5', (240, 200, 60)), ('RR', '16', (90, 200, 240)), ('VT', '420', (120, 220, 130)), ('FiO2', '40', (240, 240, 240)))):
+        d.rounded_rectangle([x + 224, y + 6 + j * 58, x + 313, y + 58 + j * 58], 7, fill=(26, 42, 52))
+        d.text((x + 230, y + 20 + j * 58), a, font=font(14), fill=(170, 190, 196), anchor='lm')
+        d.text((x + 306, y + 41 + j * 58), b, font=font(28), fill=w, anchor='rm')
+    # monitor sentral: delapan tempat tidur
+    x, y = 600, 370
+    d.rectangle([x, y, x + 419, y + 239], fill=(8, 16, 22))
+    for i in range(8):
+        a, b = x + 6 + i % 2 * 208, y + 6 + i // 2 * 58
+        d.rectangle([a, b, a + 200, b + 52], fill=(16, 30, 38))
+        d.text((a + 6, b + 12), f'TT {i + 1}', font=font(14), fill=(198, 220, 29), anchor='lm')
+        for w, yy, h in (((110, 230, 130), b + 30, 14), ((90, 200, 240), b + 44, 7)):
+            d.line([(a + 6 + q, yy - h * max(0, math.sin((q + i * 9) * .21)) ** (14 if h == 14 else 2)) for q in range(0, 130)], fill=w, width=2)
+        d.text((a + 194, b + 16), str(72 + i * 5 % 23), font=font(22), fill=(110, 230, 130), anchor='rm')
+        d.text((a + 194, b + 40), str(96 + i % 4), font=font(18), fill=(90, 200, 240), anchor='rm')
+    # gambar dinding PICU: bukit, pohon, matahari, balon udara
+    G = Image.new('RGB', (2048, 400), (198, 230, 240))
+    g = ImageDraw.Draw(G)
+    g.ellipse([1700, 40, 1840, 180], fill=(250, 208, 92))
+    for a, b in ((180, 70), (760, 50), (1330, 90)):
+        for q, r in ((0, 34), (44, 46), (92, 36)):
+            g.ellipse([a + q - r, b - r, a + q + r, b + r], fill=(246, 251, 252))
+    for f, k, t, u in (((150, 206, 176), .0031, 250, 46), ((104, 180, 138), .0047, 300, 36), ((62, 146, 108), .0068, 346, 22)):
+        g.polygon([(0, 400)] + [(i, t - u * math.sin(i * k + t)) for i in range(0, 2049, 8)] + [(2048, 400)], fill=f)
+    for i, a in enumerate(range(90, 2048, 210)):
+        b = 330 + i % 3 * 14
+        g.rectangle([a - 7, b - 60, a + 7, b + 30], fill=(140, 96, 62))
+        for q, r in ((-30, 30), (30, 30), (0, 42)):
+            g.ellipse([a + q - r, b - 90 - r, a + q + r, b - 90 + r], fill=((44, 120, 84), (84, 160, 88), (230, 150, 70))[i % 3])
+    for a, b, f in ((420, 120, (224, 96, 72)), (1030, 96, (92, 110, 190)), (1540, 140, (236, 170, 60))):
+        g.ellipse([a - 60, b - 70, a + 60, b + 60], fill=f)
+        g.ellipse([a - 24, b - 70, a + 24, b + 60], fill=(252, 244, 228))
+        for s in (-1, 1):
+            g.line([(a + s * 34, b + 50), (a + s * 14, b + 92)], fill=(110, 90, 70), width=4)
+        g.rounded_rectangle([a - 18, b + 90, a + 18, b + 118], 6, fill=(150, 100, 62))
+    A.paste(G.resize((1024, 200), Image.LANCZOS), (0, 640))
+    A.save(OUT + 'tanda-kritis.webp', quality=88, method=6)
 
 
 def tanda_poli():
@@ -694,5 +781,5 @@ def tanda_poli():
     A.save(OUT + 'tanda-poli.webp', quality=88, method=6)
 
 
-for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun, tanda_poli, lantai_dalam, plafon, pantul_ruang, tanda_lab, tanda_farmasi, tanda_lift):
+for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun, tanda_poli, lantai_dalam, plafon, pantul_ruang, tanda_lab, tanda_farmasi, tanda_lift, tanda_kritis):
     f()

@@ -11,7 +11,7 @@ VH.SIMPAN = true;
 /* LANTAI=2 menghitung lantai 2 saja (berkas berakhiran -l2). Lantai atas berdiri sendiri, jadi langit dan matahari masuk lewat jendelanya. */
 const LT = +process.env.LANTAI || 1, AKHIR = LT > 1 ? VH.LANTAI_GEDUNG[LT].akhiran : '';
 if (LT > 1) {
-  (0, eval)(fs.readFileSync(path.join(akar, 'rumahsakit', VH.LANTAI_GEDUNG[LT].skrip), 'utf8'));
+  for (const f of VH.LANTAI_GEDUNG[LT].skrip) (0, eval)(fs.readFileSync(path.join(akar, 'rumahsakit', f), 'utf8'));
   const L = VH.bangunLantai(LT, new THREE.Scene());
   VH.zona = L.zona; VH.ALAT_BAGIAN = L.bagian; VH.lantaiKini = LT;
 } else VH.bangun(new THREE.Scene());

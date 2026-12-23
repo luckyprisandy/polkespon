@@ -32,7 +32,7 @@ class Alat{
 }
 
 /* ---- ranjang rawat: kepala di pangkal, badan memanjang ke +x (ar 'x') atau +z (ar 'z') ---- */
-function ranjang(B,x,z,ar='x',selimut=W.tealM,tegak=.42){const A=new Alat(B,x,z,ar==='x'?0:-PI/2),Y=.52;
+function ranjang(B,x,z,ar='x',selimut=W.tealM,tegak=.42){const A=new Alat(B,x,z,ar==='x'?0:ar==='s'?PI/2:-PI/2),Y=.52;/* ar x: kepala di barat; z: kepala di utara; s: kepala di selatan */
  A.jauh(B,1.04,.32,0,1.9,.3,.6,ABU,.3).jauh(B,1.04,.6,0,1.95,.17,.86,N.putih,.6).jauh(B,1.45,.63,0,1.1,.15,.9,selimut).jauh(B,.35,.78,0,.6,.2,.8,N.putih,.68).jauh(B,-.02,.62,0,.05,.5,.84,PUTIH).jauh(B,2.1,.58,0,.05,.4,.84,PUTIH);
  for(const a of[.28,1.8])for(const s of[-.36,.36])A.roda(a,s,.065);
  for(const s of[-.34,.34])A.e(1.04,.2,s,1.72,.06,.05,PUTIH);for(const a of[.28,1.8])A.e(a,.2,0,.06,.06,.68,PUTIH);
@@ -46,7 +46,7 @@ function ranjang(B,x,z,ar='x',selimut=W.tealM,tegak=.42){const A=new Alat(B,x,z,
  /* pagar samping dua bagian */
  for(const s of[-1,1])for(const[a,w,y]of[[.52,.62,.86],[1.42,.7,.74]]){A.p([[a-w/2,y-.2,s*.475],[a-w/2,y,s*.475],[a-w/2+.07,y+.05,s*.475],[a+w/2-.07,y+.05,s*.475],[a+w/2,y,s*.475],[a+w/2,y-.2,s*.475]],.016,PUTIH,{n:12});A.b(a,y-.13,s*.475,w,.13,.03,PUTIH,{r:.014});A.k(a,y-.3,s*.46,.04,.26,.02,ABU)}
  A.e(1.72,.66,.5,.2,.1,.02,GELAP,{r:.008});
- ar==='x'?B.halang(x-.1,x+2.15,z-.5,z+.5):B.halang(x-.5,x+.5,z-.1,z+2.15)}
+ ar==='x'?B.halang(x-.1,x+2.15,z-.5,z+.5):ar==='s'?B.halang(x-.5,x+.5,z-2.15,z+.1):B.halang(x-.5,x+.5,z-.1,z+2.15)}
 
 /* ---- tiang infus dengan kantong, selang, dan pompa ---- */
 function tiangInfus(B,x,z,ry=0){const A=new Alat(B,x,z,ry);A.jauh(B,0,1,0,.03,1.9,.03,N.logam).jauh(B,.13,1.68,0,.12,.27,.05,0xe3f0f4);A.bintang(0,0,.27,{col:N.logam,mat:KROM});A.s(0,.75,0,.016,1.35,N.logam,Object.assign({seg:8},KROM));A.s(0,1.65,0,.011,.6,N.logam,Object.assign({seg:8},KROM));A.s(0,1.38,0,.026,.07,GELAP,{seg:8});

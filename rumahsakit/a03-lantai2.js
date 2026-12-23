@@ -1,6 +1,6 @@
 /* AVATAR Virtual Hospital · A03.1 — Lantai 2: lobi lift, kamar bersalin, dan NICU di sayap timur.
    Diunduh saat pengunjung naik lift. Koordinat sama dengan lantai 1: lobi x -16..16, z -4..4; sayap timur x 17,75..38,1.
-   Sayap barat (ICU, HCU, PICU, kamar operasi) dibangun pada tahap berikutnya dan pintunya diberi keterangan. */
+   Sayap barat (ICU, HCU, PICU) ada di a03-lantai2-barat.js. */
 (function(){
 const VH=window.VH;VH.mulaiLantai(2);
 const {W,BAHAN,L0:c,papan,pot,bangku,N,Alat,MONITOR,layar,monitorPasien,tiangInfus,kursiKerja,kursiTamu,kursiBundar,troli,tirai,wastafel,isiRak,mejaLab,sekat}=VH.ALAT,PI=Math.PI,{pelat,GENESIS,DIREKTORI,CTG}=VH.PAPAN_LIFT;
@@ -62,6 +62,8 @@ function inkubator(B,x,z,ar,biru,w){const A=new Alat(B,x,z,ARAH[ar]);
  if(biru){A.p([[.62,.1,.35],[.62,1.6,.35],[.58,1.72,.42],[.3,1.74,.62]],.02,PUTIH,{n:9});A.b(0,1.73,.67,.7,.08,.34,PUTIH,{r:.03});A.e(0,1.685,.67,.62,.012,.27,0x4f86ff,{r:.003,terang:1.4})}
  halang(A,B,-.85,.62,0,1.02)}
 
+VH.ALAT2={tanda,titik,lokal,halang,bening,sekatX,bola,PUTIH,ABU,HITAM,GELAP,KRIM,KROM,ARAH};
+
 /* ---- susunan lantai ---- */
 const dinding=B=>(a,b,d,e,y0=c,y1=ATAP)=>B.kotak(a,b,y0,y1,d,e,N.dinding,{gain:1.85});
 const lampu=B=>(x,z,p=0)=>B.kotak(x-(p?.3:.6),x+(p?.3:.6),ATAP-.04,ATAP,z-(p?.7:.3),z+(p?.7:.3),0xffffff,{terang:1.3});
@@ -73,15 +75,14 @@ function lobi(B){const dd=dinding(B),nyala=lampu(B);
  for(const s of[-1,1])B.kotak(s*1.02-.06,s*1.02+.06,c,2.62,-3.9,-3.82,W.gelap);B.kotak(-1.08,1.08,2.5,2.62,-3.9,-3.82,W.gelap);
  for(const x of[-3.4,3.4]){B.kotak(x-1.05,x+1.05,c,2.65,-3.88,-3.82,W.gelap);for(const q of[-.46,.46])B.kotak(x+q-.44,x+q+.44,c+.02,2.5,-3.82,-3.79,0xb9c0c2);B.kotak(x-.3,x+.3,2.72,2.86,-3.88,-3.83,W.lime,{terang:1})}for(const x of[-2.1,1.4])B.kotak(x-.07,x+.07,1.1,1.4,-3.88,-3.84,0xdfe6e6);
  tanda(B,pelat(5),'u',0,3.22,-3.81,1.55,.54);B.kotak(-11.25,-8.75,.62,3.12,-3.88,-3.84,W.kayuM,{gain:1.2});tanda(B,DIREKTORI,'u',-10,1.9,-3.83,1.78,2.34);tanda(B,pelat(10),'u',10,2.5,-3.83,2.6,.91);
- /* dinding samping: timur terbuka ke koridor, barat berpintu tertutup */
+ /* dinding samping, terbuka ke koridor kedua sayap */
  for(const s of[-1,1]){const a=s<0?-16:15.8;sisi=(p,q,y0,y1)=>B.kotak(a,a+.2,y0,y1,p,q,N.dinding,{gain:1.35});sisi(-4,-.3,c,ATAP);sisi(2.3,4,c,ATAP);sisi(-.3,2.3,2.6,ATAP);/* menerus sampai tirai kaca dan atap atrium */sisi(4,6.3,-4.4,13.5);sisi(1.95,4,ATAP,13.5);sisi(1.95,4,-4.4,c);B.halang(s<0?-17:15.7,s<0?-15.7:17,-4,-.3);B.halang(s<0?-17:15.7,s<0?-15.7:17,2.3,4.3)}
- tanda(B,pelat(8),'t',15.77,3.05,1,1.9,.66);tanda(B,pelat(6),'b',-15.77,3.05,1,1.9,.66);
- B.kotak(-15.98,-15.9,c,2.6,-.3,2.3,0xa9cfcb,{gain:1.2});for(const z of[.35,1.65])B.kotak(-15.9,-15.88,1.2,2.3,z-.4,z+.4,0xdff0ef,{terang:.8});B.kotak(-15.9,-15.87,c,2.6,.985,1.015,GELAP);B.halang(-17,-15.7,-.3,2.3);
+ tanda(B,pelat(8),'t',15.77,3.05,1,1.9,.66);papan(B,pelat(3),'b',-15.77,3.05,1,1.9,.66,'tanda8');
  /* bak tanaman di tepi atrium, tepat di bawah rumpun yang sudah ada pada pelat lantai gedung */
  for(const x of[-13,-6.5,6.5,13]){B.kotak(x-1.6,x+1.6,c,c+.5,2.5,3.35,W.batu,{gain:1.1});B.kotak(x-1.5,x+1.5,c+.5,c+.53,2.58,3.27,W.tanah);B.halang(x-1.7,x+1.7,2.4,4)}B.halang(-16.5,16.5,3.45,4.6);
  for(const x of[-12,-6,0,6,12])nyala(x,-1);for(const x of[-9,-3,3,9])nyala(x,1);
- /* muka dalam sayap timur, terlihat menyerong lewat tirai kaca */
- B.kotak(16.3,17.2,-4.4,13.5,6.3,25.8,W.kaca);for(let n=0;n<4;n++)B.kotak(16.1,17.2,n*4.5-.35,n*4.5+.75,6.3,26.2,W.putih);for(let n=0;n<3;n++)for(let z=8;z<25;z+=6)for(let i=0;i<6;i++)B.kotak(16.0,16.3,n*4.5+.6,n*4.5+4.3,z+i*.5,z+i*.5+.2,W.kayu);
+ /* muka dalam kedua sayap, terlihat menyerong lewat tirai kaca */
+ for(const s of[-1,1]){const K=(p,q,...r)=>B.kotak(Math.min(s*p,s*q),Math.max(s*p,s*q),...r);K(16.3,17.2,-4.4,13.5,6.3,25.8,W.kaca);for(let n=0;n<4;n++)K(16.1,17.2,n*4.5-.35,n*4.5+.75,6.3,26.2,W.putih);for(let n=0;n<3;n++)for(let z=8;z<25;z+=6)for(let i=0;i<6;i++)K(16,16.3,n*4.5+.6,n*4.5+4.3,z+i*.5,z+i*.5+.2,W.kayu)}
  /* ruang tunggu keluarga */for(const x of[-9.7,-6.3])bangku(B,x,1.4,4,-1);for(const x of[6.3,9.7])bangku(B,x,1.4,4,-1);B.kotak(-11.6,-4.4,c,c+.012,.4,2.2,0x9dbfb6,{k:'lantai'});B.kotak(4.4,11.6,c,c+.012,.4,2.2,0x9dbfb6,{k:'lantai'});tanda(B,pelat(4),'s',8,3.05,1.88,1.55,.54);tanda(B,pelat(4),'s',-8,3.05,1.88,1.55,.54);
  pot(B,-6.6,-3.3,.9);pot(B,6.6,-3.3,.9);pot(B,-15.1,-3.2,1);pot(B,15.1,-3.2,1);
  B.kotak(-.18,.18,c,c+.012,-3.6,1,0xd9b23c)}
@@ -131,7 +132,6 @@ VH.zonaRuang('l2lobi',lobi,BAHAN,{lobi:[-16.2,16.2,-4.2,4.2]});
 VH.zonaRuang('l2timur',timur,BAHAN,{bidan:[17,23.46,KS,10],bersalin1:B1,bersalin2:B2,cuci:[17,23.4,-6.1,-.4],nicuutara:[23.4,38.3,-12,-9],nicutengah:[23.4,38.3,-9,-4],nicuselatan:[23.4,38.3,-4,-.4]});
 VH.selesaiLantai(2,{
  tinggi:(x,z)=>(Math.abs(x)<15.9&&z>-4&&z<4)||(x>=15.8&&x<17.8&&z>-.3&&z<2.3)||(x>17.6&&x<38.2&&z>-12&&z<10)?c:0,
- pintu:{icu:{nama:'ICU, HCU, PICU, dan kamar operasi',p:[-15.9,1.4,1],u:[.3,2.6,2.6]}},
  papan:MODUL,
  ket:[ket(T.ranjang,[27.6,1,8.6],[1.3,1,2.2],B1),ket(T.ranjang,[34,1,8.6],[1.3,1,2.2],B2),ket(T.hangat,[29.95,1.3,9.3],[.9,1.8,.9],B1),ket(T.hangat,[31.65,1.3,9.3],[.9,1.8,.9],B2),ket(T.ctg,[26.35,1.1,8.6],[.6,.9,.6],B1),ket(T.ctg,[35.25,1.1,8.6],[.6,.9,.6],B2),
   ...[25.4,32.4,35.9].map(x=>ket(T.ink,[x,1.2,-11.1],[1.2,1,.9],NICU)),ket(T.ink,[30.6,1.2,-1.2],[1.2,1,.9],NICU),ket(T.biru,[28.9,1.4,-11.1],[1.2,1.2,.9],NICU),ket(T.biru,[34.2,1.4,-1.2],[1.2,1.2,.9],NICU),
