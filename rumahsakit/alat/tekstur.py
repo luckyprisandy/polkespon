@@ -230,9 +230,9 @@ def tanda_dalam():
             d.text((134, y + 72), b, font=font(23, 'Medium'), fill=w, anchor='ls')
         else:
             d.text((134, y + 46), a, font=font(28, 'SemiBold'), fill=w, anchor='lm')
-    d.text((36, 772), 'Lantai 1 sudah dibuka', font=font(27, 'SemiBold'), fill=(226, 240, 130), anchor='ls')
+    d.text((36, 772), 'Sudah dibuka: lantai 1 dan sebagian lantai 2', font=font(27, 'SemiBold'), fill=(226, 240, 130), anchor='ls')
     # pelat
-    for i, (a, b) in enumerate([('Lift', 'Belum tersedia'), ('Koridor IGD', 'Silakan masuk'), ('Poliklinik', 'Silakan masuk'), ('Pendaftaran', 'Kios mandiri'), ('Ruang tunggu', ''), ('Informasi', ''), ('Lobi utama', 'Silakan masuk')]):
+    for i, (a, b) in enumerate([('Lift', 'Pilih untuk masuk'), ('Koridor IGD', 'Silakan masuk'), ('Poliklinik', 'Silakan masuk'), ('Pendaftaran', 'Kios mandiri'), ('Ruang tunggu', ''), ('Informasi', ''), ('Lobi utama', 'Silakan masuk')]):
         y = i * 100
         d.rectangle([612, y, 1023, y + 98], fill=(0, 92, 90, 255))
         d.rectangle([612, y, 622, y + 98], fill=(198, 220, 29, 255))
@@ -586,6 +586,72 @@ def tanda_farmasi():
     A.save(OUT + 'tanda-farmasi.webp', quality=88, method=6)
 
 
+def tanda_lift():
+    """Panel dan penunjuk lift, pelat dan direktori lantai 2, kartu modul GENESIS, serta layar CTG."""
+    A = Image.new('RGB', (1024, 1024), (0, 92, 90))
+    d = ImageDraw.Draw(A)
+    teal, ungu, rosa, abu = (0, 92, 90), (92, 62, 142), (150, 48, 92), (84, 96, 100)
+
+    def muat(teks, u, lebar, tebal='Bold'):
+        while font(u, tebal).getlength(teks) > lebar:
+            u -= 1
+        return font(u, tebal)
+
+    P = [('Kamar bersalin 1', '', rosa), ('Kamar bersalin 2', '', rosa), ('Pos bidan', '', rosa), ('NICU', 'Perawatan intensif neonatus', ungu), ('Ruang tunggu', 'Keluarga pasien', teal),
+         ('Lift', 'Pilih untuk masuk', teal), ('ICU dan kamar operasi', 'Belum tersedia', abu), ('Kamar operasi', 'Belum tersedia', abu), ('Persalinan dan NICU', 'Silakan masuk', teal),
+         ('Cuci tangan', 'Sebelum masuk NICU', ungu), ('Lobi lift', 'Lantai 2', teal), ('Lantai 1', 'Lobi utama', teal)]
+    for i, (a, b, w) in enumerate(P):
+        x, y = i % 3 * 341, i // 3 * 120
+        d.rectangle([x, y, x + 339, y + 118], fill=w)
+        d.text((x + 18, y + (56 if b else 59)), a, font=muat(a, 42, 304), fill='white', anchor='ls' if b else 'lm')
+        if b:
+            d.text((x + 18, y + 96), b, font=muat(b, 28, 304, 'SemiBold'), fill='white', anchor='ls')
+    # panel tombol kabin: 5 4 / 3 2 / 1 B1, yang belum dibangun diredupkan
+    d.rectangle([0, 490, 255, 909], fill=(206, 212, 213))
+    d.text((128, 520), 'Pilih lantai', font=font(32), fill=(20, 40, 44), anchor='mm')
+    for i, t in enumerate(('5', '4', '3', '2', '1', 'B1')):
+        x, y = 70 + i % 2 * 116, 606 + i // 2 * 122
+        ada = t in '12'
+        d.ellipse([x - 49, y - 49, x + 49, y + 49], fill=(0, 107, 104) if ada else (168, 176, 178), outline=(198, 220, 29) if ada else (150, 158, 160), width=5)
+        d.text((x, y), t, font=font(46), fill='white' if ada else (222, 226, 227), anchor='mm')
+    # direktori lantai 2
+    x, y = 270, 490
+    d.rectangle([x, y, x + 319, y + 419], fill=(0, 72, 72))
+    d.text((x + 18, y + 34), 'Lantai 2', font=font(38), fill='white', anchor='lm')
+    for i, (a, b, ada) in enumerate((('Kamar bersalin', 'Sayap timur', 1), ('NICU', 'Sayap timur', 1), ('ICU, HCU, PICU', 'Belum tersedia', 0), ('Kamar operasi', 'Belum tersedia', 0))):
+        yy = y + 70 + i * 86
+        d.rounded_rectangle([x + 12, yy, x + 307, yy + 76], 10, fill=(198, 220, 29) if ada else (0, 98, 96))
+        w = (10, 50, 50) if ada else (214, 230, 228)
+        d.text((x + 26, yy + 34), a, font=font(27), fill=w, anchor='ls')
+        d.text((x + 26, yy + 62), b, font=font(22, 'SemiBold'), fill=w, anchor='ls')
+    # kartu modul GENESIS
+    x, y = 600, 490
+    d.rectangle([x, y, x + 254, y + 254], fill=(0, 72, 72))
+    d.rectangle([x + 8, y + 8, x + 246, y + 142], fill=(226, 242, 240))
+    g = Image.open('img/m-genesis.png').convert('RGBA')
+    g.thumbnail((230, 128), Image.LANCZOS)
+    A.paste(g, (x + 127 - g.width // 2, y + 75 - g.height // 2), g)
+    for j, t in enumerate(('AVATAR', 'GENESIS')):
+        d.text((x + 12, y + 170 + j * 28), t, font=font(26), fill='white', anchor='ls')
+    d.rounded_rectangle([x + 10, y + 208, x + 244, y + 246], 19, fill=(198, 220, 29))
+    d.text((x + 127, y + 227), 'Buka modul', font=font(22), fill=(10, 50, 50), anchor='mm')
+    # layar CTG: denyut jantung janin di atas, kontraksi di bawah
+    x, y = 600, 760
+    d.rectangle([x, y, x + 330, y + 160], fill=(253, 246, 240))
+    for i in range(1, 17):
+        d.line([(x + i * 20, y), (x + i * 20, y + 160)], fill=(244, 214, 200))
+    for i in range(1, 8):
+        d.line([(x, y + i * 20), (x + 330, y + i * 20)], fill=(244, 214, 200))
+    d.line([(x + i, y + 46 + 5 * math.sin(i * .55) + 3 * math.sin(i * 1.7) - 16 * max(0, math.sin(i * .045)) ** 6) for i in range(0, 331, 2)], fill=(20, 60, 110), width=3)
+    d.line([(x + i, y + 138 - 44 * max(0, math.sin(i * .04)) ** 4) for i in range(0, 331, 2)], fill=(160, 40, 70), width=3)
+    d.text((x + 322, y + 66), '142', font=font(26), fill=(20, 60, 110), anchor='rt')
+    # penunjuk lantai di atas pintu
+    for i in range(5):
+        d.rectangle([i * 170, 930, i * 170 + 160, 994], fill=(14, 26, 28))
+        d.text((i * 170 + 80, 962), f'Lantai {i + 1}', font=font(34), fill=(198, 220, 29), anchor='mm')
+    A.save(OUT + 'tanda-lift.webp', quality=88, method=6)
+
+
 def tanda_poli():
     """Papan modul tiap poli (gambar kartu milik proyek), pelat nama, dan layar antrean."""
     A = Image.new('RGB', (1024, 1024), (0, 92, 90))
@@ -628,5 +694,5 @@ def tanda_poli():
     A.save(OUT + 'tanda-poli.webp', quality=88, method=6)
 
 
-for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun, tanda_poli, lantai_dalam, plafon, pantul_ruang, tanda_lab, tanda_farmasi):
+for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun, tanda_poli, lantai_dalam, plafon, pantul_ruang, tanda_lab, tanda_farmasi, tanda_lift):
     f()

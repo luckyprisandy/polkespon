@@ -1,0 +1,41 @@
+/* AVATAR Virtual Hospital · A03.1 — kabin lift dan pemuatan lantai.
+   Setiap lantai memakai koordinat x, z yang sama dengan alas y = 0,15. Lantai 2 ke atas baru diunduh saat pengunjung memilihnya,
+   dan lantai lama (selain lantai 1) dilepas dari memori. Gedung dan kawasan diturunkan setinggi lantai itu supaya pemandangan jendela tetap benar. */
+(function(){
+const VH=window.VH,{W,BAHAN,L0:c,papan,N,Alat}=VH.ALAT,PI=Math.PI,KROM={k:'logam'};
+VH.LANTAI_GEDUNG={1:{nama:'Lantai 1'},2:{no:2,nama:'Lantai 2',skrip:'a03-lantai2.js',akhiran:'-l2'}};
+/* potongan atlas tanda-lift.webp */
+const PANEL=[0,490,256,420],INDIKATOR=n=>[(n-1)*170,930,160,64];
+VH.PAPAN_LIFT={pelat:i=>[i%3*341,Math.floor(i/3)*120,340,119],GENESIS:[600,490,255,255],DIREKTORI:[270,490,320,420],CTG:[600,760,330,160]};
+
+/* ---- kabin: x -1,1..1,1, z -6,45..-4,15 ---- */
+VH.MODUL_ZONA.lift=()=>{const B=new VH.Zona('lift',BAHAN);B.dalam=true;const A=new Alat(B,0,-5.3);A.B=B;
+ B.kotak(-1.15,1.15,0,c,-6.5,-3.88,N.lantai,{k:'lantai'});B.kotak(-1.15,1.15,2.6,2.68,-6.5,-4.1,0xf3f4f0);
+ for(const s of[-1,1]){B.kotak(Math.min(s*1.1,s*1.15),Math.max(s*1.1,s*1.15),c,2.62,-6.5,-4.12,0xe9e4d8,{gain:1.5});B.kotak(Math.min(s*1.07,s*1.1),Math.max(s*1.07,s*1.1),c,1.02,-6.45,-4.14,W.kayuM,{gain:1.4})}
+ B.kotak(-1.15,1.15,c,2.62,-6.5,-6.45,0xe9e4d8,{gain:1.5});B.kotak(-1.1,1.1,c,1.02,-6.45,-6.42,W.kayuM,{gain:1.4});A.e(0,1.62,-1.135,1.9,1.05,.02,0xc6d4d6,Object.assign({r:.004},KROM));
+ for(const s of[-1,1])B.kotak(Math.min(s*1,s*1.15),Math.max(s*1,s*1.15),c,2.62,-4.2,-4.12,N.logam);B.kotak(-1,1,2.28,2.62,-4.2,-4.12,N.logam);
+ /* pegangan tangan dan lampu */A.p([[-1.02,.92,.9],[-1.02,.92,-1.05],[-.9,.92,-1.09],[.9,.92,-1.09],[1.02,.92,-1.05],[1.02,.92,.9]],.018,N.logam,Object.assign({n:22},KROM));
+ for(const x of[-.5,.5])B.kotak(x-.3,x+.3,2.57,2.6,-6.1,-4.6,0xffffff,{terang:1.3});
+ /* panel tombol di kanan pengunjung yang menghadap pintu */A.e(-1.085,1.3,.55,.02,.86,.54,N.logam,Object.assign({r:.006},KROM));papan(B,PANEL,'b',-1.07,c+1.3,-4.75,.48,.79,'tanda7');return B};
+/* bidang pilih tombol panel: nomor lantai, z, y */
+VH.TOMBOL_LIFT=[[5,-4.64,1.63],[4,-4.86,1.63],[3,-4.64,1.4],[2,-4.86,1.4],[1,-4.64,1.17],[0,-4.86,1.17]].map(([n,z,y])=>({n,p:[-1.05,y,z],u:[.08,.24,.21]}));
+
+/* bagian yang bergerak: dua daun pintu, penunjuk lantai, dan penutup bukaan lantai 2 bila dilihat dari lobi */
+VH.buatLift=()=>{const zona=f=>{const z=new VH.Zona('lift-gerak',BAHAN);f(z);return z.bangun()};
+ const daun=[-1,1].map(s=>{const g=zona(z=>{const a=s<0?-1.01:0,b=a+1.01;z.kotak(a,b,c+.01,2.52,-4.1,-4.05,0xaab4b7,{terang:.72,k:'padat'});for(const y of[.6,1.1,1.6,2.1])z.kotak(a+.03,b-.03,y,y+.012,-4.05,-4.045,0x7d888c,{terang:.7,k:'padat'})});g.userData.s=s;return g});
+ const angka=Object.keys(VH.LANTAI_GEDUNG).map(n=>zona(z=>{papan(z,INDIKATOR(+n),'s',0,2.45,-4.21,.5,.2,'tanda7');papan(z,INDIKATOR(+n),'u',0,2.79,-3.8,.4,.16,'tanda7')}));
+ const tutup=zona(z=>z.kotak(-1.25,1.25,4.5,7.2,-4.04,-4,0xaab4b7,{terang:.72,k:'padat'}));return{daun,angka,tutup}};
+
+/* ---- pendaftaran dan pemuatan lantai ---- */
+const siap={};
+/* dipanggil di awal dan akhir berkas lantai: zona yang didaftarkan di antaranya menjadi milik lantai itu */
+let simpan;
+VH.mulaiLantai=n=>{simpan=[VH.MODUL_ZONA,VH.ALAT_BAGIAN];VH.MODUL_ZONA={};VH.ALAT_BAGIAN={};return VH.LANTAI_GEDUNG[n]};
+VH.selesaiLantai=(n,o)=>{const L=VH.LANTAI_GEDUNG[n];Object.assign(L,{modul:VH.MODUL_ZONA,bagian:VH.ALAT_BAGIAN},o);[VH.MODUL_ZONA,VH.ALAT_BAGIAN]=simpan;VH.TINGGI[n]=o.tinggi};
+VH.bangunLantai=(n,S)=>{const L=VH.LANTAI_GEDUNG[n],H=[],g=new THREE.Group();VH.MAT['lantai-'+n]=VH.bahanLantai(L.akhiran);VH.ltBangun=n;L.zona={};try{for(const k in L.modul){const B=L.modul[k]();H.push(...B.halangan);g.add(L.zona[k]=B.bangun())}}finally{VH.ltBangun=1}
+ /* kabin lift ada di semua lantai */for(const s of[-1,1])H.push([Math.min(s,s*1.6),Math.max(s,s*1.6),-6.8,-3.9]);H.push([-1.6,1.6,-7,-6.35]);VH.HALANGAN[n]=H;S.add(L.grup=g);return L};
+const lepas=L=>{L.grup.parent.remove(L.grup);L.grup.traverse(m=>m.geometry&&m.geometry.dispose());const M=VH.MAT['lantai-'+L.no];M.lightMap.dispose();M.map.dispose();L.grup=L.zona=null};
+VH.muatLantai=(n,S)=>{const L=VH.LANTAI_GEDUNG[n];if(n===1||L.grup)return Promise.resolve(L);
+ siap[n]=siap[n]||new Promise((ok,gagal)=>{const e=document.createElement('script');e.src='rumahsakit/'+L.skrip;e.onload=ok;e.onerror=()=>{delete siap[n];e.remove();gagal(Error('Lantai belum bisa dimuat'))};document.head.appendChild(e)});
+ return siap[n].then(async()=>{for(const k in VH.LANTAI_GEDUNG)if(+k!==n&&VH.LANTAI_GEDUNG[k].grup)lepas(VH.LANTAI_GEDUNG[k]);VH.bangunLantai(n,S);await VH.pasangCahaya(`cahaya${L.akhiran}.bin`,L.zona);return L})};
+})();

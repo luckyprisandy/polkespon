@@ -9,15 +9,18 @@
 #a01-tampak{position:absolute;left:0;right:0;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 12px}
 #a01-tampak button{pointer-events:auto;min-height:44px;padding:0 16px;border:2px solid #006b68;border-radius:22px;background:#fff;color:#0a3a3a;font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
 #a01-tampak button[aria-pressed=true]{background:#006b68;color:#fff}
-#a01-tampak button:focus-visible{outline:3px solid #c6dc1d;outline-offset:2px}
+#a01-tampak select{pointer-events:auto;min-height:44px;max-width:250px;padding:0 14px;border:2px solid #006b68;border-radius:22px;background:#fff;color:#0a3a3a;font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+#a01-tampak select.aktif{background:#006b68;color:#fff}
+#a01-tampak select:focus-visible,#a01-kabar button:focus-visible,#a01-tampak button:focus-visible{outline:3px solid #c6dc1d;outline-offset:2px}
 #a01-info{position:absolute;left:12px;top:12px;margin:0;padding:6px 12px;border-radius:8px;background:rgba(10,40,40,.78);color:#fff;font:500 13px Inter,system-ui,sans-serif;max-width:calc(100% - 24px)}
-#a01-kabar{position:absolute;left:50%;bottom:128px;transform:translateX(-50%);margin:0;padding:12px 20px;border-radius:12px;background:#006b68;color:#fff;font:600 16px Inter,system-ui,sans-serif;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box}
+#a01-kabar{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);margin:0;padding:12px 20px;border-radius:12px;background:#006b68;color:#fff;font:600 16px Inter,system-ui,sans-serif;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box}
 #a01-henti{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:#0b3a40;color:#fff;font:500 18px/1.5 Inter,system-ui,sans-serif;text-align:center}
 #a01-henti a,#a01-henti button{display:inline-block;min-height:44px;padding:10px 20px;box-sizing:border-box;border:2px solid #fff;border-radius:22px;background:none;color:#fff;font:600 16px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
-#a01-kabar a{display:inline-block;margin-left:12px;padding:8px 16px;border-radius:18px;background:#c6dc1d;color:#0a3232;text-decoration:none;pointer-events:auto}
+#a01-kabar button{border:0;font:inherit;cursor:pointer}
+#a01-kabar a,#a01-kabar button{display:inline-block;margin:4px 0 4px 12px;min-height:44px;box-sizing:border-box;padding:10px 18px;border-radius:22px;background:#c6dc1d;color:#0a3232;text-decoration:none;pointer-events:auto}
 #a01-kabar[hidden]{display:none}
 /* layar sempit: satu baris yang bisa digeser, supaya tombol tidak menutupi ruangan */
-@media(max-width:760px){#a01-tampak{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;pointer-events:auto;padding-bottom:6px;scrollbar-width:none}#a01-tampak::-webkit-scrollbar{display:none}#a01-tampak button{flex:none}#a01-kabar{bottom:84px}}
+@media(max-width:760px){#a01-tampak{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;pointer-events:auto;padding-bottom:6px;scrollbar-width:none}#a01-tampak::-webkit-scrollbar{display:none}#a01-tampak button,#a01-tampak select{flex:none}#a01-kabar{bottom:84px}}
 </style>
 </head>
 <body>
@@ -33,6 +36,7 @@
 <script src="rumahsakit/a02-poli.js"></script>
 <script src="rumahsakit/a02-lab.js"></script>
 <script src="rumahsakit/a02-farmasi.js"></script>
+<script src="rumahsakit/a03-lift.js"></script>
 <script src="rumahsakit/a01-app.js"></script>
 </body>
 </html>

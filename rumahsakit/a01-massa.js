@@ -75,7 +75,10 @@ function sayap(s){const B=new VH.Zona(s<0?'sayap-barat':'sayap-timur',BAHAN);con
 
 /* lobi utama dan atrium lantai 1. Lantai jadi di y = 0,15; langit-langit lobi 4,25. */
 const L0=VH.LANTAI_LOBI=.15,X0=-5.6,X1=15.8,Z1=27.6;
-VH.tinggi=(x,z)=>(x>X0&&x<16&&z>6&&z<27.9)||(Math.abs(x)<16&&z>-4&&z<=6)||VH.diIGD(x,z)||VH.diPoli(x,z)||VH.diLab(x,z)||VH.diFarmasi(x,z)?L0:0;
+/* ketinggian lantai yang bisa diinjak; tiap lantai gedung memakai koordinat yang sama dengan alas y = 0,15 */
+VH.lantaiKini=1;VH.TINGGI={};VH.diLift=(x,z)=>Math.abs(x)<1.2&&z>-6.5&&z<=-3.9;
+VH.tinggi=(x,z)=>VH.diLift(x,z)?L0:VH.TINGGI[VH.lantaiKini](x,z);
+VH.TINGGI[1]=(x,z)=>(x>X0&&x<16&&z>6&&z<27.9)||(Math.abs(x)<16&&z>-4&&z<=6)||VH.diIGD(x,z)||VH.diPoli(x,z)||VH.diLab(x,z)||VH.diFarmasi(x,z)?L0:0;
 VH.diIGD=(x,z)=>(x<-17.5&&x>-38.2&&z>-5&&z<27.4)||(x<=-15.9&&x>-18&&z>-.4&&z<2.4);
 VH.diFarmasi=(x,z)=>x>17.6&&x<38.2&&z>-28.9&&z<=-5;
 VH.diLab=(x,z)=>x<-17.6&&x>-38.2&&z>-28.9&&z<=-5;
@@ -113,16 +116,21 @@ function lobi(B,zi,zf){const lantai=0xfaeed8,plaf=0xf8efdd,c=L0;
  papan(B,D2.daftar,'t',X1-.03,3.35,20.6,3.3,.8);for(const z of[18.6,20.6,22.6]){B.kotak(15,15.5,c,c+.95,z-.25,z+.25,0xf1ece0);B.kotak(15.06,15.16,c+.95,c+1.72,z-.3,z+.3,W.gelap);papan(B,D2.kios,'t',15.05,c+1.34,z,.52,.68);B.halang(14.9,X1,z-.35,z+.35)}
  /* atrium: dinding samping, lift, taman dalam */
  for(const s of[-1,1]){const a=s<0?-16:15.8,h=s<0?-16.4:15.6;for(const[p,q]of[[zi,-.3],[2.3,zf]]){B.kotak(a,a+.2,c,4.1,p,q,0xfff1dc,{gain:1.9});B.halang(h,h+.8,p,q+(q>5?.3:0))}B.kotak(a,a+.2,2.9,4.1,-.3,2.3,0xfff1dc,{gain:1.9});papan(B,s<0?D2.igd:D2.poli,s<0?'b':'t',s*15.76,3.35,1,2.6,.63)}
- B.kotak(-15.8,15.8,c,4.1,zi,zi+.12,W.kayuM,{gain:1.5});for(const x of[-3.4,0,3.4]){B.kotak(x-1.05,x+1.05,c,2.65,zi+.12,zi+.18,W.gelap);for(const q of[-.46,.46])B.kotak(x+q-.44,x+q+.44,c+.02,2.5,zi+.18,zi+.21,0xb9c0c2);B.kotak(x+1.2,x+1.34,1.1,1.4,zi+.12,zi+.16,0xdfe6e6);B.kotak(x-.3,x+.3,2.72,2.86,zi+.12,zi+.17,W.lime,{terang:1})}papan(B,D2.lift,'u',0,3.42,zi+.2,2.9,.7);
+ /* lift tengah bisa dimasuki (a03-lift.js), dua lainnya selalu tertutup */
+ for(const s of[-1,1])B.kotak(Math.min(s*1,s*15.8),Math.max(s*1,s*15.8),c,4.1,zi,zi+.12,W.kayuM,{gain:1.5});B.kotak(-1,1,2.5,4.1,zi,zi+.12,W.kayuM,{gain:1.5});for(const s of[-1,1])B.kotak(s*1.02-.06,s*1.02+.06,c,2.62,zi+.1,zi+.18,W.gelap);B.kotak(-1.08,1.08,2.5,2.62,zi+.1,zi+.18,W.gelap);
+ for(const x of[-3.4,0,3.4]){if(x)B.kotak(x-1.05,x+1.05,c,2.65,zi+.12,zi+.18,W.gelap);if(x)for(const q of[-.46,.46])B.kotak(x+q-.44,x+q+.44,c+.02,2.5,zi+.18,zi+.21,0xb9c0c2);B.kotak(x+1.2,x+1.34,1.1,1.4,zi+.12,zi+.16,0xdfe6e6);B.kotak(x-.3,x+.3,2.72,2.86,zi+.12,zi+.17,W.lime,{terang:1})}papan(B,D2.lift,'u',0,3.42,zi+.2,2.9,.7);
  for(const x of[-9,9]){B.kotak(x-2.2,x+2.2,c,c+.5,2.6,5.4,W.batu);B.kotak(x-2,x+2,c+.5,c+.56,2.8,5.2,W.hijau);for(const q of[-1.3,0,1.3])rumpun(B,x+q,c+.5,4,1.9,1.5,q?D.perdu:D.bunga,x+q);B.kotak(x-2.2,x+2.2,c+.5,c+.56,2.2,2.6,W.kayuM);B.kotak(x-2.1,x+2.1,c,c+.5,2.25,2.55,W.batuT);B.halang(x-2.3,x+2.3,2.1,5.5)}
  for(const x of[-14.6,-6.4,6.4,14.6])pot(B,x,-3,1);
  B.halang(-16.4,-5.4,zf-.3,zf+.3);B.halang(-6.3,-5.35,zf,28.1);B.halang(15.7,16.4,zf,28.1);B.halang(-6.3,5.35,27.4,28.1);B.halang(10.65,16.4,27.4,28.1)}
 
 /* hub tengah: atrium kaca, lobi satu lantai, atap lebih tinggi */
 function hub(){const B=new VH.Zona('hub',BAHAN),zb=-14,zf=6,zi=-4;
- B.kotak(-16,16,0,20.5,zb,zi,W.putih);for(let n=0;n<4;n++){B.kotak(-14,14,n*FH+1,n*FH+3.7,zb-.12,zb+.1,W.kaca);if(n)B.kotak(-15.4,15.4,n*FH+.9,n*FH+3.9,zi-.1,zi+.1,0xffe3b4,{k:'jendela',terang:1.35});for(const x of[-8,0,8])B.silinder(x,n*FH+4.02,zi+2.6,1.5,.06,0xfff0cc,{seg:16,terang:1.3})}
+ /* inti gedung dengan lorong lift di tengah; bukaan pintu lift hanya di lantai yang sudah dibangun */
+ B.kotak(-16,16,0,20.5,zb,-6.6,W.putih);for(const s of[-1,1])B.kotak(Math.min(s*1.25,s*16),Math.max(s*1.25,s*16),0,20.5,-6.6,zi,W.putih);
+ for(let n=0;n<5;n++)B.kotak(-1.25,1.25,n*FH+(n<2?2.7:0),n<4?n*FH+FH:20.5,zi-.03,zi,W.putih);
+ for(let n=0;n<4;n++){B.kotak(-14,14,n*FH+1,n*FH+3.7,zb-.12,zb+.1,W.kaca);if(n)for(const[a,b,e]of n===1?[[-15.4,-1.25,.9],[1.25,15.4,.9],[-1.25,1.25,2.7]]:[[-15.4,15.4,.9]])B.kotak(a,b,n*FH+e,n*FH+3.9,zi-.1,zi+.1,0xffe3b4,{k:'jendela',terang:1.35});for(const x of[-8,0,8])B.silinder(x,n*FH+4.02,zi+2.6,1.5,.06,0xfff0cc,{seg:16,terang:1.3})}
  B.kotak(-1.5,1.5,0,3,zb-.2,zb-.1,W.kacaT);
- for(let n=1;n<=4;n++){const y=n*FH,d=zi+(n%2?8:6);B.kotak(-16,16,y-.4,y,zi,d,0xfbefdc,{gain:1.35});B.kotak(-16,16,y,y+1,d-.08,d,W.kacaT,{k:'kaca'});for(let x=-13;x<=13;x+=6.5)rumpun(B,x,y+.1,d-1.1,3.4,2.1,x%13?D.perdu:D.tajuk,.4)}
+ for(let n=1;n<=4;n++){const y=n*FH,d=zi+(n%2?8:6);B.kotak(-16,16,y-.4,y,zi,d,0xfbefdc,{gain:1.35});B.kotak(-16,16,y,y+1,d-.08,d,W.kacaT,{k:'kaca'});for(let x=-13;x<=13;x+=6.5)if(n>1||x)rumpun(B,x,y+.1,d-1.1,3.4,2.1,x%13?D.perdu:D.tajuk,.4)}
   for(const x of[-9,9]){B.silinder(x,.1,4.6,.18,11,W.tanah,{seg:6});rumpun(B,x,8.4,4.3,5.4,5.6,D.tajuk,.5)}
  /* tirai kaca + rangka */
  const gl=0x9fd3d2;B.poli([[-16,4.5,zf],[16,4.5,zf],[16,20.5,zf],[-16,20.5,zf]],gl,{k:'kaca',terang:1});B.poli([[-16,0,zf],[-5.6,0,zf],[-5.6,4.5,zf],[-16,4.5,zf]],gl,{k:'kaca',terang:1});
@@ -132,7 +140,7 @@ function hub(){const B=new VH.Zona('hub',BAHAN),zb=-14,zf=6,zi=-4;
  /* lobi depan: volume kaca satu lantai dengan taman atap, bisa dimasuki */
  lobi(B,zi,zf);
  B.atlas('tanda',[[1.9,3.15,zb-.25],[-1.9,3.15,zb-.25],[-1.9,4.14,zb-.25],[1.9,4.14,zb-.25]],T.courtyard);gantung(B,'x',-6.4,-.2,5.2,30.65,1.1);B.kotak(-6.6,16,4.4,5.1,zf+.2,30.6,W.atap);B.kotak(-5.6,15,5.1,5.7,zf+1.5,26.5,W.hijau);
- B.halang(-16.4,16.4,zb-.3,zi+.1);for(let i=0;i<14;i++)rumpun(B,-4+(i%7)*3,5.6,11+(i>6?10:0),2.8,1.7,D.perdu,i);
+ B.halang(-16.4,16.4,zb-.3,-6.35);for(const s of[-1,1])B.halang(Math.min(s,s*16.4),Math.max(s,s*16.4),-6.4,zi+.1);for(let i=0;i<14;i++)rumpun(B,-4+(i%7)*3,5.6,11+(i>6?10:0),2.8,1.7,D.perdu,i);
  /* kanopi drop-off: atap lebar rendah di atas pilar batu miring */
  const c=[0,29,30.4,46],y=5.5;B.poli([[c[0],y,c[2]],[c[1],y,c[2]],[c[1],y+.9,c[3]],[c[0],y+.9,c[3]]],W.kayuM,{gain:2.7});for(let x=3.5;x<28;x+=5.5)for(const z of[33.5,42.5]){const h=y+(z-30.4)/15.6*.9-.04;B.kotak(x-.25,x+.25,h-.03,h,z-.25,z+.25,0xfff4dd,{terang:1.25})}
  B.poli([[c[0],y+.9,c[3]],[c[1],y+.9,c[3]],[c[1],y+1.6,c[3]],[c[0],y+1.6,c[3]]],W.atap);B.poli([[c[0],y,c[2]],[c[0],y+.9,c[3]],[c[0],y+1.6,c[3]],[c[0],y+.7,c[2]]],W.atap);B.poli([[c[1],y+.9,c[3]],[c[1],y,c[2]],[c[1],y+.7,c[2]],[c[1],y+1.6,c[3]]],W.atap);B.poli([[c[0],y+1.6,c[3]],[c[1],y+1.6,c[3]],[c[1],y+.7,c[2]],[c[0],y+.7,c[2]]],W.atap,{gain:1.25});
@@ -176,5 +184,6 @@ function kawasan(){const B=new VH.Zona('kawasan',BAHAN);let sd=5;const r=()=>(sd
 /* alat bersama untuk ruang-ruang berikutnya (berkas a02-*.js) */
 VH.ALAT={W,D,BAHAN,L0,papan,rumpun,pot,bangku};
 VH.MODUL_ZONA={'sayap-barat':()=>sayap(-1),'sayap-timur':()=>sayap(1),hub,kawasan};
-VH.bangun=S=>{VH.zona={};VH.halangan=[];for(const k in VH.MODUL_ZONA){const B=VH.MODUL_ZONA[k]();VH.halangan.push(...B.halangan);S.add(VH.zona[k]=B.bangun())}};
+VH.HALANGAN={};
+VH.bangun=S=>{VH.zona={};VH.halangan=[];for(const k in VH.MODUL_ZONA){const B=VH.MODUL_ZONA[k]();VH.halangan.push(...B.halangan);S.add(VH.zona[k]=B.bangun())}VH.HALANGAN[1]=VH.halangan};
 })();
