@@ -1,0 +1,281 @@
+"""Membuat semua tekstur A01 secara prosedural (tanpa aset pihak ketiga).
+Logo diambil dari avatar-logo-terang.png dan avatar-mark.png milik proyek.
+Jalankan dari akar repo: python3 rumahsakit/alat/tekstur.py"""
+import math, random
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+OUT = 'rumahsakit/tekstur/'
+rng = np.random.default_rng(7)
+random.seed(7)
+
+
+def noise(w, h, beta):
+    """Derau berulang tanpa sambungan, rentang 0..1."""
+    fy, fx = np.meshgrid(np.fft.fftfreq(h) * h, np.fft.fftfreq(w) * w, indexing='ij')
+    f = np.hypot(fx, fy)
+    f[0, 0] = 1
+    n = np.fft.ifft2(np.exp(2j * np.pi * rng.random((h, w))) / f ** beta).real
+    lo, hi = np.percentile(n, [1, 99])
+    return np.clip((n - lo) / (hi - lo), 0, 1)
+
+
+def font(size, weight='Bold'):
+    return ImageFont.truetype(f'/usr/share/fonts/opentype/inter/Inter-{weight}.otf', size)
+
+
+def simpan(a, nama, q=86):
+    Image.fromarray(np.clip(a, 0, 255).astype('uint8')).save(OUT + nama, quality=q)
+
+
+def batu():
+    a = 208 + 34 * (noise(512, 512, .8) - .5) + 26 * (noise(512, 512, 1.7) - .5)
+    y, baris = 0, [64, 64, 64, 64, 64, 64, 64, 64]
+    for i, h in enumerate(baris):
+        x = -random.randint(0, 90)
+        batas = []
+        while x < 512:
+            batas.append(x)
+            x += random.choice([96, 128, 160])
+        for j, x0 in enumerate(batas):
+            x1 = batas[j + 1] if j + 1 < len(batas) else 512 + batas[0]
+            t = random.uniform(-15, 15)
+            for s in (x0,):
+                a[y:y + h, max(0, s):min(512, x1)] += t
+            if x0 > 0:
+                a[y:y + h, x0:x0 + 2] -= 48
+                a[y:y + h, x0 + 2:x0 + 4] += 14
+        a[y:y + 2] -= 48
+        a[y + 2:y + 4] += 14
+        y += h
+    simpan(np.dstack([a, a, a]), 'batu.jpg')
+
+
+def kayu():
+    a = np.zeros((512, 512))
+    for i in range(16):
+        g = np.array(Image.fromarray((noise(32, 64, 1.0) * 255).astype('uint8')).resize((32, 512), Image.BICUBIC)) / 255.
+        a[:, i * 32:(i + 1) * 32] = 205 + random.uniform(-20, 20) + 44 * (g - .5)
+        a[:, i * 32:i * 32 + 2] = 105
+        a[:, i * 32 + 2:i * 32 + 4] += 14
+    simpan(np.dstack([a, a, a]), 'kayu.jpg')
+
+
+def jendela():
+    """Satu lantai: lebar 6 m, tinggi 4,5 m."""
+    W = H = 512
+    g = np.linspace(0, 1, H)[:, None, None]
+    a = np.ones((H, W, 3)) * (np.array([96, 142, 150]) * (1 - g) + np.array([26, 52, 58]) * g)
+    im = Image.fromarray(a.astype('uint8'))
+    d = ImageDraw.Draw(im)
+    for i in range(4):
+        x = i * 128
+        if i != 2:
+            d.rectangle([x + 10, 150, x + 118, 158], fill=(255, 226, 170))
+        if i in (0, 3):
+            d.rectangle([x + 14, 240, x + 60, 420], fill=(150, 128, 92))
+        if i == 1:
+            d.rectangle([x + 10, 180, x + 54, 430], fill=(188, 198, 190))
+        if i == 2:
+            d.rectangle([x + 70, 300, x + 112, 430], fill=(64, 92, 80))
+    im = im.filter(ImageFilter.GaussianBlur(9))
+    a = np.asarray(im).astype(float)
+    xx, yy = np.meshgrid(np.arange(W), np.arange(H))
+    a += (((xx + yy * .55) % 256 < 62) * 16)[..., None]
+    im = Image.fromarray(np.clip(a, 0, 255).astype('uint8'))
+    d = ImageDraw.Draw(im)
+    for i in range(5):
+        d.rectangle([i * 128 - 4, 0, i * 128 + 4, H], fill=(28, 34, 36))
+    d.rectangle([0, 352, W, 359], fill=(28, 34, 36))
+    im.save(OUT + 'jendela.jpg', quality=88)
+
+
+def tanah():
+    a = 212 + 60 * (noise(512, 512, .45) - .5) + 34 * (noise(512, 512, 1.6) - .5)
+    simpan(np.dstack([a, a, a]), 'tanah.jpg', 80)
+
+
+def langit():
+    W, H = 1024, 512
+    v = np.linspace(1, 0, H)[:, None]          # 1 = zenit, 0 = kaki langit
+    dasar = np.array([222, 238, 246]) * (1 - v[..., None] ** .55) + np.array([62, 132, 206]) * v[..., None] ** .55
+    n = noise(W, H, 1.75)
+    m = np.clip((n - .47) / .32, 0, 1) * np.clip(v / .12, 0, 1) * np.clip((.8 - v) / .35, 0, 1)
+    terang = 236 + 19 * noise(W, H, 1.5)
+    a = dasar * (1 - m[..., None] * .85) + terang[..., None] * m[..., None] * .85
+    simpan(a, 'langit.jpg', 88)
+
+
+# ---------- ornamen sulur ----------
+def sulur(d, x, y, r, arah, putar, w, warna, lilit=1.45):
+    """Satu sulur spiral yang menebal ke pangkal dan berujung bulat."""
+    N = 190
+    for i in range(N):
+        t = i / (N - 1)
+        q = r * (1 - t) ** .8 + r * .1
+        a = arah + putar * t * lilit * 2 * math.pi
+        px, py = x + math.cos(a) * q, y + math.sin(a) * q
+        b = w * (1 - .55 * t)
+        d.ellipse([px - b, py - b, px + b, py + b], fill=warna)
+    b = w * 1.5
+    d.ellipse([x - b, y - b, x + b, y + b], fill=warna)
+
+
+def daun_ukir(d, x, y, a, p, warna):
+    c, s = math.cos(a), math.sin(a)
+    P = [(0, 0), (.35, .2), (.7, .17), (1, 0), (.62, -.06), (.3, -.12)]
+    d.polygon([(x + (u * c - v * s) * p, y + (u * s + v * c) * p) for u, v in P], fill=warna)
+
+
+def batang(d, P, w, warna):
+    for (x0, y0), (x1, y1) in zip(P, P[1:]):
+        n = max(2, int(math.hypot(x1 - x0, y1 - y0) / 2))
+        for i in range(n):
+            x, y = x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n
+            d.ellipse([x - w, y - w, x + w, y + w], fill=warna)
+
+
+def ukiran(w, h, dasar, warna, n, x0, x1, skala=1.):
+    """Rangkaian sulur berselang-seling pada batang miring dari bawah (x0) ke atas (x1)."""
+    S = 3
+    im = Image.new('RGB', (w * S, h * S), dasar)
+    d = ImageDraw.Draw(im)
+    f = lambda t: ((x0 + (x1 - x0) * t + math.sin(t * n * math.pi) * .07) * w * S, (1 - t) * h * S)
+    batang(d, [f(i / 80) for i in range(81)], w * S * .014, warna)
+    for i in range(n):
+        t = (i + .5) / n
+        x, y = f(t)
+        k = 1 if i % 2 else -1
+        r = w * S * .15 * skala * (1.1 - .45 * t)
+        sulur(d, x + k * r * 1.25, y, r, math.pi if k > 0 else 0, -k, r * .13, warna)
+        for j, b in enumerate((-.9, -.35, .35)):
+            daun_ukir(d, x + k * r * (1.25 + 1.1 * math.cos(b)), y + r * 1.1 * math.sin(b), b if k > 0 else math.pi - b, r * .75, warna)
+        daun_ukir(d, x, y, -math.pi / 2 - k * .9, r * 1.2, warna)
+        sulur(d, x - k * r * .8, y - r * .9, r * .45, 0 if k > 0 else math.pi, k, r * .1, warna, 1.1)
+    return im.resize((w, h), Image.LANCZOS)
+
+
+def pita():
+    """Pita ukir berulang untuk lantai 5."""
+    S, w, h = 3, 512, 128
+    im = Image.new('RGB', (w * S, h * S), (92, 54, 32))
+    d = ImageDraw.Draw(im)
+    c = (206, 160, 112)
+    d.rectangle([0, 0, w * S, 6 * S], fill=c)
+    d.rectangle([0, (h - 6) * S, w * S, h * S], fill=c)
+    for i in range(-1, 5):
+        x = i * 128 * S
+        k = 1 if i % 2 else -1
+        sulur(d, x + 40 * S, (64 - k * 8) * S, 34 * S, math.pi / 2 * k, k, 4.6 * S, c)
+        sulur(d, x + 100 * S, (64 + k * 16) * S, 22 * S, -math.pi / 2 * k, -k, 3.8 * S, c)
+        daun_ukir(d, x + 70 * S, 64 * S, -k * 1.1, 46 * S, c)
+        daun_ukir(d, x + 74 * S, 70 * S, k * 1.2, 42 * S, c)
+    im.resize((w, h), Image.LANCZOS).save(OUT + 'pita.jpg', quality=88)
+
+
+def tanda():
+    A = Image.new('RGBA', (1024, 1024), (255, 255, 255, 0))
+    # papan nama: tanda dan tulisan resmi AVATAR + "Virtual Hospital"
+    L = Image.open('avatar-logo-terang.png').convert('RGBA')
+    mk = L.crop((0, 0, 285, 301)).resize((275, 290), Image.LANCZOS)
+    wm = L.crop((358, 26, 1386, 226)).resize((690, 134), Image.LANCZOS)
+    A.paste(mk, (4, 4))
+    A.paste(wm, (318, 18))
+    d = ImageDraw.Draw(A)
+    d.text((318, 262), 'Virtual Hospital', font=font(91, 'SemiBold'), fill=(255, 255, 255, 255), anchor='ls')
+    # IGD: palang putih di atas merah (bukan lambang palang merah)
+    d.rectangle([0, 300, 639, 449], fill=(158, 34, 38, 255))
+    d.rectangle([72, 330, 102, 420], fill='white')
+    d.rectangle([42, 360, 132, 390], fill='white')
+    d.text((165, 418), 'IGD', font=font(116), fill='white', anchor='ls')
+    d.text((400, 366), 'Instalasi', font=font(42, 'SemiBold'), fill='white', anchor='ls')
+    d.text((400, 414), 'Gawat Darurat', font=font(33, 'SemiBold'), fill='white', anchor='ls')
+    # prasasti
+    n = (72 + 26 * (noise(640, 160, .9) - .5))[..., None] * np.array([1, 1.06, 1.1])
+    A.paste(Image.fromarray(np.clip(n, 0, 255).astype('uint8')), (0, 450))
+    m = Image.open('avatar-mark.png').convert('RGBA').resize((110, 110), Image.LANCZOS)
+    A.alpha_composite(m, (24, 475))
+    d.text((156, 520), 'Rumah Sakit Pendidikan', font=font(38, 'Medium'), fill='white', anchor='ls')
+    d.text((156, 572), 'AVATAR Virtual Hospital', font=font(38, 'Bold'), fill='white', anchor='ls')
+    # pelat pintu
+    for i, t in enumerate(['Lobi utama', 'Pintu IGD', 'Akses servis', 'Pintu courtyard']):
+        y = 300 + i * 100
+        d.rectangle([640, y, 1023, y + 99], fill=(0, 92, 90, 255))
+        d.rectangle([640, y, 651, y + 99], fill=(198, 220, 29, 255))
+        d.text((670, y + 45), t, font=font(38), fill='white', anchor='ls')
+        d.text((670, y + 83), 'Belum tersedia', font=font(30, 'SemiBold'), fill=(226, 240, 130), anchor='ls')
+    # panel ukir
+    A.paste(ukiran(400, 412, (0, 98, 96), (214, 190, 150), 8, .27, .84, .62), (0, 612))
+    A.paste(ukiran(216, 412, (196, 176, 142), (150, 122, 86), 7, .72, .82, 1.3), (412, 612))
+    A.save(OUT + 'tanda.png')
+
+
+# ---------- daun ----------
+def daun():
+    W = 1024
+    S = 2
+    rgb = Image.new('RGB', (W * S, W * S), (58, 104, 48))
+    al = Image.new('L', (W * S, W * S), 0)
+    dr, da = ImageDraw.Draw(rgb), ImageDraw.Draw(al)
+
+    def helai(x, y, a, p, l, warna, tulang=True):
+        c, s = math.cos(a), math.sin(a)
+        K = [(0, 0), (.15, .55), (.4, 1), (.7, .75), (1, 0), (.7, -.75), (.4, -1), (.15, -.55)]
+        T = lambda u, v: ((x + u * p * c - v * l * s) * S, (y + u * p * s + v * l * c) * S)
+        P = [T(*k) for k in K]
+        dr.polygon(P, fill=warna)
+        da.polygon(P, fill=255)
+        dr.polygon([T(*k) for k in K[:5]], fill=tuple(int(q * .82) for q in warna))
+        if tulang:
+            dr.line([T(0, 0), T(.95, 0)], fill=tuple(min(255, int(q * 1.3)) for q in warna), width=S)
+
+    def hijau(t):
+        return tuple(int(q) for q in (np.array([38, 84, 36]) * (1 - t) + np.array([134, 178, 66]) * t))
+
+    # pelepah palem 0,0 1024x256, pangkal di kiri
+    for i in range(74):
+        t = i / 74
+        x = 30 + t * 930
+        for k in (-1, 1):
+            p = 190 * math.sin(math.pi * min(1, .16 + t * .84)) ** .6 + 25
+            helai(x, 128, k * (1.05 - .55 * t), p * .72, 7.5, hijau(random.uniform(.25, .8)), False)
+    for d_, c in ((dr, (140, 150, 80)), (da, 255)):
+        d_.line([(0, 128 * S), (985 * S, 128 * S)], fill=c, width=7 * S)
+    # gugus tajuk 0,256 512x512
+    for i in range(640):
+        r = 215 * math.sqrt(random.random())
+        a = random.random() * 6.283
+        x, y = 256 + r * math.cos(a), 512 + r * math.sin(a) * .95
+        t = np.clip(.45 - (y - 512) / 560 + random.uniform(-.22, .22) + i / 2600, 0, 1)
+        helai(x, y, random.random() * 6.283, random.uniform(36, 48), 13, hijau(t))
+    # perdu daun lebar 512,256 512x384; perdu berbunga 512,640 512x384
+    for oy, bunga in ((640, False), (1024, True)):
+        for i in range(74):
+            a = -math.pi / 2 + random.uniform(-1.25, 1.25)
+            p = random.uniform(130, 245) * (1 - .25 * abs(a + math.pi / 2))
+            x = 768 + random.uniform(-120, 120)
+            helai(x, oy - 4 - random.uniform(0, 70), a, p, random.uniform(17, 27), hijau(random.uniform(.05, .85)))
+        if bunga:
+            for i in range(9):
+                x, h = 768 + random.uniform(-190, 190), random.uniform(170, 300)
+                for d_, c in ((dr, (90, 120, 50)), (da, 255)):
+                    d_.line([(x * S, (oy - 60) * S), (x * S, (oy - h) * S)], fill=c, width=5 * S)
+                for j in range(6):
+                    helai(x, oy - h + j * 15, -math.pi / 2 + (1 if j % 2 else -1) * .65, 46, 9, (206 - j * 8, 40 + j * 5, 44))
+    # sulur gantung 0,768 512x256, pangkal di atas
+    for i in range(46):
+        x, h = random.uniform(16, 496), random.uniform(90, 235)
+        y = 0
+        while y < h:
+            helai(x + math.sin(y / 30 + i) * 5, 768 + y, random.uniform(.2, 2.9), 22, 8, hijau(random.uniform(.2, .95) * (1 - y / 400)), False)
+            y += 9
+    dr.rectangle([0, 768 * S, 512 * S, 780 * S], fill=hijau(.6))
+    da.rectangle([4 * S, 768 * S, 508 * S, 780 * S], fill=255)
+    rgb = rgb.resize((W, W), Image.LANCZOS)
+    al = al.resize((W, W), Image.LANCZOS)
+    rgb.putalpha(al)
+    rgb.save(OUT + 'daun.png')
+
+
+for f in (batu, kayu, jendela, tanah, langit, pita, tanda, daun):
+    f()
