@@ -3,7 +3,7 @@
 (function(){
 const VH=window.VH;VH.mulaiLantai(5);
 const {W,BAHAN,L0:c,papan,N,Alat,ranjang,monitorPasien,unitGigi,layar,kursiKerja,kursiTamu,kursiBundar,mejaLab,mikroskop,rakTabung}=VH.ALAT,{halang,sekatX,lemari,lis,PUTIH,ABU,HITAM,GELAP,KROM}=VH.ALAT2,PI=Math.PI;
-const {X0,X1,Z0,Z1,ATAP,KU,KS,KULIT,tanda,pelat,manekin,lengan,mejaLatih,pintuTutup,kulit}=VH.ALAT5;
+const {X0,X1,Z0,Z1,ATAP,KU,KS,KULIT,tanda,pelat,manekin,lengan,mejaLatih,kulit}=VH.ALAT5;
 const ZB=-6.6,SX=i=>-22.4-3*i,WARNA=[0xa9c4e0,0xe3b7c9,0xa8d4d2,0xc4b5dc,0xb5d3a8,0xe4cda2],WAKTU=[0,724,220,110],ALUR=[224,724,360,220],KAMERA=[588,724,436,220]; /* SX: tepi barat stasiun i */
 const bulat=(A,x,y,z,r,w,sy=1)=>A.m(VH.geo('bulat-kecil',()=>new THREE.SphereGeometry(1,8,6)),x,y,z,r,r*sy,r,w);
 
@@ -21,8 +21,8 @@ const ISI=[
   A.b(.25,.03,.02,.1,.045,.2,0xf0c83a,{r:.016});A.k(.25,.054,.05,.07,.003,.06,0x9fd8b0,{terang:1});A.s(.25,.05,-.12,.03,.03,0xffffff,{seg:14});A.b(.68,.09,0,.34,.17,.26,0x3f7fb8,{r:.03});A.b(.68,.185,0,.36,.03,.28,PUTIH,{r:.012});for(let i=0;i<5;i++)A.s(1.0+i*.05,.06,0,.014,.12,[0xd96c5a,0xe8a03c,0xf0d25a,0x8fbf5a,0x5fa9c0][i],{seg:8});A.e(1.1,.025,0,.32,.04,.09,W.tealM,{r:.01});kursiBundar(B,w+1.5,ZB+1.3,0xc9963f)}];
 
 function barat(B){const U=[];for(let i=5;i>=0;i--){const w=SX(i);U.push(['pintu',w+.3,w+1.4],['kaca',w+1.7,w+2.75])}U.push(['pintu',-19.15,-18.05]);
- const{dd,nyala}=kulit(B,-1,U,[['kaca',-25,-21.2],['pintu',-20.4,-18.6]],0x3f7fb8,[[-10.6,-7.8],[-.1,2.1]],1);
- tanda(B,pelat(4),'u',-18.6,2.98,KU+.03,1.3,.455);tanda(B,pelat(3),'s',-19.5,2.98,KS-.03,1.55,.54);pintuTutup(B,-29,KS,-1,7);pintuTutup(B,-34.2,KS,-1,8);
+ const{dd,nyala}=kulit(B,-1,U,[['kaca',-36.9,-35.4],['pintu',-35,-33.2],['kaca',-31.4,-30.3],['pintu',-29.9,-28.1],['kaca',-27.7,-26.4],['kaca',-25,-21.2],['pintu',-20.4,-18.6]],0x3f7fb8,[[-10.6,-7.8],[-.1,2.1],[4.6,7.4]],1);
+ tanda(B,pelat(4),'u',-18.6,2.98,KU+.03,1.3,.455);tanda(B,pelat(3),'s',-19.5,2.98,KS-.03,1.55,.54);VH.ALAT5.isiBarat(B,dd,nyala);
  /* dinding belakang stasiun dengan kaca pantau, lalu dinding antarstasiun */
  const K=[];for(let i=5;i>=0;i--)K.push(['kaca',SX(i)+.5,SX(i)+2.5]);sekatX(B,dd,ZB,-1,-X1,-19.34,K);for(let i=0;i<6;i++){const x=SX(i)+3;dd(x-.06,x+.06,ZB,KU-.12);B.halang(x-.1,x+.1,ZB,KU)}
  for(let i=0;i<6;i++){const w=SX(i);ISI[i](B,w);penguji(B,w+2.2,-1.95);tanda(B,pelat(12+i),'u',w+1.5,2.98,KU+.03,1.75,.61);tanda(B,WAKTU,'u',w+1.5,3.0,ZB+.03,.9,.45);
@@ -36,10 +36,9 @@ function barat(B){const U=[];for(let i=5;i>=0;i--){const w=SX(i);U.push(['pintu'
  dd(-25.92,-25.8,KS+.12,Z1);B.halang(-26,-25.7,KS,Z1);B.kotak(-25.8,-25.76,1.0,2.95,4.4,7.8,W.kayuM,{gain:1.3});tanda(B,ALUR,'b',-25.74,1.98,6.1,3.1,1.89);tanda(B,WAKTU,'b',-25.76,3.0,8.8,.9,.45);for(let i=0;i<3;i++)for(let j=0;j<4;j++)kursiTamu(B,-22.9+i*1.15,4.5+j*1.05,'t',0x4f7fa8);for(let i=0;i<3;i++)B.halang(-23.2+i*1.15,-22.6+i*1.15,4.2,7.95);lemari(B,-21.6,Z1-.01,'s',3);{const A=mejaLatih(B,-25.0,8.9,.9,.5);A.b(-.1,.86,0,.16,.18,.16,0xd9b23c,{r:.05});A.e(.22,.78,0,.21,.02,.3,0xffffff,{r:.004})}for(const x of[-24.4,-21,-18.8])for(const z of[4.4,7.8])nyala(x,z)}
 
 const Q=i=>[SX(i),SX(i)+3,ZB,-.4],ket=(t,p,u,q)=>({t,p,u,q}),PT=[-37.5,-17.7,-12,ZB],PG=[-25.9,-17.7,KS,10];
-VH.zonaRuang('l5barat',barat,BAHAN,{osce1:[-25.4,-17,ZB,-.4],osce2:[-28.4,-25.4,ZB,-.4],osce3:[-31.4,-28.4,ZB,-.4],osce4:[-34.4,-31.4,ZB,-.4],osce5:[-37.4,-34.4,ZB,-.4],osce6:[-40.4,-37.4,ZB,-.4],pantau1:[-38,-27.9,-12,ZB],pantau2:[-27.9,-17,-12,ZB],arahan:[-26,-17,KS,10]});
+VH.zonaRuang('l5barat',barat,BAHAN,{osce1:[-22.4,-17,ZB,-.4,5],osce2:[-25.4,-22.4,ZB,-.4,5],osce3:[-28.4,-25.4,ZB,-.4,5],osce4:[-31.4,-28.4,ZB,-.4,5],osce5:[-34.4,-31.4,ZB,-.4,5],osce6:[-38,-34.4,ZB,-.4,5],pantau1:[-38,-27.9,-12,ZB,7.5],pantau2:[-27.9,-17,-12,ZB,7.5],arahan:[-25.87,-17,KS,10,7],ipe:[-31.94,-25.87,KS,10,6],galeri:[-38,-31.94,KS,10,6]});
 VH.selesaiLantai(5,{
  tinggi:(x,z)=>(x<=-15.8&&x>-17.8&&z>-.3&&z<2.3)||(x<-17.6&&x>-37.5&&z>-12&&z<2.5)||(x<-17.6&&x>-25.85&&z>=2.5&&z<10)?c:0,
- pintu:{ipe:{nama:'IPE Center',p:[-29,1.4,KS-.05],u:[2,2.6,.3]},galeri:{nama:'Galeri anatomi',p:[-34.2,1.4,KS-.05],u:[2,2.6,.3]}},papan:[],
  ket:[...['Stasiun 1, Keperawatan: mengukur tekanan darah, nadi, napas, dan suhu pada manekin.','Stasiun 2, Kebidanan: mengukur tinggi puncak rahim, meraba letak janin, dan mendengarkan denyut jantungnya.','Stasiun 3, Kesehatan Gigi: menyiapkan unit gigi, lalu memeriksa keadaan gigi dan gusi.','Stasiun 4, Laboratorium Medis: mengambil darah pada lengan latihan, lalu membaca sediaan di mikroskop.','Stasiun 5, Gizi: mengukur berat dan tinggi badan, lalu memberi konseling porsi makan.','Stasiun 6, Kesehatan Lingkungan: memeriksa contoh air dan mengukur pencahayaan ruangan.'].map((t,i)=>ket(t,[SX(i)+1.5,1,-5.4],[2.7,1.1,2],Q(i))),
   ...[0,1,2,3,4,5].map(i=>ket('Meja penguji: penguji mengamati dan mengisi daftar nilai tanpa membantu peserta.',[SX(i)+2.2,.9,-1.7],[.9,.5,.9],Q(i))),...[-33,-28,-23].map(x=>ket('Layar kamera: penguji memantau keenam stasiun sekaligus tanpa mengganggu peserta.',[x,2.16,-11.75],[3.4,1.8,.3],PT)),ket('Alur ujian: peserta membaca soal, masuk saat bel berbunyi, mengerjakan tugas, lalu pindah ke stasiun berikutnya.',[-25.7,1.98,6.1],[.3,1.9,3.1],PG)]});
 })();

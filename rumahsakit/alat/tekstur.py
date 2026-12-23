@@ -886,7 +886,7 @@ def tanda_akademik():
     """Pelat lantai 5, pelat enam stasiun OSCE, layar waktu, aturan OSCE, layar kamera, langkah RJP, dan petunjuk arah."""
     A = Image.new('RGB', (1024, 1024), (0, 92, 90))
     d = ImageDraw.Draw(A)
-    teal, biru, hijau, jingga, abu = (0, 92, 90), (30, 74, 128), (46, 112, 54), (176, 84, 22), (84, 96, 100)
+    teal, biru, hijau, jingga = (0, 92, 90), (30, 74, 128), (46, 112, 54), (176, 84, 22)
     lime = (198, 220, 29)
 
     def muat(teks, u, lebar, tebal='Bold'):
@@ -895,8 +895,8 @@ def tanda_akademik():
         return font(u, tebal)
 
     P = [('Skill lab', 'Silakan masuk', teal), ('Stasiun OSCE', 'Silakan masuk', biru), ('Alat simulasi', 'Penyimpanan manekin', teal),
-         ('Pengarahan OSCE', 'Ruang tunggu peserta', biru), ('Ruang pantau', 'Khusus penguji', jingga), ('Virtual classroom', 'Belum tersedia', abu),
-         ('Debriefing', 'Belum tersedia', abu), ('IPE Center', 'Belum tersedia', abu), ('Galeri anatomi', 'Belum tersedia', abu),
+         ('Pengarahan OSCE', 'Ruang tunggu peserta', biru), ('Ruang pantau', 'Khusus penguji', jingga), ('Virtual classroom', 'Kelas dengan headset VR', teal),
+         ('Debriefing', 'Refleksi setelah latihan', jingga), ('IPE Center', 'Belajar antarjurusan', biru), ('Galeri anatomi', 'Model organ 3D', hijau),
          ('Lobi lift', 'Lantai 5', teal), ('Lengan infus', 'Meja latihan 1', teal), ('Jalan napas', 'Meja latihan 2', teal)]
     S = [('Keperawatan', 'Tanda vital', (30, 88, 150)), ('Kebidanan', 'Pemeriksaan kehamilan', (150, 48, 92)), ('Kesehatan gigi', 'Pemeriksaan gigi', (0, 104, 110)),
          ('Lab medis', 'Darah dan mikroskop', (92, 62, 142)), ('Gizi', 'Ukur tubuh, konseling', (46, 112, 54)), ('Kesling', 'Uji air dan cahaya', (138, 78, 18))]
@@ -958,6 +958,77 @@ def tanda_akademik():
     A.save(OUT + 'tanda-akademik.webp', quality=88, method=6)
 
 
+def tanda_kelas():
+    """Kartu modul, layar kelas, layar debriefing, kasus IPE, kartu peran enam jurusan, dan pelat galeri anatomi."""
+    A = Image.new('RGB', (1024, 1024), (0, 92, 90))
+    d = ImageDraw.Draw(A)
+    lime, tua = (198, 220, 29), (0, 72, 72)
+
+    def muat(teks, u, lebar, tebal='Bold'):
+        while font(u, tebal).getlength(teks) > lebar:
+            u -= 1
+        return font(u, tebal)
+
+    for i, (f, a, b) in enumerate((('journey', 'AVATAR', 'Human Journey'), ('bankdata', 'Bank data', 'model 3D'), ('', 'Dasbor dosen', 'Pimpin kelas VR'))):
+        x, y = i * 256, 0
+        d.rectangle([x, y, x + 254, y + 254], fill=tua)
+        d.rectangle([x + 8, y + 8, x + 246, y + 142], fill=(226, 242, 240))
+        if f:
+            g = Image.open(f'img/m-{f}.png').convert('RGBA')
+            g.thumbnail((230, 128), Image.LANCZOS)
+            A.paste(g, (x + 127 - g.width // 2, y + 75 - g.height // 2), g)
+        else:
+            d.rounded_rectangle([x + 58, y + 26, x + 196, y + 108], 8, fill=(20, 60, 64))
+            d.text((x + 127, y + 67), 'KODE', font=font(34), fill=lime, anchor='mm')
+            d.rectangle([x + 119, y + 108, x + 135, y + 124], fill=(20, 60, 64))
+            d.rectangle([x + 92, y + 122, x + 162, y + 129], fill=(20, 60, 64))
+        for j, t in enumerate((a, b)):
+            d.text((x + 12, y + 170 + j * 28), t, font=muat(t, 26, 230), fill='white', anchor='ls')
+        d.rounded_rectangle([x + 10, y + 208, x + 244, y + 246], 19, fill=lime)
+        d.text((x + 127, y + 227), 'Buka modul', font=font(22), fill=(10, 50, 50), anchor='mm')
+
+    def daftar(x, y, w, judul, isi, warna):
+        d.rectangle([x, y, x + w - 1, y + 291], fill=(247, 249, 246))
+        d.rectangle([x, y, x + w - 1, y + 57], fill=warna)
+        d.text((x + 20, y + 29), judul, font=muat(judul, 33, w - 40), fill='white', anchor='lm')
+        for j, (a, b) in enumerate(isi):
+            q = y + 98 + j * 76
+            d.ellipse([x + 18, q - 25, x + 68, q + 25], fill=warna)
+            d.text((x + 43, q), str(j + 1), font=font(30), fill='white', anchor='mm')
+            d.text((x + 84, q - 13), a, font=font(26), fill=(16, 50, 52), anchor='lm')
+            d.text((x + 84, q + 16), b, font=muat(b, 22, w - 100, 'SemiBold'), fill=(70, 88, 90), anchor='lm')
+
+    daftar(0, 260, 520, 'Masuk kelas VR bersama', (('Pakai headset atau buka laptop', 'Buka salah satu modul AVATAR'), ('Pilih Ruang Bersama', 'Lalu tekan Gabung'), ('Masukkan kode dari dosen', 'Semua peserta melihat model yang sama')), (0, 92, 90))
+    daftar(524, 260, 500, 'Tiga langkah debriefing', (('Reaksi', 'Apa yang Anda rasakan tadi?'), ('Analisis', 'Apa yang sudah baik, dan apa yang belum?'), ('Rangkuman', 'Apa yang akan Anda lakukan lain kali?')), (176, 84, 22))
+    # contoh kasus IPE
+    S = [('Keperawatan', 'Memantau tanda vital', (30, 88, 150)), ('Kebidanan', 'Memeriksa kehamilan', (150, 48, 92)), ('Kesehatan gigi', 'Memeriksa gigi dan gusi', (0, 104, 110)),
+         ('Lab medis', 'Memeriksa ulang kadar Hb', (92, 62, 142)), ('Gizi', 'Menyusun rencana makan', (46, 112, 54)), ('Kesling', 'Menilai air dan sanitasi rumah', (138, 78, 18))]
+    x, y = 0, 556
+    d.rectangle([x, y, x + 519, y + 291], fill=(247, 249, 246))
+    d.rectangle([x, y, x + 519, y + 84], fill=(30, 74, 128))
+    d.text((x + 20, y + 28), 'Satu pasien, enam peran', font=font(32), fill='white', anchor='lm')
+    d.text((x + 20, y + 62), 'Contoh kasus: ibu hamil 32 minggu dengan kadar Hb rendah', font=muat('Contoh kasus: ibu hamil 32 minggu dengan kadar Hb rendah', 22, 480, 'SemiBold'), fill=(214, 228, 244), anchor='lm')
+    for i, (a, b, w) in enumerate(S):
+        q, r = x + 10 + i % 2 * 252, y + 94 + i // 2 * 65
+        d.rounded_rectangle([q, r, q + 246, r + 58], 8, fill=w)
+        d.text((q + 12, r + 19), a, font=font(23), fill='white', anchor='lm')
+        d.text((q + 12, r + 42), b, font=muat(b, 18, 224, 'SemiBold'), fill='white', anchor='lm')
+    # kartu peran di meja
+    for i, (a, b, w) in enumerate(S):
+        q, r = 524 + i % 3 * 167, 556 + i // 3 * 97
+        d.rectangle([q, r, q + 163, r + 93], fill=w)
+        d.text((q + 82, r + 47), a, font=muat(a, 28, 146), fill='white', anchor='mm')
+    # pelat organ dan sumber model
+    for i, t in enumerate(('Jantung', 'Paru dan diafragma', 'Sistem digesti', 'Ginjal', 'Otak')):
+        q, r = 524 + i % 2 * 252, 752 + i // 2 * 66
+        d.rectangle([q, r, q + 247, r + 61], fill=(20, 52, 56))
+        d.text((q + 124, r + 31), t, font=muat(t, 32, 226), fill='white', anchor='mm')
+    d.rectangle([0, 852, 519, 907], fill=(20, 52, 56))
+    for j, t in enumerate(('Model: BodyParts3D © DBCLS, CC BY 4.0, disederhanakan', 'Pilih sebuah organ untuk membuka modulnya')):
+        d.text((260, 868 + j * 24), t, font=muat(t, 20, 500, 'SemiBold'), fill='white', anchor='mm')
+    A.save(OUT + 'tanda-kelas.webp', quality=88, method=6)
+
+
 def tanda_poli():
     """Papan modul tiap poli (gambar kartu milik proyek), pelat nama, dan layar antrean."""
     A = Image.new('RGB', (1024, 1024), (0, 92, 90))
@@ -1000,5 +1071,5 @@ def tanda_poli():
     A.save(OUT + 'tanda-poli.webp', quality=88, method=6)
 
 
-for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun, tanda_poli, lantai_dalam, plafon, pantul_ruang, tanda_lab, tanda_farmasi, tanda_lift, tanda_kritis, tanda_bedah, tanda_basement, tanda_akademik):
+for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun, tanda_poli, lantai_dalam, plafon, pantul_ruang, tanda_lab, tanda_farmasi, tanda_lift, tanda_kritis, tanda_bedah, tanda_basement, tanda_akademik, tanda_kelas):
     f()

@@ -1,6 +1,6 @@
 /* AVATAR Virtual Hospital · A05.1 — Lantai 5: lobi lift, skill lab, dan ruang alat simulasi di sayap timur.
-   Lantai ini mundur di bawah atap, jadi sayapnya berakhir di |x| = 37,4. Stasiun OSCE di sayap barat ada di a05-osce.js.
-   Virtual classroom, debriefing, IPE Center, dan galeri anatomi dibangun pada tahap berikutnya; pintunya diberi keterangan. */
+   Lantai ini mundur di bawah atap, jadi sayapnya berakhir di |x| = 37,4. Stasiun OSCE di sayap barat ada di a05-osce.js. Virtual classroom, debriefing,
+   IPE Center, dan galeri anatomi ada di a05-kelas.js. */
 (function(){
 const VH=window.VH;VH.mulaiLantai(5);
 const {W,D,BAHAN,L0:c,papan,rumpun,pot,bangku,N,Alat,ranjang,monitorPasien,tiangInfus,kursiBundar,troli,wastafel,defib}=VH.ALAT,{titik,halang,sekatX,lemari,lis,PUTIH,ABU,HITAM,GELAP,KRIM,KROM,ARAH}=VH.ALAT2,PI=Math.PI;
@@ -26,8 +26,6 @@ function kepalaNapas(B,x,z,ry,y=.77){const A=new Alat(B,x,z,ry,c+y),b=VH.geo('ke
  A.s(.25,.03,.05,.014,.14,N.logam,Object.assign({rx:PI/2,seg:8},KROM));A.p([[.25,.03,-.02],[.25,.08,-.05],[.25,.1,-.14]],.007,N.logam,Object.assign({n:7},KROM))}
 /* meja latihan berkaki logam, permukaan pada y 0,77 */
 function mejaLatih(B,x,z,w,d,ry=0){const A=new Alat(B,x,z,ry);A.b(0,.75,0,w,.04,d,KRIM,{r:.014});for(const a of[-w/2+.06,w/2-.06])for(const s of[-d/2+.06,d/2-.06])A.s(a,.365,s,.02,.73,N.logam,Object.assign({seg:6},KROM));A.e(0,.2,-d/2+.06,w-.12,.025,.025,N.logam,Object.assign({r:.008},KROM));halang(A,B,-w/2,w/2,-d/2,d/2);return A}
-/* dua daun pintu tertutup pada dinding di z, menghadap arah s */
-function pintuTutup(B,x,z,s,i){const K=(a,b,y0,y1,t,w,o)=>B.kotak(a,b,y0,y1,Math.min(z,z+s*t),Math.max(z,z+s*t),w,o);K(x-.95,x+.95,c,2.5,.05,0x8a9496,{gain:1.2});K(x-.012,x+.012,c,2.5,.06,GELAP);for(const q of[-.48,.48])K(x+q-.28,x+q+.28,1.3,2.15,.06,0xdff0ef,{terang:.75});for(const q of[-1,1])K(x+q-.05,x+q+.05,c,2.6,.09,W.kayu);K(x-1.05,x+1.05,2.5,2.6,.09,W.kayu);tanda(B,pelat(i),s>0?'u':'s',x,2.98,z+s*.03,1.55,.54)}
 /* dinding ujung sayap berjendela di |x| = X1: jendela = [z awal, z akhir] */
 function luar(B,dd,s,z0,z1,jendela){const a=s>0?X1:-X1-.2,b=a+.2,m=s*(X1+.1);let z=z0;for(const[p,q]of jendela){dd(a,b,z,p);dd(a,b,p,q,c,1.05);dd(a,b,p,q,2.75);B.poli([[m,1.05,q],[m,1.05,p],[m,2.75,p],[m,2.75,q]],0xd9eeec,{k:'kaca',terang:1});B.kotak(Math.min(s*(X1-.08),s*(X1+.2)),Math.max(s*(X1-.08),s*(X1+.2)),1.0,1.06,p,q,W.kayuM,{gain:1.3});for(const e of[p,(p+q)/2,q])B.kotak(m-.045,m+.045,1.05,2.75,e-.035,e+.035,N.logam);z=q}dd(a,b,z,z1);B.halang(s>0?X1:-X1-1,s>0?X1+1:-X1,z0,z1);
  /* tepi tanaman di atap lantai 4, di luar jendela */B.kotak(Math.min(s*38.5,s*39.9),Math.max(s*38.5,s*39.9),-.4,.95,z0,z1,W.hijau)}
@@ -55,8 +53,8 @@ function lobi(B){const dd=dinding(B),nyala=lampu(B),ZK=3.9;B.kotak(-16,16,.02,c,
 
 /* ---- skill lab dan ruang alat simulasi ---- */
 const RANJANG=[20.6,24.6,28.6,32.6],MATRAS=[21.4,23.7,26],Zm=-4.1;
-function timur(B){const{dd,nyala}=kulit(B,1,[['pintu',19.2,21],['kaca',23,28.8],['kaca',30.4,36.4]],[['pintu',18.6,20.4],['kaca',21,23.6]],0x1ca69c,[[-10.6,-7.8],[-5.4,-2.6],[-.1,2.1]],0);
- tanda(B,pelat(0),'u',20.1,2.98,KU+.03,1.55,.54);tanda(B,pelat(2),'s',19.5,2.98,KS-.03,1.55,.54);pintuTutup(B,27.4,KS,-1,5);pintuTutup(B,33.4,KS,-1,6);bangku(B,30.4,1.95,3,-1);
+function timur(B){const{dd,nyala}=kulit(B,1,[['pintu',19.2,21],['kaca',23,28.8],['kaca',30.4,36.4]],[['pintu',18.6,20.4],['kaca',21,23.6],['pintu',26.4,28.2],['kaca',28.9,31.4],['pintu',33,34.8],['kaca',35.2,36.9]],0x1ca69c,[[-10.6,-7.8],[-5.4,-2.6],[-.1,2.1],[4.6,7.4]],0);
+ tanda(B,pelat(0),'u',20.1,2.98,KU+.03,1.55,.54);tanda(B,pelat(2),'s',19.5,2.98,KS-.03,1.55,.54);VH.ALAT5.isiTimur(B,dd,nyala);bangku(B,30.4,1.95,3,-1);
  /* empat ranjang latihan di dinding utara */
  lis(B,X0,X1,Z0,Z0+.04,0xb9d8d2);RANJANG.forEach((x,i)=>{ranjang(B,x,Z0+.2,'z',0xe6ecea,.03);const A=new Alat(B,x,Z0+.2);manekin(A,0,.69,.16,{hamil:i===2,baju:[BAJU,0xa9c79a,0xe3b7c9,0xd8c59a][i]});
   const P=new Alat(B,x,Z0+.04);P.b(0,1.45,.03,2.3,.24,.06,W.kayuM,{r:.02});[[-.85,0x3f8f4a],[-.68,0xd9b23c],[-.51,0x2f62a8]].forEach(([a,w])=>P.s(a,1.45,.075,.034,.03,w,{rx:PI/2,seg:12}));P.p([[.75,1.7,.03],[.75,1.8,.12],[.75,1.92,.16]],.02,ABU,{n:5});monitorPasien(B,x+.75,2.06,Z0+.31,'u',.46,{kabel:1});if(i===1)tiangInfus(B,x-.85,Z0+.7,.3);if(i<3)B.kotak(x+1.96,x+2.04,c,2.1,Z0+.04,Z0+1.9,0xdfe9e6,{gain:1.2});B.halang(x+1.9,x+2.1,Z0,i<3?Z0+1.95:Z0)});
@@ -75,13 +73,12 @@ function timur(B){const{dd,nyala}=kulit(B,1,[['pintu',19.2,21],['kaca',23,28.8],
 function rak(B,x,z,ar,L){const A=new Alat(B,x,z,ARAH[ar]),b=VH.geo('kepala',()=>new THREE.SphereGeometry(1,12,9));for(const a of[-L/2+.03,0,L/2-.03])for(const s of[.04,.5])A.k(a,1.05,s,.04,2.1,.04,ABU);for(let j=0;j<4;j++){const y=.18+j*.6;A.e(0,y,.27,L,.03,.52,0xd9dcd6,{r:.006});if(j===3)break;for(let i=0;i<Math.floor(L/.6);i++){const a=-L/2+.36+i*.6,k=(i+j*2)%4;if(k===0){A.m(b,a,y+.13,.27,.08,.115,.095,KULIT);A.b(a,y+.035,.27,.2,.05,.2,GELAP,{r:.015})}else if(k===1)A.b(a,y+.13,.27,.46,.24,.4,[0x3f7fc0,0xc9584a,0x4f9a5a][j],{r:.02});else if(k===2)A.b(a,y+.11,.27,.36,.18,.42,[BAJU,0xe3b7c9,0xa9c79a][j],{r:.075});else{A.k(a,y+.15,.27,.4,.28,.36,0xb98f5e);A.k(a,y+.17,.452,.2,.1,.004,0xffffff)}}}halang(A,B,-L/2,L/2,0,.55)}
 
 const SL=[17.7,37.5,-12,-.4],AS=[17.7,24.5,KS,10],ket=(t,p,u,q)=>({t,p,u,q});
-VH.ALAT5={X0,X1,Z0,Z1,ATAP,KU,KS,KULIT,tanda,pelat,manekin,lengan,mejaLatih,pintuTutup,kulit};
+VH.ALAT5={X0,X1,Z0,Z1,ATAP,KU,KS,KULIT,tanda,pelat,manekin,lengan,mejaLatih,kulit};
 VH.zonaRuang('l5lobi',lobi,BAHAN,{lobi:[-16.2,16.2,-4.2,4.2]});
-VH.zonaRuang('l5timur',timur,BAHAN,{ranjang1:[17,26.55,-12,-8],ranjang2:[26.55,38,-12,-8],rjp:[17,28,-8,-.4],meja:[28,38,-8,-.4],alat:[17,24.5,KS,10]});
+VH.zonaRuang('l5timur',timur,BAHAN,{ranjang1:[17,26.55,-12,-8],ranjang2:[26.55,38,-12,-8],rjp:[17,28,-8,-.4],meja:[28,38,-8,-.4],alat:[17,24.5,KS,10,6],kelas:[24.5,32.06,KS,10,5.5],debrief:[32.06,38,KS,10,5.5]});
 const RJ='Manekin RJP: latihan 30 kompresi dan 2 napas bantuan, sedalam 5 sampai 6 cm, dengan laju 100 sampai 120 kali per menit.';
 VH.selesaiLantai(5,{
  tinggi:(x,z)=>(Math.abs(x)<15.9&&z>-4&&z<3.8)||(x>=15.8&&x<17.8&&z>-.3&&z<2.3)||(x>17.6&&x<37.5&&z>-12&&z<2.5)||(x>17.6&&x<24.5&&z>=2.5&&z<10)?c:0,
- pintu:{kelas:{nama:'Virtual classroom',p:[27.4,1.4,KS-.05],u:[2,2.6,.3]},debrief:{nama:'Debriefing',p:[33.4,1.4,KS-.05],u:[2,2.6,.3]}},
  papan:[{f:'bhd.html',t:'BHD dan RJP dewasa',p:[X0+.05,1.75,-4.1],u:[.3,2,2]},{f:'keperawatan.html',t:'Pengkajian awal A sampai E',p:[X0+.05,1.75,-8.3],u:[.3,1.8,1.8]}],
  ket:[...['Manekin pengkajian fisik: latihan memeriksa kesadaran, napas, nadi, dan tekanan darah.','Manekin perawatan: latihan memasang infus, merawat luka, dan mengganti balutan.','Manekin kebidanan: latihan meraba letak janin dan mendengarkan denyut jantungnya.','Manekin gawat darurat: latihan menangani pasien yang memburuk bersama tim.'].map((t,i)=>ket(t,[RANJANG[i],1,-10.6],[1.1,.7,2.1],SL)),
   ...MATRAS.map(x=>ket(RJ,[x-.1,.4,Zm],[.9,.5,1.5],SL)),...MATRAS.map(x=>ket('AED latihan: memberi petunjuk suara dan meniru kejut listrik tanpa arus sungguhan.',[x+.72,.35,Zm-.35],[.45,.45,.4],SL)),
