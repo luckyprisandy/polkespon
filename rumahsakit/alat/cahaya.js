@@ -1,12 +1,12 @@
 /* Menghitung cahaya A01 di muka: bayangan matahari dan keterbukaan langit untuk tiap verteks,
    serta peta cahaya tanah. Jalankan ulang setiap kali a01-massa.js atau daun.webp berubah.
-   Dari akar repo: node rumahsakit/alat/cahaya.js [verteks|tanah]   (tanpa pilihan: keduanya; butuh python3 + Pillow untuk membaca/menulis gambar) */
+   Dari akar repo: node rumahsakit/alat/cahaya.js [verteks|tanah|lantai]   (tanpa pilihan: semuanya; butuh python3 + Pillow untuk membaca/menulis gambar) */
 const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync, spawn } = require('child_process');
 const akar = path.resolve(__dirname, '../..');
 const THREE = global.THREE = require(path.join(akar, 'three.min.js'));
 global.window = global;
 THREE.TextureLoader.prototype.load = () => new THREE.Texture();
-for (const f of ['a01-geometri.js', 'a01-massa.js', 'a02-igd.js']) (0, eval)(fs.readFileSync(path.join(akar, 'rumahsakit', f), 'utf8'));
+for (const f of ['a01-geometri.js', 'a01-massa.js', 'a02-igd.js', 'a02-poli.js']) (0, eval)(fs.readFileSync(path.join(akar, 'rumahsakit', f), 'utf8'));
 VH.SIMPAN = true;
 VH.bangun(new THREE.Scene());
 const M = VH.semuaMesh();
@@ -115,6 +115,38 @@ function langit(x, y, z, nx, ny, nz, n) {
   return balik > n * .35 ? -1 : k / n;
 }
 
+/* ---- lampu plafon ruang dalam ---- */
+const LAMPU = [];
+for (const m of M) {
+  const { l, n, dalam } = m.userData.dasar, p = m.geometry.attributes.position.array, ix = m.geometry.index.array;
+  if (!dalam || !m.name.endsWith('-padat')) continue;
+  for (let i = 0; i < ix.length; i += 6) {                       // tiap muka kotak = dua segitiga
+    const v = [...new Set(ix.slice(i, i + 6))];
+    if (v.length !== 4 || l[v[0] * 2 + 1] >= 0 || n[v[0] * 3 + 1] > -.9) continue;
+    const b = [0, 2].map(c => v.map(e => p[e * 3 + c])), x0 = Math.min(...b[0]), x1 = Math.max(...b[0]), z0 = Math.min(...b[1]), z1 = Math.max(...b[1]);
+    if ((x1 - x0) * (z1 - z0) < 1) LAMPU.push({ x0, x1, z0, z1, y: p[v[0] * 3 + 1] - .01, luas: (x1 - x0) * (z1 - z0) });
+  }
+}
+/* cahaya langsung lampu di satu titik, bayangannya lembut karena tiap lampu diambil di beberapa titik */
+function lampu(x, y, z, nx, ny, nz, n) {
+  let e = 0;
+  for (const q of LAMPU) {
+    const cx = (q.x0 + q.x1) / 2 - x, cz = (q.z0 + q.z1) / 2 - z;
+    if (cx * cx + cz * cz > 50) continue;
+    for (let i = 0; i < n; i++) {
+      const dx = q.x0 + (q.x1 - q.x0) * ((i % 2) + acak()) / 2 - x, dz = q.z0 + (q.z1 - q.z0) * ((i >> 1) % 2 + acak()) / 2 - z, dy = q.y - y, d2 = dx * dx + dy * dy + dz * dz, d = Math.sqrt(d2);
+      const c = (dx * nx + dy * ny + dz * nz) / d;
+      if (c <= 0 || dy <= 0) continue;
+      const g = q.luas * c * dy / d / (Math.PI * d2);
+      if (g < 2e-4 || sinar(x, y, z, dx / d * .985, dy / d * .985, dz / d * .985, true) && !terang(x, y, z, dx / d, dy / d, dz / d)) continue;
+      e += g / n;
+    }
+  }
+  return e * (.55 + .45 * Math.abs(ny));                       // dinding di dekat lampu tidak sampai menyala
+}
+const terang = (...a) => sinar(...a, false) === 5;
+const gabung = (o, e) => (.72 * o + 7.5 * e) * 1.1;            // pantulan ruang + lampu langsung
+
 /* ---- verteks ---- */
 const mau = process.argv[2];
 const bagian = process.argv[3] === undefined ? -1 : +process.argv[3], NB = Math.max(1, Math.min(4, os.cpus().length));
@@ -122,7 +154,7 @@ const sementara = i => path.join(os.tmpdir(), `a01-cahaya-${i}.json`);
 /* pekerjaan dibagi rata ke beberapa proses menurut jumlah verteks */
 const milik = new Map(), beban = Array(NB).fill(0);
 for (const m of [...M].sort((a, b) => b.userData.dasar.l.length - a.userData.dasar.l.length)) { const i = beban.indexOf(Math.min(...beban)); milik.set(m, i); beban[i] += m.userData.dasar.l.length; }
-if (mau !== 'tanah') (async () => {
+if (!mau || mau === 'verteks') (async () => {
 console.time('verteks');
 const hasilMesh = {};
 /* titik periksa: dulu bagian dalam segitiga, lalu rapat di sepanjang tepinya supaya celah sempit tidak terlewat */
@@ -143,7 +175,8 @@ if (bagian < 0) {
       if (l[i * 2 + 1] < 0) continue;
       const nx = n[i * 3], ny = n[i * 3 + 1], nz = n[i * 3 + 2], d = k === 'daun';
       const x = p[i * 3] + nx * .07, y = Math.max(.02, p[i * 3 + 1] + ny * .07 + (d ? .15 : 0)), z = p[i * 3 + 2] + nz * .07;
-      const o = d ? langit(x, y, z, 0, 1, 0, 24) : langit(x, y, z, nx, ny, nz, 64);
+      let o = d ? langit(x, y, z, 0, 1, 0, 24) : langit(x, y, z, nx, ny, nz, m.userData.dasar.dalam ? 96 : 64);
+      if (o >= 0 && m.userData.dasar.dalam) o = gabung(o, d ? .03 : lampu(x, y, z, nx, ny, nz, 4));
       a[i * 2 + 1] = d ? Math.max(.45, Math.abs(o)) : o;
       a[i * 2] = d ? .35 + .65 * matahari(x, y, z, 8, .12) : l[i * 2 + 1] > 0 ? matahari(x, y, z, 12, .05) : 0;
     }
@@ -171,7 +204,7 @@ if (bagian < 0) {
         const w = 1 - s - t;
         const [x, y, z] = [0, 1, 2].map(c => P[0][c] * w + P[1][c] * s + P[2][c] * t + [nx, ny, nz][c] * .02);
         const o = langit(x, Math.max(.02, y), z, nx, ny, nz, 24);
-        if (o >= 0) { jml++; so += o; ss += l[e * 2 + 1] > 0 ? matahari(x, y, z, 4, .05) : 0; if (jml > 5) break; }
+        if (o >= 0) { jml++; so += m.userData.dasar.dalam ? gabung(o, lampu(x, y, z, nx, ny, nz, 1)) : o; ss += l[e * 2 + 1] > 0 ? matahari(x, y, z, 4, .05) : 0; if (jml > 5) break; }
       }
       tampak.push(jml ? 1 : 0);
       if (jml) for (const e of v) if (a[e * 2 + 1] < 0) { const q = isi.get(e) || [0, 0, 0]; q[0] += ss; q[1] += so; q[2] += jml; isi.set(e, q); }
@@ -210,7 +243,7 @@ console.log('segitiga', N, '| segitiga dibuang', buruk);
 })().catch(e => { console.error(e); process.exit(1); });
 
 /* ---- peta cahaya tanah ---- */
-if (mau !== 'verteks') {
+if (!mau || mau === 'tanah') {
 console.time('tanah');
 const R = 1024, r = 256, L = VH.CAHAYA.luas, H = VH.CAHAYA, ao = new Float32Array(r * r);
 for (let j = 0; j < r; j++) for (let i = 0; i < r; i++) ao[j * r + i] = Math.abs(langit((i + .5) / r * 2 * L - L, .06, (j + .5) / r * 2 * L - L, 0, 1, 0, 48));
@@ -225,3 +258,67 @@ for (let j = 0; j < R; j++) for (let i = 0; i < R; i++) {
 execFileSync('python3', ['-c', `import sys;from PIL import Image;Image.frombytes('RGB',(${R},${R}),sys.stdin.buffer.read()).save(sys.argv[1],quality=88)`, path.join(akar, 'rumahsakit/tekstur/cahaya-tanah.jpg')], { input: g });
 console.timeEnd('tanah');
 }
+
+/* ---- peta cahaya lantai dalam dan peta pantulan plafon ---- */
+if (!mau || mau === 'lantai') (async () => {
+const Q = VH.LANTAI, H = VH.CAHAYA, LX = 2048, LZ = Math.round(LX * (Q.z1 - Q.z0) / (Q.x1 - Q.x0)), y = VH.LANTAI_LOBI + .03;
+const X = i => Q.x0 + (i + .5) / LX * (Q.x1 - Q.x0), Z = j => Q.z0 + (j + .5) / LZ * (Q.z1 - Q.z0);
+if (bagian >= 0) {
+  const j0 = Math.floor(LZ / 2 * bagian / NB) * 2, j1 = Math.floor(LZ / 2 * (bagian + 1) / NB) * 2, g = new Float32Array((j1 - j0) * LX * 3);
+  benih += bagian * 7919;
+  for (let j = j0; j < j1; j += 2) for (let i = 0; i < LX; i += 2) {
+    const x = X(i + .5), z = Z(j + .5), samping = Math.abs(x) > 16.9;
+    if (!VH.tinggi(x, z)) continue;
+    const o = langit(x, y, z, 0, 1, 0, 44);
+    if (o < 0) continue;                                       // di dalam perabot atau dinding
+    for (const a of [0, 1]) for (const b of [0, 1]) {
+      const e = lampu(X(i + a), y, Z(j + b), 0, 1, 0, 2), s = samping ? 0 : matahari(X(i + a), y, Z(j + b), 4, .03), k = ((j - j0 + b) * LX + i + a) * 3;
+      for (let c = 0; c < 3; c++) g[k + c] = samping ? gabung(o, e) * H.lampu[c] * .85 : H.langit[c] * .85 * o + H.matahari[c] * S.y * s + 3 * e;
+    }
+  }
+  fs.writeFileSync(sementara('l' + bagian), Buffer.from(g.buffer));
+  return;
+}
+console.time('lantai');
+await Promise.all(beban.map((_, i) => new Promise((ok, gagal) => spawn(process.execPath, [__filename, 'lantai', i], { stdio: 'inherit' }).on('exit', c => c ? gagal(Error('proses ' + i)) : ok()))));
+const berkas = beban.map((_, i) => sementara('l' + i)), kotakLampu = LAMPU.map(q => [q.x0, q.x1, q.z0, q.z1]);
+/* bagian di bawah dinding diisi warna tetangganya supaya tepi ruangan tidak bergaris gelap */
+execFileSync('python3', ['-c', `
+import sys, json, numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+W, H, skala, keluar, Q, L, F = json.loads(sys.argv[1])
+g = np.concatenate([np.fromfile(f, 'f4') for f in F])
+g = np.pad(g, (0, max(0, W * H * 3 - g.size)))[:W * H * 3].reshape(H, W, 3)
+ada = (g.sum(2) > .06).astype('f4')
+def kabur(a, r):
+    k = np.ones(2 * r + 1, 'f4') / (2 * r + 1)
+    for ax in (0, 1):
+        a = np.apply_along_axis(lambda v: np.convolve(np.pad(v, r, 'edge'), k, 'valid'), ax, a)
+    return a
+w = kabur(ada, 1)
+h = np.dstack([kabur(g[..., c] * ada, 1) for c in range(3)]) / np.maximum(w, 1e-4)[..., None]
+w2 = kabur(ada, 7)
+isi = np.dstack([kabur(g[..., c] * ada, 7) for c in range(3)]) / np.maximum(w2, 1e-4)[..., None]
+h = np.where((w > .2)[..., None], h, np.where((w2 > .01)[..., None], isi, .5))
+h = np.clip(h / skala, 0, 1)
+# bayangan di bawah perabot dipertegas, area terbuka tetap
+terang = h.mean(2, keepdims=True)
+h = np.clip(h * (terang / .8).clip(.05, 1.12) ** .9, 0, 1)
+h = np.where(h <= .0031308, h * 12.92, 1.055 * h ** (1 / 2.4) - .055)
+Image.fromarray((h * 255 + .5).astype('uint8')).save(keluar + 'cahaya-lantai.jpg', quality=86)
+P = Image.new('RGB', (W, H), (196, 190, 178))
+d = ImageDraw.Draw(P)
+px = lambda x: (x - Q['x0']) / (Q['x1'] - Q['x0']) * W
+pz = lambda z: (z - Q['z0']) / (Q['z1'] - Q['z0']) * H
+d.rectangle([px(-16), 0, px(16), pz(6)], fill=(206, 222, 224))
+for z in range(9, 27, 3):
+    for x in (-3.4, 1.4, 14):
+        d.rectangle([px(x - .9), pz(z - .14), px(x + .9), pz(z + .14)], fill=(255, 255, 255))
+for a, b, e, f in L:
+    d.rectangle([px(a), pz(e), px(b), pz(f)], fill=(255, 255, 255))
+P.filter(ImageFilter.GaussianBlur(5)).resize((W // 2, H // 2), Image.LANCZOS).save(keluar + 'pantul-lantai.jpg', quality=85)
+`, JSON.stringify([LX, LZ, H.skala, path.join(akar, 'rumahsakit/tekstur/'), Q, kotakLampu, berkas])]);
+berkas.forEach(f => fs.unlinkSync(f));
+console.log('lampu', LAMPU.length);
+console.timeEnd('lantai');
+})().catch(e => { console.error(e); process.exit(1); });

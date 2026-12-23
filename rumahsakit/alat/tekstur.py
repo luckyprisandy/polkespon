@@ -230,9 +230,9 @@ def tanda_dalam():
             d.text((134, y + 72), b, font=font(23, 'Medium'), fill=w, anchor='ls')
         else:
             d.text((134, y + 46), a, font=font(28, 'SemiBold'), fill=w, anchor='lm')
-    d.text((36, 772), 'Sudah dibuka: lobi dan IGD lantai 1', font=font(27, 'SemiBold'), fill=(226, 240, 130), anchor='ls')
+    d.text((36, 772), 'Sudah dibuka: lobi, IGD, dan poliklinik', font=font(27, 'SemiBold'), fill=(226, 240, 130), anchor='ls')
     # pelat
-    for i, (a, b) in enumerate([('Lift', 'Belum tersedia'), ('Koridor IGD', 'Silakan masuk'), ('Poliklinik', 'Belum tersedia'), ('Pendaftaran', 'Kios mandiri'), ('Ruang tunggu', ''), ('Informasi', ''), ('Lobi utama', 'Silakan masuk')]):
+    for i, (a, b) in enumerate([('Lift', 'Belum tersedia'), ('Koridor IGD', 'Silakan masuk'), ('Poliklinik', 'Silakan masuk'), ('Pendaftaran', 'Kios mandiri'), ('Ruang tunggu', ''), ('Informasi', ''), ('Lobi utama', 'Silakan masuk')]):
         y = i * 100
         d.rectangle([612, y, 1023, y + 98], fill=(0, 92, 90, 255))
         d.rectangle([612, y, 622, y + 98], fill=(198, 220, 29, 255))
@@ -363,5 +363,88 @@ def daun():
     rgb.save(OUT + 'daun.webp', quality=86, alpha_quality=95, method=6, exact=True)
 
 
-for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun):
+def lantai_dalam():
+    """Teraso terang 60 x 60 cm dengan nat tipis; satu gambar = 2 x 2 ubin."""
+    n = 512
+    a = 236 + 9 * (noise(n, n, 1.5) - .5)
+    im = Image.new('L', (n * 2, n * 2), 128)
+    d = ImageDraw.Draw(im)
+    for _ in range(5200):
+        x, y, r = random.uniform(0, n * 2), random.uniform(0, n * 2), random.uniform(1, 5)
+        d.ellipse([x - r, y - r * random.uniform(.5, 1), x + r, y + r], fill=int(random.choice([96, 108, 118, 146, 152])))
+    a = a + (np.asarray(im.resize((n, n), Image.LANCZOS), float) - 128) * .55
+    for i, j, k in ((0, 0, 0), (0, 1, 4), (1, 0, 3), (1, 1, -3)):
+        a[i * 256:i * 256 + 256, j * 256:j * 256 + 256] += k
+    for q in (0, 256):
+        a[q:q + 2, :] -= 46
+        a[:, q:q + 2] -= 46
+    simpan(np.dstack([a, a * .995, a * .975]), 'lantai.jpg', 88)
+
+
+def plafon():
+    """Plafon akustik 60 x 60 cm dengan rangka putih; satu gambar = 2 x 2 panel."""
+    n = 512
+    a = 226 + 10 * (noise(n, n, .5) - .5)
+    im = Image.new('L', (n, n), 0)
+    d = ImageDraw.Draw(im)
+    for _ in range(2600):
+        x, y, r = random.uniform(0, n), random.uniform(0, n), random.uniform(.5, 1.5)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=random.randint(20, 60))
+    a -= np.asarray(im, float) * .6
+    for q in (0, 256):
+        for s, v in ((0, 246), (10, 176)):
+            if s:
+                a[q + 10:q + 13, :] = v
+                a[:, q + 10:q + 13] = v
+                a[(q - 3) % n:(q - 3) % n + 3, :] = 196
+                a[:, (q - 3) % n:(q - 3) % n + 3] = 196
+    for q in (0, 256):
+        a[q:q + 10, :] = 246
+        a[:, q:q + 10] = 246
+    simpan(np.dstack([a, a, a * .985]), 'plafon.jpg', 88)
+
+
+def tanda_poli():
+    """Papan modul tiap poli (gambar kartu milik proyek), pelat nama, dan layar antrean."""
+    A = Image.new('RGB', (1024, 1024), (0, 92, 90))
+    d = ImageDraw.Draw(A)
+
+    def muat(teks, u, lebar, tebal='Bold'):
+        while font(u, tebal).getlength(teks) > lebar:
+            u -= 1
+        return font(u, tebal)
+
+    isi = [('jantung', 'Jantung', ''), ('sirkulasi', 'Peredaran darah', ''), ('tekanan', 'Tekanan darah', ''), ('respirasi', 'Respirasi', ''),
+           ('napas', 'Mekanika napas', ''), ('digesti', 'Sistem digesti', ''), ('hepar', 'Hepar, empedu,', 'dan pankreas'), ('endokrin', 'Sistem endokrin', ''),
+           ('genesis', 'AVATAR', 'GENESIS'), ('gigi', 'Perjalanan ke', 'dalam mulut'), ('absorpsi', 'Digesti dan', 'absorpsi')]
+    for i, (f, a, b) in enumerate(isi):
+        x, y = i % 4 * 256, i // 4 * 256
+        d.rectangle([x, y, x + 254, y + 254], fill=(0, 72, 72))
+        d.rectangle([x + 8, y + 8, x + 246, y + 142], fill=(226, 242, 240))
+        g = Image.open(f'img/m-{f}.png').convert('RGBA')
+        g.thumbnail((230, 128), Image.LANCZOS)
+        A.paste(g, (x + 127 - g.width // 2, y + 75 - g.height // 2), g)
+        for j, t in enumerate([a, b] if b else [a]):
+            d.text((x + 12, y + (170 if b else 184) + j * 28), t, font=muat(t, 26, 230), fill='white', anchor='ls')
+        d.rounded_rectangle([x + 10, y + 208, x + 244, y + 246], 19, fill=(198, 220, 29))
+        d.text((x + 127, y + 227), 'Buka modul', font=font(22), fill=(10, 50, 50), anchor='mm')
+    # layar antrean
+    x, y = 768, 512
+    d.rectangle([x, y, x + 255, y + 255], fill=(8, 34, 38))
+    d.text((x + 128, y + 30), 'Nomor antrean', font=font(25), fill=(198, 220, 29), anchor='mm')
+    for j, (a, b) in enumerate([('A012', 'Poli gigi'), ('B007', 'KIA dan KB'), ('C015', 'Poli jantung'), ('D004', 'Poli gizi')]):
+        yy = y + 80 + j * 46
+        d.text((x + 14, yy), a, font=font(30), fill='white', anchor='lm')
+        d.text((x + 104, yy), b, font=font(21, 'SemiBold'), fill=(190, 226, 222), anchor='lm')
+    # pelat nama
+    P = [('Poli gigi', (0, 92, 90)), ('Poli KIA dan KB', (150, 48, 92)), ('Poli jantung', (158, 34, 38)), ('Poli paru', (30, 88, 150)),
+         ('Penyakit dalam', (138, 78, 18)), ('Poli gizi', (46, 112, 54)), ('Pendaftaran', (0, 92, 90)), ('Pintu keluar', (0, 92, 90))]
+    for i, (a, w) in enumerate(P):
+        x, y = i % 4 * 256, 768 + i // 4 * 128
+        d.rectangle([x, y, x + 254, y + 126], fill=w)
+        d.text((x + 127, y + 63), a, font=muat(a, 46, 224), fill='white', anchor='mm')
+    A.save(OUT + 'tanda-poli.webp', quality=88, method=6)
+
+
+for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun, tanda_poli, lantai_dalam, plafon):
     f()
