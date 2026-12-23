@@ -230,7 +230,7 @@ def tanda_dalam():
             d.text((134, y + 72), b, font=font(23, 'Medium'), fill=w, anchor='ls')
         else:
             d.text((134, y + 46), a, font=font(28, 'SemiBold'), fill=w, anchor='lm')
-    d.text((36, 772), 'Sudah dibuka: lobi, IGD, poliklinik, dan lab', font=font(27, 'SemiBold'), fill=(226, 240, 130), anchor='ls')
+    d.text((36, 772), 'Lantai 1 sudah dibuka', font=font(27, 'SemiBold'), fill=(226, 240, 130), anchor='ls')
     # pelat
     for i, (a, b) in enumerate([('Lift', 'Belum tersedia'), ('Koridor IGD', 'Silakan masuk'), ('Poliklinik', 'Silakan masuk'), ('Pendaftaran', 'Kios mandiri'), ('Ruang tunggu', ''), ('Informasi', ''), ('Lobi utama', 'Silakan masuk')]):
         y = i * 100
@@ -516,6 +516,76 @@ def tanda_lab():
     A.save(OUT + 'tanda-lab.webp', quality=88, method=6)
 
 
+def tanda_farmasi():
+    """Pelat ruang farmasi dan hemodialisis, layar mesin, kartu modul ginjal, antrean, nomor tempat, dan dua papan edukasi obat."""
+    A = Image.new('RGB', (1024, 1024), (0, 92, 90))
+    d = ImageDraw.Draw(A)
+    teal, biru, hijau = (0, 92, 90), (30, 88, 150), (46, 112, 54)
+
+    def muat(teks, u, lebar, tebal='Bold'):
+        while font(u, tebal).getlength(teks) > lebar:
+            u -= 1
+        return font(u, tebal)
+
+    P = [('Farmasi', '', hijau), ('Ruang racik', '', hijau), ('Gudang obat', '', hijau), ('Hemodialisis', '', biru), ('Pengolahan air', '', biru),
+         ('Poliklinik', 'Lewat pintu ini', teal), ('Penerimaan resep', 'Loket 1', hijau), ('Penyerahan obat', 'Loket 2', hijau), ('Informasi obat', 'Loket 3', hijau),
+         ('Farmasi dan hemodialisis', 'Silakan masuk', teal)]
+    for i, (a, b, w) in enumerate(P):
+        x, y = (i % 3 * 341, i // 3 * 120) if i < 9 else (390, 720)
+        d.rectangle([x, y, x + 339, y + 118], fill=w)
+        d.text((x + 18, y + (56 if b else 59)), a, font=muat(a, 42, 304), fill='white', anchor='ls' if b else 'lm')
+        if b:
+            d.text((x + 18, y + 96), b, font=muat(b, 28, 304, 'SemiBold'), fill='white', anchor='ls')
+    d.rectangle([640, 625, 979, 714], fill=biru)
+    d.text((810, 670), 'Pos perawat', font=font(42), fill='white', anchor='mm')
+    # layar mesin hemodialisis: angka contoh pengaturan
+    d.rectangle([0, 364, 336, 616], fill=(12, 30, 42))
+    d.rectangle([0, 364, 336, 400], fill=(30, 88, 150))
+    d.text((12, 382), 'Dialisis berjalan', font=font(20), fill='white', anchor='lm')
+    for i, (a, b, u, w) in enumerate([('Aliran darah', '200', 'mL/menit', (240, 120, 120)), ('Aliran dialisat', '500', 'mL/menit', (120, 200, 240)), ('Sisa waktu', '3:20', 'jam', (198, 220, 29)), ('Suhu', '36,5', '\u00b0C', (240, 200, 110))]):
+        x, y = 8 + i % 2 * 163, 408 + i // 2 * 104
+        d.rounded_rectangle([x, y, x + 157, y + 97], 8, fill=(24, 52, 68))
+        d.text((x + 10, y + 17), a, font=font(17, 'SemiBold'), fill=(190, 214, 224), anchor='lm')
+        d.text((x + 10, y + 53), b, font=font(38), fill=w, anchor='lm')
+        d.text((x + 10, y + 83), u, font=font(15, 'SemiBold'), fill=(150, 180, 192), anchor='lm')
+    # kartu modul ginjal
+    x, y = 341, 364
+    d.rectangle([x, y, x + 254, y + 254], fill=(0, 72, 72))
+    d.rectangle([x + 8, y + 8, x + 246, y + 142], fill=(226, 242, 240))
+    g = Image.open('img/m-ginjal.png').convert('RGBA')
+    g.thumbnail((230, 128), Image.LANCZOS)
+    A.paste(g, (x + 127 - g.width // 2, y + 75 - g.height // 2), g)
+    for j, t in enumerate(('Uro-genital', 'dan ginjal')):
+        d.text((x + 12, y + 170 + j * 28), t, font=font(26), fill='white', anchor='ls')
+    d.rounded_rectangle([x + 10, y + 208, x + 244, y + 246], 19, fill=(198, 220, 29))
+    d.text((x + 127, y + 227), 'Buka modul', font=font(22), fill=(10, 50, 50), anchor='mm')
+    # antrean obat
+    x, y = 600, 364
+    d.rectangle([x, y, x + 255, y + 255], fill=(8, 34, 38))
+    d.text((x + 128, y + 30), 'Antrean obat', font=font(25), fill=(198, 220, 29), anchor='mm')
+    for j, (a, b) in enumerate([('R021', 'Loket 2'), ('R022', 'Loket 2'), ('N014', 'Loket 1'), ('N015', 'Loket 1')]):
+        d.text((x + 14, y + 80 + j * 46), a, font=font(30), fill='white', anchor='lm')
+        d.text((x + 124, y + 80 + j * 46), b, font=font(23, 'SemiBold'), fill=(190, 226, 222), anchor='lm')
+    for i in range(10):
+        d.rectangle([i * 64, 640, i * 64 + 62, 702], fill=biru)
+        d.text((i * 64 + 31, 671), str(i + 1), font=font(40), fill='white', anchor='mm')
+    # papan edukasi: Tanya Lima O dan DAGUSIBU
+    d.rectangle([0, 720, 380, 1010], fill=(250, 248, 240))
+    d.rectangle([0, 720, 380, 776], fill=hijau)
+    d.text((18, 748), 'Tanya Lima O', font=font(34), fill='white', anchor='lm')
+    for i, t in enumerate(('Obat ini apa nama dan kandungannya?', 'Obat ini apa khasiatnya?', 'Obat ini berapa dosisnya?', 'Obat ini bagaimana cara pakainya?', 'Obat ini apa efek sampingnya?')):
+        yy = 802 + i * 44
+        d.ellipse([14, yy - 16, 46, yy + 16], fill=hijau)
+        d.text((30, yy), str(i + 1), font=font(20), fill='white', anchor='mm')
+        d.text((56, yy), t, font=muat(t, 21, 312, 'SemiBold'), fill=(24, 52, 40), anchor='lm')
+    d.rectangle([390, 845, 770, 1015], fill=(250, 248, 240))
+    d.rectangle([390, 845, 770, 889], fill=biru)
+    d.text((406, 867), 'DAGUSIBU', font=font(28), fill='white', anchor='lm')
+    for i, t in enumerate(('Dapatkan obat dengan benar', 'Gunakan obat dengan benar', 'Simpan obat dengan benar', 'Buang obat dengan benar')):
+        d.text((406, 908 + i * 29), t, font=font(22, 'SemiBold'), fill=(20, 48, 84), anchor='lm')
+    A.save(OUT + 'tanda-farmasi.webp', quality=88, method=6)
+
+
 def tanda_poli():
     """Papan modul tiap poli (gambar kartu milik proyek), pelat nama, dan layar antrean."""
     A = Image.new('RGB', (1024, 1024), (0, 92, 90))
@@ -558,5 +628,5 @@ def tanda_poli():
     A.save(OUT + 'tanda-poli.webp', quality=88, method=6)
 
 
-for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun, tanda_poli, lantai_dalam, plafon, pantul_ruang, tanda_lab):
+for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun, tanda_poli, lantai_dalam, plafon, pantul_ruang, tanda_lab, tanda_farmasi):
     f()

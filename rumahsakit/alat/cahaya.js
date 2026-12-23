@@ -6,7 +6,7 @@ const akar = path.resolve(__dirname, '../..');
 const THREE = global.THREE = require(path.join(akar, 'three.min.js'));
 global.window = global;
 THREE.TextureLoader.prototype.load = () => new THREE.Texture();
-for (const f of ['a01-geometri.js', 'a01-massa.js', 'a02-alat.js', 'a02-igd.js', 'a02-poli.js', 'a02-lab.js']) (0, eval)(fs.readFileSync(path.join(akar, 'rumahsakit', f), 'utf8'));
+for (const f of ['a01-geometri.js', 'a01-massa.js', 'a02-alat.js', 'a02-igd.js', 'a02-poli.js', 'a02-lab.js', 'a02-farmasi.js']) (0, eval)(fs.readFileSync(path.join(akar, 'rumahsakit', f), 'utf8'));
 VH.SIMPAN = true;
 VH.bangun(new THREE.Scene());
 const M = VH.semuaMesh();

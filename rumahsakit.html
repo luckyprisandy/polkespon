@@ -16,6 +16,8 @@
 #a01-henti a,#a01-henti button{display:inline-block;min-height:44px;padding:10px 20px;box-sizing:border-box;border:2px solid #fff;border-radius:22px;background:none;color:#fff;font:600 16px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
 #a01-kabar a{display:inline-block;margin-left:12px;padding:8px 16px;border-radius:18px;background:#c6dc1d;color:#0a3232;text-decoration:none;pointer-events:auto}
 #a01-kabar[hidden]{display:none}
+/* layar sempit: satu baris yang bisa digeser, supaya tombol tidak menutupi ruangan */
+@media(max-width:760px){#a01-tampak{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;pointer-events:auto;padding-bottom:6px;scrollbar-width:none}#a01-tampak::-webkit-scrollbar{display:none}#a01-tampak button{flex:none}#a01-kabar{bottom:84px}}
 </style>
 </head>
 <body>
@@ -30,6 +32,7 @@
 <script src="rumahsakit/a02-igd.js"></script>
 <script src="rumahsakit/a02-poli.js"></script>
 <script src="rumahsakit/a02-lab.js"></script>
+<script src="rumahsakit/a02-farmasi.js"></script>
 <script src="rumahsakit/a01-app.js"></script>
 </body>
 </html>

@@ -63,7 +63,7 @@ function poli(B){
  /* selubung */
  B.kotak(17.6,38.2,0,c,-5,28,N.lantai,{k:'lantai'});B.kotak(26,29,0,c,28,28.42,N.lantai,{k:'lantai'});B.kotak(X0,X1,ATAP,ATAP+.1,Z0,Z1,0xfcfaf4,{k:'plafon',gain:3});
  const dd=(a,b,d,e,y0=c,y1=ATAP)=>B.kotak(a,b,y0,y1,d,e,N.dinding,{gain:1.6});
- dd(X1,38.2,Z0,Z1);dd(17.6,38.2,-5,Z0);dd(17.7,26,Z1,27.4);dd(29,38.2,Z1,27.4);dd(26,29,Z1,27.4,2.9);for(const[d,e]of[[Z0,-.3],[2.3,Z1]])dd(17.7,X0,d,e);dd(17.7,X0,-.3,2.3,2.9);
+ dd(X1,38.2,Z0,Z1);dd(17.6,26.6,-5,Z0);dd(28.8,38.2,-5,Z0);dd(26.6,28.8,-5,Z0,2.6);B.kotak(25.5,29.9,2.62,2.72,Z0,Z0+.1,N.logam);papan(B,[390,720,340,119],'u',27.7,3.08,Z0+.05,1.8,.63,'tanda6');dd(17.7,26,Z1,27.4);dd(29,38.2,Z1,27.4);dd(26,29,Z1,27.4,2.9);for(const[d,e]of[[Z0,-.3],[2.3,Z1]])dd(17.7,X0,d,e);dd(17.7,X0,-.3,2.3,2.9);
  /* koridor pendek ke atrium lobi */
  B.kotak(15.8,17.8,0,c,-.3,2.3,N.lantai,{k:'lantai'});for(const[d,e]of[[-.4,-.3],[2.3,2.4]])B.kotak(15.95,17.75,c,2.9,d,e,N.dinding,{gain:1.3});B.kotak(15.95,17.75,2.9,3,-.3,2.3,0xfaf4e8,{terang:.95});papan(B,VH.PELAT.lobi,'b',X0+.03,3.24,1,2.3,.56);
  /* pintu depan sendiri, dekat tempat turun penumpang */
@@ -80,6 +80,6 @@ function poli(B){
  /* kisi kayu di bawah langit-langit koridor dan bangku di depan ruang poli */
  for(let z=12;z<27;z+=.6)B.kotak(26,29,3.42,3.52,z-.04,z+.04,W.kayu);
  for(const[x,z]of[[29.65,1],[29.65,9],[29.65,17],[29.65,25],[25.35,17],[25.35,25]]){B.kotak(x-.22,x+.22,c+.4,c+.47,z-1,z+1,W.kayuM,{gain:1.4});for(const q of[-.8,.8])B.kotak(x-.18,x+.18,c,c+.4,z+q-.04,z+q+.04,W.gelap);B.halang(x-.25,x+.25,z-1,z+1)}
- pot(B,18.4,-1.1,1);pot(B,18.4,3,1);pot(B,18.4,10.3,1);pot(B,25.6,10.2,1);pot(B,27.5,-4.2,1);pot(B,25.5,26.7,.8);pot(B,29.5,26.8,.8);}
+ pot(B,18.4,-1.1,1);pot(B,18.4,3,1);pot(B,18.4,10.3,1);pot(B,25.6,10.2,1);pot(B,25.5,26.7,.8);pot(B,29.5,26.8,.8);}
 VH.zonaRuang('poli',poli,BAHAN,Object.assign({aula:[17,29.9,-5,11]},...RUANG.map(r=>({[r.n]:r.s>0?[30,38.2,r.z0,r.z1]:[17,25,r.z0,r.z1]}))));
 })();
