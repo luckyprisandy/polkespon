@@ -2,21 +2,21 @@
    Jumlah lantai dan bentuk mengikuti gambar. Tinggi antar-lantai tidak tertulis di masterplan, jadi diperkirakan. */
 (function(){
 const{X,Z,kotak,poli,sisi,tabung,cincin,batang,halang,tulis}=KA;
-const C={atap:0x71675e,bawahAtap:0x5a4c40,hitam:0x2b2826,kayu:0x9a6a42,kayuTua:0x6f4c33,coklat:0x5e4a3c,putih:0xf1efea,krem:0xe6d9bf,abu:0xb9b4ae,abuTua:0x8a8580,mauve:0xa8968e,tan:0xc79a63,oranye:0xc47a3c,hijau:0x7fa04a,dak:0xa88672,beton:0xc9c5bf,kolom:0x4b413a};
+const C={atap:0x7a7067,bawahAtap:0x5a4c40,hitam:0x2f2b29,kayu:0xa8866f,kayuTua:0x876a56,coklat:0x5c4a40,putih:0xeeedea,krem:0xddd0b8,abu:0xb4afa9,abuTua:0x8a8580,mauve:0xc2b2ac,tan:0xa98a6b,oranye:0xb87c4c,hijau:0x7fa04a,dak:0xa88672,beton:0xc9c5bf,kolom:0x51473f};
 KA.WARNA=C;
 const LAB=4.5;  /* tinggi lantai dasar gedung bertingkat */
 
 /* atap miring satu arah: rendah di sisi halaman dalam, tinggi di belakang, dengan dinding ujung berlapis kayu.
    u0..u1 sepanjang sisi, dE = tepi rendah, dR = garis bubungan (negatif, ke dalam), dB = muka badan gedung di bawah atap */
 function atapMiring(F,u0,u1,dE,dR,yE,yR,dB,yB,o={}){const t=.35,h=d=>yE+(yR-yE)*(dE-d)/(dE-dR);
- F.p([[u0,yE,dE],[u1,yE,dE],[u1,yR,dR],[u0,yR,dR]],'atap',C.atap);F.p([[u0,yE-t,dE],[u0,yR-t,dR],[u1,yR-t,dR],[u1,yE-t,dE]],'kayu',0x9a6438);
+ F.p([[u0,yE,dE],[u1,yE,dE],[u1,yR,dR],[u0,yR,dR]],'atap',C.atap);F.p([[u0,yE-t,dE],[u0,yR-t,dR],[u1,yR-t,dR],[u1,yE-t,dE]],'kayu',0x7d6a60);
  F.p([[u0,yE-t,dE],[u1,yE-t,dE],[u1,yE,dE],[u0,yE,dE]],'padat',C.kolom);F.p([[u1,yR-t,dR],[u0,yR-t,dR],[u0,yR,dR],[u1,yR,dR]],'padat',C.kolom);
  for(const[u,s]of[[u0,-1],[u1,1]]){const P=[[u,yE-t,dE],[u,yR-t,dR],[u,yR,dR],[u,yE,dE]];F.p(s>0?P:P.slice().reverse(),'padat',C.kolom)}
  const i=o.masuk===undefined?.6:o.masuk;
  /* dinding di atas muka badan gedung sampai ke atap */
  F.p([[u0+i,yB-.1,dB],[u1-i,yB-.1,dB],[u1-i,h(dB)-t,dB],[u0+i,h(dB)-t,dB]],'kayu',C.kayuTua);
  /* dinding belakang di bawah bubungan dan dinding ujung kayu */
- F.p([[u1-i,yB,dR+.3],[u0+i,yB,dR+.3],[u0+i,h(dR+.3)-t,dR+.3],[u1-i,h(dR+.3)-t,dR+.3]],'kayu',C.hitam);
+ F.p([[u1-i,yB,dR+.3],[u0+i,yB,dR+.3],[u0+i,h(dR+.3)-t,dR+.3],[u1-i,h(dR+.3)-t,dR+.3]],'kayu',o.belakang||C.hitam);
  for(const[u,s]of[[u0+i,-1],[u1-i,1]]){if(o.lewat===s)continue;const y0=o.ujungBawah===undefined?yB:o.ujungBawah,P=[[u,y0,dB],[u,y0,dR+.3],[u,h(dR+.3)-t,dR+.3],[u,h(dB)-t,dB]];F.p(s>0?P:P.slice().reverse(),'kayu',C.kayu)}}
 /* atap datar dengan bibir */
 function dak(x0,x1,z0,z1,y,c=C.dak,tinggi=.9){kotak(x0,x1,y-.3,y,z0,z1,'padat',C.beton,'b');poli([[x0+.4,y+.02,z1-.4],[x1-.4,y+.02,z1-.4],[x1-.4,y+.02,z0+.4],[x0+.4,y+.02,z0+.4]],'dek',c);
@@ -29,7 +29,9 @@ const deret=(n,y)=>[0,...Array(n).keys()].map((v,i)=>i?y(i+1):0);
 const tanda=(t,f)=>{KA.tanda=t;f();KA.tanda=0};
 /* pagar balkon berjeruji: rel atas dan kisi jarang */
 function jeruji(F,u0,u1,y,d,n){F.k(u0,u1,y+1,y+1.08,d-.05,d,'padat',C.hitam);const m=n||Math.round((u1-u0)/.9);for(let i=0;i<=m;i++){const u=u0+(u1-u0)*i/m;F.q(u-.03,u+.03,y,y+1,d,'padat',C.hitam)}}
-const hijau=(F,u0,u1,y,d)=>F.k(u0,u1,y,y+.75,d-.45,d,'pagar',0xffffff);
+const hijau=(F,u0,u1,y,d)=>F.k(u0,u1,y,y+.75,d-.45,d,'pagar',0xb9c4a2);
+/* taman gantung di celah antara inti tangga dan dinding ujung kayu */
+const celahTaman=(F,u0,u1,Y,n)=>{for(let l=2;l<=n;l++){const a=Y[l-1];F.k(u0,u1,a-.25,a,0,1,'padat',C.coklat);hijau(F,u0,u1,a,1.05)}};
 /* lantai dasar mundur: kaca di antara kolom */
 function dasarKaca(F,L,d,tinggi,bentang=8,batu=0){const n=Math.max(1,Math.round(L/bentang));F.q(0,L,0,tinggi,-d,'kaca',0xffffff,L/4);for(let i=0;i<=n;i++){const u=Math.min(L-.35,Math.max(.35,i*L/n));F.k(u-.35,u+.35,0,tinggi,-.8,-.1,'padat',C.abu,'ab')}if(batu){F.k(0,batu,0,tinggi,-d,-.15,'batu',0xe0d8d0,'ab');F.k(L-batu,L,0,tinggi,-d,-.15,'batu',0xe0d8d0,'ab')}}
 
@@ -40,7 +42,7 @@ function asramaPutri(){const x0=X(400),x1=X(727),xi=X(545),z0=Z(374),zi=Z(516),z
  /* sisi halaman dalam: balkon krem lantai 2-6, lapis kayu dengan jeruji hitam lantai 7-8 */
  for(const[F,L]of[[sisi('S',zi,xi),x1-xi],[sisi('T',xi,z1),z1-zi]]){const n=Math.round(L/3.6),b=L/n;tanda(81,()=>dasarKaca(F,L,1.6,LAB));
   for(let l=2;l<=8;l++){const a=y(l),atas=l>=7,d=atas?1.2:1.6;tanda(80+l,()=>F.q(0,L,a,a+H,.02,'pintu',atas?0xb98a63:0xffffff,n));F.k(-d*(F===0?1:0),L,a-.35,a,0,d,'padat',atas?C.kayuTua:C.coklat);
-   if(atas){F.k(0,L,a+H-.75,a+H-.35,d-.25,d,'kayu',C.kayu);jeruji(F,0,L,a,d,n*3)}else F.k(0,L,a+.08,a+1.05,d-.1,d,'padat',C.krem,'b');
+   if(atas){F.k(0,L,a+H-.75,a+H-.35,d-.25,d,'kayu',C.kayu);jeruji(F,0,L,a,d,n*3)}else F.k(0,L,a+.08,a+1.05,d-.1,d,'rel',0xf2eee8,'b');
    for(let i=0;i<=n;i++)F.k(i*b-.13,i*b+.13,a,a+H-.35,0,d-(atas?.02:.3),'padat',atas?C.kayuTua:C.abu,'ab')}}
  /* sisi luar: kerangka balkon putih; di sisi barat berubah menjadi jingga secara bertangga */
  const B=sisi('B',x0+1.2,z0+1.2),LB=z1-z0-1.2,U=sisi('U',z0+1.2,x1),LU=x1-x0-1.2;
@@ -51,14 +53,14 @@ function asramaPutri(){const x0=X(400),x1=X(727),xi=X(545),z0=Z(374),zi=Z(516),z
    if(barat)hijau(F,(mulai-1.6)*b,(mulai+.2)*b,a+.1,1.6);else if(l%2)hijau(F,(l%3+1)*2*b,((l%3+1)*2+2.4)*b,a+.1,1.6)}}
  dak(x0-.1,X(473)+.3,z0-.1,z1,top);dak(X(473),x1,z0-.1,Z(455)+.3,top);
  /* inti di sudut barat daya, barat laut, dan timur laut */
- inti(8,Y,X(388),X(466),Z(712),Z(812),top+2.4,C.abu);inti(8,Y,X(396),X(468),Z(372),Z(440),top+1.6,C.beton);inti(8,Y,X(690),X(738),Z(372),Z(446),top+2.4,C.abu);halang(X(388),X(466),Z(712),Z(812));halang(X(690),X(738),Z(372),Z(446));
+ celahTaman(sisi('S',z1,X(466)),0,2.4,Y,8);celahTaman(sisi('T',x1,Z(464)),0,2.3,Y,8);inti(8,Y,X(388),X(466),Z(712),Z(812),top+2.4,0xd2cdc7);inti(8,Y,X(396),X(468),Z(372),Z(440),top+1.6,C.beton);inti(8,Y,X(690),X(738),Z(372),Z(446),top+2.4,0xd2cdc7);halang(X(388),X(466),Z(712),Z(812));halang(X(690),X(738),Z(372),Z(446));
  tulis([['ASRAMA 2','#ffffff',190,128]],X(427),top-3,Z(812)+.06,8.4,0);tulis([['ASRAMA 2','#ffffff',190,128]],X(738)+.06,top-3,Z(409),8,Math.PI/2);
  /* atap L: dua bidang bertemu di jurai sudut dalam */
  const yE=top-.4,yR=top+6.6,rx=X(473),rz=Z(455),ex=X(568),ez=Z(540),ux=X(737),uz=Z(818);atapL(rx,rz,ex,ez,ux,uz,yE,yR,xi,zi,top)}
 /* atap L. rx,rz = sudut bubungan; ex,ez = sudut tepi rendah; ux,uz = ujung sayap; bx,bz = muka badan gedung */
 function atapL(rx,rz,ex,ez,ux,uz,yE,yR,bx,bz,top){const s=Math.sign(ex-rx),t=.35,at=(P,k,c)=>poli(s>0?P:P.slice().reverse(),k,c);
  const A=[rx,yR,rz],D=[ex,yE,ez];
- for(const[d,k,c,balik]of[[0,'atap',C.atap,0],[-t,'kayu',0x9a6438,1]]){const g=p=>[p[0],p[1]+d,p[2]],q1=[D,[ux,yE,ez],[ux,yR,rz],A].map(g),q2=[A,[rx,yR,uz],[ex,yE,uz],D].map(g);at(balik?q1.reverse():q1,k,c);at(balik?q2.reverse():q2,k,c)}
+ for(const[d,k,c,balik]of[[0,'atap',C.atap,0],[-t,'kayu',0x7d6a60,1]]){const g=p=>[p[0],p[1]+d,p[2]],q1=[D,[ux,yE,ez],[ux,yR,rz],A].map(g),q2=[A,[rx,yR,uz],[ex,yE,uz],D].map(g);at(balik?q1.reverse():q1,k,c);at(balik?q2.reverse():q2,k,c)}
  const pita=(a,b)=>poli([[a[0],a[1]-t,a[2]],[b[0],b[1]-t,b[2]],b,a],'padat',C.kolom,0,1);pita(D,[ux,yE,ez]);pita([ux,yE,ez],[ux,yR,rz]);pita([ux,yR,rz],A);pita(A,[rx,yR,uz]);pita([rx,yR,uz],[ex,yE,uz]);pita([ex,yE,uz],D);
  /* dinding belakang gelap dan dinding ujung kayu */
  const i=.6*s;poli([[rx+i,top,rz+.4],[ux-i,top,rz+.4],[ux-i,yR-t-.3,rz+.4],[rx+i,yR-t-.3,rz+.4]],'kayu',C.hitam,0,1);poli([[rx+.4*s,top,rz],[rx+.4*s,top,uz-.6],[rx+.4*s,yR-t-.3,uz-.6],[rx+.4*s,yR-t-.3,rz]],'kayu',C.hitam,0,1);
@@ -71,14 +73,14 @@ function asramaPutra(){const x0=X(416),x1=X(726),z0=Z(873),z1=Z(1018),H=3.5,y=n=
  massa(9,Y,2,x0,x1,z0+1.2,z1,'padat',C.beton,'b');tanda(91,()=>kotak(x0+1,x1-1,0,LAB,z0+2,z1-1.6,'batu',0xd6cec6,'ab'));halang(x0,x1,z0+1,z1);
  const F=sisi('S',z1,x0);tanda(91,()=>dasarKaca(F,L,1.4,LAB));
  for(let l=2;l<=5;l++){const a=y(l),at=l===5,d=at?.9:1.5;tanda(90+l,()=>F.q(0,L,a,a+H,.02,'pintu',at?0xb98a63:0xffffff,n));F.k(-.6,L+.6,a-.35,a,0,d,'padat',at?C.tan:C.putih);
-  if(at)jeruji(F,0,L,a,d,n*3);else F.k(-.6,L+.6,a+.1,a+1,d-.1,d,'padat',C.krem,'b');for(let i=0;i<=n;i++)F.k(i*b-.12,i*b+.12,a,a+H-.35,0,at?.8:1.2,'padat',at?C.kayuTua:C.putih,'ab')}
+  if(at)jeruji(F,0,L,a,d,n*3);else F.k(-.6,L+.6,a+.1,a+1.05,d-.1,d,'rel',0xf2eee8,'b');for(let i=0;i<=n;i++)F.k(i*b-.12,i*b+.12,a,a+H-.35,0,at?.8:1.2,'padat',at?C.kayuTua:C.putih,'ab')}
  /* kerangka cokelat muda setinggi lantai 2-4 */
  F.k(-.6,L+.6,y(5)-1.1,y(5)-.2,1.4,1.75,'padat',C.tan);F.k(-.6,L+.6,LAB-.7,LAB-.1,1.4,1.75,'padat',C.tan);for(let i=0;i<=n;i++){F.k(i*b-.3,i*b+.3,LAB-.1,y(5)-1.1,1.5,1.75,'kayu',C.tan,'ab')}
  const G=sisi('U',z0+1.2,x1);tanda(91,()=>dasarKaca(G,L,.6,LAB,8,6));for(let l=2;l<=5;l++){const a=y(l);tanda(90+l,()=>G.q(0,L,a,a+H,.02,'pintu',0xded8d0,n));G.k(0,L,a-.35,a,0,1.3,'padat',C.putih);G.k(0,L,a+.1,a+.95,1.2,1.3,'padat',0xcfcac4,'b');for(let i=0;i<=n;i++)G.k(i*b-.15,i*b+.15,a,a+H-.35,.9,1.3,'padat',C.putih,'ab');hijau(G,(l%2?1.2:5)*b,(l%2?3.6:7.4)*b,a+.1,1.6)}
  /* sisi samping badan depan */
  for(const[a,q]of[['T',x1],['B',x0]]){const W=sisi(a,q,a==='T'?z1:Z(955)),w=z1-Z(955);for(let l=2;l<=4;l++){tanda(90+l,()=>W.q(0,w,y(l),y(l)+H,.03,'jendela',0xe8d6bc,2));W.k(0,w,y(l)-.3,y(l),0,.35,'padat',C.tan)}}
  dak(x0-.4,x1+.2,z0-.2,Z(955)+.3,top,C.dak);
- inti(9,Y,X(410),X(447),Z(864),Z(938),top+2.2,C.abu);inti(9,Y,X(660),X(730),Z(864),Z(938),top+2.2,C.abu);halang(X(410),X(447),Z(864),Z(938));halang(X(660),X(730),Z(864),Z(938));
+ celahTaman(sisi('T',x1,Z(955)),0,2.2,Y,5);celahTaman(sisi('B',x0,Z(938)),0,2.2,Y,5);inti(9,Y,X(410),X(447),Z(864),Z(938),top+2.2,0xd2cdc7);inti(9,Y,X(660),X(730),Z(864),Z(938),top+2.2,0xd2cdc7);halang(X(410),X(447),Z(864),Z(938));halang(X(660),X(730),Z(864),Z(938));
  tulis([['ASRAMA 1','#ffffff',190,128]],X(730)+.06,top-2,Z(901),7.4,Math.PI/2);tulis([['ASRAMA 1','#ffffff',190,128]],X(410)-.06,top-2,Z(901),7.4,-Math.PI/2);
  const R=sisi('S',z1,X(401));atapMiring(R,0,X(736)-X(401),Z(1048)-z1,Z(955)-z1,top-.5,top+5.6,.9,top,{masuk:1.8,ujungBawah:y(5)})}
 
@@ -91,7 +93,9 @@ function selasar(g,F,L,n,celah){const b=L/n;for(let l=2;l<=6;l++){const a=yl(l);
 function mukaLab(g,F,L,n){const b=L/n;for(let l=2;l<=6;l++){const a=yl(l);tanda(g*10+l,()=>F.q(0,L,a,a+HL,.02,'jendela',0xe9ddd0,n));F.k(0,L,a-.4,a,0,1,'padat',C.putih);F.k(0,L,a+.85,a+.95,.9,1,'padat',C.putih,'b');F.q(0,L,a,a+.85,.96,'padat',0xc9c4be);F.k(0,L,a+HL-.75,a+HL-.4,0,.5,'padat',C.abuTua,'a');for(let i=0;i<=n;i+=2)F.k(i*b-.18,i*b+.18,a,a+HL-.4,0,.55,'padat',C.abu,'ab')}}
 const kolong=(x0,x1,z0,z1,nx,nz)=>{for(let i=0;i<=nx;i++)for(let j=0;j<=nz;j++){const x=x0+.5+(x1-x0-1)*i/nx,z=z0+.5+(z1-z0-1)*j/nz;kotak(x-.35,x+.35,0,LAB,z-.35,z+.35,'padat',C.abu,'ab');halang(x-.35,x+.35,z-.35,z+.35)}};
 /* inti berpanel mauve dengan lajur anyaman */
-function intiLab(g,x0,x1,z0,z1,y,anyam){inti(g,YL,x0,x1,z0,z1,y,C.mauve);halang(x0,x1,z0,z1);if(anyam){const[a,q,u]=anyam,F=sisi(a,q,u);F.k(0,1.5,LAB-1,y-.2,0,.18,'anyam',0xffffff,'b')}}
+function intiLab(g,x0,x1,z0,z1,y,anyam){inti(g,YL,x0,x1,z0,z1,y,C.mauve,'panel');halang(x0,x1,z0,z1);if(anyam){const[a,q,u]=anyam,F=sisi(a,q,u);F.k(0,1.5,LAB-1,y-.2,0,.18,'anyam',0xffffff,'b');for(const e of[-.12,1.5])F.k(e,e+.12,LAB-1.1,y,0,.26,'padat',C.kolom,'b')}
+ /* lipatan gelap di kaki dinding */
+ for(const[a,q,u,w]of[['U',z0,x1,x1-x0],['T',x1,z1,z1-z0],['S',z1,x0,x1-x0]]){const F=sisi(a,q,u);F.p([[0,.1,.05],[w,.1,.05],[w,3.4,.05],[w*.45,LAB+3.2,.05],[0,LAB+3.2,.05]],'panel',0x877a75)}}
 function osce(){const x0=X(810),x1=X(1180),z0=Z(374),z1=Z(516),L=x1-x0,zk=z1-2.4,zu=Z(366);massa(6,YL,2,x0,x1,zu,zk,'padat',C.mauve,'',.45);
  /* kantin di lantai dasar */
  tanda(61,()=>kotak(x0+4,x1-4,0,LAB-.45,z0+.3,zk-.3,'kaca',0xffffff,'ab'));halang(x0+4,x1-4,z0+.3,zk-.3);kolong(x0,x1,zk-2,z1,6,1);KA.plafonKayu(x0,x1,zk-.2,z1,LAB-.46,14,1);
@@ -113,7 +117,7 @@ function labKelas(){const x0=X(1244),x1=X(1616),xi=X(1425),z0=Z(374),zi=Z(516),z
  const W=sisi('S',z1,xi);for(let l=2;l<=5;l++){tanda(50+l,()=>W.q(0,X(1503)-xi,yl(l),yl(l)+HL,.03,'jendela',0xe0d2c4,2));W.k(0,X(1503)-xi,yl(l)-.4,yl(l),0,.3,'padat',C.coklat)}tanda(56,()=>W.q(0,X(1503)-xi,yl(6),TL,.03,'jendela',0xb98a63,2));
  atapL(X(1503),Z(460),X(1400),Z(540),X(1231),Z(818),TL-.3,TL+5.6,xi,zk,TL);
  /* jembatan penghubung ke gedung 6 di tiap lantai */
- const a=X(1180),b=X(1244),za=Z(437),zb=Z(466);for(let l=2;l<=6;l++){const y=yl(l);kotak(a,b,y-.35,y,za,zb,'padat',C.coklat);for(const z of[za+.1,zb-.1]){kotak(a,b,y,y+.8,z-.25,z+.25,'pagar',0xffffff,'b');const m=(a+b)/2;batang([a,y+.8,z],[m,y+HL-.4,z],.16,'padat',C.abuTua);batang([m,y+HL-.4,z],[b,y+.8,z],.16,'padat',C.abuTua)}}
+ const a=X(1180),b=X(1244),za=Z(437),zb=Z(466);for(let l=2;l<=6;l++){const y=yl(l);kotak(a,b,y-.35,y,za,zb,'padat',C.coklat);for(const z of[za+.1,zb-.1]){kotak(a,b,y,y+.8,z-.25,z+.25,'pagar',0xb9c4a2,'b');const m=(a+b)/2;batang([a,y+.8,z],[m,y+HL-.4,z],.16,'padat',C.abuTua);batang([m,y+HL-.4,z],[b,y+.8,z],.16,'padat',C.abuTua)}}
  kotak(a,b,TL-.2,TL,za,zb,'padat',C.abuTua)}
 
 /* ---------- 7. Perpustakaan bundar 3 lantai dan tangga besar ---------- */
@@ -123,9 +127,10 @@ function perpustakaan(){const x=X(1087.5),z=Z(588),y2=yl(2),y3=yl(3),top=yl(4);K
  tanda(72,()=>tabung(x,z,6.4,6.4,y2,y3,'kaca',0xe6efee,{seg:32,atas:false}));tanda(73,()=>tabung(x,z,6.4,6.4,y3,top,'kaca',0xe6efee,{seg:32,atas:false}));
  /* penghubung ke selasar gedung 6 di lantai 2 dan 3 */
  {const p=X(1070),q=X(1105),u=Z(516)-.1,s=z-6.2;for(const a of[y2,y3]){kotak(p,q,a-.45,a,u,s,'padat',C.coklat);kotak(p-.2,q+.2,a+3.1,a+3.3,u,s,'padat',C.coklat);for(const w of[p+.05,q-.05]){kotak(w-.05,w+.05,a,a+1.05,u,s,'padat',C.putih,'b');kotak(w-.05,w+.05,a,a+3.1,s-.9,s-.8,'padat',C.kolom,'ab')}}}tabung(x,z,6.75,6.75,y3-.25,y3,'padat',C.coklat,{seg:32});tabung(x,z,6.9,6.9,top-.3,top+.1,'padat',C.coklat,{seg:40,bawah:1,ca:C.putih});
- cincin(x,z,2.6,6.6,top+.12,'padat',C.putih);tabung(x,z,2.6,2.6,top+.1,top+.5,'padat',C.beton,{seg:24,atas:false});cincin(x,z,1.5,2.5,top+.45,'pagar',0xffffff,24);cincin(x,z,0,1.5,top+.4,'padat',0xcfe0df,24);
+ cincin(x,z,2.6,6.6,top+.12,'padat',C.putih);tabung(x,z,2.6,2.6,top+.1,top+.5,'padat',C.beton,{seg:24,atas:false});cincin(x,z,1.5,2.5,top+.45,'pagar',0xb9c4a2,24);cincin(x,z,0,1.5,top+.4,'padat',0xcfe0df,24);
  /* panel anyaman berselang-seling mengelilingi drum */
- for(let i=0;i<26;i++){if(i%4===3||i===12||i===13)continue;for(const[a,b]of[[y2+.5,y3-.35],[y3+.1,top-.4]]){const p=i/26*6.283,q=(i+.86)/26*6.283,r=6.85,P=(t,y)=>[x+Math.sin(t)*r,y,z+Math.cos(t)*r];poli([P(p,a),P(q,a),P(q,b),P(p,b)],'anyam',0xf0dcc0,[[0,a/2.6],[.6,a/2.6],[.6,b/2.6],[0,b/2.6]],1)}}
+ for(let i=0;i<26;i++){if(i%4===3||i===12||i===13)continue;for(const[a,b]of[[y2+.5,y3-.35],[y3+.1,top-.4]]){const p=i/26*6.283,q=(i+.86)/26*6.283,r=6.85,P=(t,y)=>[x+Math.sin(t)*r,y,z+Math.cos(t)*r];poli([P(p,a),P(q,a),P(q,b),P(p,b)],'anyam',0xffffff,[[0,a/2],[.7,a/2],[.7,b/2],[0,b/2]],1)}}
+ for(let i=0;i<26;i++){const t=(i-.07)/26*6.283,px=x+Math.sin(t)*6.98,pz=z+Math.cos(t)*6.98;if(i===13)continue;batang([px,y2+.05,pz],[px,top+.95,pz],.11,'padat',C.kolom)}for(const r of[top+.95,(y2+y3)/2,(y3+top)/2])tabung(x,z,7,7,r-.05,r+.05,'padat',C.kolom,{seg:26,atas:false,dua:r>top});
  /* tangga besar kayu yang juga menjadi tempat duduk */
  const a=X(925),b=x-7.6,z0=Z(545),z1=Z(622),n=14;KA.TANGGA={a,b,z0,z1,y:y2};for(let i=0;i<n;i++){const u=a+(b-a)*i/n;kotak(u,b,y2*i/n,y2*(i+1)/n,z0,z1,'dek',0xc78f5a,'bt')}
  for(const s of[z0-.08,z1+.08]){poli([[a,.1,s],[b,.1,s],[b,y2+1,s],[a,1.1,s]],'padat',C.putih,0,1)}
@@ -134,15 +139,17 @@ function perpustakaan(){const x=X(1087.5),z=Z(588),y2=yl(2),y3=yl(3),top=yl(4);K
 /* ---------- 3. Gedung Serbaguna: podium dan atap limas bertingkat ---------- */
 function serbaguna(){const x0=X(1262),x1=X(1602),z0=Z(864),z1=Z(1022),a0=X(1296),a1=X(1564),c0=Z(884),c1=Z(1003),P=4.4,E=11.6;
  KA.tanda=31;kotak(x0+.8,x1-.8,0,P-.6,z0+.8,z1-.8,'kayu',C.kayuTua,'ab');kotak(x0,x1,P-.6,P,z0,z1,'padat',C.putih);halang(x0+.6,x1-.6,z0+.6,z1-.6);
- for(const[F,L]of[[sisi('S',z1-.8,x0+.8),x1-x0-1.6],[sisi('U',z0+.8,x1-.8),x1-x0-1.6],[sisi('T',x1-.8,z1-.8),z1-z0-1.6],[sisi('B',x0+.8,z0+.8),z1-z0-1.6]]){const n=Math.round(L/4),b=L/n;for(let i=0;i<=n;i++)F.k(i*b-.3,i*b+.3,0,P-.6,0,.45,'padat',C.abu,'ab');F.k(0,b-.3,.2,P-.8,0,.12,'padat',C.hitam,'b');F.k(L-b+.3,L,.2,P-.8,0,.12,'padat',C.hitam,'b');for(let i=2;i<n-2;i++)F.q(i*b+.3,(i+1)*b-.3,.1,P-.9,.05,'kaca',0xa88d74,1)}
+ for(const[F,L]of[[sisi('S',z1-.8,x0+.8),x1-x0-1.6],[sisi('U',z0+.8,x1-.8),x1-x0-1.6],[sisi('T',x1-.8,z1-.8),z1-z0-1.6],[sisi('B',x0+.8,z0+.8),z1-z0-1.6]]){const n=Math.round(L/4),b=L/n;for(let i=0;i<=n;i++)F.k(i*b-.3,i*b+.3,0,P-.6,0,.45,'padat',C.abu,'ab');for(const e of[0,L-b*2]){F.k(e+.3,e+b*2-.3,0,P-.6,0,.12,'batu',0xd9d2ca,'b');F.q(e+.9,e+b*2-.9,.9,P-1.1,.14,'roster',0x5a5550)};for(let i=2;i<n-2;i++)F.q(i*b+.3,(i+1)*b-.3,.1,P-.9,.05,'kaca',0xa88d74,1)}
  kotak(a0,a1,P,E,c0,c1,'kaca',0xb79c7c,'b');KA.tanda=0;
- for(const[F,L]of[[sisi('S',c1,a0),a1-a0],[sisi('U',c0,a1),a1-a0],[sisi('T',a1,c1),c1-c0],[sisi('B',a0,c0),c1-c0]]){const n=Math.round(L/4.2),b=L/n;F.k(0,L,P,P+.9,0,.25,'kayu',C.kayu);for(let i=0;i<=n;i++)F.k(i*b-.22,i*b+.22,P,E+.4,.2,.8,'padat',C.abu,'ab');for(let i=0;i<n;i++)F.k(i*b+.55,(i+1)*b-.55,P+1,E-.4,.05,.3,'anyam',0xe2c39c)}
+ for(const[F,L]of[[sisi('S',c1,a0),a1-a0],[sisi('U',c0,a1),a1-a0],[sisi('T',a1,c1),c1-c0],[sisi('B',a0,c0),c1-c0]]){const n=Math.round(L/4.2),b=L/n;F.k(0,L,P,P+.5,0,.3,'padat',C.kolom);F.k(0,L,E-1.1,E,0,.22,'padat',0x77736f,'b');for(let i=0;i<=n;i++)F.k(i*b-.15,i*b+.15,P,E+.4,.2,.75,'padat',C.abuTua,'ab');for(let i=0;i<n;i++){F.k(i*b+.95,(i+1)*b-.95,P+.7,E-1.2,.05,.34,'anyam',0xfff2e2);for(const u of[.35,.62])for(const s of[0,1]){const q=s?(i+1)*b-u-.12:i*b+u;F.k(q,q+.12,P+.5,E-1.1,.05,.3,'kayu',0xb59a86,'ab')}}}
  /* atap: rok lebar di bawah, pelana tajam di atas */
  const o=[X(1282)-.6,X(1578)+.6,Z(845),Z(1040)],i=[X(1328),X(1533),Z(890),Z(992)],y0=E,y1=E+2.8,yr=E+9.2,zr=(i[2]+i[3])/2,mir=1.6;
  const q=(...p)=>poli(p,'atap',C.atap);q([o[0],y0,o[3]],[o[1],y0,o[3]],[i[1],y1,i[3]],[i[0],y1,i[3]]);q([o[1],y0,o[2]],[o[0],y0,o[2]],[i[0],y1,i[2]],[i[1],y1,i[2]]);q([o[1],y0,o[3]],[o[1],y0,o[2]],[i[1],y1,i[2]],[i[1],y1,i[3]]);q([o[0],y0,o[2]],[o[0],y0,o[3]],[i[0],y1,i[3]],[i[0],y1,i[2]]);
- kotak(o[0],o[1],y0-.3,y0,o[2],o[3],'padat',C.krem,'a');
+ kotak(o[0],o[1],y0-.3,y0,o[2],o[3],'padat',0xb7a48b,'ab');KA.plafonKayu(o[0],o[1],o[2],o[3],y0-.3,0,0,0x8a7468);
  q([i[0],y1,i[3]],[i[1],y1,i[3]],[i[1]+mir,yr,zr],[i[0]-mir,yr,zr]);q([i[1],y1,i[2]],[i[0],y1,i[2]],[i[0]-mir,yr,zr],[i[1]+mir,yr,zr]);
- for(const[x,s]of[[i[0],-1],[i[1],1]]){poli([[x-s*.5,y1-.2,i[2]+.1],[x-s*.5,y1-.2,i[3]-.1],[x+s*(mir-.5),yr-.1,zr]],'kayu',C.kayuTua,0,1);for(const z of[i[2],i[3]])batang([x,y1,z],[x+s*mir,yr,zr],.4,'kayu',C.kayu)}
+ for(const[x,s]of[[i[0],-1],[i[1],1]]){poli([[x-s*.5,y1-.2,i[2]+.1],[x-s*.5,y1-.2,i[3]-.1],[x+s*(mir-.5),yr-.1,zr]],'padat',0x3b3531,0,1);for(const z of[i[2],i[3]])batang([x,y1,z],[x+s*mir,yr,zr],.42,'padat',0xa98f74);
+  /* rangka kayu pada tepi atap pelana */
+  const G=(t,h)=>[x-s*.3+s*mir*h,y1+(yr-y1)*h,i[2]+(i[3]-i[2])*t];for(let k=1;k<10;k++){const t=k/10,h=1-Math.abs(t-.5)*2;batang(G(t,0),G(t,h*.97),.13,'padat',0x7d6552)}for(const h of[.3,.6])batang(G(h/2,h),G(1-h/2,h),.16,'padat',0x7d6552)}
  /* serambi pintu masuk */
  kotak(X(1396),X(1466),3.7,4.05,Z(1022),Z(1096),'padat',C.kolom);KA.plafonKayu(X(1396)+.1,X(1466)-.1,Z(1022)+.1,Z(1096)-.1,3.685,4,4);for(const x of[X(1402),X(1460)]){kotak(x-.3,x+.3,0,3.7,Z(1088)-.3,Z(1088)+.3,'padat',C.abu,'ab');halang(x-.3,x+.3,Z(1088)-.3,Z(1088)+.3)}
  tulis([['GEDUNG SERBAGUNA','#d9b45c',104,128]],X(1431),4.75,Z(1096)-.1,9,0)}
@@ -156,24 +163,24 @@ function gapura(xc,w,z0,z1,y0,yr,yu){const g=(x,z,s)=>[x,z,s],h=w/2,sk=.3;/* len
 /* ---------- 1. Gedung Dosen dan Administrasi: 3 lantai ---------- */
 function administrasi(){const x0=X(1268),x1=X(1590),z0=Z(1161),z1=Z(1304),H=4,y=n=>LAB+(n-2)*H,top=y(4),L=x1-x0,zm=Z(1238),Y=deret(3,y);
  tanda(11,()=>kotak(x0,x1,0,LAB,z0+.5,z1-.3,'kaca',0xffffff,'ab'));massa(1,Y,2,x0,x1,z0+.5,z1,'padat',C.coklat,'b');halang(x0,x1,z0,z1);
- const F=sisi('S',z1,x0),n=10,b=L/n;for(let l=2;l<=3;l++){const a=y(l);tanda(10+l,()=>F.q(0,L,a,a+H,.02,'jendela',0xb08a68,n));F.k(-1.4,L+1.4,a-.4,a,0,1.9,'padat',C.abuTua);F.k(-1.4,L+1.4,a+.05,a+1.05,1.8,1.9,'anyam',0xfff3dc,'b')}
+ const F=sisi('S',z1,x0),n=10,b=L/n;for(let l=2;l<=3;l++){const a=y(l);tanda(10+l,()=>F.q(0,L,a,a+H,.02,'jendela',0xb08a68,n));F.k(-1.4,L+1.4,a-.4,a,0,1.9,'padat',C.abuTua);F.k(-1.4,L+1.4,a+.05,a+1.05,1.8,1.9,'rel',0xf2eee8,'b')}
  /* kolom tinggi khas rumah Radakng */
- for(let i=0;i<=8;i++){const u=i*L/8;if(i===4)continue;F.k(u-.28,u+.28,0,top+.2,2.3,2.9,'padat',C.kolom,'b');F.k(u-.18,u+.18,top-.8,top-.35,.2,4,'padat',C.kolom);const p=F.f(u,2.6);halang(p[0]-.3,p[0]+.3,p[1]-.3,p[1]+.3)}
- const G=sisi('U',z0+.5,x1);for(let l=1;l<=3;l++){const a=l===1?0:y(l),h=l===1?LAB:H;KA.tanda=10+l;G.q(X(1590)-X(1525),L-(X(1335)-x0),a,a+h,.03,l===1?'kaca':'jendela',0xe6dccf,6);KA.tanda=0;if(l>1){G.k(6,L-6,a-.3,a,0,1.2,'padat',C.abu);G.k(6,L-6,a+.05,a+1,1.1,1.2,'padat',C.krem,'b')}}
- for(const[a,q]of[['T',x1],['B',x0]]){const W=sisi(a,q,a==='T'?z1:zm),w=z1-zm;for(let l=2;l<=3;l++){tanda(10+l,()=>W.q(0,w,y(l),y(l)+H,.03,'jendela',0xb08a68,2));W.k(0,w,y(l)-.4,y(l),0,1.4,'padat',C.abuTua);W.k(0,w,y(l)+.05,y(l)+1.05,1.3,1.4,'anyam',0xfff3dc,'b')}}
- dak(x0,x1,z0,zm+.3,top,0xcfc5b8);for(const[p,q]of[[1262,1335],[1525,1597]]){inti(1,Y,X(p),X(q),Z(1155),Z(1224),top+1.6,0x8a6c55);halang(X(p),X(q),Z(1155),Z(1224));for(let l=2;l<=3;l++)kotak(X(p)+.4,X(q)-.4,y(l),y(l)+.8,Z(1224),Z(1234),'pagar',0xffffff)}
+ for(let i=0;i<=8;i++){const u=i*L/8;if(i===4)continue;F.k(u-.24,u+.24,0,top+.2,2.35,2.85,'padat',0x6a5e55,'b');F.k(u-.06,u+.06,2.6,3.1,2.85,2.95,'lampu',0xffe2ae);F.k(u-.18,u+.18,top-.8,top-.35,.2,4,'padat',C.kolom);const p=F.f(u,2.6);halang(p[0]-.3,p[0]+.3,p[1]-.3,p[1]+.3)}
+ const G=sisi('U',z0+.5,x1);for(let l=1;l<=3;l++){const a=l===1?0:y(l),h=l===1?LAB:H;KA.tanda=10+l;G.q(X(1590)-X(1525),L-(X(1335)-x0),a,a+h,.03,l===1?'kaca':'jendela',0xe6dccf,6);KA.tanda=0;if(l>1){G.k(6,L-6,a-.3,a,0,1.2,'padat',C.abu);G.k(6,L-6,a+.05,a+1.05,1.1,1.2,'rel',0xf2eee8,'b')}}
+ for(const[a,q]of[['T',x1],['B',x0]]){const W=sisi(a,q,a==='T'?z1:zm),w=z1-zm;for(let l=2;l<=3;l++){tanda(10+l,()=>W.q(0,w,y(l),y(l)+H,.03,'jendela',0xb08a68,2));W.k(0,w,y(l)-.4,y(l),0,1.4,'padat',C.abuTua);W.k(0,w,y(l)+.05,y(l)+1.05,1.3,1.4,'rel',0xf2eee8,'b')}}
+ dak(x0,x1,z0,zm+.3,top,0xcfc5b8);for(const[p,q]of[[1262,1335],[1525,1597]]){inti(1,Y,X(p),X(q),Z(1155),Z(1224),top+1.6,0x9a7d69);{const e=p<1400?['B',X(p),Z(1155)]:['T',X(q),Z(1224)],F=sisi(...e);KA.tanda=0;F.k(4,4.75,.1,top+1.5,0,.07,'roster',0xffffff,'b');const N=sisi('U',Z(1155),X(q));for(const u of[.2,X(q)-X(p)-1.1])N.k(u,u+.9,.1,top+1.4,0,.07,'anyam',0xf4e8d8,'b')}halang(X(p),X(q),Z(1155),Z(1224));for(let l=2;l<=3;l++)kotak(X(p)+.4,X(q)-.4,y(l),y(l)+.8,Z(1224),Z(1234),'pagar',0xb9c4a2)}
  atapMiring(sisi('S',z1,X(1253)),0,X(1607)-X(1253),Z(1350)-z1,zm-z1,top+.3,top+5.4,0,top,{masuk:2});
  /* gapura tengah: dinding miring melebar ke atas */
  const xc=X(1430),zf=Z(1350)+.6,wb=3.1,wa=4.4,ya=LAB+.4,yb=top+1.4;for(const s of[1,-1]){const A=xc+s*wb,B=xc+s*wa;for(const[o,c]of[[0,C.kayu],[-.45*s,C.kayuTua]])poli([[A+o,ya,zf],[A+o,ya,z1],[B+o,yb,z1],[B+o,yb,zf]],'kayu',c,0,1);poli([[A,ya,zf],[B,yb,zf],[B-.45*s,yb,zf],[A-.45*s,ya,zf]],'padat',C.tan,0,1)}
- for(let l=2;l<=3;l++){const w=l===2?3:3.6;kotak(xc-w,xc+w,y(l)-.1,y(l)+.25,z1,zf-.8,'padat',C.tan);kotak(xc-w,xc+w,y(l)+.25,y(l)+.95,zf-1.5,zf-.8,'pagar',0xffffff);poli([[xc-w,y(l),zf-3],[xc+w,y(l),zf-3],[xc+w,y(l)+3,zf-3],[xc-w,y(l)+3,zf-3]],'kaca',0xffffff,[[0,0],[1.5,0],[1.5,.8],[0,.8]])}
+ for(let l=2;l<=3;l++){const w=l===2?3:3.6;kotak(xc-w,xc+w,y(l)-.1,y(l)+.25,z1,zf-.8,'padat',C.tan);kotak(xc-w,xc+w,y(l)+.25,y(l)+.95,zf-1.5,zf-.8,'pagar',0xb9c4a2);poli([[xc-w,y(l),zf-3],[xc+w,y(l),zf-3],[xc+w,y(l)+3,zf-3],[xc-w,y(l)+3,zf-3]],'kaca',0xffffff,[[0,0],[1.5,0],[1.5,.8],[0,.8]])}
  poli([[xc-3.6,y(3)+3,zf-2.9],[xc+3.6,y(3)+3,zf-2.9],[xc+3.6,y(3)+4.4,zf-2.9],[xc-3.6,y(3)+4.4,zf-2.9]],'anyam',0xffffff);
  kotak(xc-wa,xc+wa,yb-.3,yb,z1,zf,'padat',C.tan);gapura(xc,wa*2+.3,zm,zf,yb,top+7,1.1);
  kotak(X(1383),X(1477),LAB-.6,LAB-.25,z1+1,Z(1378),'padat',C.abuTua);KA.plafonKayu(X(1383)+.1,X(1477)-.1,z1+1.1,Z(1378)-.1,LAB-.615,5,3);for(const x of[X(1392),X(1468)]){kotak(x-.15,x+.15,0,LAB-.6,Z(1370),Z(1370)+.3,'padat',C.kolom,'ab');halang(x-.15,x+.15,Z(1370),Z(1370)+.3)}}
 /* ---------- 2. Gedung Layanan Sehat Terpadu (klinik): 1 lantai ---------- */
 function klinik(){const x0=X(412),x1=X(729),z0=Z(1161),z1=Z(1304),zm=Z(1243),L=x1-x0,E=4.3;
  KA.tanda=21;kotak(x0,x1,0,E,z0,z1,'padat',0xd9d2c6,'b');halang(x0,x1,z0,z1);const F=sisi('S',z1,x0);F.q(5,L-10,0,E-.5,.04,'kaca',0xffffff,7);F.q(L-10,L-1,.9,E-.8,.04,'kaca',0xf4ead8,3);F.k(0,5,0,E,0,.15,'batu',0x9c7f68,'b');KA.tanda=0;for(let i=0;i<=6;i++){const u=.4+i*(L-.8)/6;F.k(u-.3,u+.3,0,E,1.6,2.2,'padat',C.kolom,'ab');const p=F.f(u,1.9);halang(p[0]-.3,p[0]+.3,p[1]-.3,p[1]+.3)}
- KA.tanda=21;const G=sisi('U',z0,x1);G.k(0,9,0,E-.3,0,.12,'batu',0x9c7f68,'b');for(let i=0;i<5;i++)G.q(11+i*6,16+i*6,1.4,3.2,.03,'kaca',0xf4ead8,2);for(const[a,q]of[['T',x1],['B',x0]]){const W=sisi(a,q,a==='T'?z1:z0),w=z1-z0;W.q(1,8,1.4,3.2,.03,'kaca',0xf4ead8,3);W.k(w-7.5,w-1,0,E-.3,0,.1,'batu',0x9c7f68,'b')}KA.tanda=0;
- atapMiring(sisi('S',z1,X(404)),0,X(733)-X(404),Z(1335)-z1,zm-z1,E,E+4.6,0,E,{masuk:.9});
+ KA.tanda=21;const G=sisi('U',z0,x1);G.k(0,9,0,E-.3,0,.12,'batu',0x9c7f68,'b');for(let i=0;i<5;i++)G.q(11+i*6,16+i*6,1.4,3.2,.03,'kaca',0xf4ead8,2);for(const[a,q]of[['T',x1],['B',x0]]){const W=sisi(a,q,a==='T'?z1:z0),w=z1-z0;W.q(1,8,1.4,3.2,.03,'kaca',0xf4ead8,3);W.k(w-7.5,w-1,0,E-.3,0,.1,'batu',0x9c7f68,'b');W.k(w-4.6,w-3.9,.1,E-.35,.1,.15,'roster',0xffffff,'b')}KA.tanda=0;
+ atapMiring(sisi('S',z1,X(404)),0,X(733)-X(404),Z(1335)-z1,zm-z1,E,E+4.6,0,E,{masuk:.9,belakang:0x876a56});
  /* atap metal rendah di belakang */
  {const a=X(398),b=X(743),p=Z(1153);poli([[b,E,p],[a,E,p],[a,E+1.5,zm],[b,E+1.5,zm]],'atap',0xa9a7a4);poli([[a,E-.25,p],[b,E-.25,p],[b,E-.25,zm],[a,E-.25,zm]],'padat',C.beton);kotak(a,b,E-.25,E+.02,p-.1,p,'padat',C.beton);for(const x of[a,b])poli([[x,E-.25,p],[x,E-.25,zm],[x,E+1.5,zm],[x,E,p]],'padat',C.beton,0,1)}
  const xc=X(569),zp=Z(1335)+.8;for(const s of[1,-1]){kotak(xc+s*3.6-.35,xc+s*3.6+.35,0,E+.3,zp-.9,zp-.2,'batu',0x9c7f68,'ab');halang(xc+s*3.6-.35,xc+s*3.6+.35,zp-.9,zp-.2)}
@@ -183,21 +190,21 @@ function klinik(){const x0=X(412),x1=X(729),z0=Z(1161),z1=Z(1304),zm=Z(1243),L=x
 /* ---------- 4. Masjid ---------- */
 function masjid(){const x0=X(906),x1=X(1085),z0=Z(1032),z1=Z(1132),E=4.6,xc=X(995),zc=Z(1082),q=.18;
  kotak(X(898),X(1092),.1,q+.12,Z(1026),Z(1140),'padat',C.abu,'b');
- for(const[F,L]of[[sisi('S',z1,x0),x1-x0],[sisi('U',z0,x1),x1-x0],[sisi('T',x1,z1),z1-z0],[sisi('B',x0,z0),z1-z0]]){const n=Math.round(L/5.8),b=L/n;F.k(0,L,E-1.1,E-.1,-.35,-.05,'padat',0x9a7458);for(let i=0;i<=n;i++){const u=Math.min(L-.25,Math.max(.25,i*b));F.k(u-.25,u+.25,.2,E,-.5,.05,'padat',C.kolom,'ab');const p=F.f(u,-.2);halang(p[0]-.3,p[0]+.3,p[1]-.3,p[1]+.3)}}
+ for(const[F,L]of[[sisi('S',z1,x0),x1-x0],[sisi('U',z0,x1),x1-x0],[sisi('T',x1,z1),z1-z0],[sisi('B',x0,z0),z1-z0]]){const n=Math.round(L/5.8),b=L/n;F.k(0,L,E-1.1,E-.1,-.35,-.05,'padat',0x8a6f5b);for(let i=0;i<=n;i++){const u=Math.min(L-.25,Math.max(.25,i*b));F.k(u-.25,u+.25,.2,E,-.5,.05,'padat',C.kolom,'ab');F.k(u-.05,u+.05,2.3,2.75,.05,.13,'lampu',0xffe2ae);const p=F.f(u,-.2);halang(p[0]-.3,p[0]+.3,p[1]-.3,p[1]+.3)}}
  /* ruang salat berdinding kaca dengan deret lengkung */
- const a=x0+2.6,b=x1-2.6,c=z0+1.6,d=z1-2.6;tanda(41,()=>kotak(a,b,.2,E-.2,c,d,'kaca',0x565a58,'ab'));halang(a,b,c,d);KA.MASJID={a,b,c,d,E};
+ const a=x0+2.6,b=x1-2.6,c=z0+1.6,d=z1-2.6;tanda(41,()=>kotak(a,b,.2,E-.2,c,d,'gelap',0x201f1e,'ab'));halang(a,b,c,d);KA.MASJID={a,b,c,d,E};
  for(const[F,L]of[[sisi('S',d,a),b-a],[sisi('U',c,b),b-a],[sisi('T',b,d),d-c],[sisi('B',a,c),d-c]]){const n=Math.round(L/3),w=L/n;for(let i=0;i<n;i++)lengkung(F,i*w,w,.2,E-.2,.25)}
  for(const[p,r]of[[X(900),X(912)],[X(1078),X(1092)]]){kotak(p,r,.2,2.4,Z(1090),Z(1126),'padat',0x8a664e,'b');halang(p,r,Z(1090),Z(1126))}
  /* atap limas landai dan drum lonjong berlapis anyaman */
  const o=[X(902),X(1088),Z(1028),Z(1138)],i=[xc-7.2,xc+7.2,zc-4.6,zc+4.6],y1=E+1;kotak(o[0],o[1],E-.1,E+.12,o[2],o[3],'padat',C.krem,'a');KA.plafonKayu(o[0]+.1,o[1]-.1,o[2]+.1,o[3]-.1,E-.115,8,4);const r=(...p)=>poli(p,'atap',0x8d847b);
  r([o[0],E+.12,o[3]],[o[1],E+.12,o[3]],[i[1],y1,i[3]],[i[0],y1,i[3]]);r([o[1],E+.12,o[2]],[o[0],E+.12,o[2]],[i[0],y1,i[2]],[i[1],y1,i[2]]);r([o[1],E+.12,o[3]],[o[1],E+.12,o[2]],[i[1],y1,i[2]],[i[1],y1,i[3]]);r([o[0],E+.12,o[2]],[o[0],E+.12,o[3]],[i[0],y1,i[3]],[i[0],y1,i[2]]);
  poli([[i[0],y1,i[3]],[i[1],y1,i[3]],[i[1],y1,i[2]],[i[0],y1,i[2]]],'atap',0x8d847b);
- tabung(xc,zc,7.1,4.9,E+.3,E+3.1,'anyam',0xf4e6cc,{seg:36,atas:false,dua:1});tabung(xc,zc,6.6,4.4,E+1,E+2.2,'atap',0x8d847b,{seg:36,r2:0});for(let k=0;k<18;k++){const t=k/18*6.283;batang([xc+Math.sin(t)*7.1,E+3,zc+Math.cos(t)*4.9],[xc,E+3.4,zc],.12,'padat',C.kolom)}
+ tabung(xc,zc,7.1,4.9,E+.3,E+3.1,'anyam',0xfff8ec,{seg:36,atas:false,dua:1});for(let k=0;k<18;k++){const t=k/18*6.283,px=xc+Math.sin(t)*7.14,pz=zc+Math.cos(t)*4.94;batang([px,E+.4,pz],[px,E+3.15,pz],.09,'padat',C.kolom)}tabung(xc,zc,7.16,4.96,E+3.05,E+3.17,'padat',C.kolom,{seg:36,atas:false,dua:1});tabung(xc,zc,6.6,4.4,E+1,E+2.2,'atap',0x8d847b,{seg:36,r2:0});for(let k=0;k<18;k++){const t=k/18*6.283;batang([xc+Math.sin(t)*7.1,E+3,zc+Math.cos(t)*4.9],[xc,E+3.4,zc],.12,'padat',C.kolom)}
  /* menara */
  const mx=X(1112),mz=Z(1118);kotak(mx-1.1,mx-.75,0,13.4,mz-.6,mz+.6,'padat',C.kolom,'b');kotak(mx+.75,mx+1.1,0,13.4,mz-.6,mz+.6,'padat',C.kolom,'b');kotak(mx-.75,mx+.75,1,13,mz-.35,mz+.35,'padat',0xb5ada3);halang(mx-1.1,mx+1.1,mz-.6,mz+.6);
  tulis([['الله','#4a3a2c',430,270]],mx,11.4,mz+.37,2.2,0,{h:560,font:'"Traditional Arabic","Noto Naskh Arabic",serif'});tulis([['الله','#4a3a2c',430,270]],mx,11.4,mz-.37,2.2,Math.PI,{h:560,font:'"Traditional Arabic","Noto Naskh Arabic",serif'})}
 /* bidang berlubang lengkung runcing: dua tiang dan isian di atas lengkung */
-function lengkung(F,u,w,y0,y1,d){const m=u+w/2,r=w/2-.28,ys=y0+2,yt=y1-.35,n=6,c=0xc4beb5,P=[...Array(n+1).keys()].map(i=>{const t=i/n*Math.PI/2;return[r*Math.cos(t),ys+(yt-ys)*Math.pow(Math.sin(t),.85)]});
+function lengkung(F,u,w,y0,y1,d){const m=u+w/2,r=w/2-.28,ys=y0+2,yt=y1-.35,n=6,c=0xa19b93,P=[...Array(n+1).keys()].map(i=>{const t=i/n*Math.PI/2;return[r*Math.cos(t),ys+(yt-ys)*Math.pow(Math.sin(t),.85)]});
  F.q(u,m-r,y0,y1,d,'padat',c);F.q(m+r,u+w,y0,y1,d,'padat',c);for(let i=0;i<n;i++){const[a,p]=P[i],[b,q]=P[i+1];F.p([[m-a,p,d],[m-b,q,d],[m-b,y1,d],[m-a,y1,d]],'padat',c);F.p([[m+b,q,d],[m+a,p,d],[m+a,y1,d],[m+b,y1,d]],'padat',c)}}
 
 /* ---------- 14. Ruang ME dan pos jaga ---------- */
