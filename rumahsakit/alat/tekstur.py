@@ -781,13 +781,15 @@ def tanda_lift():
         d.text((x + 18, y + (56 if b else 59)), a, font=muat(a, 42, 304), fill='white', anchor='ls' if b else 'lm')
         if b:
             d.text((x + 18, y + 96), b, font=muat(b, 28, 304, 'SemiBold'), fill='white', anchor='ls')
-    # panel tombol kabin: 5 4 / 3 2 / 1 B1
+    # panel tombol kabin: Rooftop / 5 4 / 3 2 / 1 B1
     d.rectangle([0, 490, 255, 909], fill=(206, 212, 213))
-    d.text((128, 520), 'Pilih lantai', font=font(32), fill=(20, 40, 44), anchor='mm')
+    d.text((128, 517), 'Pilih lantai', font=font(30), fill=(20, 40, 44), anchor='mm')
+    d.rounded_rectangle([20, 543, 236, 625], 41, fill=(0, 107, 104), outline=(198, 220, 29), width=5)
+    d.text((128, 584), 'Rooftop', font=font(38), fill='white', anchor='mm')
     for i, t in enumerate(('5', '4', '3', '2', '1', 'B1')):
-        x, y = 70 + i % 2 * 116, 606 + i // 2 * 122
-        d.ellipse([x - 49, y - 49, x + 49, y + 49], fill=(0, 107, 104), outline=(198, 220, 29), width=5)
-        d.text((x, y), t, font=font(46), fill='white', anchor='mm')
+        x, y = 70 + i % 2 * 116, 672 + i // 2 * 94
+        d.ellipse([x - 44, y - 44, x + 44, y + 44], fill=(0, 107, 104), outline=(198, 220, 29), width=5)
+        d.text((x, y), t, font=font(42), fill='white', anchor='mm')
     # direktori lantai 2
     x, y = 270, 490
     d.rectangle([x, y, x + 319, y + 419], fill=(0, 72, 72))
@@ -823,6 +825,8 @@ def tanda_lift():
     for i in range(6):
         d.rectangle([i * 170, 930, i * 170 + 160, 994], fill=(14, 26, 28))
         d.text((i * 170 + 80, 962), f'Lantai {i + 1}' if i < 5 else 'Basement', font=font(34 if i < 5 else 29), fill=(198, 220, 29), anchor='mm')
+    d.rectangle([862, 500, 1021, 563], fill=(14, 26, 28))
+    d.text((942, 532), 'Rooftop', font=font(34), fill=(198, 220, 29), anchor='mm')
     A.save(OUT + 'tanda-lift.webp', quality=88, method=6)
 
 
@@ -1380,6 +1384,87 @@ def tanda_dukungan():
     A.save(OUT + 'tanda-dukungan.webp', quality=88, method=6)
 
 
+def tanda_rooftop():
+    """Papan rooftop: nama bagian, label tanaman, label triase, titik kumpul, kartu modul triase, direktori, serta poster APAR dan napas."""
+    A = Image.new('RGB', (1024, 1024), (0, 92, 90))
+    d = ImageDraw.Draw(A)
+    teal, merah, hijau, biru, lime, gelap = (0, 92, 90), (158, 34, 38), (46, 112, 54), (30, 88, 140), (198, 220, 29), (10, 50, 50)
+
+    def muat(teks, u, lebar, tebal='Bold'):
+        while font(u, tebal).getlength(teks) > lebar:
+            u -= 1
+        return font(u, tebal)
+
+    P = [('Helipad medis', 'Serah terima pasien', merah), ('Pos komando bencana', 'Latihan triase START', teal), ('Latihan kebakaran', 'APAR dan jalur evakuasi', merah),
+         ('Sudut relaksasi', 'Latihan napas', biru), ('Taman terapi', 'Latihan jalan', hijau), ('Kebun gizi dan obat', 'Pilih tanamannya', hijau),
+         ('Dek pandang', 'Sungai Kapuas dan khatulistiwa', biru), ('Rooftop', 'Taman, helipad, dan latihan', teal), ('Tangga darurat', 'Turun ke titik kumpul di halaman', (29, 122, 67))]
+    for i, (a, b, w) in enumerate(P):
+        x, y = i % 3 * 341, i // 3 * 120
+        d.rectangle([x, y, x + 339, y + 118], fill=w)
+        d.rectangle([x, y + 110, x + 339, y + 118], fill=lime)
+        d.text((x + 18, y + 52), a, font=muat(a, 42, 304), fill='white', anchor='ls')
+        d.text((x + 18, y + 92), b, font=muat(b, 27, 304, 'SemiBold'), fill='white', anchor='ls')
+    for i, t in enumerate(('Kelor', 'Bayam', 'Kunyit', 'Jahe', 'Tomat', 'Cabai', 'Lidah buaya', 'Sirih', 'Pegagan', 'Serai', 'Terung', 'Temulawak')):
+        x, y = i % 6 * 170, 360 + i // 6 * 60
+        d.rectangle([x, y, x + 168, y + 58], fill=(47, 90, 58))
+        d.text((x + 84, y + 29), t, font=muat(t, 32, 150), fill='white', anchor='mm')
+    for i, (t, w, c) in enumerate((('Merah', (195, 40, 45), 'white'), ('Kuning', (226, 186, 52), gelap), ('Hijau', (52, 128, 66), 'white'))):
+        d.rectangle([i * 256, 480, i * 256 + 254, 538], fill=w)
+        d.text((i * 256 + 127, 509), t, font=font(38), fill=c, anchor='mm')
+    # kartu modul triase
+    x, y = 0, 544
+    d.rectangle([x, y, x + 254, y + 254], fill=(0, 72, 72))
+    d.rectangle([x + 8, y + 8, x + 246, y + 142], fill=(226, 242, 240))
+    g = Image.open('img/m-triase.png').convert('RGBA')
+    g.thumbnail((230, 128), Image.LANCZOS)
+    A.paste(g, (x + 127 - g.width // 2, y + 75 - g.height // 2), g)
+    for j, t in enumerate(('Triase START', 'Kecelakaan beruntun')):
+        d.text((x + 12, y + 170 + j * 28), t, font=muat(t, 26, 230), fill='white', anchor='ls')
+    d.rounded_rectangle([x + 10, y + 208, x + 244, y + 246], 19, fill=lime)
+    d.text((x + 127, y + 227), 'Buka modul', font=font(22), fill=gelap, anchor='mm')
+    # titik kumpul: empat panah menuju kelompok orang
+    x, y = 256, 544
+    d.rectangle([x, y, x + 254, y + 254], fill=(0, 122, 71))
+    for a in (45, 135, 225, 315):
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        q = lambda u, v: (x + 127 + c * u - s * v, y + 104 + s * u + c * v)
+        d.polygon([q(52, 0), q(78, -22), q(78, -9), q(112, -9), q(112, 9), q(78, 9), q(78, 22)], fill='white')
+    for a, b, r in ((-24, 6, 8), (24, 6, 8), (0, 0, 10)):
+        d.ellipse([x + 127 + a - r, y + 78 + b - r, x + 127 + a + r, y + 78 + b + r], fill='white')
+        d.rounded_rectangle([x + 127 + a - r - 3, y + 90 + b, x + 127 + a + r + 3, y + 132 + b], 7, fill='white')
+    d.text((x + 127, y + 228), 'Titik kumpul', font=font(34), fill='white', anchor='mm')
+    # direktori rooftop
+    x, y = 512, 544
+    d.rectangle([x, y, x + 319, y + 479], fill=(0, 72, 72))
+    d.text((x + 18, y + 34), 'Rooftop', font=font(38), fill='white', anchor='lm')
+    for i, (a, b) in enumerate((('Helipad, pos bencana', 'Sayap barat, belakang'), ('Sudut relaksasi', 'Sayap barat, depan'), ('Taman terapi, kebun', 'Sayap timur, belakang'), ('Dek pandang', 'Sayap timur, depan'), ('Latihan kebakaran', 'Di samping lobi lift'))):
+        yy = y + 66 + i * 81
+        d.rounded_rectangle([x + 12, yy, x + 307, yy + 74], 10, fill=lime)
+        d.text((x + 26, yy + 33), a, font=muat(a, 27, 270), fill=gelap, anchor='ls')
+        d.text((x + 26, yy + 60), b, font=muat(b, 21, 270, 'SemiBold'), fill=gelap, anchor='ls')
+    # cara memakai APAR
+    x, y = 0, 802
+    d.rectangle([x, y, x + 509, y + 221], fill=(250, 248, 242))
+    d.rectangle([x, y, x + 509, y + 44], fill=merah)
+    d.text((x + 16, y + 23), 'Cara memakai APAR', font=font(29), fill='white', anchor='lm')
+    for i, (a, b) in enumerate((('Tarik', 'pin pengaman'), ('Arahkan', 'nozel ke pangkal api'), ('Tekan', 'tuas pegangan'), ('Sapukan', 'dari sisi ke sisi'))):
+        yy = y + 68 + i * 41
+        d.ellipse([x + 14, yy - 16, x + 46, yy + 16], fill=merah)
+        d.text((x + 30, yy), str(i + 1), font=font(22), fill='white', anchor='mm')
+        d.text((x + 60, yy), a, font=font(28), fill=gelap, anchor='lm')
+        d.text((x + 200, yy), b, font=font(25, 'SemiBold'), fill=gelap, anchor='lm')
+    # panduan napas
+    x, y = 834, 480
+    d.rectangle([x, y, x + 189, y + 543], fill=biru)
+    d.text((x + 95, y + 40), 'Ikuti bola', font=font(32), fill='white', anchor='mm')
+    for i, (a, b, r) in enumerate((('Tarik napas', '4 hitungan', 34), ('Tahan', '2 hitungan', 46), ('Embuskan', '6 hitungan', 28))):
+        yy = y + 122 + i * 155
+        d.ellipse([x + 95 - r, yy - r, x + 95 + r, yy + r], fill=(150, 214, 220))
+        d.text((x + 95, yy + 66), a, font=font(28), fill='white', anchor='mm')
+        d.text((x + 95, yy + 94), b, font=font(24, 'SemiBold'), fill='white', anchor='mm')
+    A.save(OUT + 'tanda-rooftop.webp', quality=88, method=6)
+
+
 def tanda_poli():
     """Papan modul tiap poli (gambar kartu milik proyek), pelat nama, dan layar antrean."""
     A = Image.new('RGB', (1024, 1024), (0, 92, 90))
@@ -1422,5 +1507,5 @@ def tanda_poli():
     A.save(OUT + 'tanda-poli.webp', quality=88, method=6)
 
 
-for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun, tanaman, tanda_poli, lantai_dalam, plafon, pantul_ruang, tanda_lab, tanda_farmasi, tanda_lift, tanda_kritis, tanda_bedah, tanda_basement, tanda_akademik, tanda_kelas, tanda_ibuanak, tanda_dewasa, tanda_dukungan):
+for f in (batu, kayu, jendela, tanah, langit, pita, tanda, tanda_dalam, tanda_igd, daun, tanaman, tanda_poli, lantai_dalam, plafon, pantul_ruang, tanda_lab, tanda_farmasi, tanda_lift, tanda_kritis, tanda_bedah, tanda_basement, tanda_akademik, tanda_kelas, tanda_ibuanak, tanda_dewasa, tanda_dukungan, tanda_rooftop):
     f()

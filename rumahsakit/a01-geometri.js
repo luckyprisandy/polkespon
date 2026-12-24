@@ -12,7 +12,7 @@ VH.SUN=SUN;
 /* cahaya langit dan matahari (linear); dipakai juga oleh alat/cahaya.js */
 VH.CAHAYA={langit:[1.02,1.14,1.3],lampu:[1.56,1.54,1.47],matahari:[.98,.87,.7],skala:1.4,luas:80};
 /* permukaan yang memancarkan cahaya sendiri tidak diberi bayangan */
-const pancar=(k,o)=>o.terang&&(k==='padat'||k==='jendela'||k==='kaca'||k==='tanda2'||k==='tanda3'||k==='tanda4'||k==='tanda5'||k==='tanda6'||k==='tanda7'||k==='tanda8'||k==='tanda9'||k==='tanda10'||k==='tanda11'||k==='tanda12'||k==='tanda13'||k==='tanda14'||k==='tanda15');
+const pancar=(k,o)=>o.terang&&(k==='padat'||k==='jendela'||k==='kaca'||k==='tanda2'||k==='tanda3'||k==='tanda4'||k==='tanda5'||k==='tanda6'||k==='tanda7'||k==='tanda8'||k==='tanda9'||k==='tanda10'||k==='tanda11'||k==='tanda12'||k==='tanda13'||k==='tanda14'||k==='tanda15'||k==='tanda16');
 /* peta cahaya lantai dalam: x -40..40, z -30..30 */
 VH.LANTAI={x0:-40,x1:40,z0:-30,z1:30,plafon:3.6};
 const cahaya=(k,n)=>k==='daun'||k==='tanaman'?[.6,.42]:[.5+.1*n.y,Math.max(0,n.dot(SUN))];
@@ -30,7 +30,7 @@ const petaCahaya=tx('cahaya-tanah.jpg'),tanahOpt={lightMap:petaCahaya,lightMapIn
 /* pantulan langit pada kaca */
 const pantul=tx('langit.jpg',true);pantul.mapping=THREE.EquirectangularReflectionMapping;
 /* lantai mengilap: pantulan plafon dan lampunya dihitung tepat di bidang plafon, cukup satu pembacaan tekstur per piksel */
-const kilap=(m,pantulan,L=VH.LANTAI)=>{m.customProgramCacheKey=()=>'kilap'+[L.x0,L.x1,L.z0,L.z1];m.onBeforeCompile=s=>{const f=v=>`(${v.toFixed(3)})`;s.uniforms.pantulan={value:pantulan};
+const kilap=(m,pantulan,L=VH.LANTAI)=>{m.userData.pantulan=pantulan;m.customProgramCacheKey=()=>'kilap'+[L.x0,L.x1,L.z0,L.z1];m.onBeforeCompile=s=>{const f=v=>`(${v.toFixed(3)})`;s.uniforms.pantulan={value:pantulan};
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vArah;varying vec3 vTitik;').replace('#include <project_vertex>','#include <project_vertex>\nvTitik=(modelMatrix*vec4(transformed,1.)).xyz;vec3 gs=viewMatrix[3].xyz;vArah=vTitik+vec3(dot(viewMatrix[0].xyz,gs),dot(viewMatrix[1].xyz,gs),dot(viewMatrix[2].xyz,gs));');
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vArah;varying vec3 vTitik;uniform sampler2D pantulan;').replace('#include <envmap_fragment>',`{vec3 a=normalize(vArah);float c=clamp(-a.y,.02,1.);vec2 g=a.xz*(${f(L.plafon-.15)}/c),t=vTitik.xz+g;float jauh=smoothstep(5.,13.,length(g));
  vec3 p=mix(texture2D(pantulan,vec2((t.x-${f(L.x0)})/${f(L.x1-L.x0)},(${f(L.z1)}-t.y)/${f(L.z1-L.z0)})).rgb,vec3(.62,.58,.5),jauh);p*=p*1.75;outgoingLight=mix(outgoingLight,p,.07+.55*pow(1.-c,3.));}`)};return m};
@@ -38,13 +38,14 @@ const kilap=(m,pantulan,L=VH.LANTAI)=>{m.customProgramCacheKey=()=>'kilap'+[L.x0
 const ruang=tx('pantul-ruang.jpg',true);ruang.mapping=THREE.EquirectangularReflectionMapping;
 /* peta cahaya dan pantulan lantai, satu pasang untuk tiap lantai gedung; luas petanya bisa berbeda, misalnya basement lebih panjang */
 VH.luasLantai=n=>VH.LANTAI_GEDUNG&&VH.LANTAI_GEDUNG[n]&&VH.LANTAI_GEDUNG[n].luas||VH.LANTAI;
-VH.bahanLantai=(a,luas)=>kilap(bahan('lantai.jpg',{lightMap:tx(`cahaya-lantai${a}.jpg`),lightMapIntensity:1.12}),tx(`pantul-lantai${a}.jpg`),luas);
+/* lantai luar (rooftop) memakai batu dan peta cahaya matahari, tanpa pantulan plafon */
+VH.bahanLantai=(a,luas)=>luas&&luas.luar?bahan('batu.jpg',{lightMap:tx(`cahaya-lantai${a}.jpg`),lightMapIntensity:VH.CAHAYA.skala}):kilap(bahan('lantai.jpg',{lightMap:tx(`cahaya-lantai${a}.jpg`),lightMapIntensity:1.12}),tx(`pantul-lantai${a}.jpg`),luas);
 VH.MAT={lantai:VH.bahanLantai(''),plafon:bahan('plafon.jpg'),logam:new THREE.MeshBasicMaterial({vertexColors:true,envMap:ruang,combine:THREE.MixOperation,reflectivity:.55}),batu:bahan('batu.jpg'),kayu:bahan('kayu.jpg'),jendela:bahan('jendela.jpg',{envMap:pantul,combine:THREE.MixOperation,reflectivity:.13}),tanah:bahan('tanah.jpg',tanahOpt),trotoar:bahan('batu.jpg',tanahOpt),pita:bahan('pita.jpg'),
-tanda15:bahan('tanda-dukungan.webp'),tanda14:bahan('tanda-dewasa.webp'),tanda13:bahan('tanda-ibuanak.webp'),tanda12:bahan('tanda-kelas.webp'),tanda11:bahan('tanda-akademik.webp'),tanda10:bahan('tanda-basement.webp'),tanda9:bahan('tanda-bedah.webp'),tanda8:bahan('tanda-kritis.webp'),tanda7:bahan('tanda-lift.webp'),tanda6:bahan('tanda-farmasi.webp'),tanda5:bahan('tanda-lab.webp'),tanda4:bahan('tanda-poli.webp'),tanda3:bahan('tanda-igd.webp'),tanda2:bahan('tanda-dalam.webp'),tanda:bahan('tanda.webp',{alphaTest:.5}),daun:bahan('daun.webp',{alphaTest:.42,side:THREE.DoubleSide}),tanaman:bahan('tanaman.webp',{alphaTest:.42,side:THREE.DoubleSide}),
+tanda16:bahan('tanda-rooftop.webp'),tanda15:bahan('tanda-dukungan.webp'),tanda14:bahan('tanda-dewasa.webp'),tanda13:bahan('tanda-ibuanak.webp'),tanda12:bahan('tanda-kelas.webp'),tanda11:bahan('tanda-akademik.webp'),tanda10:bahan('tanda-basement.webp'),tanda9:bahan('tanda-bedah.webp'),tanda8:bahan('tanda-kritis.webp'),tanda7:bahan('tanda-lift.webp'),tanda6:bahan('tanda-farmasi.webp'),tanda5:bahan('tanda-lab.webp'),tanda4:bahan('tanda-poli.webp'),tanda3:bahan('tanda-igd.webp'),tanda2:bahan('tanda-dalam.webp'),tanda:bahan('tanda.webp',{alphaTest:.5}),daun:bahan('daun.webp',{alphaTest:.42,side:THREE.DoubleSide}),tanaman:bahan('tanaman.webp',{alphaTest:.42,side:THREE.DoubleSide}),
  /* cat mobil, kaca mobil, dan air: memantulkan langit */kilau:new THREE.MeshBasicMaterial({vertexColors:true,envMap:pantul,combine:THREE.MixOperation,reflectivity:.12}),air:new THREE.MeshBasicMaterial({vertexColors:true,envMap:pantul,combine:THREE.MixOperation,reflectivity:.36}),
  padat:new THREE.MeshBasicMaterial({vertexColors:true}),kaca:new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.34,depthWrite:false,side:THREE.DoubleSide})};
 /* bidang yang paling banyak menutupi digambar dulu supaya piksel di belakangnya tidak dihitung dua kali */
-const URUT={tanda:1,tanda2:1,tanda3:1,tanda4:1,tanda5:1,tanda6:1,tanda7:1,tanda8:1,tanda9:1,tanda10:1,tanda11:1,tanda12:1,tanda13:1,tanda14:1,tanda15:1,trotoar:2,tanah:3,daun:4,tanaman:4,kaca:5};
+const URUT={tanda:1,tanda2:1,tanda3:1,tanda4:1,tanda5:1,tanda6:1,tanda7:1,tanda8:1,tanda9:1,tanda10:1,tanda11:1,tanda12:1,tanda13:1,tanda14:1,tanda15:1,tanda16:1,trotoar:2,tanah:3,daun:4,tanaman:4,kaca:5};
 VH.Zona=class{
  constructor(nama,bahan){this.nama=nama;this.lt=VH.ltBangun===undefined?1:VH.ltBangun;this.bahan=bahan||{};this.m={};this.halangan=[]}
  buf(k){return this.m[k]||(this.m[k]={p:[],c:[],i:[],t:[],n:[],l:[]})}

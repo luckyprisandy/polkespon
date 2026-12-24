@@ -8,8 +8,11 @@ global.window = global;
 THREE.TextureLoader.prototype.load = () => new THREE.Texture();
 for (const f of ['a01-geometri.js', 'a01-massa.js', 'a02-alat.js', 'a09-taman.js', 'a02-igd.js', 'a02-poli.js', 'a02-lab.js', 'a02-farmasi.js', 'a03-lift.js']) (0, eval)(fs.readFileSync(path.join(akar, 'rumahsakit', f), 'utf8'));
 VH.SIMPAN = true;
-/* LANTAI=2 menghitung lantai 2 saja (berkas berakhiran -l2), LANTAI=0 basement (-b1), LANTAI=3 lantai 3 (-l3), LANTAI=4 lantai 4 (-l4), LANTAI=5 lantai 5 (-l5). Lantai atas berdiri sendiri, jadi langit dan matahari masuk lewat jendelanya. */
+/* LANTAI=2 menghitung lantai 2 saja (berkas berakhiran -l2), LANTAI=0 basement (-b1), LANTAI=3 lantai 3 (-l3), LANTAI=4 lantai 4 (-l4), LANTAI=5 lantai 5 (-l5), LANTAI=6 rooftop (-l6). Lantai atas berdiri sendiri, jadi langit dan matahari masuk lewat jendelanya. */
 const LT = process.env.LANTAI === undefined ? 1 : +process.env.LANTAI, AKHIR = LT !== 1 ? VH.LANTAI_GEDUNG[LT].akhiran : '';
+/* rooftop (LANTAI=6) terbuka: atap dan sayap gedung ikut memberi bayangan */
+const TERBUKA = LT !== 1 && !!(VH.LANTAI_GEDUNG[LT].luas || {}).luar, GEDUNG = [];
+if (TERBUKA) { VH.bangun(new THREE.Scene()); for (const k of ['hub', 'sayap-barat', 'sayap-timur']) GEDUNG.push(...VH.zona[k].children); }
 if (LT !== 1) {
   for (const f of VH.LANTAI_GEDUNG[LT].skrip) (0, eval)(fs.readFileSync(path.join(akar, 'rumahsakit', f), 'utf8'));
   const L = VH.bangunLantai(LT, new THREE.Scene());
@@ -23,14 +26,14 @@ const alfa = { 2: bacaAlfa('daun.webp'), 6: bacaAlfa('tanaman.webp') };
 
 /* ---- segitiga penghalang ---- */
 const T = [], K = [], UV = [];                       // K: 0 padat, 1 tanah, 2 daun, 3 bercahaya, 6 tanaman
-for (const m of M) {
-  const k = m.name.slice(m.parent.name.length + 1);
+for (const m of [...M, ...GEDUNG]) {
+  const k = m.name.slice(m.parent.name.length + 1), turun = GEDUNG.includes(m) ? VH.LANTAI_GEDUNG[LT].alas : 0;
   if (k === 'kaca' || k.startsWith('tanda') || m.parent.name.endsWith('-jauh')) continue;            // kaca dan papan tipis tidak menghalangi cahaya
   const p = m.geometry.attributes.position.array, t = m.geometry.attributes.uv.array, ix = m.geometry.index.array;
   const jenis = k === 'daun' ? 2 : k === 'tanaman' ? 6 : k === 'tanah' || k === 'trotoar' ? 1 : 0;
   for (let i = 0; i < ix.length; i += 3) {
     const v = [ix[i], ix[i + 1], ix[i + 2]];
-    T.push(...v.flatMap(a => [p[a * 3], p[a * 3 + 1], p[a * 3 + 2]]));
+    T.push(...v.flatMap(a => [p[a * 3], p[a * 3 + 1] - turun, p[a * 3 + 2]]));
     UV.push(...v.flatMap(a => [t[a * 2], t[a * 2 + 1]]));
     K.push(jenis === 0 && m.userData.dasar.l[v[0] * 2 + 1] < 0 ? 3 : jenis);
   }
@@ -274,13 +277,15 @@ if (bagian >= 0) {
   const j0 = Math.floor(LZ / 2 * bagian / NB) * 2, j1 = Math.floor(LZ / 2 * (bagian + 1) / NB) * 2, g = new Float32Array((j1 - j0) * LX * 3);
   benih += bagian * 7919;
   for (let j = j0; j < j1; j += 2) for (let i = 0; i < LX; i += 2) {
-    const x = X(i + .5), z = Z(j + .5), samping = LT === 0 || LT === 5 || Math.abs(x) > 16.9 || VH.diLift(x, z);
-    if (!VH.tinggi(x, z)) continue;
-    const o = langit(x, y, z, 0, 1, 0, 44);
-    if (o < 0) continue;                                       // di dalam perabot atau dinding
+    const x = X(i + .5), z = Z(j + .5), samping = !TERBUKA && (LT === 0 || LT === 5 || Math.abs(x) > 16.9 || VH.diLift(x, z));
+    if (!(TERBUKA ? Math.abs(x) < 38.9 && z > -28.9 && z < 25.5 : VH.tinggi(x, z))) continue;
+    let o = langit(x, y, z, 0, 1, 0, 44);
+    if (o < 0) continue;
+    if (TERBUKA) o = .45 + .55 * o;                            // pantulan dinding dan lantai terang di bawah atap teras
+    //                                       // di dalam perabot atau dinding
     for (const a of [0, 1]) for (const b of [0, 1]) {
       const e = lampu(X(i + a), y, Z(j + b), 0, 1, 0, 2), s = samping ? 0 : matahari(X(i + a), y, Z(j + b), 4, .03), k = ((j - j0 + b) * LX + i + a) * 3;
-      for (let c = 0; c < 3; c++) g[k + c] = samping ? gabung(o, e) * H.lampu[c] * .85 : H.langit[c] * .85 * o + H.matahari[c] * S.y * s + 3 * e;
+      for (let c = 0; c < 3; c++) g[k + c] = samping ? gabung(o, e) * H.lampu[c] * .85 : H.langit[c] * (TERBUKA ? .6 : .85) * o + H.matahari[c] * S.y * s + 3 * e;
     }
   }
   fs.writeFileSync(sementara('l' + bagian), Buffer.from(g.buffer));
@@ -313,6 +318,7 @@ terang = h.mean(2, keepdims=True)
 h = np.clip(h * (terang / .8).clip(.05, 1.12) ** .9, 0, 1)
 h = np.where(h <= .0031308, h * 12.92, 1.055 * h ** (1 / 2.4) - .055)
 Image.fromarray((h * 255 + .5).astype('uint8')).save(keluar + 'cahaya-lantai' + A + '.jpg', quality=86)
+if A == '-l6': sys.exit()                                      # ruang terbuka tidak punya pantulan plafon
 P = Image.new('RGB', (W, H), (196, 190, 178))
 d = ImageDraw.Draw(P)
 px = lambda x: (x - Q['x0']) / (Q['x1'] - Q['x0']) * W

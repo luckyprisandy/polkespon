@@ -14,6 +14,7 @@ const muka=(B,r,x0,x1,y0,y1,z,o)=>B.atlas('tanda',[[x0,y0,z],[x1,y0,z],[x1,y1,z]
 function rumpun(B,x,y,z,w,h,r,a=0){for(let i=0;i<2;i++){const t=a+i*1.57,c=Math.cos(t)*w/2,s=Math.sin(t)*w/2;B.atlas('daun',[[x-c,y,z-s],[x+c,y,z+s],[x+c,y+h,z+s],[x-c,y+h,z-s]],r,{g:[.62,.62,1.12,1.12]})}}
 /* sulur gantung di tepi lantai: ar 'x' atau 'z' */
 function gantung(B,ar,a0,a1,y,m,h=1.7){const n=Math.max(1,Math.round((a1-a0)/3.4)),d=(a1-a0)/n;for(let i=0;i<n;i++){const p=a0+i*d,q=p+d,g=[.8,.8,1.1,1.1],k=h*(.75+.25*((i*7)%4)/3);B.atlas('daun',ar==='x'?[[p,y-k,m],[q,y-k,m],[q,y,m],[p,y,m]]:[[m,y-k,p],[m,y-k,q],[m,y,q],[m,y,p]],D.gantung,{g})}}
+const YA=U.ATAP=23.4; /* permukaan dek rooftop */
 const FH=U.FH,Y5=18; /* L1–L4 menyatu di fasad, L5 mundur di bawah atap */
 /* titik sambung untuk tahap berikutnya */
 VH.ANCHOR={lobi:{p:[8,0,25.4],t:'Lobi utama'},igd:{p:[-19,0,21.5],t:'Instalasi Gawat Darurat'},servis:{p:[-28,0,-30.2],t:'Akses servis dan basement'},courtyard:{p:[0,0,-14.2],t:'Pintu courtyard'},lift:{p:[0,0,-3.8],t:'Lift'},koridorIgd:{p:[-17,0,1],t:'Koridor IGD'},lab:{p:[-23,0,-5],t:'Laboratorium dan radiologi'},farmasi:{p:[27.7,0,-5],t:'Farmasi dan hemodialisis'},poli:{p:[17,0,1],t:'Poliklinik'}};
@@ -21,9 +22,18 @@ VH.ANCHOR={lobi:{p:[8,0,25.4],t:'Lobi utama'},igd:{p:[-19,0,21.5],t:'Instalasi G
 /* atap lebar: sisi bawah kayu naik ke arah tepi, tepi charcoal, atas landai */
 function atap(B,x0,x1,z0,z1,y,o={}){const ov=o.ov||6,ox0=x0-(o.w||ov),ox1=x1+(o.e||ov),oz0=z0-(o.n||ov),oz1=z1+(o.s||ov+1),up=o.naik||.9,f=o.depan||.9,t=.5;const hs=y+up+f,hn=y+up;
  const I=[[x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0]],O=[[ox0,hs,oz1],[ox1,hs,oz1],[ox1,hn,oz0],[ox0,hn,oz0]],T=O.map(p=>[p[0],p[1]+t,p[2]]);
+ if(o.dek)return dekAtap(B,I,O,T,o.dek);
  for(let i=0;i<4;i++){const j=(i+1)%4;B.poli([I[i],O[i],O[j],I[j]].reverse(),W.kayuM,{gain:i===0?2.2:1.95,g:[.62,1.05,1.05,.62].reverse()});B.poli([O[i],O[j],T[j],T[i]],W.atap)}
  const d=5,R=[[x0+d,y+up+1.9,z1-d],[x1-d,y+up+1.9,z1-d],[x1-d,y+up+1.9,z0+d],[x0+d,y+up+1.9,z0+d]];for(let i=0;i<4;i++){const j=(i+1)%4;B.poli([T[i],T[j],R[j],R[i]],W.atapA)}B.poli(R,W.atapA,{gain:1.12})}
 
+
+/* atap berteras: tepi, sisi bawah, dan bibir charcoal tetap; bagian tengahnya menjadi dek datar berparapet */
+function dekAtap(B,I,O,T,k){const y=k.y,m=1.2,P=[[I[0][0]-m,I[0][2]+m],[I[1][0]+m,I[1][2]+m],[I[2][0]+m,I[2][2]-m],[I[3][0]-m,I[3][2]-m]],h=y+1.1,l=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+ for(let i=0;i<4;i++){const j=(i+1)%4,ruas=(u,v)=>{const a=l(I[i],I[j],u),b=l(O[i],O[j],u),c=l(O[i],O[j],v),d=l(I[i],I[j],v),e=l(T[i],T[j],u),f=l(T[i],T[j],v),g=[P[i][0]+(P[j][0]-P[i][0])*u,h,P[i][1]+(P[j][1]-P[i][1])*u],q=[P[i][0]+(P[j][0]-P[i][0])*v,h,P[i][1]+(P[j][1]-P[i][1])*v];
+  B.poli([a,b,c,d].reverse(),W.kayuM,{gain:i===0?2.2:1.95,g:[.62,1.05,1.05,.62].reverse()});B.poli([b,c,f,e],W.atap);B.poli([e,f,q,g],W.atapA);const g0=[g[0],y-.2,g[2]],q0=[q[0],y-.2,q[2]];B.poli([q0,g0,g,q],W.putih);if(u>0)B.poli([a,b,e,g,g0].reverse(),W.putih);if(v<1)B.poli([d,c,f,q,q0],W.putih)};
+  if(i===k.sisi){const z0=I[i][2],z1=I[j][2],t=z=>(z-z0)/(z1-z0),a=t(k.z[0]),b=t(k.z[1]);ruas(0,Math.min(a,b));ruas(Math.max(a,b),1)}else ruas(0,1)}
+ /* lantai dek; isinya digambar oleh a11-rooftop.js saat pengunjung berada di sana */
+ B.poli(P.map(q=>[q[0],y-.06,q[1]]),W.pave,{gain:.72});if(k.heli){const[x,z]=k.heli,c=(R,t,w)=>B.poli(Array.from({length:36},(_,i)=>[x+Math.sin(i/18*PI)*R,y-t,z+Math.cos(i/18*PI)*R]),w,{k:'padat'});c(9.6,.045,0xeef0ec);c(9.1,.04,0x4d5558);for(const[a,b]of[[1.7,5.2],[5.2,1.7]])B.kotak(x-a,x+a,y-.05,y-.025,z-b,z+b,0xf4f5f2,{k:'padat'})}}
 /* panel kisi kayu: dinding kayu gelap tipis + bilah menonjol. arah: 'x' (menghadap ±z) atau 'z' (menghadap ±x) */
 function kisi(B,ar,a0,a1,y0,y1,muka,s,o={}){const n=Math.max(3,Math.round((a1-a0)/(o.jarak||.55)));for(let i=0;i<n;i++){const a=a0+(i+.5)*(a1-a0)/n;ar==='x'?B.kotak(a-.1,a+.1,y0,y1,Math.min(muka,muka+s*.32),Math.max(muka,muka+s*.32),W.kayu):B.kotak(Math.min(muka,muka+s*.32),Math.max(muka,muka+s*.32),y0,y1,a-.1,a+.1,W.kayu)}}
 
@@ -63,7 +73,7 @@ function sayap(s){const B=new VH.Zona(s<0?'sayap-barat':'sayap-timur',BAHAN);con
  for(let z=zb+3;z<zf-2;z+=U.BENTANG)for(const X of[x0+2.45,x1-2.45])B.kotak(X-.2,X+.2,Y5,U.TINGGI,z-.2,z+.2,W.gelap);
  /* muka utara */
  for(let n=1;n<4;n++)for(const x of[x0+1.5,x0+9.5,x0+17.5])kisi(B,'x',x,x+4,n*FH+.25,n*FH+3.85,zb+.12,-1);
- atap(B,x0+2.4,x1-2.4,zb+2.4,zf-1.8,U.TINGGI,s<0?{e:4.6}:{w:4.6});
+ atap(B,x0+2.4,x1-2.4,zb+2.4,zf-1.8,U.TINGGI,s<0?{e:4.6,dek:{y:YA,sisi:1,z:[-12,4],heli:[-28,-17.2]}}:{w:4.6,dek:{y:YA,sisi:3,z:[-12,4]}});
  if(s<0){/* IGD: kanopi merah di sisi dalam sayap barat, menghadap halaman ambulans */
   B.kotak(-16.6,-8.6,3.6,5.6,13,36,W.merah);B.poli([[-16.4,3.52,13.2],[-8.8,3.52,13.2],[-8.8,3.52,35.8],[-16.4,3.52,35.8]],W.kayuM,{gain:2.6});for(let z=14.4;z<35.6;z+=1.53)if(Math.abs((z-17)%5)>.6&&Math.abs((z-17)%5)<4.4)B.kotak(-16.2,-9,3.42,3.52,z-.06,z+.06,W.kayu);for(const z of[14,26.6,35]){B.kotak(-10.2,-9.2,0,3.5,z-.5,z+.5,W.batu);B.halang(-10.4,-9,z-.7,z+.7)}
   B.atlas('tanda',[[-16.6,3.66,36.03],[-8.6,3.66,36.03],[-8.6,5.54,36.03],[-16.6,5.54,36.03]],T.igd);B.atlas('tanda',[[-8.57,3.68,35],[-8.57,3.68,27],[-8.57,5.55,27],[-8.57,5.55,35]],T.igd);
@@ -152,7 +162,13 @@ function hub(){const B=new VH.Zona('hub',BAHAN),zb=-14,zf=6,zi=-4;
  const gl=0x9fd3d2;B.poli([[-16,4.5,zf],[16,4.5,zf],[16,20.5,zf],[-16,20.5,zf]],gl,{k:'kaca',terang:1});B.poli([[-16,0,zf],[-5.6,0,zf],[-5.6,4.5,zf],[-16,4.5,zf]],gl,{k:'kaca',terang:1});
  for(let x=-16;x<=16;x+=2.667)B.kotak(x-.08,x+.08,x>-5.7?4.4:0,20.5,zf-.1,zf+.15,W.gelap);for(const y of[4.5,9,13.5,18,20.4])B.kotak(-16,16,y-.1,y+.1,zf-.1,zf+.12,W.gelap);B.kotak(-16,-5.6,.1,.3,zf-.1,zf+.12,W.gelap);
  B.kotak(-16.5,16.5,20.5,21.1,zb-.5,zf+1,W.atap);
- B.kotak(-9,9,21.1,23.8,-12,-1,W.kayuM);B.kotak(-9,9,23.8,25,-12.05,-.95,0xffffff,{k:'pita'});atap(B,-9,9,-12,-1,25,{ov:5.5,s:7.5});
+ /* teras atap di depan lobi lift rooftop: badan kayu, dek, pagar kaca, dan lobi berdinding kaca di bawah atap tertinggi */
+ B.kotak(-17.2,17.2,21.1,YA-.08,-12,4,W.kayuM);B.poli([[-17.2,YA-.06,4],[17.2,YA-.06,4],[17.2,YA-.06,-12],[-17.2,YA-.06,-12]],W.pave,{gain:.72});
+ {const g=0xa9d3d2,k=(...P)=>B.poli(P,g,{k:'kaca',terang:1}),h=YA+1.3,t=YA+4.1;k([-17.2,YA,4],[17.2,YA,4],[17.2,h,4],[-17.2,h,4]);B.kotak(-17.2,17.2,h,h+.06,3.96,4.04,W.gelap);for(let x=-17.2;x<17.3;x+=2.8667)B.kotak(x-.03,x+.03,YA-.06,h,3.97,4.03,W.gelap);
+  for(const s of[-1,1]){const x=s*9;k([Math.min(x,s*1.5),YA,2],[Math.max(x,s*1.5),YA,2],[Math.max(x,s*1.5),t,2],[Math.min(x,s*1.5),t,2]);k([x,YA,-4],[x,YA,-1.6],[x,t,-1.6],[x,t,-4]);k([Math.min(s*9.1,s*17.2),YA,-12],[Math.max(s*9.1,s*17.2),YA,-12],[Math.max(s*9.1,s*17.2),h,-12],[Math.min(s*9.1,s*17.2),h,-12]);B.kotak(Math.min(s*9,s*17.2),Math.max(s*9,s*17.2),h,h+.06,-12.04,-11.96,W.gelap);for(const z of[-4,-1.6,2])B.kotak(x-.06,x+.06,YA-.06,t+(z>0?.5:0),z-.06,z+.06,W.gelap)}
+  k([-1.5,YA+2.7,2],[1.5,YA+2.7,2],[1.5,t,2],[-1.5,t,2]);for(const x of[-6.5,-4,-1.5,1.5,4,6.5])B.kotak(x-.05,x+.05,YA-.06,t+.5,1.94,2.06,W.gelap);B.kotak(-9,9,YA+2.62,YA+2.74,1.93,2.07,W.gelap);B.kotak(-9,9,t-.08,t+.04,1.93,2.07,W.gelap);
+  /* langit-langit lobi */B.poli([[-9,27.1,-4],[9,27.1,-4],[9,27.1,-1],[-9,27.1,-1]],W.kayuM,{gain:2})}
+ B.kotak(-9,9,23.1,25.9,-12,-6.6,W.kayuM);for(const s of[-1,1])B.kotak(Math.min(s*1.25,s*9),Math.max(s*1.25,s*9),23.1,25.9,-6.6,-4,W.kayuM);B.kotak(-1.25,1.25,25.9,27,-6.6,-4,W.kayuM);B.kotak(-9,9,25.9,27.1,-12.05,-3.95,0xffffff,{k:'pita'});atap(B,-9,9,-12,-1,27.1,{ov:5.5,s:7.5});
  /* lobi depan: volume kaca satu lantai dengan taman atap, bisa dimasuki */
  lobi(B,zi,zf);
  B.atlas('tanda',[[1.9,3.15,zb-.25],[-1.9,3.15,zb-.25],[-1.9,4.14,zb-.25],[1.9,4.14,zb-.25]],T.courtyard);gantung(B,'x',-6.4,-.2,5.2,30.65,1.1);B.kotak(-6.6,16,4.4,5.1,zf+.2,30.6,W.atap);B.kotak(-5.6,15,5.1,5.7,zf+1.5,26.5,W.hijau);

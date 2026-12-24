@@ -79,8 +79,10 @@ function taman(){const B=new VH.Zona('taman',BAHAN),r=acakDari(77);kolam(B,r);
  /* gugus batu dan tanaman tropis di kiri depan */for(const[x,z,s]of[[-9,72.4,1.0],[-10.6,73.1,.65],[-22,72,1.15],[-23.8,72.9,.7],[-32,73,.9],[-6.4,71.2,.5]]){batu(B,x,0,z,s,{sy:.8});B.halang(x-s,x+s,z-s*.8,z+s*.8)}
  for(let i=0;i<54;i++){const x=-5.6-r()*29,z=70.6+r()*4.6,k=.8+r()*.7,j=['keladi','pakis','puring','bunga','rumput','keladi'][i%6];i%7===3?rumpun(B,x,0,z,2.3*k,1.55*k,D.bunga,r()*3):semak(B,x,0,z,2.1*k,(j==='bunga'?.8:1.4)*k,j,r()*3)}
  for(let i=0;i<16;i++){const x=5.4+r()*5,z=70.6+r()*4.4,k=.8+r()*.6,j=['keladi','pakis','rumput','bunga'][i%4];semak(B,x,0,z,2*k,(j==='bunga'?.75:1.3)*k,j,r()*3)}
+ /* papan titik kumpul evakuasi, terbaca dari kedua sisi */{const x=-30.5,z=64.2;for(const s of[-1,1])B.kotak(x+s*.62-.04,x+s*.62+.04,0,2.5,z-.04,z+.04,W.gelap);B.kotak(x-.78,x+.78,1.02,2.58,z-.03,z+.03,W.gelap);for(const ar of['u','s'])VH.ALAT.papan(B,[256,544,255,255],ar,x,1.8,z+(ar==='u'?.035:-.035),1.48,1.48,'tanda16');B.halang(x-.8,x+.8,z-.1,z+.1)}
  peneduh(B,-16,71.6,1.9,r);peneduh(B,39.5,71.6,1.7,r);
  return B}
 Object.assign(VH.ALAT,{semak,batuAlam:batu,mobil,ambulans,bangkuTaman,lampuTaman,peneduh});
 VH.MODUL_ZONA.taman=taman;
+VH.KET_LUAR=[{t:'Titik kumpul evakuasi: setelah keluar dari gedung, berkumpullah di sini dan tunggu sampai semua orang selesai didata. Jangan kembali masuk sebelum dinyatakan aman.',p:[-30.5,1.8,64.2],u:[1.7,1.7,.4],q:[-44,-16,50,74]}];
 })();
