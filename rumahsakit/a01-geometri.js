@@ -30,7 +30,7 @@ const petaCahaya=tx('cahaya-tanah.jpg'),tanahOpt={lightMap:petaCahaya,lightMapIn
 /* pantulan langit pada kaca */
 const pantul=tx('langit.jpg',true);pantul.mapping=THREE.EquirectangularReflectionMapping;
 /* lantai mengilap: pantulan plafon dan lampunya dihitung tepat di bidang plafon, cukup satu pembacaan tekstur per piksel */
-const kilap=(m,pantulan,L=VH.LANTAI)=>{m.customProgramCacheKey=()=>'kilap'+[L.x0,L.x1,L.z0,L.z1];m.onBeforeCompile=s=>{const f=v=>`(${v.toFixed(3)})`;s.uniforms.pantulan={value:pantulan};
+const kilap=(m,pantulan,L=VH.LANTAI)=>{m.userData.pantulan=pantulan;m.customProgramCacheKey=()=>'kilap'+[L.x0,L.x1,L.z0,L.z1];m.onBeforeCompile=s=>{const f=v=>`(${v.toFixed(3)})`;s.uniforms.pantulan={value:pantulan};
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vArah;varying vec3 vTitik;').replace('#include <project_vertex>','#include <project_vertex>\nvTitik=(modelMatrix*vec4(transformed,1.)).xyz;vec3 gs=viewMatrix[3].xyz;vArah=vTitik+vec3(dot(viewMatrix[0].xyz,gs),dot(viewMatrix[1].xyz,gs),dot(viewMatrix[2].xyz,gs));');
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vArah;varying vec3 vTitik;uniform sampler2D pantulan;').replace('#include <envmap_fragment>',`{vec3 a=normalize(vArah);float c=clamp(-a.y,.02,1.);vec2 g=a.xz*(${f(L.plafon-.15)}/c),t=vTitik.xz+g;float jauh=smoothstep(5.,13.,length(g));
  vec3 p=mix(texture2D(pantulan,vec2((t.x-${f(L.x0)})/${f(L.x1-L.x0)},(${f(L.z1)}-t.y)/${f(L.z1-L.z0)})).rgb,vec3(.62,.58,.5),jauh);p*=p*1.75;outgoingLight=mix(outgoingLight,p,.07+.55*pow(1.-c,3.));}`)};return m};
