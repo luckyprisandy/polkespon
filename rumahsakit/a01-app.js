@@ -113,6 +113,9 @@ const dibidik=()=>{cam.updateMatrixWorld(true);sinar.setFromCamera(TENGAH,cam);c
 const sentuh=AVATARSentuh.pasang({wadah:ui,aktif:()=>jalanKah()&&!XR(),jalan:(f,s,lari)=>{if(sibuk)return;const v=(lari?6:3)*sentuhDt;maju(f*v,s*v)},
  menoleh:(x,y)=>{rig.rotation.y-=x*2.1*sentuhDt;cam.rotation.x=Math.max(-1.1,Math.min(1.1,cam.rotation.x-y*1.3*sentuhDt))},
  bidik:()=>dibidik()||tawaran&&!tawaran.kabin,pilih:()=>{const m=dibidik();if(m)onPick('b:'+BIDANG.findIndex(b=>b.m===m));else if(tawaran&&!tawaran.kabin)tawaran.o[0].fn()}});
+AVATARSentuh.layarPenuh({wadah:ui,pesan:t=>{pesan=t;jeda=12;segarkan()}});
+/* di HP, delapan tombol titik mulai diganti kelompok pertama pada daftar lokasi supaya baris bawah tetap pendek */
+let ringkas=false;function ringkasLokasi(){ringkas=true;const s=ui.querySelector('#a01-ruang'),g=document.createElement('optgroup');g.label='Titik mulai';for(const k of MULAI){const o=document.createElement('option');o.value=k;o.textContent=TAMPAK[k].t;g.appendChild(o)}s.options[0].textContent='Pindah lokasi';s.insertBefore(g,s.children[1]);tombol()}
 const mulaiJalan=ui.querySelector('#a01-mulai');mulaiJalan.onclick=()=>tampak('jalan');
 const tip=document.getElementById('vk-tip');if(tip)tip.style.display='none';
 let snap=0,tik=0,acc=0,n=0;
@@ -136,9 +139,9 @@ function gerakPintu(dt){for(const p of pintu){const mau=Math.hypot(kep.x-p.x,kep
 function update(dt){aturTajam();if(antre.length&&!XR())panaskan([antre.shift()]);pilihZona();gerakPintu(dt);gerakLift(dt);const LG=VH.LANTAI_GEDUNG[lt];if(LG.gerak&&LG.grup)LG.gerak(dt,LG);catat();K.panel.visible=XR();if(!XR()&&(cam.fov!==fov||cam.far!==600)){cam.far=600;cam.fov=fov;cam.updateProjectionMatrix()}
  if(XR()){const ss=R.xr.getSession();if(ss)for(const i of ss.inputSources){const g=i.gamepad;if(!g||g.axes.length<4)continue;const x=g.axes[2],y=g.axes[3];if(i.handedness==='left'&&Math.hypot(x,y)>.2)maju(-y*2*dt,x*2*dt);if(i.handedness==='right'){snap-=dt;if(Math.abs(x)>.7&&snap<=0){snap=.35;cam.getWorldPosition(kep);const a=kep.clone();rig.rotation.y-=Math.sign(x)*PI/6;rig.updateMatrixWorld(true);cam.getWorldPosition(kep);rig.position.x+=a.x-kep.x;rig.position.z+=a.z-kep.z}}}}
  else if(jalanKah()){const v=(tk.shift?7:3)*dt,f=(tk.w||tk.arrowup?1:0)-(tk.s||tk.arrowdown?1:0),b=(tk.a||tk.arrowleft?1:0)-(tk.d||tk.arrowright?1:0);if(f)maju(f*v,0);if(b)rig.rotation.y+=b*1.5*dt}
- sentuhDt=Math.min(dt,.1);sentuh.perbarui();ui.classList.toggle('sentuh',sentuh.sentuh);mulaiJalan.hidden=!sentuh.sentuh||jalanKah()||XR();
+ sentuhDt=Math.min(dt,.1);sentuh.perbarui();ui.classList.toggle('sentuh',sentuh.sentuh);if(sentuh.sentuh&&!ringkas)ringkasLokasi();mulaiJalan.hidden=!sentuh.sentuh||jalanKah()||XR();
  if(jeda>0&&(jeda-=dt)<=0){jeda=0;pesan='';modul=null;segarkan()}
- K.placeUI(false);acc+=dt;n++;if((tik+=dt)>.5){const r=R.info.render;info.textContent=`${r.triangles.toLocaleString('id-ID')} segitiga · ${r.calls} draw call · ${Math.round(n/acc)} fps di perangkat ini`+(jalanKah()&&!sentuh.sentuh?' · W A S D untuk jalan, seret untuk menoleh, ketuk tanah untuk pindah':'');tik=acc=n=0}}
+ K.placeUI(false);acc+=dt;n++;if((tik+=dt)>.5){const r=R.info.render;info.textContent=sentuh.sentuh?Math.round(n/acc)+' fps':`${r.triangles.toLocaleString('id-ID')} segitiga · ${r.calls} draw call · ${Math.round(n/acc)} fps di perangkat ini`+(jalanKah()?' · W A S D untuk jalan, seret untuk menoleh, ketuk tanah untuk pindah':'');tik=acc=n=0}}
 R.xr.addEventListener('sessionstart',()=>setTimeout(()=>{const s=R.xr.getSession(),l=s&&s.renderState.baseLayer;if(l&&'fixedFoveation' in l)l.fixedFoveation=.6; /* tepi pandangan digambar lebih kasar */if(!jalanKah())tempatkan('lobi');menu='mulai';K.go('a01');K.placeUI(true)},120));R.xr.addEventListener('sessionend',()=>setTimeout(()=>{menu='';tempatkan(jalanKah()?kini:'jalan')},120));
 K.start();K.go('a01');rig.rotation.order='YXZ';tampak(TAMPAK[new URLSearchParams(location.search).get('tampak')]?new URLSearchParams(location.search).get('tampak'):'perspektif');
 window.__A01={pilihZona,gerakPintu,pindah,setLantai,tempatkan,masukLift,tekanLantai,status:()=>({lt,sibuk,liftBuka,gelap,tawaran:tawaran&&tawaran.t,kini}),mulaiUkur,K,VH,tampak,boleh,klik,TAJAM,antre,dibidik};

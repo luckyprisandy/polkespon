@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AVATAR RS">
+<link rel="apple-touch-icon" href="avatar-mark.png">
 <title>AVATAR · Virtual Hospital (dalam pengembangan)</title>
 <style>
 #a01-ui{position:absolute;inset:0;pointer-events:none;z-index:4}
@@ -12,7 +16,7 @@
 #a01-tampak select{pointer-events:auto;min-height:44px;max-width:250px;padding:0 14px;border:2px solid #006b68;border-radius:22px;background:#fff;color:#0a3a3a;font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
 #a01-tampak select.aktif{background:#006b68;color:#fff}
 #a01-tampak select:focus-visible,#a01-kabar button:focus-visible,#a01-tampak button:focus-visible{outline:3px solid #c6dc1d;outline-offset:2px}
-#a01-info{position:absolute;left:12px;top:12px;margin:0;padding:6px 12px;border-radius:8px;background:rgba(10,40,40,.78);color:#fff;font:500 13px Inter,system-ui,sans-serif;max-width:calc(100% - 24px)}
+#a01-info{position:absolute;left:12px;top:12px;margin:0;padding:6px 12px;border-radius:8px;background:rgba(10,40,40,.78);color:#fff;font:500 13px Inter,system-ui,sans-serif;max-width:calc(100% - 80px)}
 #a01-kabar{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);margin:0;padding:12px 20px;border-radius:12px;background:#006b68;color:#fff;font:600 16px Inter,system-ui,sans-serif;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box}
 #a01-henti{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:#0b3a40;color:#fff;font:500 18px/1.5 Inter,system-ui,sans-serif;text-align:center}
 #a01-henti a,#a01-henti button{display:inline-block;min-height:44px;padding:10px 20px;box-sizing:border-box;border:2px solid #fff;border-radius:22px;background:none;color:#fff;font:600 16px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
@@ -22,12 +26,15 @@
 /* layar sempit: satu baris yang bisa digeser, supaya tombol tidak menutupi ruangan */
 @media(max-width:760px){#a01-tampak{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;pointer-events:auto;padding-bottom:6px;scrollbar-width:none}#a01-tampak::-webkit-scrollbar{display:none}#a01-tampak button,#a01-tampak select{flex:none}#a01-kabar{bottom:84px}}
 /* HP dan tablet: kabar di atas supaya tidak tertutup stik, dan tajuk halaman dibuat ringkas */
-#a01-ui.sentuh #a01-kabar{bottom:auto;top:44px}
+#a01-ui.sentuh #a01-kabar{bottom:auto;top:60px}
 #a01-ui.sentuh #a01-info{top:8px;left:8px;padding:4px 10px;font-size:12px}
 #a01-mulai{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);min-height:56px;padding:0 28px;border:2px solid #0a3232;border-radius:28px;background:#c6dc1d;color:#0a3232;font:600 18px Inter,system-ui,sans-serif;white-space:nowrap;pointer-events:auto}
 #a01-mulai[hidden]{display:none}
 @media(pointer:coarse) and (max-width:760px),(pointer:coarse) and (max-height:500px){body .vk-h{padding:6px 10px;gap:6px 10px}body .vk-h p{font-size:0}body .vk-h p a{font-size:13px}body .vk-h h1{font-size:16px}body .vk-logo{width:32px;height:32px}body .vk-t{min-width:120px}#vk-vr:disabled{display:none}body .vk-b{padding:0 12px;font-size:14px}}
-@media(pointer:coarse) and (orientation:landscape) and (max-height:500px){#a01-tampak{left:220px;right:220px;bottom:4px;padding:0 0 6px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;pointer-events:auto;scrollbar-width:none}#a01-tampak::-webkit-scrollbar{display:none}#a01-tampak button,#a01-tampak select{flex:none}#a01-mulai{bottom:66px}#a01-ui.sentuh #a01-kabar{top:6px;padding:8px 14px;z-index:6}#a01-ui.sentuh #a01-kabar button,#a01-ui.sentuh #a01-kabar a{margin:2px 0 2px 8px;padding:8px 14px}}
+#a01-ui.sentuh #a01-tampak{flex-wrap:nowrap;justify-content:center;overflow:visible;padding:0 12px}
+#a01-ui.sentuh #a01-tampak button{display:none}
+#a01-ui.sentuh #a01-tampak select{flex:0 1 190px;min-width:0;max-width:190px;text-overflow:ellipsis}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:500px){#a01-ui.sentuh #a01-tampak{left:206px;right:206px;bottom:10px}#a01-mulai{bottom:66px}#a01-ui.sentuh #a01-kabar{top:6px;left:12px;right:60px;transform:none;margin:0 auto;max-width:calc(100% - 72px);padding:8px 14px;z-index:6}#a01-ui.sentuh #a01-kabar button,#a01-ui.sentuh #a01-kabar a{margin:2px 0 2px 8px;padding:8px 14px}}
 </style>
 </head>
 <body>

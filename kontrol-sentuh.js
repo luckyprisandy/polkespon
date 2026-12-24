@@ -9,7 +9,11 @@
      bidik:()=>false,        benar bila ada benda yang bisa dipilih di tengah layar (opsional)
      pilih:()=>{}            dipanggil saat tombol Pilih ditekan (opsional)
    });
-   Panggil S.perbarui() sekali tiap frame. */
+   Panggil S.perbarui() sekali tiap frame.
+
+   AVATARSentuh.layarPenuh({wadah,pesan:teks=>{}})  tombol layar penuh di sudut kanan atas, seperti pada pemutar video.
+   Kepala halaman (.vk-h) disembunyikan selama layar penuh. Browser yang tidak punya layar penuh (iPhone) tetap mendapat
+   tampilan tanpa kepala halaman, dan pesan() menerima petunjuk memasangnya di layar utama. */
 (function(){
 const GAYA=`
 .ks{position:absolute;inset:0;pointer-events:none;z-index:5;--ks:clamp(104px,30vmin,132px);--ks-bawah:78px;--ks-tepi:14px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -37,7 +41,21 @@ function buatStik(induk,kelas,label){const e=document.createElement('div');e.cla
  e.addEventListener('pointermove',p=>{if(p.pointerId===id)geser(p)});
  for(const n of['pointerup','pointercancel','lostpointercapture'])e.addEventListener(n,p=>{if(p.pointerId===id)lepas()});
  return{v,lepas}}
-window.AVATARSentuh={pasang(o){
+const GAYA_PENUH=`
+.ks-penuh{position:absolute;right:8px;top:8px;z-index:7;width:44px;height:44px;padding:0;border:0;border-radius:10px;background:rgba(10,40,40,.78);color:#fff;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+.ks-penuh svg{display:block;width:24px;height:24px;margin:auto;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ks-penuh:focus-visible{outline:3px solid #c6dc1d;outline-offset:2px}
+html.layar-penuh .vk-h,html.layar-penuh .vk-id{display:none}`,IKON={buka:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',tutup:'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5'};
+function layarPenuh(o){const d=document,akar=d.documentElement,gaya=d.createElement('style');gaya.textContent=GAYA_PENUH;d.head.appendChild(gaya);
+ const b=d.createElement('button');b.type='button';b.className='ks-penuh';o.wadah.appendChild(b);
+ const minta=akar.requestFullscreen||akar.webkitRequestFullscreen,elemen=()=>d.fullscreenElement||d.webkitFullscreenElement;
+ const terpasang=()=>navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
+ const atur=v=>{akar.classList.toggle('layar-penuh',v);b.setAttribute('aria-label',v?'Keluar dari layar penuh':'Layar penuh');b.title=b.getAttribute('aria-label');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(v?IKON.tutup:IKON.buka)+'"/></svg>';dispatchEvent(new Event('resize'))};
+ const tanpaApi=()=>{atur(true);if(o.pesan&&!terpasang())o.pesan('Untuk layar penuh di iPhone: ketuk Bagikan, pilih Tambah ke Layar Utama, lalu buka AVATAR dari sana.')};
+ b.onclick=()=>{if(akar.classList.contains('layar-penuh')){if(elemen())(d.exitFullscreen||d.webkitExitFullscreen).call(d);else atur(false);return}
+  if(!minta){tanpaApi();return}try{const p=minta.call(akar,{navigationUI:'hide'});if(p&&p.catch)p.catch(tanpaApi)}catch(_){tanpaApi()}};
+ for(const n of['fullscreenchange','webkitfullscreenchange'])d.addEventListener(n,()=>atur(!!elemen()));atur(false);return b}
+window.AVATARSentuh={layarPenuh,pasang(o){
  const gaya=document.createElement('style');gaya.textContent=GAYA;document.head.appendChild(gaya);
  const ui=document.createElement('div');ui.className='ks';ui.hidden=true;ui.addEventListener('contextmenu',e=>e.preventDefault());o.wadah.appendChild(ui);
  const kiri=buatStik(ui,'kiri','Jalan'),kanan=buatStik(ui,'kanan','Menoleh');
