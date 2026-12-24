@@ -13,13 +13,17 @@ function alveoli(A,pre,o={}){const root=new THREE.Group(),R=.14,P=[[-.29,.02,0],
   const surfM=new THREE.MeshStandardMaterial({color:lin(0xf5df70),roughness:.4,side:THREE.DoubleSide,transparent:true,opacity:.0,depthWrite:false});
   const fluM=new THREE.MeshStandardMaterial({color:lin(0x7fc8f0),roughness:.2,transparent:true,opacity:.5,depthWrite:false});
   const cl0=new THREE.Group();root.add(cl0);const alv=[],flu=[],sur=[];
-  P.forEach(p=>{const w=new THREE.Mesh(new THREE.SphereGeometry(R,20,14,Math.PI,Math.PI),wallM);w.position.copy(p);cl0.add(w);alv.push(w);
+  /* dinding 6 alveolus digabung menjadi satu mesh (satu draw call) */
+  {const w=new THREE.Mesh(HJ.gnMerge(P.map(p=>new THREE.SphereGeometry(R,20,14,Math.PI,Math.PI).translate(p.x,p.y,p.z))),wallM);cl0.add(w);alv.push(w);if(A)A.pk(w,pre+'alveolus',o.wallPrio??1)}
+  P.forEach(p=>{
     const s=new THREE.Mesh(new THREE.SphereGeometry(R*.93,18,12,Math.PI,Math.PI),surfM);s.position.copy(p);cl0.add(s);sur.push(s);
     const f=new THREE.Mesh(new THREE.SphereGeometry(R*.9,16,12),fluM);f.position.copy(p);cl0.add(f);flu.push(f);
-    if(A){A.pk(w,pre+'alveolus',o.wallPrio??1);A.pk(s,pre+'surfaktan',o.surfPrio??0);A.pk(f,pre+'cairan_paru',2)}});
+    if(A){A.pk(s,pre+'surfaktan',o.surfPrio??0);A.pk(f,pre+'cairan_paru',2)}});
   const brM=new THREE.MeshStandardMaterial({color:lin(0xd89a90),roughness:.5});
-  const br=HJ.gnVessel([V(0,.85,-.16),V(0,.6,-.16),BR],.055,0,{mat:brM});cl0.add(br);if(A)A.pk(br,pre+'bronkiolus');
-  const ducts=P.map(p=>{const top=p.clone().add(BR.clone().sub(p).setLength(R*.8)).add(V(0,0,-R*.2));const m=HJ.gnVessel([BR,BR.clone().lerp(top,.5).add(V(0,.03,-.04)),top],.028,0,{mat:brM});cl0.add(m);if(A)A.pk(m,pre+'bronkiolus');return HJ.gnVessel([V(0,.85,-.16),BR,top,p],.01,0)});
+  /* bronkiolus + 6 duktus alveolaris digabung menjadi satu mesh (satu draw call) */
+  const brG=[HJ.gnVessel([V(0,.85,-.16),V(0,.6,-.16),BR],.055,0,{mat:brM}).geometry];
+  const ducts=P.map(p=>{const top=p.clone().add(BR.clone().sub(p).setLength(R*.8)).add(V(0,0,-R*.2));brG.push(HJ.gnVessel([BR,BR.clone().lerp(top,.5).add(V(0,.03,-.04)),top],.028,0,{mat:brM}).geometry);return new THREE.CatmullRomCurve3([V(0,.85,-.16),BR,top,p],false,'catmullrom',.3)});
+  const br=new THREE.Mesh(HJ.gnMerge(brG),brM);cl0.add(br);if(A)A.pk(br,pre+'bronkiolus');
   /* kapiler (biru → merah) & limfe di belakang gugus */
   const capB=HJ.gnVessel([[-.62,.35,-.2],[-.35,.12,-.18],[-.12,-.1,-.2],[.05,-.38,-.19],[.1,-.55,-.2]],.022,0x4a6ad0,{});const capR=HJ.gnVessel([[.1,-.55,-.2],[.3,-.3,-.18],[.42,-.02,-.2],[.38,.25,-.19],[.6,.38,-.2]],.022,0xd04040,{});
   const capB2=HJ.gnVessel([[-.6,-.1,-.2],[-.3,-.42,-.19],[0,-.2,-.21],[.2,.12,-.2],[.05,.32,-.2]],.016,0x7050b0,{});
@@ -27,9 +31,9 @@ function alveoli(A,pre,o={}){const root=new THREE.Group(),R=.14,P=[[-.29,.02,0],
   if(A){[capB,capR,capB2].forEach(m=>A.pk(m,pre+'kapiler_paru'));A.pk(lym,pre+'limfe_paru')}
   /* partikel: udara (putih) lewat saluran, Na⁺ (kuning), cairan ke interstisial (biru muda) */
   const ctxF={group:root};
-  const airF=ducts.map(d=>{const f=HJ.gnFlow(ctxF,d.userData.curve,5,'#ffffff',.035,{parent:cl0,rate:.35});f.material.depthTest=false;f.renderOrder=3;return f});
-  const naF=P.map((p,i)=>{const c=new THREE.CatmullRomCurve3([p.clone(),p.clone().add(V(Math.cos(i*2.1)*R*.6,Math.sin(i*2.1)*R*.6,-R*.5)),p.clone().add(V(Math.cos(i*2.1)*R*1.1,Math.sin(i*2.1)*R*1.1,-R*.9))]);const f=HJ.gnFlow(ctxF,c,4,'#ffe060',.03,{parent:cl0,rate:.25});f.material.depthTest=false;f.renderOrder=3;return f});
-  const toLym=P.map((p,i)=>{const end=i%2?capB.userData.curve.getPointAt(.15+i*.12):lym.userData.curve.getPointAt(cl(.2+(p.y+.3)*.6));const c=new THREE.CatmullRomCurve3([p.clone().add(V(0,0,-.05)),p.clone().lerp(end,.5).add(V(0,0,-.06)),end]);const f=HJ.gnFlow(ctxF,c,5,'#9ad8ff',.035,{parent:root,rate:.2});f.material.depthTest=false;f.renderOrder=3;return f});
+  const airF=[ducts].map(cs=>{const f=HJ.gnFlowMulti(ctxF,cs,5,'#ffffff',.035,{parent:cl0,rate:.35});f.material.depthTest=false;f.renderOrder=3;return f});
+  const naF=[P.map((p,i)=>new THREE.CatmullRomCurve3([p.clone(),p.clone().add(V(Math.cos(i*2.1)*R*.6,Math.sin(i*2.1)*R*.6,-R*.5)),p.clone().add(V(Math.cos(i*2.1)*R*1.1,Math.sin(i*2.1)*R*1.1,-R*.9))]))].map(cs=>{const f=HJ.gnFlowMulti(ctxF,cs,4,'#ffe060',.03,{parent:cl0,rate:.25});f.material.depthTest=false;f.renderOrder=3;return f});
+  const toLym=[P.map((p,i)=>{const end=i%2?capB.userData.curve.getPointAt(.15+i*.12):lym.userData.curve.getPointAt(cl(.2+(p.y+.3)*.6));return new THREE.CatmullRomCurve3([p.clone().add(V(0,0,-.05)),p.clone().lerp(end,.5).add(V(0,0,-.06)),end])})].map(cs=>{const f=HJ.gnFlowMulti(ctxF,cs,5,'#9ad8ff',.035,{parent:root,rate:.2});f.material.depthTest=false;f.renderOrder=3;return f});
   const air=(()=>{const n=P.length*10,a=new Float32Array(n*3),base=[];for(let i=0;i<n;i++){const p=P[i%P.length],d=V(Math.random()-.5,Math.random()-.5,-Math.random()*.6).normalize().multiplyScalar(R*.65*Math.cbrt(Math.random()));base.push(p.clone().add(d))}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));const m=new THREE.Points(g,new THREE.PointsMaterial({size:.028,map:glowTexture('#ffffff'),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));m.frustumCulled=false;cl0.add(m);
     m.userData.tick=t=>{for(let i=0;i<n;i++){a[i*3]=base[i].x+.012*Math.sin(t*2+i);a[i*3+1]=base[i].y+.012*Math.cos(t*1.7+i*1.3);a[i*3+2]=base[i].z}g.attributes.position.needsUpdate=true};return m})();

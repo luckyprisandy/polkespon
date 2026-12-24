@@ -15,6 +15,11 @@ Lingkungan: Playwright + Google Chrome headless, WebGL via SwiftShader (perangka
 | G08 The First Breath | 21/21 (100) | 19/21 (90) | 20/21 (95) | tanpa nilai |
 Setiap laporan tersimpan dengan `modul=kb1-genesis/GNN`; topik ulang sesuai soal yang salah.
 
+## Uji ulang setelah peringanan (24 Desember 2026)
+- G01 Scene 03: ±117 rb → ±74 rb segitiga. G08 Scene 05: 156 → 102 draw call (partikel aliran tiap sirkuit dan alveolus digabung menjadi satu objek; dinding alveolus & bronkiolus digabung). G06 Scene 04: 103 → 71 draw call.
+- Alur penuh 8 journey × 4 mode: 32/32 selesai, 0 error JavaScript. Memori stabil 74/22.
+- Alat uji ketuk menandai beberapa target G01 (fimbria, korona, silia, granula korteks, akrosom) "tidak terjangkau"; hasil yang sama muncul pada versi sebelum perubahan, jadi itu keterbatasan alat uji untuk mesh instanced/titik, bukan regresi. Tetap perlu dicoba dengan sinar kontroler di Quest.
+
 ## Uji ulang setelah model HRA dipasang (23 Desember 2026)
 - Model Human Reference Atlas (CC BY 4.0): panggul G07, plasenta G05, ruang jantung G06/G08 (lihat ASSET-LICENSES.md).
 - Alur penuh 8 journey × 4 mode: 32/32 selesai, 0 error JavaScript; nilai Practice/Assessment sesuai jumlah salah yang disengaja.
@@ -42,13 +47,13 @@ Setiap laporan tersimpan dengan `modul=kb1-genesis/GNN`; topik ulang sesuai soal
 | Scene | Draw call | Segitiga |
 |---|---|---|
 | g02-cleave / blast / implant / check | 18 / 42 / 39 / 124 | 6,8 / 12,8 / 21,3 / 29,4 rb |
-| g03-disc / gastr / neur / organ / check | 69 / 11 / 17 / 22 / 91 | 8,9 / 2,7 / 3,0 / 7,8 / 33,5 rb |
+| g03-disc / gastr / neur / organ / check | 70 / 11 / 17 / 22 / 91 | 8,9 / 2,7 / 3,0 / 7,8 / 33,5 rb |
 | g04-tm / layers / compare / check | 53 / 23 / 14 / 23 | 21,1 / 33,0 / 44,9 / 38,6 rb |
 | g05-placenta / villi / exchange / cord / check | 34 / 84 / 33 / 18 / 61 | 26,0 / 8,2 / 4,6 / 2,6 / 47,6 rb |
-| g06-map / heart / compare / check | 50 / 43 / 103 / 60 | 29,5 / 29,1 / 57,0 / 32,7 rb |
+| g06-map / heart / compare / check | 50 / 44 / 71 / 44 | 29,5 / 29,1 / 57,0 / 32,7 rb |
 | g07-pelvis / terms / mech / cervix / check | 16 / 10 / 21 / 20 / 30 | 27,3 / 29,2 / 59,8 / 16,1 / 43,6 rb |
-| g08-lung / pulm / thermo / cmp / check | 39 / 60 / 10 / 156 / 55 | 13,4 / 29,5 / 24,6 / 77,6 / 38,6 rb |
-G01: lihat laporan uji vertical slice (Center ±16 rb, Scene 03 ±120 rb).
+| g08-lung / pulm / thermo / cmp / check | 28 / 44 / 10 / 102 / 39 | 13,4 / 29,5 / 24,6 / 77,6 / 38,6 rb |
+G01: Center ±16 rb; Scene 03 ±74 rb (sebelumnya ±117 rb; silia 10 per berkas, sel korona 20 segitiga dengan normal bulat, proksi silia lebih ringan).
 
 Setelah tahap realisme (kulit SDF menyatu untuk janin, bayi, embrio, tulang panggul; plasenta berkotiledon): segitiga naik, tertinggi `g05-check` ±75 rb dan `g07-mech` ±66 rb; draw call justru turun di banyak scene karena bagian-bagian digabung jadi satu mesh. Angka FPS Quest 2 belum diukur. Paling banyak draw call: `g08-cmp` (152) dan `g02-check` (124). Bila FPS Quest < 72, tampilkan satu sisi perbandingan bergantian.
 

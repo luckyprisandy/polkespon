@@ -109,7 +109,7 @@ HJ.registerScene('g01-micro',{journey:'G01',title:'Dunia mikroskopis: ampula tub
   /* silia: berkas pada sel bersilia di lantai dekat pengguna; gelombang metakronal, ayunan efektif ke arah uterus (−X) */
   const nrm=(x,th)=>{const e=.01,p=surf(x,th),a=surf(x+e,th).sub(p),b=surf(x,th+e).sub(p),n=a.cross(b).normalize();const toAx=V(0,AX,0).sub(V(0,p.y,p.z));if(n.dot(toAx)<0)n.negate();return{p,n}};
   const tufts=[];for(let i=0;i<Math.round(320*q.cells);i++){const x=(Math.random()-.5)*7,th=-Math.PI/2+(Math.random()-.5)*1.9;if(Math.random()<.4)continue;tufts.push(nrm(x,th))}
-  const per=14,NCil=tufts.length*per;const cg=new THREE.CylinderGeometry(.004,.007,.09,3,2,true);cg.translate(0,.045,0);
+  const per=10,NCil=tufts.length*per;const cg=new THREE.CylinderGeometry(.004,.007,.09,3,2,true);cg.translate(0,.045,0);
   const ciM=new THREE.MeshStandardMaterial({color:lin(0xf6e8ee),roughness:.5});ciM.userData.u={uT:{value:0}};
   ciM.onBeforeCompile=s=>{s.uniforms.uT=ciM.userData.u.uT;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;attribute float aPh;')
     .replace('#include <begin_vertex>','#include <begin_vertex>\nfloat k=pow(max(0.,position.y)/.09,2.);float w=sin(uT*9.+aPh);transformed.x+=k*.04*(w>0.?w:w*.45)-k*.012;')};ciM.customProgramCacheKey=()=>'gn-cilia';
@@ -119,10 +119,10 @@ HJ.registerScene('g01-micro',{journey:'G01',title:'Dunia mikroskopis: ampula tub
     for(let k=0;k<per;k++){const off=V((Math.random()-.5)*.08,0,(Math.random()-.5)*.08).applyQuaternion(qt);D.position.copy(T.p).add(off);D.quaternion.copy(qt);D.scale.setScalar(.85+Math.random()*.3);D.updateMatrix();cil.setMatrixAt(ci,D.matrix);aPh[ci]=T.p.x*2.4;ci++}}
   cg.setAttribute('aPh',new THREE.InstancedBufferAttribute(aPh,1));cil.frustumCulled=false;g.add(cil);
   /* proksi pilih silia (tak terlihat) */
-  const prox=new THREE.InstancedMesh(new THREE.SphereGeometry(.07,8,6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false}),tufts.length);
+  const prox=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.07,0),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false}),tufts.length);
   tufts.forEach((T,i)=>{D.position.copy(T.p).add(T.n.clone().multiplyScalar(.05));D.quaternion.identity();D.scale.setScalar(1);D.updateMatrix();prox.setMatrixAt(i,D.matrix)});g.add(prox);pk(ctx,prox,'m:silia');
   /* oosit + korona + matriks kumulus (penuh & penampang) */
-  const OC=V(.4,1.5,-2.7);const full=oocyte({cgSize:.014}),cut=oocyte({cut:true,cgSize:.014});[full,cut].forEach(o=>{o.scale.setScalar(U);o.position.copy(OC);g.add(o);const P=o.userData.P;
+  const OC=V(.4,1.5,-2.7);const full=oocyte({cgSize:.014,coronaDetail:0}),cut=oocyte({cut:true,cgSize:.014,coronaDetail:0});/* sel korona 20 segitiga: ringan untuk Quest 2 */[full,cut].forEach(o=>{o.scale.setScalar(U);o.position.copy(OC);g.add(o);const P=o.userData.P;
     P.zona.forEach(m=>pk(ctx,m,'m:zona'));pk(ctx,P.ooplasma,'m:ooplasma');pk(ctx,P.pb1,'m:pb1').userData.prio=1;pk(ctx,P.spindleMesh,'m:spindle');if(P.corona)pk(ctx,P.corona,'m:corona');if(P.capZ)pk(ctx,P.capZ,'m:zona');if(P.capOp)pk(ctx,P.capOp,'m:ooplasma')});
   cut.visible=false;let isCut=false;const setCut=v=>{isCut=v;cut.visible=v;full.visible=!v;K.draw()};
   const mat=new THREE.Mesh(new THREE.SphereGeometry(1.45,32,20),new THREE.MeshStandardMaterial({color:lin(0xf3e7d0),transparent:true,opacity:.1,depthWrite:false,roughness:1}));mat.position.copy(OC);g.add(mat);

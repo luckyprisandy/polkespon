@@ -21,20 +21,20 @@
 | R14 | Suarez & Pacey, Hum Reprod Update 2006;12:23–37 | Transport sperma, reservoir isthmus, kapasitasi |
 | R15 | Istanbul consensus (ESHRE/Alpha), Hum Reprod 2011;26:1270–1283 | Waktu pronukleus & pembelahan pada IVF |
 | R16 | Wilcox dkk., N Engl J Med 1995;333:1517–1521 | Masa subur, umur gamet |
-| R17 | Aplin & Ruane, J Cell Sci 2017;130:15–22 | Aposisi, adhesi, invasi (G02) |
-| R18 | O'Rahilly & Müller, *Developmental Stages in Human Embryos*, Carnegie Publ. 637, 1987 | Tahap Carnegie (G03) |
-| R19 | Papageorghiou dkk. (INTERGROWTH-21st), Lancet 2014;384:869–879 | Ukuran janin (G04) |
-| R20 | Kiserud dkk. (WHO fetal growth charts), PLoS Med 2017;14:e1002220 | Berat janin (G04) |
-| R21 | ACOG Committee Opinion 700, 2017 | Usia gestasional vs usia konsepsi (G04) |
-| R22 | Burton & Fowden, Phil Trans R Soc B 2015;370:20140066 | Struktur & fungsi plasenta (G05) |
-| R23 | Palmeira dkk., Clin Dev Immunol 2012:985646 | Transfer IgG (G05) |
-| R24 | Kiserud, Semin Fetal Neonatal Med 2005;10:493–503 | Sirkulasi janin (G06, G08) |
-| R25 | Hillman, Kallapur, Jobe, Clin Perinatol 2012;39:769–783 | Transisi napas & sirkulasi (G06, G08) |
-| R26 | WHO, *Thermal protection of the newborn* (WHO/RHT/MSM/97.2), 1997 | Kehilangan panas, rantai hangat, suhu normal 36,5–37,5 °C (G08) |
-| R27 | Cunningham dkk., *Williams Obstetrics* ed. 26 — Normal Labor & Maternal Anatomy | Panggul, letak/presentasi/posisi, gerakan kardinal, serviks (G07) |
-| R28 | Hooper, te Pas, Kitchen, Arch Dis Child Fetal Neonatal Ed 2016;101:F266–F271 | Tiga fase transisi napas; pembersihan cairan paru (G08) |
+| R17 | Aplin JD, Ruane PT. Embryo–epithelium interactions during implantation at a glance. J Cell Sci 2017;130(1):15–22. doi:10.1242/jcs.175943 · PMID 28043966 | Aposisi, adhesi, invasi (G02) |
+| R18 | O'Rahilly R, Müller F. *Developmental Stages in Human Embryos*. Carnegie Institution of Washington Publ. 637, 1987 (PDF resmi: publicationsonline.carnegiescience.edu) | Tahap Carnegie (G03) |
+| R19 | Papageorghiou AT dkk. International standards for fetal growth based on serial ultrasound measurements (INTERGROWTH-21st). Lancet 2014;384(9946):869–879. doi:10.1016/S0140-6736(14)61490-2 · PMID 25209487 | Ukuran janin (G04) |
+| R20 | Kiserud T dkk. The World Health Organization fetal growth charts. PLoS Med 2017;14(1):e1002220. doi:10.1371/journal.pmed.1002220 · PMID 28118360 | Berat janin (G04) |
+| R21 | ACOG Committee Opinion No. 700: Methods for Estimating the Due Date. Obstet Gynecol 2017;129(5):e150–e154. doi:10.1097/AOG.0000000000002046 · PMID 28426621 | Usia gestasional vs usia konsepsi (G04) |
+| R22 | Burton GJ, Fowden AL. The placenta: a multifaceted, transient organ. Phil Trans R Soc B 2015;370(1663):20140066. doi:10.1098/rstb.2014.0066 · PMC4305167 | Struktur & fungsi plasenta (G05) |
+| R23 | Palmeira P dkk. IgG placental transfer in healthy and pathological pregnancies. Clin Dev Immunol 2012;2012:985646. doi:10.1155/2012/985646 · PMID 22235228 · PMC3251916 | Transfer IgG (G05) |
+| R24 | Kiserud T. Physiology of the fetal circulation. Semin Fetal Neonatal Med 2005;10(6):493–503 (DOI/PMID belum terkonfirmasi) | Sirkulasi janin (G06, G08) |
+| R25 | Hillman NH, Kallapur SG, Jobe AH. Physiology of transition from intrauterine to extrauterine life. Clin Perinatol 2012;39(4):769–783. doi:10.1016/j.clp.2012.09.009 · PMC3504352 | Transisi napas & sirkulasi (G06, G08) |
+| R26 | WHO. *Thermal protection of the newborn: a practical guide* (WHO/RHT/MSM/97.2), Geneva 1997 (who.int/publications, kode WHO_RHT_MSM_97.2) | Kehilangan panas, rantai hangat, suhu normal 36,5–37,5 °C (G08) |
+| R27 | Cunningham FG dkk. *Williams Obstetrics*, ed. 26. McGraw Hill, 2022. ISBN 978-1-260-46273-9 — bab Maternal Anatomy & Normal Labor (nomor bab/halaman belum dicek) | Panggul, letak/presentasi/posisi, gerakan kardinal, serviks (G07) |
+| R28 | Hooper SB, te Pas AB, Kitchen MJ. Respiratory transition in the newborn: a three-phase process. Arch Dis Child Fetal Neonatal Ed 2016;101(3):F266–F271. doi:10.1136/archdischild-2013-305704 | Tiga fase transisi napas; pembersihan cairan paru (G08) |
 
-Catatan R17–R28: keberadaan R22 (PMC4305167), R24, R25 (PMC3504352), dan R28 (Arch Dis Child FN 101(3):F266) dicek lewat pencarian web pada 19 Des 2026. Rujukan lain dikutip dari pengetahuan penyusun; **volume, halaman, dan DOI belum dicek ulang**. Mohon dosen mencocokkan sebelum dipakai resmi.
+Catatan R17–R28 (dicek lewat pencarian web, 24 Des 2026): judul, volume, halaman, dan PMID/PMC R17, R19–R23, R25, R28 cocok dengan PubMed/PMC atau situs penerbit; DOI R17, R19, R21, R25 dikutip dari pola DOI penerbit dan halaman artikel (mohon klik ulang). Belum terkonfirmasi: DOI/PMID R24, nomor bab & halaman R27. Mohon dosen mencocokkan sebelum dipakai resmi.
 
 ## Pemisahan materi
 **Anatomi:** uterus ±7,5×5×2,5 cm; serviks ±2,5–3 cm; tuba ±10–12 cm (intramural, isthmus, ampula, infundibulum, fimbria); ovarium ±3×1,5×1 cm; vagina ±7–9 cm (R1, R2, R4).

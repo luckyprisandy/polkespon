@@ -146,7 +146,7 @@ function oocyte(o={}){const g=new THREE.Group(),P={},mats=[],cut=!!o.cut;
   const cgG=new THREE.BufferGeometry();cgG.setAttribute('position',new THREE.Float32BufferAttribute(cp,3));
   const cg=new THREE.Points(cgG,new THREE.PointsMaterial({color:0xf3d36a,size:o.cgSize||1.6,map:glowTexture('#ffe28a'),transparent:true,depthWrite:false}));g.add(cg);P.cg=cg;mats.push(cg.material);
   /* korona radiata: sel granulosa (instanced), ±2 lapis di luar zona; tidak ada sel di separuh depan bila dipotong */
-  if(o.corona!==false){const nc=Math.round((o.coronaN||360)*(cut?.5:1)),cgm=sblob(1,1,.2,3,1,1,1,7);cgm.scale(5,5,5);const cm=M(0xe8b9a5,{roughness:.8,side:THREE.FrontSide});
+  if(o.corona!==false){const nc=Math.round((o.coronaN||360)*(cut?.5:1)),cgm=sblob(1,o.coronaDetail??1,.2,3,1,1,1,7);if(o.coronaDetail===0){const P=cgm.attributes.position,N=cgm.attributes.normal,v=new THREE.Vector3();for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).normalize();N.setXYZ(i,v.x,v.y,v.z)}N.needsUpdate=true}/* normal bulat: tampak halus walau 20 segitiga */cgm.scale(5,5,5);const cm=M(0xe8b9a5,{roughness:.8,side:THREE.FrontSide});
     const co=new THREE.InstancedMesh(cgm,cm,nc);const D=new THREE.Object3D();for(let i=0;i<nc;i++){const v=V(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize();if(cut&&v.z>-.05)v.z=-Math.abs(v.z)-.05;v.normalize();const layer=i<nc*.6?0:1;
       D.position.copy(v.multiplyScalar(ZO+5+layer*9+Math.random()*3));D.lookAt(0,0,0);D.scale.set(1,1,1.35+Math.random()*.4);D.updateMatrix();co.setMatrixAt(i,D.matrix)}
     g.add(co);P.corona=co}

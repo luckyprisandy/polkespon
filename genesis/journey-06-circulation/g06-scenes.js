@@ -38,10 +38,19 @@ function circuit(A,pre){const root=new THREE.Group(),segs=[],flows=[],ch={};
   const head=ball('otak_janin',[.15,1.12,-.02],.15,0xe8c4b0,.35);const low=ball('tubuh_bawah',[.36,-.52,-.02],.12,0xe8c4b0,.35);
   const liv=new THREE.Mesh(sblob(.2,2,.08,3,1.2,.7,.7,5),new THREE.MeshStandardMaterial({color:lin(0x8a3a32),transparent:true,opacity:.45,roughness:.6,depthWrite:false}));liv.position.set(-.18,.04,-.02);root.add(liv);if(A)A.pk(liv,pre+'hati');ch.liv=liv;
   const pl=new THREE.Mesh(new THREE.CylinderGeometry(.18,.2,.06,28),new THREE.MeshStandardMaterial({color:lin(0x8e2f4a),roughness:.6,transparent:true,opacity:1}));pl.rotation.z=Math.PI/2;pl.position.set(-1.2,-.35,0);root.add(pl);if(A)A.pk(pl,pre+'plasenta');ch.pl=pl;
+  /* semua partikel aliran satu sirkuit digambar dalam SATU objek Points (sebelumnya satu per segmen): draw call jauh lebih sedikit untuk Quest 2 */
+  const FL=[];let FN=0;const FAR=1e4;
+  const mkFlow=(curve,n,css,)=>{const ph=[];for(let i=0;i<n;i++)ph.push(Math.random());const f={off:FN,n,curve,ph,col:new THREE.Color(css),_v:true,userData:{}};FN+=n;
+    Object.defineProperty(f,'visible',{get(){return f._v},set(v){if(v===f._v)return;f._v=v;if(!v&&f.P){for(let i=0;i<n;i++){f.P[(f.off+i)*3+1]=FAR}f.G.attributes.position.needsUpdate=true}}});
+    const tmp=V();f.userData.tick=sdt=>{const P=f.P;for(let i=0;i<n;i++){ph[i]=(ph[i]+sdt*.22)%1;curve.getPointAt(ph[i],tmp);P[(f.off+i)*3]=tmp.x;P[(f.off+i)*3+1]=tmp.y;P[(f.off+i)*3+2]=tmp.z}f.G.attributes.position.needsUpdate=true};FL.push(f);return f};
+  const buildFlows=()=>{const P=new Float32Array(FN*3).fill(0),C=new Float32Array(FN*3);for(let i=0;i<FN;i++)P[i*3+1]=FAR;const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));
+    FL.forEach(f=>{f.P=P;f.G=G;for(let i=0;i<f.n;i++){C[(f.off+i)*3]=f.col.r;C[(f.off+i)*3+1]=f.col.g;C[(f.off+i)*3+2]=f.col.b}});G.setAttribute('color',new THREE.BufferAttribute(C,3));
+    const pts=new THREE.Points(G,new THREE.PointsMaterial({size:.05,map:glowTexture('#ffffff'),vertexColors:true,transparent:true,depthWrite:false,depthTest:false,opacity:.9,blending:THREE.AdditiveBlending}));pts.frustumCulled=false;pts.renderOrder=3;root.add(pts)};
   SEG.forEach(([k,pts,r,c,ff,fp,lig])=>{const m=HJ.gnVessel(pts.map(p=>V(...p)),r,c,{});root.add(m);if(A&&k!=='ra_rv'&&k!=='la_lv'&&k!=='vp2'&&k!=='pa_kiri')A.pk(m,pre+(k==='pa_kanan'?'trunkus':k==='vp'?'paru_janin':k==='fo'?'foramen_ovale':k),k==='fo'||k==='dv'||k==='da'?2:0);
     const s={k,m,r,c,lig,col0:new THREE.Color(lin(c)),fl:null,fp:null};const cv=m.userData.curve;
-    if(ff&&ff[0]){s.fl=HJ.gnFlow({group:root},cv,ff[0],CH[ff[1]],.05,{parent:root,rate:.22});s.fl.material.depthTest=false;s.fl.renderOrder=3;s.fl.userData.tag=ff[2]}
-    if(fp){s.fp=HJ.gnFlow({group:root},cv,fp[0],CH[fp[1]],.05,{parent:root,rate:.22});s.fp.material.depthTest=false;s.fp.renderOrder=3;s.fp.visible=false}segs.push(s)});
+    if(ff&&ff[0]){s.fl=mkFlow(cv,ff[0],CH[ff[1]]);s.fl.userData.tag=ff[2]}
+    if(fp){s.fp=mkFlow(cv,fp[0],CH[fp[1]]);s.fp.visible=false}segs.push(s)});
+  buildFlows();
   const foDisc=new THREE.Mesh(new THREE.CircleGeometry(.028,20),M(GRY,{side:THREE.DoubleSide}));foDisc.position.set(.1,.47,-.01);foDisc.lookAt(V(.2,.5,-.03).add(root.position));foDisc.visible=false;root.add(foDisc);
   const api={root,segs,ch,foDisc,
     /* s: {clamp,breath,fo,ducts} 0..1 */
