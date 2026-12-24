@@ -72,9 +72,10 @@ KB.kawasan=()=>{
  parkirMotor(1136,1415,409,424,0,.5);parkirMotor(1136,1415,439,456,0,.45);parkirMotor(1140,1411,470,482,0,0);
  /* halaman tengah: kolam, teras makan, dan rumput */
  for(const[a,b,c,d]of[[1180,1206,532,674],[1345,1371,532,674],[1206,1262,644,674],[1289,1345,644,674]]){bidang(a,b,c,d,.03,'air',0x3f8580);halang(a,b,c,d,.6)}
- for(const[a,b,c,d]of[[1178,1181,530,676],[1370,1373,530,676],[1205,1207,530,645],[1344,1346,530,645],[1178,1263,673,676],[1288,1373,673,676],[1206,1263,643,645],[1288,1345,643,645]])kotak(X(a),X(b),0,.28,Z(c),Z(d),'padat',0xd9d6ce,'b');
+ for(const[a,b,c,d]of[[1178,1181,530,676],[1370,1373,530,676],[1205,1207,530,645],[1344,1346,530,645],[1178,1263,673,676],[1288,1373,673,676],[1206,1263,643,645],[1288,1345,643,645]])kotak(X(a),X(b),0,.28,Z(c),Z(d),'batu',0xe9e4dc,'b');
  bidang(1206,1345,528,645,.03,'dek',0xd2b795);bidang(1261,1290,640,680,.02,'paving',0xe6e2d6);
- for(const[x,z]of[[1192,560],[1194,625],[1358,580],[1360,650],[1235,660],[1318,658]]){cincin(X(x),Z(z),0,.55,.05,'padat',0x5c8a45,9);cincin(X(x)+.9,Z(z)+.6,0,.38,.05,'padat',0x74a054,8);tabung(X(x)+.3,Z(z)+.2,.02,.16,.05,.3,'padat',0xe9a7bd,{seg:6})}
+ /* pohon di pulau bundar dalam kolam */for(const[px,pz]of[[1232,659],[1319,659]]){const x=X(px),z=Z(pz);tabung(x,z,1.05,1.05,0,.34,'batu',0xe6e0d8,{seg:18,ka:'pagar',ca:0xe6ecc8});for(let i=0;i<7;i++)KB.tanamanHias(x+Math.sin(i*.9)*.72,z+Math.cos(i*.9)*.72,.33,i%2*3,.45,i);KB.pohonDi.push([x,z,0,.6,1,.3])}
+ for(const[x,z]of[[1192,560],[1194,625],[1358,580],[1360,650]]){cincin(X(x),Z(z),0,.55,.05,'padat',0x5c8a45,9);cincin(X(x)+.9,Z(z)+.6,0,.38,.05,'padat',0x74a054,8);tabung(X(x)+.3,Z(z)+.2,.02,.16,.05,.3,'padat',0xe9a7bd,{seg:6})}
  bidang(1179,1372,677,822,.02,'rumput',0xb4cb86);for(const[a,b]of[[1179,1186],[1365,1372]])semak(a,b,700,800,.5);bidang(1213,1338,812,824,.028,'karpet',0x4a5a66);
  /* asrama: pelataran, taman kebugaran, dan MEP */
  bidang(1060,1272,153,288,.014,'paving',0xd9d4c9);bidang(1338,1480,94,358,.014,'paving',0xd9d4c9);bidang(1221,1350,288,302,.014,'paving',0xd9d4c9);bidang(1218,1240,286,372,.016,'paving',0xd9d4c9);bidang(1332,1352,300,372,.016,'paving',0xd9d4c9);

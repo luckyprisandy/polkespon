@@ -117,6 +117,8 @@ function update(dt){aturTajam(dt);sdt=Math.min(dt,.1);
  if(mode==='jalan'){naik+=(kaki-naik)*Math.min(1,dt*14);if(Math.abs(kaki-naik)>1.5)naik=kaki;rig.position.y=naik;tanah.position.y=kaki+.03}
  rig.updateMatrixWorld(true);cam.getWorldPosition(kep);langit.position.copy(kep);
  if(mode==='jalan'){if((jz-=dt)<=0){jz=.12;KB.aturZona(kep.x,kaki,kep.z);const r=KB.ruangDi(kep.x,kep.z,kaki);ruangKini=r}KB.gerakPintu(kep.x,kaki,kep.z,sdt)}else if(mode==='udara')ruangKini=null;
+ /* tribun auditorium tertutup rapat, jadi bagian luar kampus tidak perlu digambar dari sana */
+ kampus.visible=!(mode==='jalan'&&kaki>4.9&&kaki<10.6&&kep.x>X(1153)&&kep.x<X(1398)&&kep.z>Z(877)&&kep.z<Z(1173)&&(kep.z<Z(1116)||kep.x>X(1202)&&kep.x<X(1349)));
  for(const m of KOTAK)m.visible=!ruangKini&&kaki<1;
  aturNama();sentuh.perbarui(dt);ui.classList.toggle('sentuh',sentuh.sentuh);if(jeda>0&&(jeda-=dt)<=0)pesan(null);K.placeUI(false);
  acc+=dt;n++;if((tik+=dt)>.5){const fps=Math.round(n/acc),di=mode==='jalan'&&(ruangKini||kaki>1)?`${ruangKini?ruangKini.nama+' · '+ruangKini.gd+' · ':''}Lantai ${lantaiKini()} · `:'';info.textContent=di?di+fps+' fps':sentuh.sentuh?(mode==='udara'?'Seret: putar · cubit: dekat · ':'')+fps+' fps':(mode==='udara'?'Seret untuk memutar, gulir untuk mendekat, klik gedung untuk keterangan':'W A S D untuk jalan, Shift untuk lari, seret untuk menoleh. Pintu terbuka sendiri')+` · ${fps} fps`;tik=acc=n=0}}
