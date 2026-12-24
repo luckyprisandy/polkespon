@@ -177,11 +177,13 @@ panel.position.set(1.0,1.48,-.25);panel.lookAt(0,1.6,1.25);S.add(panel);
 const EXC=document.createElement('canvas');EXC.width=512;EXC.height=136;{const x=EXC.getContext('2d');x.fillStyle='#c62828';x.beginPath();if(x.roundRect)x.roundRect(4,4,504,128,64);else x.rect(4,4,504,128);x.fill();x.fillStyle='#fff';x.font='700 56px Inter,system-ui,sans-serif';x.textAlign='center';x.fillText('\u2715  Keluar VR',256,88)}
 const EXT=new THREE.CanvasTexture(EXC);EXT.encoding=THREE.sRGBEncoding;
 const exitBtn=new THREE.Mesh(new THREE.PlaneGeometry(.3,.08),new THREE.MeshBasicMaterial({map:EXT,transparent:true}));exitBtn.visible=false;exitBtn.material.depthTest=false;exitBtn.renderOrder=70;exitBtn.position.set(0,-.515,.004);panel.add(exitBtn);
-const HT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#0b3a40';g.beginPath();g.arc(64,64,60,0,7);g.fill();g.lineWidth=7;g.strokeStyle='#ffd23c';g.beginPath();g.arc(64,64,54,0,7);g.stroke();
-  g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=8;g.lineCap='round';g.beginPath();g.moveTo(64,26);g.lineTo(64,102);g.moveTo(26,64);g.lineTo(102,64);g.stroke();
-  for(const [x,y,a] of [[64,20,0],[108,64,1],[64,108,2],[20,64,3]]){g.save();g.translate(x,y);g.rotate(a*Math.PI/2);g.beginPath();g.moveTo(0,-4);g.lineTo(14,14);g.lineTo(-14,14);g.closePath();g.fill();g.restore()}
-  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();
-const handle=new THREE.Mesh(new THREE.CircleGeometry(.045,32),new THREE.MeshBasicMaterial({map:HT,transparent:true,depthTest:false}));handle.renderOrder=72;handle.position.set(-.41,.38,.006);handle.visible=false;panel.add(handle);
+const HT=(()=>{const c=document.createElement('canvas');c.width=384;c.height=128;const g=c.getContext('2d');
+  g.fillStyle='#ffd23c';g.strokeStyle='#0b3a40';g.lineWidth=8;g.beginPath();if(g.roundRect)g.roundRect(6,6,372,116,58);else g.rect(6,6,372,116);g.fill();g.stroke();
+  g.save();g.translate(70,64);g.strokeStyle='#0b3a40';g.fillStyle='#0b3a40';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(0,-34);g.lineTo(0,34);g.moveTo(-34,0);g.lineTo(34,0);g.stroke();
+  for(let a=0;a<4;a++){g.save();g.rotate(a*Math.PI/2);g.beginPath();g.moveTo(0,-44);g.lineTo(12,-28);g.lineTo(-12,-28);g.closePath();g.fill();g.restore()}g.restore();
+  g.fillStyle='#0b3a40';g.font='800 60px Inter,system-ui,sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText('Geser',128,68);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t})();
+const handle=new THREE.Mesh(new THREE.PlaneGeometry(.2,.0667),new THREE.MeshBasicMaterial({map:HT,transparent:true,depthTest:false}));handle.renderOrder=72;handle.position.set(-.47,.38,.006);handle.userData.prio=1;handle.visible=false;panel.add(handle);
 function placeExit(){exitBtn.visible=R.xr.isPresenting;handle.visible=true}
 let btns=[],hov=-1;
 const F='Inter,system-ui,sans-serif';

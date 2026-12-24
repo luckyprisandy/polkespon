@@ -185,11 +185,13 @@ const EXC=document.createElement('canvas');EXC.width=512;EXC.height=136;{const x
 const EXT=new THREE.CanvasTexture(EXC);EXT.encoding=THREE.sRGBEncoding;
 const exitBtn=new THREE.Mesh(new THREE.PlaneGeometry(.3,.08),new THREE.MeshBasicMaterial({map:EXT,transparent:true}));exitBtn.visible=false;exitBtn.material.depthTest=false;exitBtn.renderOrder=70;exitBtn.position.set(0,-.515,.004);panel.add(exitBtn);
 /* bidikan geser panel (pojok kanan atas): arahkan sinar + tahan pelatuk untuk menggeser */
-const HT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#0b3a40';g.beginPath();g.arc(64,64,60,0,7);g.fill();g.lineWidth=7;g.strokeStyle='#ffd23c';g.beginPath();g.arc(64,64,54,0,7);g.stroke();
-  g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=8;g.lineCap='round';g.beginPath();g.moveTo(64,26);g.lineTo(64,102);g.moveTo(26,64);g.lineTo(102,64);g.stroke();
-  for(const [x,y,a] of [[64,20,0],[108,64,1],[64,108,2],[20,64,3]]){g.save();g.translate(x,y);g.rotate(a*Math.PI/2);g.beginPath();g.moveTo(0,-4);g.lineTo(14,14);g.lineTo(-14,14);g.closePath();g.fill();g.restore()}
-  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();
-const handle=new THREE.Mesh(new THREE.CircleGeometry(.045,32),new THREE.MeshBasicMaterial({map:HT,transparent:true,depthTest:false}));handle.renderOrder=72;handle.position.set(.39,.48,.006);handle.userData.prio=1;handle.visible=false;panel.add(handle);K.panelHandle=handle;
+const HT=(()=>{const c=document.createElement('canvas');c.width=384;c.height=128;const g=c.getContext('2d');
+  g.fillStyle='#ffd23c';g.strokeStyle='#0b3a40';g.lineWidth=8;g.beginPath();if(g.roundRect)g.roundRect(6,6,372,116,58);else g.rect(6,6,372,116);g.fill();g.stroke();
+  g.save();g.translate(70,64);g.strokeStyle='#0b3a40';g.fillStyle='#0b3a40';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(0,-34);g.lineTo(0,34);g.moveTo(-34,0);g.lineTo(34,0);g.stroke();
+  for(let a=0;a<4;a++){g.save();g.rotate(a*Math.PI/2);g.beginPath();g.moveTo(0,-44);g.lineTo(12,-28);g.lineTo(-12,-28);g.closePath();g.fill();g.restore()}g.restore();
+  g.fillStyle='#0b3a40';g.font='800 60px Inter,system-ui,sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText('Geser',128,68);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t})();
+const handle=new THREE.Mesh(new THREE.PlaneGeometry(.2,.0667),new THREE.MeshBasicMaterial({map:HT,transparent:true,depthTest:false}));handle.renderOrder=72;handle.position.set(.25,.45,.006);handle.userData.prio=1;handle.visible=false;panel.add(handle);K.panelHandle=handle;
 function placeExit(){exitBtn.visible=R.xr.isPresenting;handle.visible=true}
   let btns=[],hov=-1;
   function wrap(t,w,font){px.font=font;const out=[];let line='';for(const word of String(t).split(' ')){const tt=line?line+' '+word:word;if(px.measureText(tt).width>w&&line){out.push(line);line=word}else line=tt}out.push(line);return out}
@@ -299,7 +301,7 @@ function placeExit(){exitBtn.visible=R.xr.isPresenting;handle.visible=true}
   let mHov=false;const mRay=new THREE.Raycaster();
   /* laptop: seret bidikan di pojok kanan atas panel dengan mouse; klik dua kali bidikan = posisi awal */
   function mouseRay(e){const r=el.getBoundingClientRect();mRay.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},cam);return mRay.ray}
-  function onHandle(e){if(!handle.visible)return null;return mouseRay(e)&&mRay.intersectObject(handle,false)[0]||null}
+  function onHandle(e){if(!handle.visible||!panel.visible)return null;return mouseRay(e)&&mRay.intersectObject(handle,false)[0]||null}
   el.addEventListener('dblclick',e=>{if(!R.xr.isPresenting&&onHandle(e)){K.panelOffCam=null;K.resetPanel()}});
   el.addEventListener('pointerdown',e=>{if(!R.xr.isPresenting&&!pgrab){const h=onHandle(e);if(h){tip.style.display='none';pgrab={mouse:true,dist:h.distance,off:handle.position.clone()};el.setPointerCapture(e.pointerId);el.style.cursor='grabbing';return}}
     tip.style.display='none';down={x:e.clientX,y:e.clientY,ry:holder.rotation.y,rx:holder.rotation.x,yaw:rig.rotation.y,pitch:cam.rotation.x,moved:false};el.setPointerCapture(e.pointerId)});
@@ -328,9 +330,9 @@ function placeExit(){exitBtn.visible=R.xr.isPresenting;handle.visible=true}
     const core=new THREE.Mesh(new THREE.CircleGeometry(.007,16),new THREE.MeshBasicMaterial({color:0xffffff,depthTest:false,transparent:true}));core.renderOrder=1000;
     dot.add(dm(.009,.014,0x0b3a40),core);dot.userData.core=core;dot.visible=false;S.add(dot);c.userData.dot=dot;
     c.addEventListener('select',()=>{initAudio();if(pgrab&&pgrab.off&&pgrab.c===c)return;act(ctrlHit(c))});
-    c.addEventListener('squeezestart',()=>{{const h=panelRay(c);if(h){pgrab={c,dist:h.distance};return}}if(cfg.rotate!==false)grab={c,q0:c.quaternion.clone().invert(),h0:holder.quaternion.clone()}});
+    c.addEventListener('squeezestart',()=>{{const h=panel.visible&&panelRay(c);if(h){pgrab={c,dist:h.distance};return}}if(cfg.rotate!==false)grab={c,q0:c.quaternion.clone().invert(),h0:holder.quaternion.clone()}});
     c.addEventListener('squeezeend',()=>{if(grab&&grab.c===c)grab=null;endPGrab(c)});
-    c.addEventListener('selectstart',()=>{if(pgrab||!handle.visible)return;setPRay(c);const h=pRay.intersectObject(handle,false)[0];if(h)pgrab={c,dist:h.distance,off:handle.position.clone()}});
+    c.addEventListener('selectstart',()=>{if(pgrab||!handle.visible||!panel.visible)return;setPRay(c);const h=pRay.intersectObject(handle,false)[0];if(h)pgrab={c,dist:h.distance,off:handle.position.clone()}});
     c.addEventListener('selectend',()=>{if(pgrab&&pgrab.off)endPGrab(c)});rig.add(c);return c});K.ctrls=ctrls;K.R=R;K.hooks=[];
   const cEye=new THREE.Vector3();
   function cursorTick(){const xr=R.xr.isPresenting;cam.getWorldPosition(cEye);for(const c of ctrls){const d=c.userData.dot,l=c.userData.line;if(!d)continue;
