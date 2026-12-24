@@ -275,7 +275,7 @@ const home=()=>goTo(0,10.5,2,0,-.1);
 function goVictim(v){const p=v.root.position;const d=V(p.x-rig.position.x,0,p.z-rig.position.z);let a=Math.atan2(d.z,d.x);const r=upright(v)?1.1:1.35;
   goTo(p.x-Math.cos(a)*r,p.z-Math.sin(a)*r,p.x,p.z)}
 K.walk=d=>{cam.getWorldDirection(fwd);fwd.y=0;fwd.normalize();rig.position.addScaledVector(fwd,d)};
-const PANEL_OFF=()=>K.R.xr.isPresenting?V(.62,-.42,-1.35):V(.58,-.34,-1.15);
+const PANEL_OFF=()=>K.R.xr.isPresenting?V(.62,-.42,-1.35):cam.aspect<.9?V(.12,-.35,-1.6):V(.58,-.34,-1.15); /* layar tegak yang sempit: panel digeser ke tengah supaya tidak terpotong */
 let uiYaw=null;
 /* ---------- Geser panel dengan kontroler (grip) ---------- */
 /* geser panel (grip / bidikan pojok panel) ditangani vrkit.js; posisi manual tersimpan di K.panelOff */
@@ -302,6 +302,10 @@ function keyboard(dt){if(K.R.xr.isPresenting)return;const run=keys.shift?2.2:1;
   if(keys.pageup)cam.rotation.x=Math.min(1,cam.rotation.x+dt);if(keys.pagedown)cam.rotation.x=Math.max(-1.2,cam.rotation.x-dt);
   rig.position.x=Math.max(-30,Math.min(30,rig.position.x));rig.position.z=Math.max(-12,Math.min(16,rig.position.z))}
 {const tip=document.getElementById('vk-tip');if(tip)tip.innerHTML='<b>Laptop:</b> tombol panah / W A S D = jalan &amp; belok · Shift = lari · Q / E = geser · seret mouse = menoleh · gulir = maju-mundur · klik korban = mendekat';}
+/* HP dan tablet: stik jalan di kiri bawah. Menoleh cukup dengan menggeser layar, karena sisi kanan dipakai panel */
+const sentuh=AVATARSentuh.pasang({wadah:document.getElementById('vk-stage'),aktif:()=>!K.R.xr.isPresenting,
+  jalan:(maju,samping,lari,dt)=>{const v=1.6*(lari?2:1)*Math.min(dt,.1);cam.getWorldDirection(fwd);fwd.y=0;fwd.normalize();const right=V(-fwd.z,0,fwd.x);rig.position.addScaledVector(fwd,maju*v).addScaledVector(right,samping*v)}});
+sentuh.petunjuk(document.getElementById('vk-tip'),'Stik kiri untuk berjalan · geser layar untuk menoleh · ketuk korban untuk mendekat');
 
 /* ---------- Suara: sirene ambulans, api, teriakan, dan suara korban (rekaman CC0 Freesound) ---------- */
 const SND='triase/suara/';let AC=null;const BUF={};const loops=[];
@@ -382,7 +386,7 @@ K.cfg.modes.tri={pick:true,explode:false,enter(){if(!G)newGame()},
 let drawT=0;
 function update(dt,t){
   cam.getWorldPosition(head);sky.position.set(head.x,0,head.z);
-  fireTick(dt,t);audioTick(dt);mixers.forEach(m=>m.update(dt));locomotion(dt);keyboard(dt);K.placeUI(false);
+  fireTick(dt,t);audioTick(dt);mixers.forEach(m=>m.update(dt));locomotion(dt);keyboard(dt);sentuh.perbarui(dt);K.placeUI(false);
   for(const v of VIC){if(!v.root||!v.ring)continue;
     if(v.chest&&!upright(v)){const s=G&&vsOf(v.id);const breathing=v.br||(s&&s.airway&&v.airway);const f=breathing?(v.rr||16)/60:0;const a=breathing?.035:0;const k=1+a*Math.sin(t*f*Math.PI*2);v.chest.scale.set(v.chest0.x*k,v.chest0.y*k,v.chest0.z*(1+a*.6*Math.sin(t*f*Math.PI*2)))}
     if(v.walking){const w=v.walking;w.k=Math.min(1,w.k+dt*.12);v.root.position.lerpVectors(w.from,w.to,w.k);v.root.position.y=Math.abs(Math.sin(w.k*60))*.03;const d=w.to.clone().sub(w.from);v.root.rotation.y=Math.atan2(d.x,d.z);

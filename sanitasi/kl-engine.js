@@ -104,6 +104,12 @@ KL.init=function(scId){
   window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
   KL.keyMove=dt=>{if(R.xr.isPresenting)return;let f=0,t=0;if(keys.w||keys.arrowup)f+=1;if(keys.s||keys.arrowdown)f-=1;if(keys.a||keys.arrowleft)t+=1;if(keys.d||keys.arrowright)t-=1;
     if(f)K.walk(f*dt*2.4);if(t){rig.rotation.y+=t*dt*1.4}};
+  /* HP dan tablet: stik jalan di kiri bawah, tetap di dalam area aman. Menoleh cukup dengan menggeser layar */
+  const bolehKe=(x,z)=>{if(!world.walkable(x,z))return false;rig.position.x=x;rig.position.z=z;return true};
+  KL.sentuh=AVATARSentuh.pasang({wadah:document.getElementById('vk-stage'),aktif:()=>!R.xr.isPresenting&&!KL.paused,
+    jalan:(maju,samping,lari,dt)=>{const v=1.2*(lari?2:1)*Math.min(dt,.1),y=rig.rotation.y,p=rig.position,dx=(-Math.sin(y)*maju+Math.cos(y)*samping)*v,dz=(-Math.cos(y)*maju-Math.sin(y)*samping)*v;
+      if(bolehKe(p.x+dx,p.z+dz)||bolehKe(p.x+dx,p.z)||bolehKe(p.x,p.z+dz))K.placeUI(true)}});
+  KL.sentuh.petunjuk(tipEl,'Stik kiri untuk berjalan · geser layar untuk menoleh · ketuk lingkaran lantai untuk pindah, ketuk objek untuk memeriksa');
   /* sorotan objek di bawah kursor/sinar */
   const ray=new THREE.Raycaster(),mouse={x:0,y:0,on:false};
   R.domElement.addEventListener('pointermove',e=>{const r=R.domElement.getBoundingClientRect();mouse.x=(e.clientX-r.left)/r.width*2-1;mouse.y=-(e.clientY-r.top)/r.height*2+1;mouse.on=e.pointerType==='mouse'});
@@ -156,7 +162,7 @@ KL.pause=pause;KL.resume=resume;
 
 /* ---------- loop ---------- */
 KL.fps={now:0,acc:0,n:0,min:999,sum:0,cnt:0};
-function update(dt,t){fadeTick(dt);KL.readPads(dt);KL.keyMove(dt);KL.K.placeUI(false);KL.hoverTick();
+function update(dt,t){fadeTick(dt);KL.readPads(dt);KL.keyMove(dt);KL.sentuh.perbarui(dt);KL.K.placeUI(false);KL.hoverTick();
   const f=KL.fps;f.acc+=dt;f.n++;if(f.acc>=1){f.now=Math.round(f.n/f.acc);f.acc=0;f.n=0;if(t>3){f.min=Math.min(f.min,f.now);f.sum+=f.now;f.cnt++}}
   const run=KL.run,guided=run&&run.mode==='guided'&&run.phase==='inspect';
   for(const [id,m] of Object.entries(KL.marks)){m.visible=!!guided&&!(run.rec[id]&&run.rec[id].status);if(m.visible){m.rotation.y=t*1.5;m.position.y=KL.world.objects[id].anchor.y+.22+Math.sin(t*3)*.03}}

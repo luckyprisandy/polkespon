@@ -20,6 +20,7 @@
 <script src="GLTFLoader.js"></script>
 <script src="config.js"></script>
 <script src="vrkit.js"></script>
+<script src="kontrol-sentuh.js" data-layar-penuh data-mendatar></script>
 <script>
 {
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -555,7 +556,7 @@ const PANEL_OFF=()=>XR()?(live()?V(.5,-.02,-.72):V(.36,-.2,-.66)):(live()?V(.78,
 let uiYaw=null;
 K.placeUI=force=>{const p=K.panel;if(!p||K.panelGrabbing())return;cam.getWorldPosition(head);const yaw=headYaw();
   if(force||uiYaw===null||Math.abs(((yaw-uiYaw+Math.PI*3)%(Math.PI*2))-Math.PI)>.65)uiYaw=yaw;
-  const man=XR()&&K.panelOff;let off=man?K.panelOff.clone().applyAxisAngle(V(0,1,0),rig.rotation.y):PANEL_OFF().applyAxisAngle(V(0,1,0),uiYaw);if(!XR()){off=V(.66,-.02,-1.25).applyQuaternion(cam.getWorldQuaternion(new THREE.Quaternion()))}const want=head.clone().add(off);
+  const man=XR()&&K.panelOff;let off=man?K.panelOff.clone().applyAxisAngle(V(0,1,0),rig.rotation.y):PANEL_OFF().applyAxisAngle(V(0,1,0),uiYaw);if(!XR()){off=(cam.aspect<.9?V(.2,.5,-1.6):V(.66,-.02,-1.25)).applyQuaternion(cam.getWorldQuaternion(new THREE.Quaternion()))}const want=head.clone().add(off);
   if(XR())want.y=man?head.y+off.y:Math.max(.55,head.y+off.y);
   if(force)p.position.copy(want);else p.position.lerp(want,.08);p.lookAt(head)};
 let snapCD=0;
@@ -572,6 +573,10 @@ function keyboard(dt){if(XR())return;const run=keys.shift?2:1;
   if(f||side){cam.getWorldDirection(fwd);fwd.y=0;fwd.normalize();const right=V(-fwd.z,0,fwd.x);rig.position.addScaledVector(fwd,f*1.4*run*dt).addScaledVector(right,side*1.4*run*dt);clampRig()}
   if(keys.pageup)cam.rotation.x=Math.min(1.2,cam.rotation.x+dt);if(keys.pagedown)cam.rotation.x=Math.max(-1.3,cam.rotation.x-dt)}
 {const tip=document.getElementById('vk-tip');if(tip)tip.innerHTML='<b>Laptop:</b> Spasi = tekan dada · V = beri napas · panah / W A S D = jalan · seret mouse = menoleh · klik tombol panel';}
+/* HP dan tablet: stik jalan di kiri bawah. Menoleh cukup dengan menggeser layar, karena sisi kanan dipakai panel */
+const sentuh=AVATARSentuh.pasang({wadah:document.getElementById('vk-stage'),aktif:()=>!XR()&&!pad.classList.contains('on'),
+  jalan:(maju,samping,lari,dt)=>{const v=1.4*(lari?2:1)*Math.min(dt,.1);cam.getWorldDirection(fwd);fwd.y=0;fwd.normalize();const right=V(-fwd.z,0,fwd.x);rig.position.addScaledVector(fwd,maju*v).addScaledVector(right,samping*v);clampRig()}});
+sentuh.petunjuk(document.getElementById('vk-tip'),'Stik kiri untuk berjalan · geser layar untuk menoleh · ketuk tombol di panel');
 
 /* ---------- Tombol A/X di VR: kalibrasi ulang saat RJP ---------- */
 const prevAX={};
@@ -637,7 +642,7 @@ function drawConsole(){const x=scr.ctx,W0=900,H0=520;x.fillStyle='#0d1718';x.fil
 /* ================= Loop ================= */
 let mT=0,drawT=0,conT=0,lastBeat=-1;
 function update(dt,t){
-  locomotion(dt);keyboard(dt);K.placeUI(false);vrButtons();htclTick(dt);
+  locomotion(dt);keyboard(dt);sentuh.perbarui(dt);K.placeUI(false);vrButtons();htclTick(dt);
   const now=performance.now();
   /* kedalaman */
   let depth=0;const act=compAllowed()&&(K.mode==='rjp'||K.mode==='latih'||K.mode==='aed');

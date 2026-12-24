@@ -11,6 +11,7 @@
 <script src="GLTFLoader.js"></script>
 <script src="config.js"></script>
 <script src="vrkit.js"></script>
+<script src="kontrol-sentuh.js" data-layar-penuh data-mendatar></script>
 <script>
 {
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -373,7 +374,7 @@ function goTo(x,z,lookX,lookZ,pitch=-.35){const yawWant=Math.atan2(-(lookX-x),-(
 K.walk=d=>{cam.getWorldDirection(fwd);fwd.y=0;fwd.normalize();rig.position.addScaledVector(fwd,d);clampRig()};
 function clampRig(){const p=rig.position;if(world==='mouth'){const cz=5.1,rx=2.5,rz=4.1;const dx=p.x/rx,dz=(p.z-cz)/rz,r=Math.hypot(dx,dz);if(r>1){p.x/=r;p.z=cz+(p.z-cz)/r}}
   else{p.x=Math.max(-3.6,Math.min(3.6,p.x));p.z=Math.max(-3.4,Math.min(3.6,p.z))}}
-const PANEL_OFF=()=>K.R.xr.isPresenting?V(.36,-.22,-.62):V(.6,-.3,-1.15);
+const PANEL_OFF=()=>K.R.xr.isPresenting?V(.36,-.22,-.62):cam.aspect<.9?V(.12,-.35,-1.6):V(.6,-.3,-1.15); /* layar tegak yang sempit: panel digeser ke tengah supaya tidak terpotong */
 let uiYaw=null;
 K.placeUI=force=>{const p=K.panel;if(!p)return;cam.getWorldPosition(head);const yaw=headYaw();
   if(force||uiYaw===null||Math.abs(((yaw-uiYaw+Math.PI*3)%(Math.PI*2))-Math.PI)>.65)uiYaw=yaw;
@@ -395,6 +396,10 @@ function keyboard(dt){if(K.R.xr.isPresenting)return;const run=keys.shift?2:1;
   if(f||side){cam.getWorldDirection(fwd);fwd.y=0;fwd.normalize();const right=V(-fwd.z,0,fwd.x);rig.position.addScaledVector(fwd,f*1.6*run*dt).addScaledVector(right,side*1.6*run*dt);clampRig()}
   if(keys.pageup)cam.rotation.x=Math.min(1.2,cam.rotation.x+dt);if(keys.pagedown)cam.rotation.x=Math.max(-1.2,cam.rotation.x-dt)}
 {const tip=document.getElementById('vk-tip');if(tip)tip.innerHTML='<b>Laptop:</b> panah / W A S D = jalan &amp; belok · Q / E = geser · seret mouse = menoleh · PageUp/PageDown = lihat atas/bawah · klik gigi, penanda, atau tombol panel';}
+/* HP dan tablet: stik jalan di kiri bawah. Menoleh cukup dengan menggeser layar, karena sisi kanan dipakai panel */
+const sentuh=AVATARSentuh.pasang({wadah:document.getElementById('vk-stage'),aktif:()=>!K.R.xr.isPresenting,
+  jalan:(maju,samping,lari,dt)=>{const v=1.6*(lari?2:1)*Math.min(dt,.1);cam.getWorldDirection(fwd);fwd.y=0;fwd.normalize();const right=V(-fwd.z,0,fwd.x);rig.position.addScaledVector(fwd,maju*v).addScaledVector(right,samping*v);clampRig()}});
+sentuh.petunjuk(document.getElementById('vk-tip'),'Stik kiri untuk berjalan · geser layar untuk menoleh · ketuk gigi, penanda, atau tombol di panel');
 const POS={start:()=>goTo(0,1.55,0,-.25,-.42),odonto:()=>goTo(.15,1.25,-.05,-.45,-.1),seg:()=>goTo(0,.62,0,-.32,-.5)};
 
 /* ================= Rekap nilai ================= */
@@ -549,7 +554,7 @@ K.cfg.modes.rekap={explode:false,enter(){showDisp('arch');POS.start()},view(){co
 /* ================= Loop ================= */
 let drawT=0,bt=0;
 function update(dt,t){
-  trTick(dt);locomotion(dt);keyboard(dt);K.placeUI(false);if(pChest&&world==='clinic'){const k=1+.025*Math.sin(t*1.6);pChest.scale.set(pChest0.x*k,pChest0.y*k,pChest0.z*k)}
+  trTick(dt);locomotion(dt);keyboard(dt);sentuh.perbarui(dt);K.placeUI(false);if(pChest&&world==='clinic'){const k=1+.025*Math.sin(t*1.6);pChest.scale.set(pChest0.x*k,pChest0.y*k,pChest0.z*k)}
   if(world==='mouth'){cam.getWorldPosition(head);headLamp.position.copy(head);
     bt+=dt;if(bt>.05){bt=0;const a=bacPts.geometry.attributes.position;BAC.forEach((b,i)=>{a.setXYZ(i,b.b.x+.04*Math.sin(t*3+b.ph),b.b.y+.04*Math.sin(t*2.3+b.ph*2),b.b.z+.04*Math.cos(t*2.7+b.ph))});a.needsUpdate=true}
     FIND.forEach((F,i)=>{F.sp.position.y=F.base.y+.06*Math.sin(t*2+i)})}
