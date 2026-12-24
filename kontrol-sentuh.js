@@ -1,0 +1,54 @@
+/* AVATAR · kontrol sentuh untuk HP dan tablet: stik kiri untuk berjalan, stik kanan untuk menoleh, tombol Lari dan Pilih.
+   Bisa dipakai halaman mana pun yang punya mode jalan, dan tidak bergantung pada vrkit.js.
+
+   const S=AVATARSentuh.pasang({
+     wadah,                  elemen tempat kontrol diletakkan (position: relative atau absolute)
+     aktif:()=>true,         kontrol tampil hanya bila bernilai benar
+     jalan:(maju,samping,lari)=>{},   -1 sampai 1 tiap frame selama stik kiri ditekan
+     menoleh:(datar,tegak)=>{},       -1 sampai 1 tiap frame selama stik kanan ditekan
+     bidik:()=>false,        benar bila ada benda yang bisa dipilih di tengah layar (opsional)
+     pilih:()=>{}            dipanggil saat tombol Pilih ditekan (opsional)
+   });
+   Panggil S.perbarui() sekali tiap frame. */
+(function(){
+const GAYA=`
+.ks{position:absolute;inset:0;pointer-events:none;z-index:5;--ks:clamp(104px,30vmin,132px);--ks-bawah:78px;--ks-tepi:14px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ks[hidden]{display:none}
+.ks-stik{position:absolute;bottom:var(--ks-bawah);width:var(--ks);height:var(--ks);border-radius:50%;box-sizing:border-box;background:rgba(6,44,44,.38);border:2px solid rgba(255,255,255,.75);pointer-events:auto;touch-action:none}
+.ks-stik.kiri{left:var(--ks-tepi)}.ks-stik.kanan{right:var(--ks-tepi)}
+.ks-stik i{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.ks-stik.pakai{background:rgba(6,44,44,.55)}.ks-stik.pakai i{background:#c6dc1d}
+.ks-stik b{position:absolute;left:0;right:0;top:100%;padding-top:2px;text-align:center;color:#fff;font:600 12px/1.2 Inter,system-ui,sans-serif;text-shadow:0 0 4px #000,0 0 2px #000;pointer-events:none}
+.ks button{position:absolute;bottom:calc(var(--ks-bawah) + var(--ks) + 12px);width:66px;height:66px;padding:0;border-radius:50%;border:2px solid #fff;background:rgba(0,90,86,.9);color:#fff;font:600 14px Inter,system-ui,sans-serif;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ks .ks-lari{left:calc(var(--ks-tepi) + var(--ks)/2 - 33px)}.ks .ks-pilih{right:calc(var(--ks-tepi) + var(--ks)/2 - 33px)}
+.ks button[aria-pressed=true],.ks .ks-pilih.ada{background:#c6dc1d;color:#0a3232;border-color:#0a3232}
+.ks button:focus-visible{outline:3px solid #c6dc1d;outline-offset:2px}
+.ks-titik{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;box-sizing:border-box;border-radius:50%;border:2px solid #fff;box-shadow:0 0 3px #000}
+.ks-titik.ada{width:26px;height:26px;margin:-13px 0 0 -13px;border-color:#c6dc1d;border-width:3px}
+/* HP mendatar: tombol berada di sisi dalam stik supaya muat */
+@media(orientation:landscape) and (max-height:500px){.ks{--ks-bawah:26px}.ks button{bottom:var(--ks-bawah)}.ks .ks-lari{left:calc(var(--ks-tepi) + var(--ks) + 10px)}.ks .ks-pilih{right:calc(var(--ks-tepi) + var(--ks) + 10px)}}`;
+/* zona mati di tengah, lalu makin peka ke tepi supaya gerakan kecil tetap halus */
+const lengkung=v=>{const a=Math.hypot(v.x,v.y);if(a<.14)return{x:0,y:0};const k=Math.pow((Math.min(a,1)-.14)/.86,1.5)/a;return{x:v.x*k,y:v.y*k}};
+function buatStik(induk,kelas,label){const e=document.createElement('div');e.className='ks-stik '+kelas;e.setAttribute('role','img');e.setAttribute('aria-label',label);e.innerHTML='<i></i><b></b>';e.lastChild.textContent=label;induk.appendChild(e);
+ const kenop=e.firstChild,v={x:0,y:0};let id=null;
+ const geser=p=>{const r=e.getBoundingClientRect(),R=r.width/2*.62;let x=(p.clientX-r.left-r.width/2)/R,y=(p.clientY-r.top-r.height/2)/R;const a=Math.hypot(x,y);if(a>1){x/=a;y/=a}v.x=x;v.y=y;kenop.style.transform=`translate(${x*R}px,${y*R}px)`};
+ const lepas=()=>{id=null;v.x=v.y=0;kenop.style.transform='';e.classList.remove('pakai')};
+ e.addEventListener('pointerdown',p=>{if(id!==null)return;p.preventDefault();id=p.pointerId;try{e.setPointerCapture(id)}catch(_){}e.classList.add('pakai');geser(p)});
+ e.addEventListener('pointermove',p=>{if(p.pointerId===id)geser(p)});
+ for(const n of['pointerup','pointercancel','lostpointercapture'])e.addEventListener(n,p=>{if(p.pointerId===id)lepas()});
+ return{v,lepas}}
+window.AVATARSentuh={pasang(o){
+ const gaya=document.createElement('style');gaya.textContent=GAYA;document.head.appendChild(gaya);
+ const ui=document.createElement('div');ui.className='ks';ui.hidden=true;ui.addEventListener('contextmenu',e=>e.preventDefault());o.wadah.appendChild(ui);
+ const kiri=buatStik(ui,'kiri','Jalan'),kanan=buatStik(ui,'kanan','Menoleh');
+ const tombol=(kelas,teks,fn)=>{const b=document.createElement('button');b.type='button';b.className=kelas;b.textContent=teks;b.onclick=fn;ui.appendChild(b);return b};
+ let lari=false;const bLari=tombol('ks-lari','Lari',()=>{lari=!lari;bLari.setAttribute('aria-pressed',lari)});bLari.setAttribute('aria-pressed',false);
+ let bPilih=null,titik=null;if(o.pilih){bPilih=tombol('ks-pilih','Pilih',()=>o.pilih());titik=document.createElement('span');titik.className='ks-titik';ui.appendChild(titik)}
+ /* tampil di perangkat yang alat utamanya jari, atau begitu layar benar-benar disentuh */
+ let sentuh=matchMedia('(pointer:coarse)').matches,hitung=0;const lepas=()=>{kiri.lepas();kanan.lepas()};
+ addEventListener('pointerdown',e=>{if(e.pointerType==='touch')sentuh=true},true);addEventListener('blur',lepas);document.addEventListener('visibilitychange',()=>document.hidden&&lepas());
+ return{ui,get sentuh(){return sentuh},lepas,
+  perbarui(){const tampil=sentuh&&!!o.aktif();if(ui.hidden===tampil){ui.hidden=!tampil;if(!tampil)lepas()}if(!tampil)return;
+   const j=lengkung(kiri.v),t=lengkung(kanan.v);if(j.x||j.y)o.jalan(-j.y,j.x,lari);if(t.x||t.y)o.menoleh(t.x,t.y);
+   if(bPilih&&o.bidik&&++hitung%8===0){const a=!!o.bidik();bPilih.classList.toggle('ada',a);titik.classList.toggle('ada',a)}}}}};
+})();
