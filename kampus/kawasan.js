@@ -37,8 +37,10 @@ function jaring(px0,px1,py0,py1,h,buka){const a=X(px0),b=X(px1),d=Z(py0),e=Z(py1
  const m=X(buka);ruas(a,e,m-1.6,e);ruas(m+1.6,e,b,e);ruas(a,d,b,d);ruas(a,d,a,e);ruas(b,d,b,e)}
 /* tribun beton dengan atap kaca miring */
 function tribun(px0,px1,py0,py1,arah){const a=X(px0),b=X(px1),d=Z(py0),e=Z(py1),W=b-a;for(let i=0;i<3;i++){const u0=arah>0?a+W*(.2+i*.22):a,u1=arah>0?b:b-W*(.2+i*.22);kotak(u0,u1,TROT+i*.42,TROT+(i+1)*.42,d,e,'padat',0xcfcbc4,'b')}
+ /* dinding belakang dan pipi miring berlapis batu alam */
+ {const p=arah>0?b:a,s=arah,H=2.05;kotak(p,p+s*.25,0,H,d-.2,e+.2,'batu',0xd6d2cc,'b');kotak(p-s*.05,p+s*.32,H,H+.12,d-.25,e+.25,'padat',0xb9b6b1);const f=arah>0?a:b;for(const[z,t]of[[d-.2,d],[e,e+.2]]){for(const q of[z,t])poli([[f,0,q],[p,0,q],[p,H,q],[p-s*W*.3,H,q],[f,.5,q]],'batu',0xd6d2cc,0,1);poli([[f,.5,z],[f,.5,t],[p-s*W*.3,H,t],[p-s*W*.3,H,z]],'padat',0xb9b6b1,0,1);poli([[f,0,z],[f,0,t],[f,.5,t],[f,.5,z]],'batu',0xd6d2cc,0,1)}}
  const n=Math.round((e-d)/4),xt=arah>0?b-.3:a+.3,xu=arah>0?a-.4:b+.4;for(let i=0;i<=n;i++){const z=d+(e-d)*i/n;kotak(xt-.1,xt+.1,TROT,3.6,z-.1,z+.1,'padat',0x8d9094,'b');batang([xt,3.5,z],[xu,4.4,z],.12,'padat',0x8d9094)}
- poli([[xt+(arah>0?.6:-.6),3.4,d-.3],[xt+(arah>0?.6:-.6),3.4,e+.3],[xu,4.5,e+.3],[xu,4.5,d-.3]],'bening',0xdfeaea,0);halang(a,b,d,e)}
+ poli([[xt+(arah>0?.6:-.6),3.4,d-.3],[xt+(arah>0?.6:-.6),3.4,e+.3],[xu,4.5,e+.3],[xu,4.5,d-.3]],'bening',0xdfeaea,0);halang(a-.32,b+.32,d-.25,e+.25)}
 /* kanopi datar berkisi di atas jalan */
 function kanopi(px0,px1,py0,py1,y,c,rapat){const a=X(px0),b=X(px1),d=Z(py0),e=Z(py1);for(const x of[a,b])kotak(x-.12,x+.12,y-.3,y,d,e,'padat',c);for(const z of[d,e])kotak(a,b,y-.3,y,z-.12,z+.12,'padat',c);const n=Math.round((e-d)/rapat);for(let i=1;i<n;i++){const z=d+(e-d)*i/n;kotak(a,b,y-.18,y-.02,z-.09,z+.09,'padat',c)}for(const x of[a+.2,b-.2])for(const z of[d+.2,e-.2]){kotak(x-.14,x+.14,0,y-.3,z-.14,z+.14,'padat',c,'ab');halang(x-.14,x+.14,z-.14,z+.14)}}
 function gerbang(px){const x=X(px),z=Z(1475),w=6.2,c=0x37322e;for(const dz of[-1.6,1.6]){for(const s of[1,-1]){batang([x+s*w,0,z+dz],[x+s*w,4.2,z+dz],.38,'padat',c);batang([x+s*w,4.1,z+dz],[x-s*.8,7.3,z+dz],.38,'padat',c)}}

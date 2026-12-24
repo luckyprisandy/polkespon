@@ -220,16 +220,28 @@ function tangga(r){const B=bingkai(r,r.o.ujung),{L,V}=B,Y=F.Y,l=F.l,n=Y.length-1
 function lift(r){const s=r.o.hadap,B=bingkai(r,s),m=B.L/2,w=Math.min(.65,B.L/2-.2);const d=.12;for(const[a,b]of[[m-w,m-.01],[m+.01,m+w]])B.k(a,b,.02,2.1,-d,-d+.03,'padat',W.logam,'');B.k(m-w-.1,m-w,0,2.2,-d-.02,-d+.03,'padat',W.gelap,'');B.k(m+w,m+w+.1,0,2.2,-d-.02,-d+.03,'padat',W.gelap,'');B.k(m-w-.1,m+w+.1,2.1,2.2,-d-.02,-d+.03,'padat',W.gelap,'');B.k(m+w+.16,m+w+.24,1.05,1.25,-d,-d+.03,'padat',W.hijau,'');
  const n={s:[0,1],u:[0,-1],t:[1,0],b:[-1,0]}[s],q=B.p(m,-.13);F.papan.push({s:r.nama,x:q[0],z:q[1],nx:n[0],nz:n[1],y:F.y+2.4});const f=B.p(m,-1);F.lift.push({x:f[0],z:f[1],yaw:Math.atan2(-n[0],-n[1]),barang:/barang/.test(r.nama)})}
 
-/* ---------- perpustakaan bundar ---------- */
+/* ---------- perpustakaan bundar dan tangga spiralnya ----------
+   Satu putaran penuh untuk satu lantai. s = sudut dari mulut tangga di timur: s > 0 naik, s < 0 turun, |s| < S0 datar.
+   Setelah setengah putaran pengunjung berpindah ke lantai berikutnya, seperti pada tangga biasa. */
+const RT=2.1,RI=.45,S0=.42,putar=(dx,dz)=>{const s=Math.atan2(dx,dz)-PI/2;return s<-PI?s+2*PI:s},naikS=t=>Math.max(0,Math.min(1,(t-S0)/(2*PI-2*S0)));
+function spiral(r,P){const Y=F.Y,l=F.l,n=Y.length-1,H=F.H;r.naik=l<n?H:0;r.turun=l>1?Y[l-1]-Y[l-2]:0;const q=(s,R,h)=>P(s+PI/2,R,h),k=0xa9784f,busur=(a,b,m,f)=>{for(let i=0;i<m;i++)f(a+(b-a)*i/m,a+(b-a)*(i+1)/m,i)};
+ busur(0,2*PI,14,(a,b)=>poli([q(a,RI,0),q(b,RI,0),q(b,RI,H-(l<n?0:.4)),q(a,RI,H-(l<n?0:.4))],'kayu',0xb08055));
+ if(l>1)busur(-S0,S0,4,(a,b)=>{poli([q(a,RI,0),q(a,RT,0),q(b,RT,0),q(b,RI,0)],'dek',0xd9b98f);poli([q(b,RI,-.2),q(b,RT,-.2),q(a,RT,-.2),q(a,RI,-.2)],'padat',0xe6e2d8)});
+ if(l<n){const N=24,ds=(2*PI-2*S0)/N;for(let i=0;i<N;i++){const a=S0+i*ds,b=a+ds,h=H*(i+1)/N,g=H*i/N;poli([q(a,RI,h),q(a,RT,h),q(b,RT,h),q(b,RI,h)],'dek',0xd9b98f);poli([q(a,RI,g),q(a,RT,g),q(a,RT,h),q(a,RI,h)],'padat',0xe9dcc3,0,1);poli([q(b,RI,h-.2),q(b,RT,h-.2),q(a,RT,g-.2),q(a,RI,g-.2)],'padat',0xe6e2d8);
+   poli([q(a,RT,g-.25),q(b,RT,h-.25),q(b,RT,h+.95),q(a,RT,g+.95)],'kayu',k,0,1);poli([q(a,RT-.05,g+.95),q(a,RT+.05,g+.95),q(b,RT+.05,h+.95),q(b,RT-.05,h+.95)],'padat',W.kusen)}}
+ /* pagar kaca di tepi lubang, dan pot tanaman di bawah tangga lantai 1 */
+ if(l>1)busur(S0,2*PI-S0,20,(a,b)=>{poli([q(a,RT+.08,0),q(b,RT+.08,0),q(b,RT+.08,.98),q(a,RT+.08,.98)],'bening',0xbfe0e2);batang(q(a,RT+.08,1),q(b,RT+.08,1),.06,'padat',W.kusen);poli([q(a,RT+.02,.01),q(a,RT+.14,.01),q(b,RT+.14,.01),q(b,RT+.02,.01)],'padat',W.kusen)});
+ else{busur(PI,2*PI-S0,9,(a,b)=>{poli([q(a,RT,0),q(b,RT,0),q(b,RT,.4),q(a,RT,.4)],'padat',0xd8d2c6);poli([q(a,RI,.36),q(a,RT,.36),q(b,RT,.36),q(b,RI,.36)],'padat',0x4a3a2c);const c=q((a+b)/2,1.5,.3);KA.kartu(c[0],c[1],c[2],1,.75,['keladi','pakis','rumput'][Math.round(a*3)%3],a,2)});for(const s of[PI,2*PI-S0])poli([q(s,RI,0),q(s,RT,0),q(s,RT,.4),q(s,RI,.4)],'padat',0xd8d2c6,0,1)}}
 const RB=6.3;
-function bundar(r){const{x,z}=r,y=F.y,l=F.l,N=32,P=(a,q,h)=>[x+Math.sin(a)*q,y+h,z+Math.cos(a)*q],H=F.H,h=F.plafon;poli([...Array(N).keys()].map(i=>P(i/N*2*PI,RB,0)),'karpet',0xb5a78c);poli([...Array(N).keys()].reverse().map(i=>P(i/N*2*PI,RB,h)),'plafon',0xffffff);
+function bundar(r){const{x,z}=r,y=F.y,l=F.l,N=32,P=(a,q,h)=>[x+Math.sin(a)*q,y+h,z+Math.cos(a)*q],H=F.H,h=F.plafon;const n=F.Y.length-1,dalam=l>1?RT:0,atas=l<n?RT:0;for(let i=0;i<N;i++){const a=i/N*2*PI,b=(i+1)/N*2*PI,L=(q,k,...p)=>poli(p.filter((v,i)=>q||i<3),k,k==='karpet'?0xb5a78c:0xffffff);L(dalam,'karpet',P(a,RB,0),P(b,RB,0),P(b,dalam,0),P(a,dalam,0));L(atas,'plafon',P(b,RB,h),P(a,RB,h),P(a,atas,h),P(b,atas,h));
+  if(atas)poli([P(a,RT,h),P(b,RT,h),P(b,RT,H),P(a,RT,H)],'kayu',0xb98a5e,0,1)}
  for(let i=0;i<N;i++){const a=(i-.5)/N*2*PI,b=(i+.5)/N*2*PI,m=i/N*2*PI,bolong=l>1&&Math.abs(i-16)<=1||l===1&&i===0||l===2&&i===24;for(const[p,q,k,w]of bolong?[[2.5,H,'padat',W.dinding]]:[[0,.35,'padat',W.dinding],[.35,h-.1,'bening',0xbfe0e2],[h-.1,H,'padat',W.dinding]])poli([P(b,RB,p),P(a,RB,p),P(a,RB,q),P(b,RB,q)],k,w,0,k==='padat');const c=P(a,RB-.04,0);kotak(c[0]-.04,c[0]+.04,y,y+h,c[2]-.04,c[2]+.04,'padat',W.kusen,'ab')}
  /* rak buku melingkar dan meja baca */
  const G=(cx,cz,p)=>{const s=[cx-.9,cx+.9,cz-.6,cz+.6];return bingkai({a:s[0],b:s[1],c:s[2],d:s[3]},p)};for(let i=0;i<16;i++){const a=(i+.5)/16*2*PI;if(l>1&&i>5&&i<10||l===1&&(i===0||i===15)||l===2&&(i===11||i===12)||i%4===1&&l!==1)continue;const c=P(a,RB-1.05,0),t=Math.abs(Math.sin(a))>.7;const B=bingkai({a:c[0]-(t?.2:.75),b:c[0]+(t?.2:.75),c:c[2]-(t?.75:.2),d:c[2]+(t?.75:.2)},'u');rak(B,0,B.L,0,B.V,4,l===3?1.5:1.9,2);B.h(0,B.L,0,B.V)}
- for(let i=0;i<4;i++){const a=(i+.5)/4*2*PI,c=P(a,2.6,0),B=G(c[0],c[2],'u');meja(B,.3,1.5,.35,.85,.74);kursi(B,.6,.1,1,0xc98a4b);kursi(B,1.2,1.1,0,0xc98a4b);B.h(.3,1.5,0,1.2)}
- const B=G(x,z,'u');B.k(.4,1.4,0,.45,.1,1.1,'padat',0x6f8f5f,'b');B.h(.4,1.4,.1,1.1);
+ for(const i of[2,3]){const a=(i+.5)/4*2*PI,c=P(a,3.7,0),B=G(c[0],c[2],'u');meja(B,.3,1.5,.35,.85,.74);kursi(B,.6,.1,1,0xc98a4b);kursi(B,1.2,1.1,0,0xc98a4b);B.h(.3,1.5,0,1.2)}
+ spiral(r,P);
  if(l===1)F.papan.push({s:'Pintu keluar',x,z:z+RB-.1,nx:0,nz:-1,y:y+2.65});if(l===2)F.papan.push({s:'Pintu keluar',x:x-RB+.1,z,nx:1,nz:0,y:y+2.65})}
-const bundarTolak=(l,x,z)=>{const p=KA.PERPUS,dx=x-p.x,dz=z-p.z;if(Math.hypot(dx,dz)<RB-.25)return false;if(l>1&&dz<0&&Math.abs(dx)<1.6)return false;if(l===1&&dz>0&&Math.abs(dx)<.75)return false;if(l===2&&dx<0&&Math.abs(dz)<.75)return false;return true};
+const bundarTolak=(l,x,z)=>{const p=KA.PERPUS,dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz),s=putar(dx,dz);if(d<RT+.3){if(d<RI+.2)return true;if(d>RT-.2)return Math.abs(s)>S0-.1;return s>S0&&l>2||s<-S0&&l<2}if(Math.hypot(dx,dz)<RB-.25)return false;if(l>1&&dz<0&&Math.abs(dx)<1.6)return false;if(l===1&&dz>0&&Math.abs(dx)<.75)return false;if(l===2&&dx<0&&Math.abs(dz)<.75)return false;return true};
 
 /* ---------- susun satu lantai ---------- */
 /* lubang ke gedung sebelah: [gedung, lantai awal, lantai akhir, x tetap | 0, y tetap | 0, awal, akhir] */
@@ -268,18 +280,20 @@ function susun(g,l){bahan();const Y=KA.TINGGI[g],dasar=g===4?.32:.17,naik=Y.map(
   for(const[a,b,c,d]of F.bayang)poli([[a,y+.007,d],[b,y+.007,d],[b,y+.007,c],[a,y+.007,c]],'bayang',0xffffff,[[0,0],[1,0],[1,1],[0,1]]);
   for(const[s,d,e]of F.kaki){const p=s.g+e*d,q=s.g+e*(d+.5),P=s.sb?[[s.t0,y+.005,p],[s.t1,y+.005,p],[s.t1,y+.005,q],[s.t0,y+.005,q]]:[[p,y+.005,s.t0],[p,y+.005,s.t1],[q,y+.005,s.t1],[q,y+.005,s.t0]],U=[[.5,.27],[.5,.27],[.5,0],[.5,0]];const A=(P[1][2]-P[0][2])*(P[2][0]-P[0][0])-(P[1][0]-P[0][0])*(P[2][2]-P[0][2]);A>0?poli(P,'bayang',0xffffff,U):poli(P.slice().reverse(),'bayang',0xffffff,U.slice().reverse())}
  }finally{KA.teduh=null}});
- const G=new THREE.Group();G.name=`interior-${g}-${l}`;let n=0;if(wadah.tembok){const b=wadah.tembok;for(let i=1,j=1;i<b.t.length;i+=2,j+=3)b.t[i]=(b.p[j]-y)/H*.998+.001}const pasang=(w,T)=>{for(const k in w){if(!w[k].i.length)continue;const m=new THREE.Mesh(KA.geo(w[k]),MI[k]||MI.padat);m.matrixAutoUpdate=false;m.renderOrder=k==='bening'?6:k==='bayang'?3:k==='tanaman'?4:1;n+=w[k].i.length/3;T.add(m)}};pasang(wadah,G);F.isian=[];for(const k in ISIAN){const T=new THREE.Group();T.userData.k=ISIAN[k].k;pasang(ISIAN[k].m,T);F.isian.push(T);G.add(T)}papanNama(G,F.papan);F.segitiga=n;F.G=G;delete F.papan;return F}
+ const G=new THREE.Group();G.name=`interior-${g}-${l}`;let n=0;if(wadah.tembok){const b=wadah.tembok;for(let i=1,j=1;i<b.t.length;i+=2,j+=3)b.t[i]=(b.p[j]-y)/H*.998+.001}const pasang=(w,T)=>{for(const k in w){if(!w[k].i.length)continue;const b=w[k],nf=b.i.length;let r=null;if(T!==G&&b.s){const j=KA.kasar(b);r=[nf,j.length];b.i=b.i.concat(j)}const m=new THREE.Mesh(KA.geo(b),MI[k]||MI.padat);if(r){m.userData.r=r;m.geometry.setDrawRange(0,nf)}m.matrixAutoUpdate=false;m.renderOrder=k==='bening'?6:k==='bayang'?3:k==='tanaman'?4:1;n+=nf/3;T.add(m)}};pasang(wadah,G);F.isian=[];for(const k in ISIAN){const T=new THREE.Group();T.userData.k=ISIAN[k].k;pasang(ISIAN[k].m,T);F.isian.push(T);G.add(T)}papanNama(G,F.papan);F.segitiga=n;F.G=G;delete F.papan;return F}
 KA.lantaiDalam=(g,l,S)=>{const k=g*10+l;let f=SIMPAN.get(k);if(!f){f=susun(g,l);S.add(f.G);f.G.visible=false}SIMPAN.delete(k);SIMPAN.set(k,f);
  /* simpan paling banyak enam lantai di memori */
  for(const[q,o]of SIMPAN){if(SIMPAN.size<=6)break;if(o.G.visible||q===k)continue;S.remove(o.G);o.G.traverse(m=>{if(m.isMesh){m.geometry.dispose();if(m.userData.sendiri){m.material.map.dispose();m.material.dispose()}}});SIMPAN.delete(q)}return f};
 /* perabot yang jauh dari pengunjung tidak digambar */
-KA.hemat=(f,x,z,jauh)=>{for(const T of f.isian){const k=T.userData.k;T.visible=Math.hypot(Math.max(k[0]-x,0,x-k[1]),Math.max(k[2]-z,0,z-k[3]))<jauh}};
+KA.hemat=(f,x,z,jauh,dekat)=>{for(const T of f.isian){const k=T.userData.k,d=Math.hypot(Math.max(k[0]-x,0,x-k[1]),Math.max(k[2]-z,0,z-k[3]));T.visible=d<jauh;const q=d>dekat+(T.userData.kasar?0:.5);if(q!==!!T.userData.kasar){T.userData.kasar=q;for(const m of T.children){const r=m.userData.r;if(r)m.geometry.setDrawRange(q?r[0]:0,q?r[1]:r[0])}}}};
 const RJ=.21;
 /* boleh berdiri di (x, z)? */
 KA.bebasDalam=(f,x,z)=>{const r=f.di(x,z);if(!r||/^(lift|poros)$/.test(r.jenis))return false;if(r.jenis==='perpus'&&bundarTolak(f.l,x,z))return false;for(const o of f.halang)if(x>o[0]-RJ&&x<o[1]+RJ&&z>o[2]-RJ&&z<o[3]+RJ)return false;return true};
 KA.setempat=(r,x,z)=>{const o=r.B,q=r.o.ujung;return q==='s'?[x-r.a,r.d-z,o.L,o.V]:q==='u'?[x-r.a,z-r.c,o.L,o.V]:q==='b'?[z-r.c,x-r.a,o.L,o.V]:[z-r.c,r.b-x,o.L,o.V]};
+/* +1 atau -1 bila langkah ini melewati setengah putaran tangga spiral */
+KA.gantiSpiral=(r,x0,z0,x,z)=>{const a=putar(x0-r.x,z0-r.z),b=putar(x-r.x,z-r.z);return Math.hypot(x-r.x,z-r.z)<RT&&Math.hypot(x0-r.x,z0-r.z)<RT&&Math.abs(a-b)>PI?(a>0?1:-1):0};
 KA.D0=D0;KA.D1=D1;
-KA.tinggiDalam=(f,x,z)=>{const r=f.di(x,z);if(r&&r.jenis==='tangga'){const[u,v,L,V]=KA.setempat(r,x,z),t=Math.max(0,Math.min(1,(v-D0)/(V-D0-D1)));return u>L/2?t*r.naik/2:-t*r.turun/2}for(const n of f.naik)if(x>=n[0]&&x<=n[1]&&z>=n[2]&&z<=n[3])return n[4](x,z);return 0};
+KA.tinggiDalam=(f,x,z)=>{const r=f.di(x,z);if(r&&r.jenis==='tangga'){const[u,v,L,V]=KA.setempat(r,x,z),t=Math.max(0,Math.min(1,(v-D0)/(V-D0-D1)));return u>L/2?t*r.naik/2:-t*r.turun/2}if(r&&r.jenis==='perpus'){const dx=x-r.x,dz=z-r.z;if(Math.hypot(dx,dz)>RT)return 0;const s=putar(dx,dz);return s>0?r.naik*naikS(s):-r.turun*naikS(-s)}for(const n of f.naik)if(x>=n[0]&&x<=n[1]&&z>=n[2]&&z<=n[3])return n[4](x,z);return 0};
 
 /* ---------- pintu masuk terlihat dari luar ---------- */
 KA.pintuLuar=()=>{const g=(p,b)=>{KA.tanda=b>1?72:p.g*10+1;const n={s:[0,1],u:[0,-1],t:[1,0],b:[-1,0]}[p.s],x=X(p.x),z=Z(p.y),h=p.w/2,k=(u0,u1,h0,h1,d0,d1,m,c)=>n[0]?kotak(x+n[0]*(p.e+d0),x+n[0]*(p.e+d1),h0+b,h1+b,z+u0,z+u1,m,c):kotak(x+u0,x+u1,h0+b,h1+b,z+n[1]*(p.e+d0),z+n[1]*(p.e+d1),m,c);

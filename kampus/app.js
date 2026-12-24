@@ -60,8 +60,10 @@ const pindahkan=(x,z)=>{rig.updateMatrixWorld(true);cam.getWorldPosition(kep);ri
 /* putar badan sehingga pandangan menghadap yaw */
 const hadap=y=>{if(XR()){cam.getWorldDirection(arah);rig.rotation.y+=y-Math.atan2(-arah.x,-arah.z)}else{rig.rotation.set(0,y,0);cam.rotation.set(0,0,0)}};
 function pijakDalam(){cam.getWorldPosition(kep);rig.position.y=dl.y+KA.tinggiDalam(dl,kep.x,kep.z);rig.updateMatrixWorld(true)}
-function tampilLantai(g,l){const f=KA.lantaiDalam(g,l,S);if(dl&&dl!==f)dl.G.visible=false;f.G.visible=true;dl=f;KA.sembunyi(g*10+l);tanah.position.y=f.y+.01;if(mode!=='dalam'){mode='dalam';fov=70;S.fog.near=190;S.fog.far=560}kini=String(g);isiDaftar();tombol();return f}
-function tutupDalam(){if(!dl)return;dl.G.visible=false;dl=null;KA.sembunyi(0);tanah.position.y=.05}
+/* perpustakaan digambar tiga lantai sekaligus karena tangga spiralnya terbuka */
+function tampak(f,v){f.G.visible=v;if(f.g===7)for(let l=1;l<=KA.jumlahLantai(7);l++)KA.lantaiDalam(7,l,S).G.visible=v}
+function tampilLantai(g,l){const f=KA.lantaiDalam(g,l,S);if(dl&&dl!==f&&!(g===7&&dl.g===7))tampak(dl,false);tampak(f,true);dl=f;KA.sembunyi(g*10+l);tanah.position.y=f.y+.01;if(mode!=='dalam'){mode='dalam';fov=70;S.fog.near=190;S.fog.far=560}kini=String(g);isiDaftar();tombol();return f}
+function tutupDalam(){if(!dl)return;tampak(dl,false);dl=null;KA.sembunyi(0);tanah.position.y=.05}
 function kosongDalam(f,x,z){const r0=f.di(x,z);for(let r=0;r<7;r+=.3)for(let i=0;i<16;i++){const a=i/16*2*PI,q=x+Math.sin(a)*r,w=z+Math.cos(a)*r;if(KA.bebasDalam(f,q,w)&&(!r0||r>4||f.di(q,w)===r0)&&f.di(q,w).jenis!=='tangga')return[q,w]}return[x,z]}
 function berdiri(f,x,z,yaw){const[a,b]=kosongDalam(f,x,z);if(!XR()){cam.position.set(0,1.6,0);cam.rotation.set(0,0,0)}if(yaw!==undefined)hadap(yaw);pindahkan(a,b);pijakDalam()}
 function masuk(g,p,terus){p=p||KA.PINTU.find(o=>o.g===g);const n=ARAH[p.s],f=tampilLantai(g,p.l||1),W=p.sg===undefined?(n[0]?X(p.x):Z(p.y)):p.sg,t=p.st===undefined?(n[0]?Z(p.y):X(p.x)):p.st,q=W-(n[0]||n[1])*.85;berdiri(f,n[0]?q:t,n[0]?t:q,terus?undefined:puntir([-n[0],-n[1]]));pesan(null)}
@@ -73,6 +75,7 @@ function cobaDalam(x0,z0,x,z){const f=dl,r=f.di(x,z);
  if(!r){if(f.l===1)for(const p of KA.PINTU){if(p.g!==f.g)continue;const n=ARAH[p.s],ox=x-X(p.x),oz=z-Z(p.y);if(Math.abs(n[0]?oz:ox)<Math.max(1.6,p.w)&&Math.abs(ox*n[0]+oz*n[1])<2){keluar(p);return'pindah'}}
   if(f.g===7&&f.l===2&&x<P.x-5&&Math.abs(z-P.z)<1){keluar(KA.PERPUS_MASUK);return'pindah'}
   for(const t of TETANGGA[f.g]||[])if(f.l>1&&f.l<=KA.jumlahLantai(t)&&KA.bebasDalam(KA.lantaiDalam(t,f.l,S),x,z)){tampilLantai(t,f.l);return true}return false}
+ if(r.jenis==='perpus'){const k=KA.gantiSpiral(r,x0,z0,x,z);if(k){if(k>0?!r.naik:!r.turun)return false;tampilLantai(7,f.l+k);return true}}
  if(!KA.bebasDalam(f,x,z)){if(f.lift.some(o=>Math.hypot(o.x-x,o.z-z)<1.05&&(x-x0)*Math.sin(o.yaw)+(z-z0)*Math.cos(o.yaw)>.6*Math.hypot(x-x0,z-z0)))pesanLift();return false}
  if(r.jenis==='tangga'){const[u,v,L,V]=KA.setempat(r,x,z),k=u>L/2,l0=f.di(x0,z0)===r?KA.setempat(r,x0,z0):null;
   if(v>KA.D0){if(l0&&l0[1]>KA.D0&&(l0[0]>L/2)!==k){if(v<V-KA.D1+.12||l0[1]<V-KA.D1+.1)return false;tampilLantai(f.g,f.l+(k?-1:1));return true}if(k?!r.naik:!r.turun)return false;if(Math.abs(u-L/2)<.2&&v<V-KA.D1+.12)return false}
@@ -141,7 +144,7 @@ function update(dt){aturTajam(dt);sdt=Math.min(dt,.1);
   else{if(f)dekatkan(1-f*dt*.8);if(b)rig.rotation.y-=b*dt*.9;if(mode==='udara')orbit()}
   const dekat=mode==='udara'?1.5:.1,sudut=mode==='bebas'?58:mode==='udara'?45:cam.aspect<.8?82:70;if(cam.fov!==sudut||cam.near!==dekat||cam.far!==1200){cam.fov=sudut;cam.near=dekat;cam.far=1200;cam.updateProjectionMatrix()}}
  rig.updateMatrixWorld(true);cam.getWorldPosition(kep);langit.position.copy(kep);
- aturNama();if(dl){KA.hemat(dl,kep.x,kep.z,XR()?11:HP?13:24);const r=dl.di(kep.x,kep.z);if(r&&r!==ruangKini){ruangKini=r;const o=[...sR.options].find(o=>o.text===r.nama);sR.value=o?o.value:'';if(sL.value!=dl.l)sL.value=dl.l}}
+ aturNama();if(dl){KA.hemat(dl,kep.x,kep.z,XR()?11:HP?13:18,XR()||HP?2:3);const r=dl.di(kep.x,kep.z);if(r&&r!==ruangKini){ruangKini=r;const o=[...sR.options].find(o=>o.text===r.nama);sR.value=o?o.value:'';if(sL.value!=dl.l)sL.value=dl.l}}
  sentuh.perbarui(dt);ui.classList.toggle('sentuh',sentuh.sentuh);if(jeda>0&&(jeda-=dt)<=0)pesan(null);K.placeUI(false);
  acc+=dt;n++;if((tik+=dt)>.5){const fps=Math.round(n/acc);info.textContent=dl?`${KA.DATA[dl.g-1].t.replace(/^Gedung /,'')} · Lantai ${dl.l}${ruangKini&&ruangKini.nama?' · '+ruangKini.nama:''} · ${fps} fps`:sentuh.sentuh?(mode==='udara'?'Seret: putar · cubit: dekat · ':'')+fps+' fps':(mode==='udara'?'Seret untuk memutar, gulir untuk mendekat, klik gedung untuk keterangan':'W A S D untuk jalan, Shift untuk lari, seret untuk menoleh, jalan ke pintu untuk masuk gedung')+` · ${fps} fps`;tik=acc=n=0}}
 /* kamera udara memakai batas dekat 1,5 m; di VR harus 0,1 m supaya panel dan benda dekat tidak terpotong */
