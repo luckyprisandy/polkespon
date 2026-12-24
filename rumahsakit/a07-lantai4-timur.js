@@ -15,7 +15,7 @@ VH.ALAT4={tanda,pelat,nama,poster,modulAE,rawatDewasa};
 const TT=[20.4,24,27.6,31.2,34.8],GR=[26.6,30.2,33.8];
 /* rawat inap interna: lima tempat tidur dan pos kerja perawat di tengah ruangan */
 function interna(B,nyala){lis(B,X0,X1,Z0,Z0+.04,BIRU);TT.forEach((x,i)=>rawatDewasa(B,x,'u',{infus:i%2===0,meja:i===1||i===4,monitor:i===2||i===4,kain:i%2?0x6f9cc0:0x7fb0a8}));for(const x of[22.25,25.85,29.45,33.05])sekatKaca(B,x,Z0+.04,-9.4);
- pos(B,25.4,30.6,-5.9,1,[26.6,28,29.4]);troli(B,23.6,-5.6,0x2f62a8);troli(B,32.4,-5.6,0x3f8f7c);modulAE(B,'b',X0+.03,-4.2);wastafel(B,22.0,KU-.12,-1);sofa(B,X1-.02,-6.7,'t',0x7d9ab8,1.5);jam(B,29.45,2.6,Z0,'u');kursiRoda(B,34.4,-1.5,-.5);for(const x of TT)for(const z of[-9.6,-6,-2.4])nyala(x,z)}
+ pos(B,25.4,30.6,-5.9,1,[26.6,28,29.4]);troli(B,18.2,-6.2,0x2f62a8);troli(B,18.2,-7.0,0x3f8f7c);modulAE(B,'b',X0+.03,-4.2);wastafel(B,22.0,KU-.12,-1);sofa(B,X1-.02,-6.7,'t',0x7d9ab8,1.5);jam(B,29.45,2.6,Z0,'u');kursiRoda(B,34.4,-1.5,-.5);for(const x of TT)for(const z of[-9.6,-6,-2.4])nyala(x,z)}
 /* geriatri: tempat tidur rendah, pegangan di dinding, dan meja makan bersama */
 function geriatri(B,nyala){const a=23.52;lis(B,a,X1,Z1-.04,Z1,KREM);GR.forEach((x,i)=>{panelInap(B,x,Z1,'s');ranjangRendah(B,x,Z1-.02,'s',[0x7f9fb8,0xb08a7a,0x8fae8a][i]);nakas(B,x+.85,Z1-.02,'s');kursiTamu(B,x-1.0,8.2,'s',0x9a7f5f)});for(const x of[28.3,31.9])sekatKaca(B,x,7.6,Z1-.04);
  pegangan(B,'b',3.2,9.4,a);pegangan(B,'t',7.6,9.5,X1);pegangan(B,'s',24.0,25.4,Z1);walker(B,27.75,7.3,.3);kursiRoda(B,34.9,7.7,PI*.8,0x8a5f4f);poster(B,2,'b',a+.03,1.95,6.0,1.9);

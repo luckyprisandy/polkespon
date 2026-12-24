@@ -15,7 +15,7 @@ function nebulizer(B,x,z,ar){const A=new Alat(B,x,z,ARAH[ar]);A.bintang(0,0,.24)
 const TT=[-36.2,-32.9,-29.6,-26.3];
 function bangsal(B,nyala){lis(B,-X1,-24.5,Z0,Z0+.04,LANGIT);lis(B,-24.54,-24.5,Z0,KU-.12,LANGIT);TT.forEach((x,i)=>rawatAnak(B,x,Z0,'u',i,{infus:i===1||i===3,uap:i===2}));for(const x of[-34.55,-31.25,-27.95])sekatKaca(B,x,Z0+.04,-9.6);
  lukisan(B,'t',-24.52,1.95,-6.9,5.4);wastafel(B,-29.9,KU-.12,-1);lemari(B,-24.52,-2.7,'t',1.8);
- /* karpet dan meja kecil di tengah ruangan */B.kotak(-33.6,-30.2,c,c+.014,-6.2,-3.6,0xf3d38a,{k:'lantai'});mejaMain(B,-31.9,-4.9);troli(B,-27.4,-5.6,0x5f93c9);sofa(B,-37.9,-6.6,'b',0x8fc0de,1.3);jam(B,-31.25,2.6,Z0,'u');for(const x of TT)for(const z of[-9.6,-5.8,-2.4])nyala(x,z)}
+ /* karpet dan meja kecil di tengah ruangan */B.kotak(-33.6,-30.2,c,c+.014,-6.2,-3.6,0xf3d38a,{k:'lantai'});mejaMain(B,-31.9,-4.9);troli(B,-37.7,-4.2,0x5f93c9);sofa(B,-37.9,-6.6,'b',0x8fc0de,1.3);jam(B,-31.25,2.6,Z0,'u');for(const x of TT)for(const z of[-9.6,-5.8,-2.4])nyala(x,z)}
 
 /* ---- ruang bermain ---- */
 function bermain(B,nyala){const xb=-24.38,x0=-X0;lis(B,xb,x0,Z0,Z0+.04,JINGGA);lis(B,x0-.04,x0,Z0,KU-.12,JINGGA);B.kotak(-23.6,-18.5,c,c+.014,-10.9,-6.2,0x9ccf9a,{k:'lantai'});B.kotak(-22.4,-19.2,c+.014,c+.022,-9.9,-7.2,0xf3d38a,{k:'lantai'});

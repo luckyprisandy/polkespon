@@ -29,7 +29,7 @@ function perinatologi(B,nyala){lis(B,23.54,X1,Z0,Z0+.04,UNGU);lis(B,23.54,23.58,
  [29.2,31.2,33.2,35.2].forEach((x,i)=>boks(B,x,-1.35,i%2?0xf3dbe6:0xdbe8f3));
  pos(B,29.4,33.4,-5.6,-1,[30.4,32.4]);wastafel(B,27.0,KU-.12,-1);
  /* meja mandi dan ganti popok */const L=new Alat(B,23.56,-6.2,PI/2);L.b(0,.43,.32,2.6,.84,.6,KRIM,{r:.02});L.b(0,.87,.33,2.7,.045,.66,0xe2dccf,{r:.015});for(let i=0;i<4;i++)L.e(-.96+i*.64,.42,.625,.6,.72,.014,0xfaf6ec,{r:.006});L.b(-.75,.93,.33,.7,.08,.5,ROSA,{r:.035});L.l(.6,.89,.33,[[.0,.0],[.2,.0],[.26,.12],[.25,.12],[.19,.015],[0,.012]],0xe6f2f6,{seg:22});L.b(.05,.94,.4,.22,.1,.16,0xffffff,{r:.02});halang(L,B,-1.35,1.35,0,.68);timbang(B,23.9,.9,-7.45);
- kursiKanguru(B,25.0,-2.9,'b',0xb08fc4);kursiKanguru(B,36.9,-4.4,'t',0x8a9fc4);troli(B,27.2,-7.4,UNGU);for(const z of[-10,-6.4,-2.6])for(const x of[25.6,29,32.4,35.8])nyala(x,z)}
+ kursiKanguru(B,25.0,-2.9,'b',0xb08fc4);kursiKanguru(B,36.9,-4.4,'t',0x8a9fc4);troli(B,23.98,-8.3,UNGU);for(const z of[-10,-6.4,-2.6])for(const x of[25.6,29,32.4,35.8])nyala(x,z)}
 /* ---- konseling dan ruang menyusui ---- */
 const MEJA=[20.5,-3.9];
 function konseling(B,dd,nyala){const[x,z]=MEJA;{const A=new Alat(B,x,z);A.l(0,0,0,[[0,0],[.36,0],[.36,.03],[.08,.06],[.07,.68],[.26,.71],[0,.72]],GELAP,{seg:16});A.l(0,.71,0,[[0,0],[.72,0],[.74,.015],[.74,.035],[.72,.045],[0,.045]],0xc68a55,{seg:28});
