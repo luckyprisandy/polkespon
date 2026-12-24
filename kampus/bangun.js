@@ -22,7 +22,8 @@ const T={
  jendela:kanvas(256,256,(g,w,h)=>{dasar(g,w,h,'#d8d2c8');const l=g.createLinearGradient(0,70,0,190);l.addColorStop(0,'#c9dcd6');l.addColorStop(.55,'#8fa9a6');l.addColorStop(1,'#5e7573');g.fillStyle='#35312e';g.fillRect(14,58,228,136);g.fillStyle=l;for(let i=0;i<4;i++)g.fillRect(20+i*55,64,50,124);g.fillStyle='rgba(255,255,255,.22)';for(let i=0;i<4;i++){g.beginPath();g.moveTo(24+i*55,130);g.lineTo(58+i*55,66);g.lineTo(68+i*55,66);g.lineTo(24+i*55,150);g.fill()}}),
  /* pintu kaca balkon kamar asrama */
  pintu:kanvas(256,256,(g,w,h)=>{dasar(g,w,h,'#cfcac2');g.fillStyle='#2f2b29';g.fillRect(52,52,152,204);const l=g.createLinearGradient(0,52,0,256);l.addColorStop(0,'#b9cbc8');l.addColorStop(1,'#59696a');g.fillStyle=l;for(let i=0;i<3;i++)g.fillRect(58+i*49,60,43,196)}),
- kaca:kanvas(256,256,(g,w,h)=>{const l=g.createLinearGradient(0,0,0,h);l.addColorStop(0,'#a9bcbb');l.addColorStop(.5,'#8fa3a3');l.addColorStop(1,'#6d7f7f');g.fillStyle=l;g.fillRect(0,0,w,h);g.fillStyle='rgba(255,255,255,.14)';g.beginPath();g.moveTo(0,190);g.lineTo(150,0);g.lineTo(200,0);g.lineTo(0,250);g.fill();g.fillStyle='#4a4642';for(let i=0;i<4;i++)g.fillRect(i*64,0,5,h);g.fillRect(0,0,w,6);g.fillRect(0,78,w,4)}),
+ kaca:kanvas(256,256,(g,w,h)=>{const l=g.createLinearGradient(0,0,0,h);l.addColorStop(0,'#9db4b9');l.addColorStop(.5,'#7c9496');l.addColorStop(1,'#566867');g.fillStyle=l;g.fillRect(0,0,w,h);/* pantulan pohon dan lampu ruang di balik kaca */for(let i=0;i<90;i++){g.fillStyle=`rgba(${46+acak()*30|0},${70+acak()*34|0},${44+acak()*20|0},.2)`;g.beginPath();g.ellipse(acak()*w,h-20-acak()*acak()*110,8+acak()*18,6+acak()*12,0,0,7);g.fill()}for(let i=0;i<4;i++){g.fillStyle='rgba(255,240,205,.55)';g.fillRect(14+i*64,24+i%2*14,30,5);g.fillStyle='rgba(255,236,196,.13)';g.fillRect(8+i*64,24,46,150)}
+  g.fillStyle='rgba(255,255,255,.14)';g.beginPath();g.moveTo(0,190);g.lineTo(150,0);g.lineTo(200,0);g.lineTo(0,250);g.fill();g.fillStyle='#4a4642';for(let i=0;i<4;i++)g.fillRect(i*64,0,5,h);g.fillRect(0,0,w,6);g.fillRect(0,78,w,4)}),
  beton:kanvas(256,256,(g,w,h)=>{dasar(g,w,h,'#ececec');bintik(g,w,h,2200,.06,3);g.fillStyle='rgba(40,40,40,.5)';for(const x of[0,46,120,168])g.fillRect(x,0,2,h);for(const[x,y,l]of[[0,60,46],[46,150,74],[120,30,48],[168,110,88],[120,205,48],[0,190,46]])g.fillRect(x,y,l,2)}),
  batu:kanvas(256,256,(g,w,h)=>{dasar(g,w,h,'#8c8883');for(let y=0;y<h;y+=32)for(let x=-(acak()*30);x<w;){const l=34+acak()*50,v=165+acak()*75|0;g.fillStyle=`rgb(${v},${v-4},${v-9})`;g.fillRect(x+2,y+2,l-3,29);x+=l}bintik(g,w,h,1600,.08,3)}),
  paving:kanvas(512,512,(g,w,h)=>{dasar(g,w,h,'#7d8468');for(let y=0,b=0;y<h;y+=32,b++)for(let x=(b%2)*-24;x<w;x+=48){const v=205+acak()*40|0;g.fillStyle=`rgb(${v},${v-5},${v-14})`;g.fillRect(x+2,y+2,45,29)}bintik(g,w,h,3000,.07,3)}),
@@ -47,7 +48,7 @@ const pantul=KA.LANGIT.clone();pantul.needsUpdate=true;pantul.mapping=THREE.Equi
 
 /* ---------- bahan ---------- */
 /* ukuran satu ulangan tekstur dalam meter [lebar, tinggi] */
-const UK={atap:[4.8,4.8],kayu:[2.4,2.4],jendela:[4,3.8],pintu:[3.6,3.5],kaca:[4,4.5],beton:[6,6],batu:[2.4,2.4],paving:[4,4],aspal:[3,3],rumput:[5,5],blok:[1.6,1.6],anyam:[2.6,2.6],dek:[2.4,2.4],pagar:[1.6,1.6],jaring:[.9,.9]};
+const UK={atap:[4.8,4.8],kayu:[2.6,5],jendela:[4,3.8],pintu:[3.6,3.5],kaca:[4,4.5],beton:[6,6],batu:[3.2,3.2],pita:[1.12,.28],paving:[4,4],aspal:[3,3],rumput:[5,5],blok:[1.6,1.6],anyam:[2.6,2.6],dek:[2.4,2.4],pagar:[1.6,1.6],jaring:[.9,.9]};
 KA.UK=UK;
 const L=(k,o)=>new THREE.MeshLambertMaterial(Object.assign({vertexColors:true},T[k]?{map:T[k]}:{},o));
 const kilap=r=>({envMap:pantul,combine:THREE.MixOperation,reflectivity:r});
@@ -55,6 +56,13 @@ KA.MAT={padat:L(),jendela:L('jendela',kilap(.1)),pintu:L('pintu',kilap(.08)),kac
 for(const k in UK)if(!KA.MAT[k])KA.MAT[k]=L(k);
 /* daun tidak ikut dihitung cahayanya: terang-gelapnya sudah ada di gambar, sehingga kedua sisinya sama */
 KA.MAT.daun=new THREE.MeshBasicMaterial({vertexColors:true,map:T.daun,alphaTest:.45,side:THREE.DoubleSide});
+/* tanaman hias dari atlas gambar yang sama dengan rumah sakit virtual */
+KA.MAT.tanaman=new THREE.MeshBasicMaterial({vertexColors:true,alphaTest:.42,side:THREE.DoubleSide,visible:false});KA.MAT.lampu=new THREE.MeshBasicMaterial({vertexColors:true});
+/* gambar yang lebih rinci menggantikan tekstur buatan begitu selesai dimuat; bila gagal, tekstur buatan tetap dipakai */
+KA.muat=(berkas,pakai)=>{if(location.protocol==='file:')return;const i=new Image();i.onload=()=>pakai(i);i.src='kampus/tekstur/'+berkas};
+KA.gantiGambar=(tex,berkas,terang=1,n=512,m=n)=>KA.muat(berkas,i=>{const c=document.createElement('canvas');c.width=n;c.height=m;const g=c.getContext('2d');g.drawImage(i,0,0,n,m);if(terang>1){g.globalCompositeOperation='lighter';g.globalAlpha=terang-1;g.drawImage(i,0,0,n,m)}tex.image=c;tex.needsUpdate=true});
+KA.gantiGambar(T.kayu,'kayu.jpg',1.32);KA.gantiGambar(T.batu,'batu.jpg',1.2);
+KA.muat('tanaman.webp',i=>{const t=new THREE.Texture(i);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;t.needsUpdate=true;Object.assign(KA.MAT.tanaman,{map:t,visible:true,needsUpdate:true})});
 const bayangDaun=k=>new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:T[k],alphaTest:.45,side:THREE.DoubleSide});
 
 /* ---------- penyusun ---------- */
@@ -76,6 +84,19 @@ KA.poli=(P,k,col,uv,dua)=>{const b=buf[k]||(buf[k]={p:[],n:[],c:[],t:[],i:[],g:[
 /* kotak; lewat = muka yang tidak perlu digambar, misalnya 'b' (bawah), 'a' (atas), 'u' 's' 'l' 't' (utara, selatan, barat, timur) */
 KA.kotak=(x0,x1,y0,y1,z0,z1,k,col,lewat='')=>{if(x0>x1)[x0,x1]=[x1,x0];if(z0>z1)[z0,z1]=[z1,z0];const q=(s,...P)=>{if(!lewat.includes(s))KA.poli(P,k,col)};
  q('s',[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]);q('u',[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]);q('t',[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]);q('l',[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]);q('a',[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]);q('b',[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1])};
+/* benda bertepi tumpul dengan bayangan halus: 44 segitiga. miring = geseran sisi atas [x, z] */
+const sudut=(H,r)=>{const P=[],N=[];for(let i=0;i<8;i++){const t=[i&1,i>>1&1,i>>2&1].map(v=>v*2-1);for(let a=0;a<3;a++){P.push(t.map((s,b)=>s*(H[b]-(b===a?0:r))));N.push(V(...t.map((s,b)=>s*(b===a?1:.3))).normalize())}}return[P,N]};
+const SEGI=(()=>{const[P]=sudut([1,1,1],.2),I=[],id=(i,a)=>i*3+a,tri=(a,b,c)=>{const A=V(...P[a]),B=V(...P[b]),C=V(...P[c]);B.clone().sub(A).cross(C.clone().sub(A)).dot(A.clone().add(B).add(C))>0?I.push(a,b,c):I.push(a,c,b)},quad=(a,b,c,d)=>{tri(a,b,c);tri(a,c,d)};
+ for(let a=0;a<3;a++){const b=(a+1)%3,c=(a+2)%3;for(const u of[0,1]){const f=(i,j)=>id(u<<a|i<<b|j<<c,a);quad(f(0,0),f(1,0),f(1,1),f(0,1));for(const v of[0,1]){const e=i=>u<<b|v<<c|i<<a;quad(id(e(0),b),id(e(1),b),id(e(1),c),id(e(0),c))}}}for(let i=0;i<8;i++)tri(id(i,0),id(i,1),id(i,2));return I})();
+KA.empuk=(x0,x1,y0,y1,z0,z1,k,col,r=.03,miring)=>{if(x0>x1)[x0,x1]=[x1,x0];if(z0>z1)[z0,z1]=[z1,z0];const b=buf[k]||(buf[k]={p:[],n:[],c:[],t:[],i:[],g:[]}),H=[(x1-x0)/2,(y1-y0)/2,(z1-z0)/2],[P,N]=sudut(H,Math.min(r,...H.map(v=>v*.95))),w=lin(col),n0=b.p.length/3,i0=b.i.length;
+ P.forEach((p,i)=>{const n=N[i],s=KA.teduh?KA.teduh(n,1):1,h=(p[1]/H[1]+1)/2;b.p.push((x0+x1)/2+p[0]+(miring?miring[0]*h:0),(y0+y1)/2+p[1],(z0+z1)/2+p[2]+(miring?miring[1]*h:0));b.n.push(n.x,n.y,n.z);b.c.push(w.r*s,w.g*s,w.b*s);b.t.push(0,0)});for(const i of SEGI)b.i.push(n0+i);if(KA.tanda)b.g.push([KA.tanda,i0,b.i.length])};
+/* kartu tanaman bersilang; n = jumlah kartu */
+const TANAMAN={keladi:[2,426,440,222],pakis:[510,410,512,240],puring:[14,704,310,308],bunga:[334,806,348,214],rumput:[690,736,332,284]};
+KA.kartu=(x,y,z,w,h,jenis,a=0,n=2,c=0xffffff)=>{const r=TANAMAN[jenis],u0=r[0]/1024,u1=(r[0]+r[2])/1024,v0=1-(r[1]+r[3])/1024,v1=1-r[1]/1024;for(let i=0;i<n;i++){const t=a+i*Math.PI/n,p=Math.cos(t)*w/2,q=Math.sin(t)*w/2;KA.poli([[x-p,y,z-q],[x+p,y,z+q],[x+p,y+h,z+q],[x-p,y+h,z-q]],'tanaman',c,[[u0,v0],[u1,v0],[u1,v1],[u0,v1]])}};
+/* plafon kayu di bawah kanopi dengan deret lampu tanam */
+KA.plafonKayu=(x0,x1,z0,z1,y,nx=3,nz=2,c=0xa9713f)=>{KA.poli([[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]],'kayu',c);for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const x=x0+(x1-x0)*(i+.5)/nx,z=z0+(z1-z0)*(j+.5)/nz;KA.poli([[x-.16,y-.015,z-.16],[x+.16,y-.015,z-.16],[x+.16,y-.015,z+.16],[x-.16,y-.015,z+.16]],'lampu',0xfff3d6)}};
+/* gabungkan wadah b ke a */
+KA.gabung=(a,b)=>{for(const k in b){const q=b[k],o=a[k]||(a[k]={p:[],n:[],c:[],t:[],i:[],g:[]}),n0=o.p.length/3;for(const f of['p','n','c','t'])for(const v of q[f])o[f].push(v);for(const v of q.i)o.i.push(v+n0)}};
 /* batang miring dari a ke b, penampang persegi w */
 KA.batang=(a,b,w,k,col)=>{const A=V(...a),B=V(...b),d=B.clone().sub(A).normalize(),s=(Math.abs(d.y)>.95?V(1,0,0):V(0,1,0)).cross(d).normalize().multiplyScalar(w/2),t=d.clone().cross(s).normalize().multiplyScalar(w/2),R=[[1,1],[-1,1],[-1,-1],[1,-1]].map(([i,j])=>s.clone().multiplyScalar(i).addScaledVector(t,j));
  for(let i=0;i<4;i++){const p=R[i],q=R[(i+1)%4],f=(o,r)=>o.clone().add(r).toArray();KA.poli([f(A,p),f(A,q),f(B,q),f(B,p)],k,col)}};
@@ -96,10 +117,14 @@ KA.halang=(x0,x1,z0,z1)=>KA.halangan.push([Math.min(x0,x1),Math.max(x0,x1),Math.
 KA.tulisan=[];
 KA.tulis=(baris,x,y,z,lebar,putar,o={})=>{const w=1024,h=o.h||256,t=kanvas(w,h,g=>{g.clearRect(0,0,w,h);g.textAlign='center';g.textBaseline='middle';baris.forEach(([s,c,px,yy])=>{g.fillStyle=c;g.font=`700 ${px}px ${o.font||'Inter,Arial,sans-serif'}`;g.fillText(s,w/2,yy,w-20)})},{ulang:false});
  const m=new THREE.Mesh(new THREE.PlaneGeometry(lebar,lebar*h/w),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));m.position.set(x,y,z);m.rotation.y=putar||0;KA.tulisan.push(m)};
+/* bahan yang banyak segitiganya dibagi sembilan petak supaya yang di luar pandangan tidak digambar. Titiknya tetap dipakai bersama */
+function petak(b){const g=KA.geo(b);if(b.i.length<9000)return[[g,b.g]];const C=Array.from({length:9},()=>({i:[],g:[],k:new THREE.Box3()})),v=V(0,0,0),t=new Int32Array(b.i.length/3);for(const[n,a,e]of b.g)for(let j=a;j<e;j+=3)t[j/3]=n;
+ for(let j=0;j<b.i.length;j+=3){const q=b.i[j]*3,f=a=>a<-32?0:a<32?1:2,c=C[f(b.p[q])*3+f(b.p[q+2])],n=t[j/3];if(n){const a=c.g[c.g.length-1];if(a&&a[0]===n&&a[2]===c.i.length)a[2]+=3;else c.g.push([n,c.i.length,c.i.length+3])}for(let k=0;k<3;k++){const o=b.i[j+k];c.i.push(o);c.k.expandByPoint(v.set(b.p[o*3],b.p[o*3+1],b.p[o*3+2]))}}
+ return C.filter(c=>c.i.length).map(c=>{const o=new THREE.BufferGeometry();for(const n in g.attributes)o.setAttribute(n,g.attributes[n]);o.setIndex(c.i);o.boundingBox=c.k;o.boundingSphere=c.k.getBoundingSphere(new THREE.Sphere());return[o,c.g]})}
 /* satukan menjadi satu mesh per bahan */
-KA.rakit=S=>{const G=new THREE.Group();G.name='kampus-a';for(const k in buf){const b=buf[k],g=KA.geo(b);
-  const m=new THREE.Mesh(g,KA.MAT[k]);m.name=k;m.userData.tanda=b.g;m.userData.utuh=g.index;m.matrixAutoUpdate=false;m.receiveShadow=k!=='daun'&&k!=='bening';m.castShadow=!/^(aspal|rumput|blok|paving|air|bening)$/.test(k);if(k==='daun'||k==='jaring')m.customDepthMaterial=bayangDaun(k);m.renderOrder=/^(aspal|rumput|blok|paving|dek)$/.test(k)?2:k==='daun'?3:k==='bening'?6:1;G.add(m);delete buf[k]}
+KA.rakit=S=>{const G=new THREE.Group();G.name='kampus-a';for(const k in buf){const b=buf[k];for(const[g,tanda]of petak(b)){
+  const m=new THREE.Mesh(g,KA.MAT[k]);m.name=k;m.userData.tanda=tanda;m.userData.utuh=g.index;m.matrixAutoUpdate=false;m.receiveShadow=!/^(daun|bening|tanaman|lampu)$/.test(k);m.castShadow=!/^(aspal|rumput|blok|paving|air|bening|tanaman|lampu)$/.test(k);if(k==='daun'||k==='jaring')m.customDepthMaterial=bayangDaun(k);m.renderOrder=/^(aspal|rumput|blok|paving|dek)$/.test(k)?2:k==='daun'?3:k==='bening'?6:1;G.add(m)}delete buf[k]}
  for(const m of KA.tulisan)G.add(m);S.add(G);
  /* t = tanda yang disembunyikan, 0 = tampilkan semua */
- const simpan={};KA.sembunyi=t=>{for(const m of G.children){const u=m.userData;if(!u.tanda||!u.tanda.length)continue;const R=u.tanda.filter(r=>r[0]===t);if(!R.length){m.geometry.setIndex(u.utuh);continue}const key=m.name+t;if(!simpan[key]){const a=u.utuh.array,o=new a.constructor(a.length-R.reduce((s,r)=>s+r[2]-r[1],0));let p=0,q=0;for(const r of R){o.set(a.subarray(p,r[1]),q);q+=r[1]-p;p=r[2]}o.set(a.subarray(p),q);simpan[key]=new THREE.BufferAttribute(o,1)}m.geometry.setIndex(simpan[key])}};return G};
+ const simpan={};KA.sembunyi=t=>{for(const m of G.children){const u=m.userData;if(!u.tanda||!u.tanda.length)continue;const R=u.tanda.filter(r=>r[0]===t);if(!R.length){m.geometry.setIndex(u.utuh);continue}const key=m.id+'_'+t;if(!simpan[key]){const a=u.utuh.array,o=new a.constructor(a.length-R.reduce((s,r)=>s+r[2]-r[1],0));let p=0,q=0;for(const r of R){o.set(a.subarray(p,r[1]),q);q+=r[1]-p;p=r[2]}o.set(a.subarray(p),q);simpan[key]=new THREE.BufferAttribute(o,1)}m.geometry.setIndex(simpan[key])}};return G};
 })();
