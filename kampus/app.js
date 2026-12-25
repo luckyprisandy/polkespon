@@ -64,7 +64,7 @@ function pijakDalam(){cam.getWorldPosition(kep);rig.position.y=dl.y+KA.tinggiDal
 function tampak(f,v){f.G.visible=v;if(f.g===7)for(let l=1;l<=KA.jumlahLantai(7);l++)KA.lantaiDalam(7,l,S).G.visible=v}
 function tampilLantai(g,l){const f=KA.lantaiDalam(g,l,S);if(dl&&dl!==f&&!(g===7&&dl.g===7))tampak(dl,false);tampak(f,true);dl=f;KA.sembunyi(g*10+l);tanah.position.y=f.y+.01;if(mode!=='dalam'){mode='dalam';fov=70;S.fog.near=190;S.fog.far=560}kini=String(g);isiDaftar();tombol();return f}
 function tutupDalam(){if(!dl)return;tampak(dl,false);dl=null;KA.sembunyi(0);tanah.position.y=.05}
-function kosongDalam(f,x,z){const r0=f.di(x,z);for(let r=0;r<7;r+=.3)for(let i=0;i<16;i++){const a=i/16*2*PI,q=x+Math.sin(a)*r,w=z+Math.cos(a)*r;if(KA.bebasDalam(f,q,w)&&(!r0||r>4||f.di(q,w)===r0)&&f.di(q,w).jenis!=='tangga')return[q,w]}return[x,z]}
+function kosongDalam(f,x,z){const r0=f.di(x,z);for(let r=0;r<7;r+=.3)for(let i=0;i<16;i++){const a=i/16*2*PI,q=x+Math.sin(a)*r,w=z+Math.cos(a)*r;if(KA.bebasDalam(f,q,w)&&(!r0||r>4||f.di(q,w)===r0)&&!/^(tangga|lift)$/.test(f.di(q,w).jenis))return[q,w]}return[x,z]}
 function berdiri(f,x,z,yaw){const[a,b]=kosongDalam(f,x,z);if(!XR()){cam.position.set(0,1.6,0);cam.rotation.set(0,0,0)}if(yaw!==undefined)hadap(yaw);pindahkan(a,b);pijakDalam()}
 function masuk(g,p,terus){p=p||KA.PINTU.find(o=>o.g===g);const n=ARAH[p.s],f=tampilLantai(g,p.l||1),W=p.sg===undefined?(n[0]?X(p.x):Z(p.y)):p.sg,t=p.st===undefined?(n[0]?Z(p.y):X(p.x)):p.st,q=W-(n[0]||n[1])*.85;berdiri(f,n[0]?q:t,n[0]?t:q,terus?undefined:puntir([-n[0],-n[1]]));pesan(null)}
 function keluar(p){const g=dl.g,n=ARAH[p.s],teras=p===KA.PERPUS_MASUK;tutupDalam();mode='jalan';kini=String(g);tinggiKini=teras?P.y:0;if(teras)pindahkan(P.x-7.5,P.z);else{let x=X(p.x),z=Z(p.y);for(let i=.6;i<4;i+=.2)if(boleh(x+n[0]*i,z+n[1]*i)){x+=n[0]*(i+.35);z+=n[1]*(i+.35);break}pindahkan(...kosong(x,z))}pijak();tombol();pesan(null)}
@@ -76,18 +76,44 @@ function cobaDalam(x0,z0,x,z){const f=dl,r=f.di(x,z);
   if(f.g===7&&f.l===2&&x<P.x-5&&Math.abs(z-P.z)<1){keluar(KA.PERPUS_MASUK);return'pindah'}
   for(const t of TETANGGA[f.g]||[])if(f.l>1&&f.l<=KA.jumlahLantai(t)&&KA.bebasDalam(KA.lantaiDalam(t,f.l,S),x,z)){tampilLantai(t,f.l);return true}return false}
  if(r.jenis==='perpus'){const k=KA.gantiSpiral(r,x0,z0,x,z);if(k){if(k>0?!r.naik:!r.turun)return false;tampilLantai(7,f.l+k);return true}}
- if(!KA.bebasDalam(f,x,z)){if(f.lift.some(o=>Math.hypot(o.x-x,o.z-z)<1.05&&(x-x0)*Math.sin(o.yaw)+(z-z0)*Math.cos(o.yaw)>.6*Math.hypot(x-x0,z-z0)))pesanLift();return false}
+ if(!KA.bebasDalam(f,x,z))return false;
  if(r.jenis==='tangga'){const[u,v,L,V]=KA.setempat(r,x,z),k=u>L/2,l0=f.di(x0,z0)===r?KA.setempat(r,x0,z0):null;
   if(v>KA.D0){if(l0&&l0[1]>KA.D0&&(l0[0]>L/2)!==k){if(v<V-KA.D1+.12||l0[1]<V-KA.D1+.1)return false;tampilLantai(f.g,f.l+(k?-1:1));return true}if(k?!r.naik:!r.turun)return false;if(Math.abs(u-L/2)<.2&&v<V-KA.D1+.12)return false}
   else if(l0&&l0[1]>KA.D0&&(l0[0]>L/2)!==k)return false;return true}
  return Math.abs(KA.tinggiDalam(f,x,z)-KA.tinggiDalam(f,x0,z0))<.4}
 /* naik atau turun dengan lift, atau langsung lewat daftar lantai */
-function keLantai(l){const g=dl.g;cam.getWorldPosition(kep);const x=kep.x,z=kep.z,f=tampilLantai(g,l),L=f.lift.filter(o=>!o.barang).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0];L?berdiri(f,L.x,L.z,L.yaw):berdiri(f,x,z);pesan(null)}
+function keLantai(l){if(kabin()&&layanan.includes(l)){tekanLantai(l);return}naik=null;const g=dl.g;cam.getWorldPosition(kep);const x=kep.x,z=kep.z,f=tampilLantai(g,l),L=f.lift.filter(o=>!o.barang).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0];L?berdiri(f,L.x,L.z,L.yaw):berdiri(f,x,z);pesan(null)}
 /* berdiri di dalam ruang, tepat di depan pintunya */
-function keRuang(i){const f=dl,r=f.R.find(o=>o.i===+i);if(!r)return;const o=r.pintu&&r.pintu[0];if(!o){const m=r.b-r.a>r.d-r.c,x=(r.a+r.b)/2,z=(r.c+r.d)/2;m?berdiri(f,r.a+(r.b-r.a)*.12,z,-PI/2):berdiri(f,x,r.c+(r.d-r.c)*.12,PI);return}const s=o.s,k=s.A===r?-1:1,q=s.g+k*.75;s.sb?berdiri(f,o.t,q,puntir([0,k])):berdiri(f,q,o.t,puntir([k,0]));if(r.jenis==='tangga')pindahkan(s.sb?o.t:s.g-k*.7,s.sb?s.g-k*.7:o.t),pijakDalam()}
+function keRuang(i){const f=dl,r=f.R.find(o=>o.i===+i);if(!r)return;if(r.jenis==='genset'){masuk(f.g);return}const o=r.pintu&&r.pintu[0];if(!o){const m=r.b-r.a>r.d-r.c,x=(r.a+r.b)/2,z=(r.c+r.d)/2;m?berdiri(f,r.a+(r.b-r.a)*.12,z,-PI/2):berdiri(f,x,r.c+(r.d-r.c)*.12,PI);return}const s=o.s,k=s.A===r?-1:1,q=s.g+k*.75;s.sb?berdiri(f,o.t,q,puntir([0,k])):berdiri(f,q,o.t,puntir([k,0]));if(r.jenis==='tangga')pindahkan(s.sb?o.t:s.g-k*.7,s.sb?s.g-k*.7:o.t),pijakDalam()}
 const daftarRuang=()=>{const n={},L=[];for(const r of dl.R){if(!r.nama||/^(lift|poros|jembatan)$/.test(r.jenis)||n[r.nama])continue;n[r.nama]=1;L.push(r)}return L};
 function isiDaftar(){const n=KA.jumlahLantai(dl.g);sL.innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}">Lantai ${i+1}</option>`).join('');sL.value=dl.l;sL.hidden=n<2;sR.innerHTML='<option value="">Pilih ruang</option>'+daftarRuang().map(r=>`<option value="${r.i}">${r.nama}</option>`).join('')}
-function pesanLift(){if(kabarKini&&kabarKini.lift&&jeda>9)return;pesan({t:'Lift',i:`Anda di lantai ${dl.l}. Pilih lantai tujuan.`,lift:true})}
+/* ---------- lift ----------
+   Pintu membuka saat pengunjung menghadapinya. Di dalam kabin, lantai dipilih lewat tombol di dinding, kotak kabar, atau panel VR */
+let naik=null,layanan=[],kabinKini=null,layarIsi='';
+const kabin=()=>{if(!dl)return null;cam.getWorldPosition(kep);return KA.diKabin(dl,kep.x,kep.z)};
+const layarC=document.createElement('canvas');layarC.width=256;layarC.height=640;const layarT=new THREE.CanvasTexture(layarC);layarT.encoding=THREE.sRGBEncoding;
+const bidangUV=(w,h,v0,v1)=>{const g=new THREE.PlaneGeometry(w,h),u=g.attributes.uv;for(let i=0;i<4;i++)u.setY(i,u.getY(i)?v1:v0);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:layarT}));m.visible=false;m.renderOrder=2;S.add(m);return m};
+const papanTombol=bidangUV(.3,.6,0,.8),papanAngka=bidangUV(.36,.18,.8,1);K.pick(papanTombol,'lift');
+/* letak tombol: dua lajur, lantai 1 di kiri bawah */
+const tombolLift=()=>layanan.map((l,i)=>{const b=Math.ceil(layanan.length/2),t=Math.min(118,480/b),y=640-16-t*((i>>1)+.5);return{l,x:layanan.length<4?128:70+i%2*116,y:layanan.length<4?640-90-i*140:y,r:Math.min(46,t*.42)}});
+function gambarLift(angka,arah){const k=[angka,arah,naik&&naik.ke,layanan.join()].join();if(k===layarIsi)return;layarIsi=k;const g=layarC.getContext('2d');g.fillStyle='#10191b';g.fillRect(0,0,256,128);g.fillStyle='#c6dc1d';g.textAlign='center';g.textBaseline='middle';g.font='700 92px Inter,Arial,sans-serif';g.fillText(angka,arah?92:128,70);if(arah){g.beginPath();const y=64,h=arah*30;g.moveTo(158,y+h*.7);g.lineTo(218,y+h*.7);g.lineTo(188,y-h*.8);g.fill()}
+ g.fillStyle='#d5dadb';g.fillRect(0,128,256,512);for(const t of tombolLift()){const tuju=naik&&naik.ke===t.l,di=!naik&&dl.l===t.l;g.beginPath();g.arc(t.x,t.y,t.r,0,7);g.fillStyle=tuju?'#c6dc1d':di?'#006b68':'#fff';g.fill();g.lineWidth=5;g.strokeStyle='#5d686b';g.stroke();g.fillStyle=di?'#fff':'#0a3232';g.font=`700 ${t.r*1.15|0}px Inter,Arial,sans-serif`;g.fillText(t.l,t.x,t.y+3)}layarT.needsUpdate=true}
+function pasangLayar(o){const tempat=(m,u,v,h,du,dv)=>{const p=o.B.p(u,v),a=o.B.p(0,0),b=o.B.p(du,dv);m.position.set(p[0],dl.y+h,p[1]);m.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]);m.updateMatrixWorld(true)};/* papan tombol di sebelah kanan orang yang menghadap pintu */const k=Math.sign(o.arah[0]*Math.cos(o.yaw)-o.arah[1]*Math.sin(o.yaw))||1;tempat(papanTombol,o.m+k*(o.cw-.045),.55,1.42,-k,0);tempat(papanAngka,o.m,.103,2.24,0,1);papanTombol.visible=papanAngka.visible=true}
+function pesanLift(t){pesan({t:'Lift',i:t||`Anda di lantai ${dl.l}. Pilih lantai tujuan.`,lift:true});jeda=1e9}
+function tekanLantai(l){const o=kabin();if(!o||naik)return;if(l===dl.l){pesanLift(`Anda sudah di lantai ${l}. Silakan keluar atau pilih lantai lain.`);return}
+ /* berdiri di ambang: geser ke dalam supaya pintu bisa menutup */
+ const[,v]=KA.setempat(o.r,kep.x,kep.z);if(v<.5)pindahkan(...o.B.p(o.m,.75));naik={o,dari:dl.l,ke:l,fase:'tutup',t:0,lama:1.2+.5*Math.abs(l-dl.l)};pesan({t:'Lift',i:`Menuju lantai ${l}.`});jeda=1e9}
+function gerakLift(dt){if(!dl||naik&&!dl.lift.includes(naik.o)){naik=null}
+ const o=kabin();if(!dl){if(kabinKini){kabinKini=null;papanTombol.visible=papanAngka.visible=false}return}
+ if(o!==kabinKini){const pindah=o&&kabinKini;kabinKini=o;if(o){layanan=KA.layananLift(dl.g,o);layarIsi='';pasangLayar(o);if(!naik&&!pindah)pesanLift()}else{papanTombol.visible=papanAngka.visible=false;naik=null;if(kabarKini&&kabarKini.t==='Lift')pesan(null)}}
+ /* pintu yang paling dekat dan dihadapi pengunjung */
+ let dekat=null,j=1.35;cam.getWorldDirection(arah);if(!o)for(const q of dl.lift){const d=Math.hypot(q.px-kep.x,q.pz-kep.z);if(d<j&&(arah.x*(q.px-kep.x)+arah.z*(q.pz-kep.z)>.45*d||q.buka>0&&d<.9)){j=d;dekat=q}}
+ for(const q of dl.lift){const mau=naik&&naik.o===q?naik.fase==='buka':q===o||q===dekat;if(mau?q.buka<1:q.buka>0){q.buka=Math.max(0,Math.min(1,q.buka+(mau?dt:-dt)/.7));const e=q.buka*q.buka*(3-2*q.buka)*(q.w-.02);for(const m of q.daun)m.position.set(q.arah[0]*m.userData.e*e,0,q.arah[1]*m.userData.e*e)}}
+ if(naik){const n=naik,s=Math.sign(n.ke-n.dari);if(n.fase==='tutup'){if(n.o.buka<=0){n.fase='jalan';KA.lantaiDalam(dl.g,n.ke,S)}}
+  else if(n.fase==='jalan'){n.t+=dt;/* di layar, pandangan berbalik ke pintu selama lift berjalan */if(!XR()){const y=Math.atan2(Math.sin(n.o.yaw-Math.atan2(-arah.x,-arah.z)),Math.cos(n.o.yaw-Math.atan2(-arah.x,-arah.z)));if(Math.abs(y)>.5||n.putar){n.putar=1;rig.rotation.y+=y*Math.min(1,dt*4)}}if(n.t>=n.lama){const f=tampilLantai(dl.g,n.ke),q=f.lift.find(q=>Math.abs(q.x-n.o.x)<.05&&Math.abs(q.z-n.o.z)<.05);n.o=kabinKini=q;q.buka=0;n.fase='buka';pijakDalam();pasangLayar(q)}}
+  else if(n.o.buka>=1){naik=null;pesanLift(`Anda tiba di lantai ${dl.l}. Silakan keluar, atau pilih lantai lain.`)}
+  if(naik){const p=n.fase==='tutup'?0:n.fase==='jalan'?Math.min(1,n.t/n.lama):1;gambarLift(Math.round(n.dari+(n.ke-n.dari)*p),p<1?s:0);return}}
+ if(o)gambarLift(dl.l,0)}
 
 function jalan(k){tutupDalam();S.fog.near=190;S.fog.far=560;const t=k==='gerbang'?GERBANG:KA.DATA[+k-1];mode='jalan';kini=k;fov=70;tinggiKini=0;const[x,z]=kosong(t.d[0],t.d[1]);rig.rotation.set(0,t.d[2],0);if(XR()){rig.updateMatrixWorld(true);cam.getWorldPosition(kep);rig.position.x+=x-kep.x;rig.position.z+=z-kep.z}else{cam.position.set(0,1.6,0);cam.rotation.set(.1,0,0);rig.position.set(x,0,z)}rig.updateMatrixWorld(true);pijak();pesan(null);tombol()}
 const berjalan=()=>mode==='jalan'||mode==='dalam';
@@ -98,18 +124,19 @@ const jari=new Map();let cubit=0;const el=R.domElement,lepas=e=>{jari.delete(e.p
 
 /* ---------- memilih gedung ---------- */
 let kabarKini=null,jeda=0;
-function pilih(k,h){if(mode==='dalam'){if(k!=='tanah')return;cam.getWorldPosition(kep);const dx=h.point.x-kep.x,dz=h.point.z-kep.z,j=Math.hypot(dx,dz),n=Math.ceil(Math.min(j,14)/.18),f=dl;for(let i=0;i<n&&dl===f;i++)langkah(dx/j*.18,dz/j*.18);return}
+function pilih(k,h){if(mode==='dalam'){if(k==='lift'){const x=h.uv.x*256,y=(1-h.uv.y)*640,t=tombolLift().find(t=>Math.hypot(t.x-x,t.y-y)<t.r*1.2);if(t)tekanLantai(t.l);return}if(k!=='tanah')return;cam.getWorldPosition(kep);const dx=h.point.x-kep.x,dz=h.point.z-kep.z,j=Math.hypot(dx,dz),n=Math.ceil(Math.min(j,14)/.18),f=dl;for(let i=0;i<n&&dl===f;i++)langkah(dx/j*.18,dz/j*.18);return}
  if(k==='tanah'){if(mode!=='jalan'&&!XR())return;cam.getWorldPosition(kep);const{x,z}=h.point;if(tinggiKini<1&&boleh(x,z)){rig.position.x+=x-kep.x;rig.position.z+=z-kep.z;rig.updateMatrixWorld(true);pijak()}return}
  const d=KA.DATA[+k.slice(2)-1];
  /* lapangan juga bisa diinjak: di mode jalan, ketukan pada lapangan berarti pindah ke sana */
  if(mode==='jalan'&&d.n>=10&&d.n<=13){pilih('tanah',h);return}pesan(d)}
-function pesan(d){kabarKini=d;jeda=d?12:0;kabar.hidden=!d;if(d){kabar.innerHTML='<b></b><span></span>';kabar.firstChild.textContent=d.t;kabar.children[1].textContent=d.i;const b=(t,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;kabar.append(b,' ')};if(d.lift){if(dl.l<KA.jumlahLantai(dl.g))b('Naik',()=>keLantai(dl.l+1));if(dl.l>1)b('Turun',()=>keLantai(dl.l-1))}else if(d.n){if(mode==='udara')b('Berjalan ke sini',()=>jalan(String(d.n)));if(KA.TINGGI[d.n])b('Masuk ke dalam',()=>masuk(d.n))}}if(XR())K.go('ka')}
+function pesan(d){kabarKini=d;jeda=d?12:0;kabar.hidden=!d;if(d){kabar.innerHTML='<b></b><span></span>';kabar.firstChild.textContent=d.t;kabar.children[1].textContent=d.i;const b=(t,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;kabar.append(b,' ')};if(d.lift){for(const l of layanan)if(l!==dl.l)b('Lantai '+l,()=>tekanLantai(l))}else if(d.n){if(mode==='udara')b('Berjalan ke sini',()=>jalan(String(d.n)));if(KA.TINGGI[d.n])b('Masuk ke dalam',()=>masuk(d.n))}}if(XR())K.go('ka')}
 let menu='',hal=0;const buka=m=>()=>{menu=m;K.go('ka')};
 function panelVR(){const pasang=L=>{const o=[];for(let i=0;i<L.length;i+=2)o.push(L[i+1]?K.row(L[i],L[i+1]):L[i]);return o},ke=d=>({t:d.t.replace('Gedung ','').replace('Laboratorium','Lab'),fn:()=>{menu='';jalan(String(d.n))}});
  if(mode==='dalam'){const g=KA.DATA[dl.g-1],n=KA.jumlahLantai(dl.g),tag=`${g.t.replace('Gedung ','')} · Lantai ${dl.l}`,tutup=f=>()=>{menu='';f();K.go('ka')};
+  if(!menu&&kabinKini)return{tag,title:'Lift',body:[kabarKini?kabarKini.i:'Pilih lantai tujuan.'],opts:[...(naik?[]:pasang(layanan.filter(l=>l!==dl.l).map(l=>({t:'Lantai '+l,fn:()=>{tekanLantai(l);K.go('ka')}})))),{t:'Pindah ke gedung lain',fn:buka('tempat')}]};
   if(menu==='lantai')return{tag,title:'Pindah lantai',body:[],opts:[...pasang(Array.from({length:n},(_,i)=>({t:'Lantai '+(i+1),fn:tutup(()=>keLantai(i+1))}))),{t:'Kembali',fn:buka('')}]};
   if(menu==='ruang'){const L=daftarRuang(),m=Math.ceil(L.length/12);hal=(hal+m)%m;return{tag,title:`Pilih ruang (${hal+1}/${m})`,body:[],opts:[...pasang(L.slice(hal*12,hal*12+12).map(r=>({t:r.nama,fn:tutup(()=>keRuang(r.i))}))),...(m>1?[K.row({t:'Sebelumnya',fn:()=>{hal--;K.go('ka')}},{t:'Berikutnya',fn:()=>{hal++;K.go('ka')}})]:[]),{t:'Kembali',fn:buka('')}]}}
-  if(menu!=='tempat')return{tag,title:kabarKini&&kabarKini.lift?'Lift':g.t,body:['Berjalan ke pintu untuk keluar masuk ruang. Tangga bisa dinaiki.'],opts:[...(n>1?[{t:'Pindah lantai',fn:buka('lantai')}]:[]),{t:'Pilih ruang',fn:()=>{hal=0;buka('ruang')()}},{t:'Keluar gedung',fn:tutup(keluarGedung)},{t:'Pindah ke gedung lain',fn:buka('tempat')}]}}
+  if(menu!=='tempat')return{tag,title:g.t,body:['Berjalan ke pintu untuk keluar masuk ruang. Tangga dan lift bisa dipakai.'],opts:[...(n>1?[{t:'Pindah lantai',fn:buka('lantai')}]:[]),{t:'Pilih ruang',fn:()=>{hal=0;buka('ruang')()}},{t:'Keluar gedung',fn:tutup(keluarGedung)},{t:'Pindah ke gedung lain',fn:buka('tempat')}]}}
  if(menu)return{tag:'Kampus A',title:'Pindah ke',body:[],opts:[{t:GERBANG.t,fn:()=>{menu='';jalan('gerbang')}},...pasang(KA.DATA.map(ke)),{t:'Kembali',fn:buka('')}]};
  return{tag:'Kampus A · Poltekkes Pontianak',title:kabarKini?kabarKini.t:'Kampus A',body:[kabarKini?kabarKini.i:'Tuas kiri untuk berjalan, tuas kanan untuk berputar. Arahkan ke tanah lalu tekan pelatuk untuk berpindah.'],opts:[...(KA.TINGGI[+kini]?[{t:'Masuk ke dalam gedung ini',fn:()=>{menu='';masuk(+kini);K.go('ka')}}]:[]),{t:'Pindah ke gedung lain',fn:buka('tempat')},{t:nama?'Sembunyikan nama gedung':'Tampilkan nama gedung',fn:()=>{gantiNama();K.go('ka')}},{t:'Kembali ke Menu AVATAR',fn:()=>{const s=R.xr.getSession(),p=()=>location.href='index.html';s?s.end().then(p,p):p()}}]}}
 K.placeUI=paksa=>{const p=K.panel;if(!p||K.panelGrabbing&&K.panelGrabbing())return;if(!XR()){p.position.set(0,-900,0);return}cam.getWorldPosition(kep);cam.getWorldDirection(arah);const y=Math.atan2(-arah.x,-arah.z),w=kep.clone().add(V(.6,-.32,-1.2).applyAxisAngle(V(0,1,0),y));paksa?p.position.copy(w):p.position.lerp(w,.06);p.lookAt(kep)};
@@ -144,7 +171,7 @@ function update(dt){aturTajam(dt);sdt=Math.min(dt,.1);
   else{if(f)dekatkan(1-f*dt*.8);if(b)rig.rotation.y-=b*dt*.9;if(mode==='udara')orbit()}
   const dekat=mode==='udara'?1.5:.1,sudut=mode==='bebas'?58:mode==='udara'?45:cam.aspect<.8?82:70;if(cam.fov!==sudut||cam.near!==dekat||cam.far!==1200){cam.fov=sudut;cam.near=dekat;cam.far=1200;cam.updateProjectionMatrix()}}
  rig.updateMatrixWorld(true);cam.getWorldPosition(kep);langit.position.copy(kep);
- aturNama();if(dl){KA.hemat(dl,kep.x,kep.z,XR()?11:HP?13:18,XR()||HP?2:3);const r=dl.di(kep.x,kep.z);if(r&&r!==ruangKini){ruangKini=r;const o=[...sR.options].find(o=>o.text===r.nama);sR.value=o?o.value:'';if(sL.value!=dl.l)sL.value=dl.l}}
+ aturNama();gerakLift(sdt);cam.getWorldPosition(kep);if(dl){KA.hemat(dl,kep.x,kep.z,kabinKini&&kabinKini.buka<=0?0:XR()?11:HP?13:18,XR()||HP?2:3);const r=dl.di(kep.x,kep.z);if(r&&r!==ruangKini){ruangKini=r;const o=[...sR.options].find(o=>o.text===r.nama);sR.value=o?o.value:'';if(sL.value!=dl.l)sL.value=dl.l}}
  sentuh.perbarui(dt);ui.classList.toggle('sentuh',sentuh.sentuh);if(jeda>0&&(jeda-=dt)<=0)pesan(null);K.placeUI(false);
  acc+=dt;n++;if((tik+=dt)>.5){const fps=Math.round(n/acc);info.textContent=dl?`${KA.DATA[dl.g-1].t.replace(/^Gedung /,'')} · Lantai ${dl.l}${ruangKini&&ruangKini.nama?' · '+ruangKini.nama:''} · ${fps} fps`:sentuh.sentuh?(mode==='udara'?'Seret: putar · cubit: dekat · ':'')+fps+' fps':(mode==='udara'?'Seret untuk memutar, gulir untuk mendekat, klik gedung untuk keterangan':'W A S D untuk jalan, Shift untuk lari, seret untuk menoleh, jalan ke pintu untuk masuk gedung')+` · ${fps} fps`;tik=acc=n=0}}
 /* kamera udara memakai batas dekat 1,5 m; di VR harus 0,1 m supaya panel dan benda dekat tidak terpotong */
@@ -153,5 +180,5 @@ R.xr.addEventListener('sessionstart',()=>setTimeout(()=>{const s=R.xr.getSession
 K.start();K.go('ka');rig.rotation.order='YXZ';const tanya=new URLSearchParams(location.search),awal=tanya.get('ke');awal&&(awal==='gerbang'||KA.DATA[+awal-1])?jalan(awal):udara(UDARA[awal]?awal:'baratdaya');
 /* tautan langsung ke dalam gedung: ?masuk=5&lantai=3 */
 {const g=+tanya.get('masuk'),l=+tanya.get('lantai');if(KA.TINGGI[g]){masuk(g);if(l>1&&l<=KA.jumlahLantai(g))keLantai(l)}}
-window.__KA={K,KA,masuk,keLantai,keRuang,cobaDalam,berdiri,pindahkan,langkah,hadap,keluarGedung,get dl(){return dl},udara,jalan,boleh,maju,pilih,pijak,kosong,kampus,surya,get tinggi(){return tinggiKini},get mode(){return mode},set(p,l,f){mode='bebas';rig.position.set(...p);cam.position.set(0,0,0);rig.rotation.set(0,0,0);const d=V(l[0]-p[0],l[1]-p[1],l[2]-p[2]);rig.rotation.y=Math.atan2(-d.x,-d.z);cam.rotation.set(Math.atan2(d.y,Math.hypot(d.x,d.z)),0,0)}};
+window.__KA={K,KA,masuk,keLantai,keRuang,cobaDalam,berdiri,pindahkan,langkah,hadap,keluarGedung,get dl(){return dl},udara,jalan,boleh,maju,pilih,pijak,kosong,tekanLantai,gerakLift,get naik(){return naik},get kabin(){return kabinKini},kampus,surya,get tinggi(){return tinggiKini},get mode(){return mode},set(p,l,f){mode='bebas';rig.position.set(...p);cam.position.set(0,0,0);rig.rotation.set(0,0,0);const d=V(l[0]-p[0],l[1]-p[1],l[2]-p[2]);rig.rotation.y=Math.atan2(-d.x,-d.z);cam.rotation.set(Math.atan2(d.y,Math.hypot(d.x,d.z)),0,0)}};
 })();

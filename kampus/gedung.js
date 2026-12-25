@@ -95,7 +95,7 @@ const kolong=(x0,x1,z0,z1,nx,nz)=>{for(let i=0;i<=nx;i++)for(let j=0;j<=nz;j++){
 /* inti berpanel mauve dengan lajur anyaman */
 function intiLab(g,x0,x1,z0,z1,y,anyam){inti(g,YL,x0,x1,z0,z1,y,C.mauve,'panel');halang(x0,x1,z0,z1);if(anyam){const[a,q,u]=anyam,F=sisi(a,q,u);F.k(0,1.5,LAB-1,y-.2,0,.18,'anyam',0xffffff,'b');for(const e of[-.12,1.5])F.k(e,e+.12,LAB-1.1,y,0,.26,'padat',C.kolom,'b')}
  /* lipatan gelap di kaki dinding */
- for(const[a,q,u,w]of[['U',z0,x1,x1-x0],['T',x1,z1,z1-z0],['S',z1,x0,x1-x0]]){const F=sisi(a,q,u);F.p([[0,.1,.05],[w,.1,.05],[w,3.4,.05],[w*.45,LAB+3.2,.05],[0,LAB+3.2,.05]],'panel',0x877a75)}}
+ for(const[a,q,u,w]of[['U',z0,x1,x1-x0],['T',x1,z1,z1-z0],['S',z1,x0,x1-x0]]){const F=sisi(a,q,u);const qa=w*(1-.55*(LAB-3.4)/(LAB-.2));tanda(g*10+1,()=>F.p(LAB>3.4?[[0,.1,.05],[w,.1,.05],[w,3.4,.05],[qa,LAB,.05],[0,LAB,.05]]:[[0,.1,.05],[w,.1,.05],[w,LAB,.05],[0,LAB,.05]],'panel',0x877a75));tanda(g*10+2,()=>F.p([[0,LAB,.05],[qa,LAB,.05],[w*.45,LAB+3.2,.05],[0,LAB+3.2,.05]],'panel',0x877a75))}}
 function osce(){const x0=X(810),x1=X(1180),z0=Z(374),z1=Z(516),L=x1-x0,zk=z1-2.4,zu=Z(366);massa(6,YL,2,x0,x1,zu,zk,'padat',C.mauve,'',.45);
  /* kantin di lantai dasar */
  tanda(61,()=>kotak(x0+4,x1-4,0,LAB-.45,z0+.3,zk-.3,'kaca',0xffffff,'ab'));halang(x0+4,x1-4,z0+.3,zk-.3);kolong(x0,x1,zk-2,z1,6,1);KA.plafonKayu(x0,x1,zk-.2,z1,LAB-.46,14,1);
