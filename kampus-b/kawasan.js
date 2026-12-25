@@ -39,7 +39,7 @@ KB.pohon=(x,z,jenis,s,p,y0=0)=>{const co=Math.cos(p),si=Math.sin(p),R=(u,v)=>[x+
  tabung(x,z,r,r,y0,y0+h*(jenis?.55:.93),'padat',0x6d5a47,{seg:5,atas:false});
  if(jenis){const a=3.6*s;for(const[y,q,t]of[[h*.72,a,0],[h*.95,a*.72,.6]]){const F=(u,v)=>{const g=R(u*Math.cos(t)-v*Math.sin(t),u*Math.sin(t)+v*Math.cos(t));return[g[0],y0+y,g[1]]};poli([F(-q,q),F(q,q),F(q,-q),F(-q,-q)],'daun',c,uvD)}
   for(let i=0;i<3;i++){const t=i*Math.PI/3,A=R(Math.cos(t)*a,Math.sin(t)*a),B=R(-Math.cos(t)*a,-Math.sin(t)*a);poli([[A[0],y0+h*.32,A[1]],[B[0],y0+h*.32,B[1]],[B[0],y0+h*1.28,B[1]],[A[0],y0+h*1.28,A[1]]],'daun',c,uvD)}}
- else{for(let i=0;i<3;i++){const t=i*Math.PI/3,a=3.5*s,A=R(Math.cos(t)*a,Math.sin(t)*a),B=R(-Math.cos(t)*a,-Math.sin(t)*a);poli([[A[0],y0+h*.3,A[1]],[B[0],y0+h*.3,B[1]],[B[0],y0+h*1.06,B[1]],[A[0],y0+h*1.06,A[1]]],'pohon',0xffffff,[[0,0],[1,0],[1,1],[0,1]])}
+ else{for(let i=0;i<3;i++){const t=i*Math.PI/3,a=3.8*s,A=R(Math.cos(t)*a,Math.sin(t)*a),B=R(-Math.cos(t)*a,-Math.sin(t)*a);poli([[A[0],y0+h*.3,A[1]],[B[0],y0+h*.3,B[1]],[B[0],y0+h*1.06,B[1]],[A[0],y0+h*1.06,A[1]]],'pohon',0xffffff,[[0,0],[1,0],[1,1],[0,1]])}
  for(let i=0;i<2;i++){const y=y0+h*(.46+i*.2),a=(2.9-i*.7)*s,t=i*.7,m=.3*s,F=(u,v)=>{const g=R(u*Math.cos(t)-v*Math.sin(t),u*Math.sin(t)+v*Math.cos(t));return[g[0],y+m,g[1]]},O=[x,y-m*.4,z],S=[F(-a,a),F(a,a),F(a,-a),F(-a,-a)];for(let j=0;j<4;j++)poli([O,S[j],S[(j+1)%4]],'daun',c,[[.25,.5],uvD[j],uvD[(j+1)%4]])}}};
 const semak=(a,b,c,d,h=.6)=>{kotak(X(a),X(b),.1,.1+h,Z(c),Z(d),'pagar',0xffffff,'b');halang(a,b,c,d,h+.3)};
 
