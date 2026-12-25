@@ -25,8 +25,8 @@ const PADA={'Auditorium':1,'Gedung Rektorat':2,'Gedung Administrasi':3,'Bisnis d
 /* ---------- pemandangan ---------- */
 const m0=performance.now();KB.gedung();for(const l of KB.LIFT)for(const y of l.ys)KB.bingkaiLift(l.s,l.g,l.u,y);KB.kawasan();KB.tanam();const kampus=KB.rakit(S);KB.siapkanGerak();KB.siapkanZona(S);KB.daunPintu(S);const lamaSusun=performance.now()-m0;
 S.background=new THREE.Color(0xdcebf1);S.fog=new THREE.Fog(0xdcebf1,190,560);
-S.add(new THREE.HemisphereLight(KB.lin(0xe4f0fa),KB.lin(0xa49a86),.72));
-const surya=new THREE.DirectionalLight(KB.lin(0xfff1dc),.92);surya.position.set(105,150,95);surya.target.position.set(0,0,-6);surya.castShadow=true;
+S.add(new THREE.HemisphereLight(KB.lin(0xeaf2f9),KB.lin(0xc6bdb0),.84));
+const surya=new THREE.DirectionalLight(KB.lin(0xfff4e4),.84);surya.position.set(105,150,95);surya.target.position.set(0,0,-6);surya.castShadow=true;
 /* bayangan dihitung satu kali saja, karena gedung diam */
 {const s=surya.shadow,c=s.camera,n=Math.min(HP?2048:4096,R.capabilities.maxTextureSize);s.mapSize.set(n,n);c.left=-125;c.right=125;c.top=112;c.bottom=-112;c.near=20;c.far=400;s.bias=-.0006;s.normalBias=HP?.12:.06}
 S.add(surya,surya.target);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;
