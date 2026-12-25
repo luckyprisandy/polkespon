@@ -19,7 +19,7 @@ const DATA=KB.DATA=[
  {n:6,t:'Fasilitas Penunjang',i:'4 lantai: kantin, loker, perpustakaan, dan OSCE bersama.',p:[X(1275),29,Z(470)],d:[X(1275.5),Z(690),0,0],k:[[1080,1471,432,530,25]]},
  {n:7,t:'Asrama Putri',i:'7 lantai, kapasitas 420 orang.',p:[X(1409),34,Z(225)],d:[X(1386),Z(366),0,0],k:[[1338,1480,94,356,30]]},
  {n:8,t:'Asrama Putra',i:'4 lantai, kapasitas 120 orang.',p:[X(1167),22,Z(222)],d:[X(1242),Z(296),0,0],k:[[1060,1274,153,290,19]]},
- {n:9,t:'PLN dan MEP',i:'Ruang listrik dan utilitas.',p:[X(1140),7.5,Z(342)],d:[X(1210),Z(372),0,PI/2],k:[[1076,1206,326,358,5]]}];
+ {n:9,t:'PLN dan MEP',i:'Ruang listrik dan utilitas.',p:[X(1140),7.5,Z(348)],d:[X(1212),Z(376),0,PI/2],k:[[1076,1206,332,365,5]]}];
 const PADA={'Auditorium':1,'Gedung Rektorat':2,'Gedung Administrasi':3,'Bisnis dan Komersial':4,'Gedung Akademik A':5,'Gedung Akademik B':5,'Fasilitas Penunjang':6,'Asrama Putri':7,'Asrama Putra':8};
 
 /* ---------- pemandangan ---------- */
