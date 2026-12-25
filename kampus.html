@@ -28,12 +28,15 @@
 #ka-ui.jalan #ka-osm{display:none}
 #ka-bawah i{font-style:normal}
 #ka-bawah [hidden],#ka-ui:not(.dalam) :is(#ka-lantai,#ka-ruang,#ka-keluar),#ka-ui.dalam :is(#ka-udara,#ka-jalan,#ka-nama,#ka-masuk){display:none!important}
-@media(max-width:760px){#ka-bawah i{display:none}#ka-bawah{flex-wrap:nowrap}#ka-ui select{flex:0 1 170px;min-width:0}#ka-bawah button{padding:0 12px;white-space:nowrap}#ka-kabar{bottom:auto;top:56px}}
+@media(max-width:760px){#ka-bawah i{display:none}#ka-bawah{flex-wrap:nowrap}#ka-ui select{flex:0 1 170px;min-width:0;padding:0 8px 0 12px}#ka-bawah button{flex:none;padding:0 12px;white-space:nowrap}#ka-kabar{bottom:auto;top:56px}}
 #ka-ui.sentuh #ka-info{top:8px;left:8px;padding:4px 10px;font-size:12px}
 #ka-ui.sentuh #ka-kabar{bottom:auto;top:56px}
 #ka-ui.sentuh.jalan #ka-nama{display:none}
+@media(pointer:coarse) and (max-width:480px){#ka-ui.sentuh #ka-kabar{padding:10px 12px}#ka-ui.sentuh #ka-kabar button{margin-top:6px;padding:0 9px}}
+#ka-mulai{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);min-height:56px;padding:0 28px;border:2px solid #0a3232;border-radius:28px;background:#c6dc1d;color:#0a3232;font:600 18px Inter,system-ui,sans-serif;white-space:nowrap;pointer-events:auto;cursor:pointer}
+#ka-mulai[hidden]{display:none}
 @media(pointer:coarse) and (max-width:760px),(pointer:coarse) and (max-height:500px){body .vk-h{padding:6px 10px;gap:6px 10px}body .vk-h p{font-size:0}body .vk-h p a{font-size:13px}body .vk-h h1{font-size:16px}body .vk-logo{width:32px;height:32px}body .vk-t{min-width:120px}#vk-vr:disabled{display:none}body .vk-b{padding:0 12px;font-size:14px}}
-@media(pointer:coarse) and (orientation:landscape) and (max-height:500px){#ka-ui.sentuh.jalan #ka-bawah{left:206px;right:206px;bottom:10px}#ka-ui.sentuh #ka-kabar{top:6px;max-width:calc(100% - 420px);padding:8px 14px}}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:500px){#ka-ui.sentuh.jalan #ka-bawah{left:206px;right:206px;bottom:10px;padding:0;gap:6px;flex-wrap:nowrap}#ka-ui.sentuh.jalan #ka-bawah i{display:none}#ka-ui.sentuh.jalan select{flex:0 1 160px;min-width:0;padding:0 8px 0 12px}#ka-ui.sentuh.jalan #ka-bawah button{flex:none;padding:0 12px}#ka-mulai{bottom:66px}#ka-ui.sentuh #ka-kabar{top:6px;left:12px;right:60px;transform:none;margin:0 auto;max-width:calc(100% - 72px);padding:8px 14px;z-index:6}#ka-ui.sentuh #ka-kabar button{margin:2px 0;padding:0 11px}}
 </style>
 </head>
 <body>
