@@ -42,9 +42,9 @@ const dekatkan=f=>{jarak=Math.max(28,Math.min(300,jarak*f))};
 
 /* ---------- berjalan ---------- */
 const T=KA.TANGGA,P=KA.PERPUS,diTangga=(x,z)=>x>=T.a&&x<=T.b+.6&&z>T.z0+.3&&z<T.z1-.3,cincin=(x,z)=>{const r=Math.hypot(x-P.x,z-P.z);return r>P.r0+.2&&r<P.r1-.2};
-function tinggi(x,z){if(diTangga(x,z)&&(tinggiKini>1||x<T.a+4.5))return Math.max(.14,Math.min(T.y,T.y*(x-T.a)/(T.b-T.a)));if(tinggiKini>2.5&&cincin(x,z))return P.y;return KA.pulau.some(q=>x>q[0]&&x<q[1]&&z>q[2]&&z<q[3])?.14:0}
+function tinggi(x,z){{const t=KA.diTribun(x,z);if(t>=0)return .14+t*.42}if(diTangga(x,z)&&(tinggiKini>1||x<T.a+4.5))return Math.max(.14,Math.min(T.y,T.y*(x-T.a)/(T.b-T.a)));if(tinggiKini>2.5&&cincin(x,z))return P.y;return KA.pulau.some(q=>x>q[0]&&x<q[1]&&z>q[2]&&z<q[3])?.14:0}
 const dalamBatas=(x,z)=>{const B=KA.BATAS;let d=false;for(let i=0,j=B.length-1;i<B.length;j=i++){const[a,b]=B[i],[c,e]=B[j];if((b>z)!==(e>z)&&x<(c-a)*(z-b)/(e-b)+a)d=!d}return d};
-function boleh(x,z){if(tinggiKini>1)return diTangga(x,z)||tinggiKini>2.5&&cincin(x,z);
+function boleh(x,z){if(tinggiKini>1&&KA.diTribun(kep.x,kep.z)<0)return diTangga(x,z)||tinggiKini>2.5&&cincin(x,z);
  if(z>Z(1497)?z>Z(1540)||Math.abs(x)>95:!dalamBatas(x,z))return false;
  if(Math.hypot(x-P.x,z-P.z)<P.r0+.3)return false;if(x>T.a+1&&x<T.b+1&&z>T.z0-.3&&z<T.z1+.3)return diTangga(x,z)&&x<T.a+4.5;
  const r=.3;return!KA.halangan.some(o=>x>o[0]-r&&x<o[1]+r&&z>o[2]-r&&z<o[3]+r)}

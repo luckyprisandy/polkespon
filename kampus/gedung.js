@@ -102,7 +102,7 @@ function osce(){const x0=X(810),x1=X(1180),z0=Z(374),z1=Z(516),L=x1-x0,zk=z1-2.4
  selasar(6,sisi('S',zk,x0),L,12,[X(1070)-x0,X(1105)-x0]);mukaLab(6,sisi('U',zu,X(1152)),X(1152)-X(838),10);
  for(const[a,q]of[['T',x1],['B',x0]]){const F=sisi(a,q,a==='T'?zk:Z(445)),w=zk-Z(445);for(let l=2;l<=6;l++){F.k(0,w,yl(l)-.45,yl(l),0,.3,'padat',C.coklat);tanda(60+l,()=>F.q(0,w,yl(l),yl(l)+HL-.45,.03,'kayu',C.kayuTua))}}
  dak(x0,x1,zu-.8,Z(460)+.3,TL);intiLab(6,X(806),X(838),Z(360),Z(442),TL+2.4,['U',Z(360),X(838)]);intiLab(6,X(1152),X(1184),Z(360),Z(442),TL+2.4,['U',Z(360),X(1165)]);
- atapMiring(sisi('S',zk,X(798)),0,X(1192)-X(798),Z(535)-zk,Z(460)-zk,TL-.3,TL+5.6,.02,TL,{masuk:1.6,ujungBawah:yl(6)})}
+ atapMiring(sisi('S',zk,X(798)),0,X(1189)-X(798),Z(535)-zk,Z(460)-zk,TL-.3,TL+5.6,.02,TL,{masuk:1.6,ujungBawah:yl(6)})}
 function labKelas(){const x0=X(1244),x1=X(1616),xi=X(1425),z0=Z(374),zi=Z(516),z1=Z(805),zk=zi-2.4;
  massa(5,YL,2,x0,x1,z0+1,zk,'padat',C.mauve,'',.45);massa(5,YL,2,xi,x1-1,zk,z1,'padat',C.mauve,'u',.45);
  /* lantai 1: parkir motor di kolong sayap utara, ruang HIMA dan Kesehatan Lingkungan di sayap timur */
@@ -143,7 +143,7 @@ function serbaguna(){const x0=X(1262),x1=X(1602),z0=Z(864),z1=Z(1022),a0=X(1296)
  kotak(a0,a1,P,E,c0,c1,'kaca',0xb79c7c,'b');KA.tanda=0;
  for(const[F,L]of[[sisi('S',c1,a0),a1-a0],[sisi('U',c0,a1),a1-a0],[sisi('T',a1,c1),c1-c0],[sisi('B',a0,c0),c1-c0]]){const n=Math.round(L/4.2),b=L/n;F.k(0,L,P,P+.5,0,.3,'padat',C.kolom);F.k(0,L,E-1.1,E,0,.22,'padat',0x77736f,'b');for(let i=0;i<=n;i++)F.k(i*b-.15,i*b+.15,P,E+.4,.2,.75,'padat',C.abuTua,'ab');for(let i=0;i<n;i++){F.k(i*b+.95,(i+1)*b-.95,P+.7,E-1.2,.05,.34,'anyam',0xfff2e2);for(const u of[.35,.62])for(const s of[0,1]){const q=s?(i+1)*b-u-.12:i*b+u;F.k(q,q+.12,P+.5,E-1.1,.05,.3,'kayu',0xb59a86,'ab')}}}
  /* atap: rok lebar di bawah, pelana tajam di atas */
- const o=[X(1282)-.6,X(1578)+.6,Z(845),Z(1040)],i=[X(1328),X(1533),Z(890),Z(992)],y0=E,y1=E+2.8,yr=E+9.2,zr=(i[2]+i[3])/2,mir=1.6;
+ const o=[X(1280),X(1577),Z(845),Z(1040)],i=[X(1328),X(1533),Z(890),Z(992)],y0=E,y1=E+2.8,yr=E+9.2,zr=(i[2]+i[3])/2,mir=1.6;
  const q=(...p)=>poli(p,'atap',C.atap);q([o[0],y0,o[3]],[o[1],y0,o[3]],[i[1],y1,i[3]],[i[0],y1,i[3]]);q([o[1],y0,o[2]],[o[0],y0,o[2]],[i[0],y1,i[2]],[i[1],y1,i[2]]);q([o[1],y0,o[3]],[o[1],y0,o[2]],[i[1],y1,i[2]],[i[1],y1,i[3]]);q([o[0],y0,o[2]],[o[0],y0,o[3]],[i[0],y1,i[3]],[i[0],y1,i[2]]);
  kotak(o[0],o[1],y0-.3,y0,o[2],o[3],'padat',0xb7a48b,'ab');KA.plafonKayu(o[0],o[1],o[2],o[3],y0-.3,0,0,0x8a7468);
  q([i[0],y1,i[3]],[i[1],y1,i[3]],[i[1]+mir,yr,zr],[i[0]-mir,yr,zr]);q([i[1],y1,i[2]],[i[0],y1,i[2]],[i[0]-mir,yr,zr],[i[1]+mir,yr,zr]);
@@ -208,7 +208,7 @@ function lengkung(F,u,w,y0,y1,d){const m=u+w/2,r=w/2-.28,ys=y0+2,yt=y1-.35,n=6,c
  F.q(u,m-r,y0,y1,d,'padat',c);F.q(m+r,u+w,y0,y1,d,'padat',c);for(let i=0;i<n;i++){const[a,p]=P[i],[b,q]=P[i+1];F.p([[m-a,p,d],[m-b,q,d],[m-b,y1,d],[m-a,y1,d]],'padat',c);F.p([[m+b,q,d],[m+a,p,d],[m+a,y1,d],[m+b,y1,d]],'padat',c)}}
 
 /* ---------- 14. Ruang ME dan pos jaga ---------- */
-function me(){const a=X(405),b=X(543),c=X(580);tanda(141,()=>{kotak(a,b,0,4.2,Z(207),Z(283),'beton',0x9b8579,'b');kotak(b,c,0,3.4,Z(207),Z(246),'beton',0x9b8579,'b')});kotak(a-.4,b+.4,4.2,4.45,Z(207)-.4,Z(283)+.4,'padat',C.kolom);halang(a,b,Z(207),Z(283));halang(b,c,Z(207),Z(246));const F=sisi('S',Z(283),a);KA.tanda=141;for(let i=0;i<3;i++)F.k(2+i*5,5.4+i*5,0,3,0,.08,'padat',C.abuTua,'b');KA.tanda=0}
+function me(){const a=X(405),b=X(543),c=X(580);tanda(141,()=>{kotak(a,b,0,4.2,Z(207),Z(283),'beton',0x9b8579,'b');kotak(b,c,0,3.4,Z(207),Z(246),'beton',0x9b8579,'b')});kotak(a-.1,b+.1,4.2,4.45,Z(207)-.1,Z(283)+.1,'padat',C.kolom);halang(a,b,Z(207),Z(283));halang(b,c,Z(207),Z(246));const F=sisi('S',Z(283),a);KA.tanda=141;for(let i=0;i<3;i++)F.k(2+i*5,5.4+i*5,0,3,0,.08,'padat',C.abuTua,'b');KA.tanda=0}
 KA.TINGGI={1:[0,4.5,8.5,12.5],2:[0,4.3],3:[0,11],4:[0,4.4],5:YL,6:YL,7:YL.slice(0,4),8:deret(8,n=>LAB+(n-2)*3.5),9:deret(5,n=>LAB+(n-2)*3.5),14:[0,4.2]};
 KA.gedung=()=>{KA.pintuLuar();asramaPutri();asramaPutra();osce();labKelas();perpustakaan();serbaguna();administrasi();klinik();masjid();me()};
 /* keterangan: jumlah lantai dan luas dari legenda masterplan hal. 12 dan 48 */
