@@ -11,7 +11,7 @@ const lama=LS.get(localStorage,KUNCI)||{},ident=K.id||{};
 const aku={n:lama.n||ident.nama||'',a:lama.a?AVATARSaring.tampilan(lama.a):T.acak(),/* belum memilih gender: pengguna baru, atau profil lama sebelum ada pilihannya */g:!!lama.a&&lama.a.length===6};
 /* Hanya bentuk nomornya yang diperiksa. Pemeriksaan ke data kampus belum ada, jadi nomor tidak dikirim ke mana pun
    dan hanya diingat sampai tab ditutup. */
-function periksaNomor(j,s){s=s.replace(/[\s.-]/g,'').toUpperCase();
+function periksaNomor(j,s){/* hasil tempel sering membawa spasi, tanda hubung, atau karakter yang tidak terlihat */s=s.normalize('NFKC').replace(/[^\p{L}\p{N}]/gu,'').toUpperCase();
  /* tanggal lahir (8), tahun dan bulan pengangkatan (6), jenis kelamin (1), nomor urut (3). Pada PPPK, tempat bulan berisi kode seperti 21, jadi bulan pengangkatan tidak dibatasi 1 sampai 12 */
  if(j==='nip'){if(!/^\d{18}$/.test(s))return'NIP terdiri dari 18 angka. Yang terisi '+s.replace(/\D/g,'').length+' angka.';const m=s.match(/^(\d{4})(\d\d)(\d\d)(\d{4})\d\d[12]\d{3}$/);return m&&+m[1]>1940&&+m[2]>0&&+m[2]<13&&+m[3]>0&&+m[3]<32&&+m[4]>1960?'':'Susunan NIP tidak sesuai. Periksa lagi angkanya.'}
  return/^[A-Z0-9]{6,20}$/.test(s)&&(s.match(/\d/g)||[]).length>=5?'':'NIM belum lengkap. Periksa lagi nomornya.'}
@@ -21,7 +21,7 @@ const tahap=document.getElementById('vk-stage'),el=(h,induk=tahap)=>{const d=doc
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
 const pintu=el(`<div id="du-pintu"><form aria-labelledby="du-judul"><h2 id="du-judul">Masuk ke Dunia Bersama</h2>
 <label>Nama panggilan<input id="du-nama" maxlength="20" autocomplete="nickname" required></label>
-<div class="du-baris"><label>Saya<select id="du-jenis"><option value="nim">Mahasiswa</option><option value="nip">Pegawai</option></select></label><label><span id="du-ln">NIM</span><input id="du-no" maxlength="26" autocomplete="off" required></label></div>
+<div class="du-baris"><label>Saya<select id="du-jenis"><option value="nim">Mahasiswa</option><option value="nip">Pegawai</option></select></label><label><span id="du-ln">NIM</span><input id="du-no" maxlength="60" autocomplete="off" required></label></div>
 <p class="du-kecil">Nomor tidak ditampilkan dan tidak dikirim ke siapa pun. Pada prototipe ini nomor belum dicocokkan dengan data kampus.</p>
 <div id="du-pilih"></div><p id="du-salah" role="alert"></p>
 <div class="du-baris du-aksi"><button type="button" id="du-acak">Acak avatar</button><button type="submit" class="utama">Masuk</button></div>

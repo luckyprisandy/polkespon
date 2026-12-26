@@ -30,7 +30,7 @@ export class Ruang extends DurableObject{
 }
 export default{async fetch(req,env){const u=new URL(req.url),r=u.pathname.match(/^\/ruang\/([a-z0-9]{1,12}-[1-6])$/i);
  /* alamat pendek: membuka alamat server di browser langsung menuju halamannya */
- if(!r)return Response.redirect(env.HALAMAN,302);
+ /* alamat halaman selalu baru, supaya browser tidak memakai halaman lama dari simpanannya */if(!r)return new Response(null,{status:302,headers:{Location:env.HALAMAN+'?v='+Date.now().toString(36),'Cache-Control':'no-store'}});
  if(req.headers.get('Upgrade')!=='websocket')return new Response('Perlu WebSocket',{status:426});
  /* ASAL: alamat situs yang boleh tersambung, dipisah koma */
  if(!env.ASAL.split(',').includes(req.headers.get('Origin')))return new Response('Asal tidak diizinkan',{status:403});
