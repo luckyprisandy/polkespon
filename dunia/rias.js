@@ -4,7 +4,7 @@
 (function(){
 const T=AVATARTubuh,P=T.PILIHAN,hex=c=>'#'+c.toString(16).padStart(6,'0');
 const NAMA_WARNA={0:['terang','kuning langsat','sawo matang','cokelat','cokelat tua'],2:['hitam','cokelat','putih','hijau','biru tua','merah muda'],4:['putih','biru gelap','hijau','khaki','abu-abu']};
-const PENUTUP=['rambut','rambut','kerudung','topi'];
+const PENUTUP={2:'kerudung',3:'topi'};
 /* i = urutan di PILIHAN; bidik = [tinggi titik tengah, lebar bidang] untuk gambar kecilnya */
 const BAGIAN={badan:{t:'Badan',isi:[{i:5,bidik:[1.18,1.3]},{i:0}]},kepala:{t:'Kepala',isi:[{i:1,bidik:[1.5,.66]},{i:2}]},baju:{t:'Baju',isi:[{i:3,bidik:[1.06,.92]},{i:4}]}};
 
@@ -21,13 +21,13 @@ function buat({R,wadah,aku,berubah}){
  const potret=pemotret(R);let bagian='badan';
  function pilih(i,k){aku.a=dengan(i,k);if(i===5)aku.g=true;gambar();berubah(bagian)}
  /* tampilan sesudah pilihan ke-i menjadi k. Warna kerudung atau topi tidak ikut terbawa menjadi warna rambut */
- function dengan(i,k){let a=aku.a.slice();a[i]=k;if(i===5&&k!==aku.a[5])a=sesuaikan(a);if(a[1]<2&&aku.a[1]>1&&a[2]>1)a[2]=0;return a}
+ function dengan(i,k){let a=aku.a.slice();a[i]=k;if(i===5&&k!==aku.a[5])a=sesuaikan(a);if(!T.penutup(a[1])&&T.penutup(aku.a[1])&&a[2]>1)a[2]=0;return a}
  /* penutup kepala mengikuti pilihan yang ditawarkan untuk gendernya */
  function sesuaikan(a){a=a.slice();const u=P[1].untuk[a[5]];if(!u.includes(a[1])||a[5]===1&&a[1]===0)a[1]=u[0];return a}
  function gambar(){const f=wadah.contains(document.activeElement)&&document.activeElement.dataset.f;wadah.innerHTML='';
   const tab=document.createElement('div');tab.className='du-tab';tab.setAttribute('role','group');tab.setAttribute('aria-label','Bagian avatar');wadah.appendChild(tab);
   for(const k in BAGIAN){const b=document.createElement('button');b.type='button';b.textContent=BAGIAN[k].t;b.dataset.f='tab'+k;b.setAttribute('aria-pressed',k===bagian);b.onclick=()=>buka(k);tab.appendChild(b)}
-  for(const{i,bidik}of BAGIAN[bagian].isi){const q=P[i],s=document.createElement('fieldset'),l=document.createElement('legend');l.textContent=i===2?'Warna '+PENUTUP[aku.a[1]]:i===4?'Warna bawahan':q.t;s.appendChild(l);if(bidik)s.className='kartu k'+i;
+  for(const{i,bidik}of BAGIAN[bagian].isi){const q=P[i],s=document.createElement('fieldset'),l=document.createElement('legend');l.textContent=i===2?'Warna '+(PENUTUP[aku.a[1]]||'rambut'):i===4?'Warna bawahan':q.t;s.appendChild(l);if(bidik)s.className='kartu k'+i;
    (q.untuk?q.untuk[aku.a[5]]:(q.warna||q.nama).map((_,k)=>k)).forEach(k=>{const b=document.createElement('button');b.type='button';b.dataset.f=i+'-'+k;b.setAttribute('aria-pressed',aku.a[i]===k&&(i!==5||aku.g));
     if(bidik){const a=dengan(i,k),c=document.createElement('canvas'),o=potret(a,bidik);c.width=c.height=o.width;c.getContext('2d').drawImage(o,0,0);c.setAttribute('aria-hidden','true');const n=document.createElement('span');n.textContent=q.nama[k];b.append(c,n)}
     else{b.className='warna';b.style.background=hex(q.warna[k]);b.title=NAMA_WARNA[i][k];b.setAttribute('aria-label',l.textContent+' '+NAMA_WARNA[i][k])}

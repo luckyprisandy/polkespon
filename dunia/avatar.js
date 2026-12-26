@@ -10,10 +10,13 @@ const PILIHAN=[
  {id:'baju',t:'Baju',nama:['Seragam putih','Baju jaga hijau','Jas lab','Kemeja khaki','Kaus biru','Kaus merah']},
  {id:'bawahan',t:'Bawahan',warna:[0xf4f4f0,0x24303c,0x1f7a6c,0x8a7650,0x5a5f66]},
  {id:'gender',t:'Gender',nama:['Laki-laki','Perempuan']}];
+/* gaya Balok (balok.js) menawarkan lebih banyak rambut dan baju. Tanpa berkas itu, pilihan tambahannya digambar dengan bentuk lama yang paling mirip */
+const BALOK=window.AVATARBalok,MIRIP=[[0,1,2,3,0,0,0,1,1],[0,1,2,3,4,5,5,4,4,1]];if(BALOK){PILIHAN[1].nama=BALOK.NAMA_KEPALA;PILIHAN[1].untuk=BALOK.untuk;PILIHAN[3].nama=BALOK.NAMA_BAJU}
+const penutup=k=>k===2||k===3;
 const BAJU=[{a:0xfafaf6,kerah:0x006b68},{a:0x2a9486,kerah:0x1c6e64},{a:0xfafafa,kerah:0x5b8fc4,jas:true},{a:0xa8915f,kerah:0x7c693f},{a:0x3b74c4,kerah:0xffffff},{a:0xc8473f,kerah:0xffffff}];
 const jumlah=p=>(p.warna||p.nama).length,rapikan=AVATARSaring.tampilan;
 /* tampilan acak; gender hanya diacak bila belum dipilih */
-const acak=g=>{const a=PILIHAN.map(p=>Math.floor(Math.random()*jumlah(p)));if(g===0||g===1)a[5]=g;const u=PILIHAN[1].untuk[a[5]];a[1]=u[Math.floor(Math.random()*u.length)];if(a[1]<2)a[2]%=2;return a};
+const acak=g=>{const a=PILIHAN.map(p=>Math.floor(Math.random()*jumlah(p)));if(g===0||g===1)a[5]=g;const u=PILIHAN[1].untuk[a[5]];a[1]=u[Math.floor(Math.random()*u.length)];if(!penutup(a[1]))a[2]%=2;return a};
 
 const bahan={},cat=c=>bahan[c]||(bahan[c]=new THREE.MeshLambertMaterial({color:lin(c),side:THREE.DoubleSide}));
 const simpan={},geo=(k,f)=>simpan[k]||(simpan[k]=f());
@@ -52,7 +55,8 @@ function buat(tampilan){
  const m=(ge,c,induk,x=0,y=0,z=0)=>{const o=new THREE.Mesh(ge,cat(c));o.position.set(x,y,z);induk.add(o);return o},sendi=(induk,x,y,z=0)=>{const o=new THREE.Group();o.position.set(x,y,z);induk.add(o);return o};
  const bayang=new THREE.Mesh(geo('bayang',()=>new THREE.CircleGeometry(.3,20)),bahan.bayang||(bahan.bayang=new THREE.MeshBasicMaterial({color:0x0a1a1a,transparent:true,opacity:.28,depthWrite:false})));bayang.rotation.x=-PI/2;bayang.position.y=.025;g.add(bayang);
  let J={},kulitBadan=null;const buang=()=>{if(kulitBadan){g.remove(kulitBadan);kulitBadan.geometry.dispose();kulitBadan.skeleton.dispose()}};
- function bentuk(t){t=rapikan(t);badan.clear();buang();J={};
+ function bentuk(t){t=rapikan(t);badan.clear();buang();if(BALOK){J=BALOK.susun(badan,t,{m,sendi,PILIHAN});g.add(kulitBadan=lebur(badan));return}
+  t[1]=MIRIP[0][t[1]];t[3]=MIRIP[1][t[3]];J={};
   const kulit=PILIHAN[0].warna[t[0]],rk=PILIHAN[2].warna[t[2]],b=BAJU[t[3]],celana=PILIHAN[4].warna[t[4]],pr=t[5]===1,bahu=pr?.19:.222;
   for(const[s,x]of[['ki',pr?-.08:-.095],['ka',pr?.08:.095]]){const p=J['p'+s]=sendi(badan,x,.79);m(pr?kapsul(.078,.33,.066):kapsul(.088,.33,.07),celana,p);const l=J['l'+s]=sendi(p,0,-.37);m(kapsul(.07,.3,.058),celana,l);const sp=m(bola(.075),0x20262a,l,0,-.365,-.045);sp.scale.set(.85,.62,1.5)}
   const d=J.dada=sendi(badan,0,.78);
@@ -110,5 +114,5 @@ function buat(tampilan){
     if(!emot||!EMOT[emot].i)pEmot.s.visible=false;if(pEmot.s.visible){skala(pEmot.s,z);pEmot.s.position.y=atas+.2*z+Math.sin(te*5)*.03}}},
   hapus(){if(g.parent)g.parent.remove(g);buang();for(const p of[pNama,pChat,pEmot]){p.s.material.map.dispose();p.s.material.dispose()}}};
  return A}
-window.AVATARTubuh={PILIHAN,EMOT,rapikan,acak,buat};
+window.AVATARTubuh={PILIHAN,penutup,EMOT,rapikan,acak,buat};
 })();
