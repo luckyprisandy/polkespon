@@ -14,8 +14,8 @@ globalThis.AVATARSaring={MAKS:16,
  emot:e=>EMOT.includes(e),
  /* pilihan tampilan: [kulit, kepala, warna, baju, bawahan, gender], jumlahnya sama dengan PILIHAN di avatar.js */
  tampilan:a=>{/* peci (kepala 4) sudah dihapus: pemakainya menjadi berambut pendek, dan warna pecinya tidak menjadi warna rambut */if(Array.isArray(a)&&a[1]===4){a=a.slice();a[1]=0;if(a[2]>1)a[2]=0}return BATAS.map((n,i)=>{const v=Array.isArray(a)?a[i]:0;return Number.isInteger(v)&&v>=0&&v<n?v:0})},
- /* [x, y, z, arah badan, gedung (-1 bila memakai kamera luar), lantai, (6 angka letak tangan VR)] atau null */
- pose:d=>Array.isArray(d)&&(d.length===6||d.length===12)&&d.every(v=>typeof v==='number'&&Math.abs(v)<1000)?d:null,
+ /* [x, y, z, arah badan, gedung (-1 bila memakai kamera luar), lantai, (6 angka letak tangan VR), (nomor tempat duduk atau tidur yang dipakai)] atau null */
+ pose:d=>Array.isArray(d)&&[6,7,12,13].includes(d.length)&&d.every(v=>typeof v==='number'&&Math.abs(v)<1000)&&(d.length%6===0||Number.isInteger(d[d.length-1])&&d[d.length-1]>0)?d:null,
  nama:s=>{const n=bersih(s,20).replace(/[^\p{L}\p{M}\p{N} .,'-]/gu,'').replace(/\d{4,}/g,'').trim(),t=tutupi(n);return t&&!t.includes('•')?t:'Pengunjung'},
  /* tautan dan deretan angka panjang (nomor HP, NIM, NIP) tidak ikut terkirim */
  chat:s=>tutupi(bersih(s,140).replace(/(https?:\/\/|www\.)\S+|\b[\w-]+\.(com|net|org|id|io|me|ly|xyz|link|site)\b\S*/gi,'[tautan]').replace(/\+?\d(?:[\s.-]?\d){7,}/g,'[nomor]'))};

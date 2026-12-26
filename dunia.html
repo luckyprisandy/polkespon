@@ -66,6 +66,8 @@
 #vk-stage>.ks-penuh{z-index:10}
 .ks .ks-lompat{font-size:13px;right:calc(var(--ks-tepi) + var(--ks)/2 - 33px);bottom:calc(var(--ks-bawah) + var(--ks) + 88px)}
 @media(orientation:landscape) and (max-height:500px){.ks .ks-lompat{right:calc(var(--ks-tepi) + var(--ks) + 10px);bottom:calc(var(--ks-bawah) + 74px)}}
+#du-pakai{position:absolute;left:50%;bottom:122px;margin-left:min(230px,24vw);transform:translateX(-50%);z-index:6;min-height:48px;padding:0 24px;border:2px solid #0a3232;border-radius:24px;background:#c6dc1d;color:#0a3232;font:600 16px Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer}#du-pakai[hidden]{display:none}#du-pakai:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(pointer:coarse){#du-pakai{bottom:72px;margin:0}}
 #du-bar{position:absolute;top:8px;right:60px;z-index:7;display:flex;gap:6px;align-items:center}
 #du-status{padding:4px 10px;border-radius:8px;background:rgba(120,60,10,.9);color:#fff;font-size:13px;white-space:nowrap}#du-status.ok{background:rgba(10,40,40,.78)}#du-status:empty{display:none}
 #du-bar button b{margin-left:6px;padding:1px 7px;border-radius:9px;background:#c6dc1d;color:#0a3232}
@@ -101,11 +103,12 @@
 <!-- ruang.js (dipandu dosen) tidak dimuat di sini. DUNIA_SERVER kosong: langsung antar perangkat; atau alamat wss:// server -->
 <script>window.__ruang=1;window.DUNIA_SERVER=location.hostname==='luckyprisandy.github.io'?'wss://avatar.poltekkes-ptk.workers.dev':'';</script>
 <script src="rumahsakit/a01-app.js"></script>
-<script src="dunia/tempat-rs.js?v=12262230"></script>
-<script src="dunia/saring.js?v=12262230"></script>
-<script src="dunia/avatar.js?v=12262230"></script>
-<script src="dunia/rias.js?v=12262230"></script>
-<script src="dunia/jaringan.js?v=12262230"></script>
-<script src="dunia/app.js?v=12262230"></script>
+<script src="dunia/tempat-rs.js?v=12262330"></script>
+<script src="dunia/duduk-rs.js?v=12262330"></script>
+<script src="dunia/saring.js?v=12262330"></script>
+<script src="dunia/avatar.js?v=12262330"></script>
+<script src="dunia/rias.js?v=12262330"></script>
+<script src="dunia/jaringan.js?v=12262330"></script>
+<script src="dunia/app.js?v=12262330"></script>
 </body>
 </html>
