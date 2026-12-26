@@ -1,10 +1,10 @@
 /* AVATAR · Dunia bersama — pintu masuk, avatar sendiri dan orang lain, kamera di belakang avatar, chat, emote, daftar orang.
-   Menumpang di atas kampus/app.js lewat window.__KA dan tidak mengubahnya. */
+   Tempatnya sendiri (rumah sakit) hanya dikenal lewat window.DuniaTempat dari tempat-rs.js atau tempat-kampus.js. */
 (function(){
-const KA=window.__KA;if(!KA)return;
-const K=KA.K,{S,cam,rig,R}=K,T=AVATARTubuh,PI=Math.PI,XR=()=>R.xr.isPresenting,V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const W=window.DuniaTempat;if(!W)return;
+const K=W.K,{S,cam,rig,R}=K,T=AVATARTubuh,PI=Math.PI,XR=()=>R.xr.isPresenting,V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const LS={get(s,k){try{return JSON.parse(s.getItem(k))}catch(_){return null}},set(s,k,v){try{s.setItem(k,JSON.stringify(v))}catch(_){}}},KUNCI='avatar_dunia';
-document.title='AVATAR · Dunia Bersama Kampus A';document.querySelector('.vk-h h1').textContent='Dunia Bersama · Kampus A';
+document.querySelector('.vk-h h1').textContent='Dunia Bersama · '+W.nama;
 
 /* ---------- profil ---------- */
 const lama=LS.get(localStorage,KUNCI)||{},ident=K.id||{};
@@ -23,7 +23,8 @@ const pintu=el(`<div id="du-pintu"><form aria-labelledby="du-judul"><h2 id="du-j
 <div class="du-baris"><label>Saya<select id="du-jenis"><option value="nim">Mahasiswa</option><option value="nip">Pegawai</option></select></label><label><span id="du-ln">NIM</span><input id="du-no" maxlength="26" autocomplete="off" required></label></div>
 <p class="du-kecil">Nomor tidak ditampilkan dan tidak dikirim ke siapa pun. Pada prototipe ini nomor belum dicocokkan dengan data kampus.</p>
 <div id="du-pilih"></div><p id="du-salah" role="alert"></p>
-<div class="du-baris du-aksi"><button type="button" id="du-acak">Acak avatar</button><button type="submit" class="utama">Masuk kampus</button></div>
+<div class="du-baris du-aksi"><button type="button" id="du-acak">Acak avatar</button><button type="submit" class="utama">Masuk</button></div>
+<p class="du-kecil">Dunia lain: <a href="${W.lain.h}">${W.lain.t}</a></p>
 <p class="du-kecil">Bersikaplah sopan. Jangan membagikan nomor HP, alamat, atau data pasien di chat.</p></form></div>`);
 const p=s=>pintu.querySelector(s),nama=p('#du-nama'),jenis=p('#du-jenis'),nomor=p('#du-no');
 nama.value=aku.n;{const s=LS.get(sessionStorage,KUNCI);if(s){jenis.value=s.j;nomor.value=s.no}else if(ident.nim)nomor.value=ident.nim}
@@ -60,51 +61,52 @@ function aturOrang(L){const ada=new Set();for(const q of L){if(!q||typeof q.id!=
  for(const[id,o]of orang)if(!ada.has(id)){o.A.hapus();orang.delete(id);bisu.delete(id);if(siap)catat('',o.n+' keluar.')}
  lencana();daftarOrang()}
 function daftarOrang(){const w=l('#du-orang');w.innerHTML='';const baris=(n,...t)=>{const d=document.createElement('div'),s=document.createElement('span');s.textContent=n;d.appendChild(s);for(const[x,f]of t){const k=document.createElement('button');k.type='button';k.textContent=x;k.onclick=f;d.appendChild(k)}w.appendChild(d)};
- baris(aku.n+' (Anda)');for(const[id,o]of orang)baris(o.n,['Hampiri',()=>hampiri(o)],[bisu.has(id)?'Suarakan':'Bisukan',()=>{bisu.has(id)?bisu.delete(id):bisu.add(id);daftarOrang()}]);
+ baris(aku.n+' (Anda)');for(const[id,o]of orang)baris(o.n+(!o.d?'':o.d[4]<0?' · melihat dari luar':' · '+W.namaTempat(o.d[4],o.d[5])),['Hampiri',()=>hampiri(o)],[bisu.has(id)?'Suarakan':'Bisukan',()=>{bisu.has(id)?bisu.delete(id):bisu.add(id);daftarOrang()}]);
  if(!orang.size){const e=document.createElement('p');e.textContent=siap?'Belum ada orang lain di sini.':'Belum tersambung.';w.appendChild(e)}}
-/* berdiri di dekat seseorang, juga bila ia berada di dalam gedung */
-function hampiri(o){if(!o.d)return;const[x,y,z,,g,t]=o.d;if(g<0)return;if(g>0){KA.masuk(g);if(t>1){KA.pindahkan(KA.dl.R[0].a,KA.dl.R[0].c);KA.keLantai(t)}const f=KA.dl,r=f.di(x,z);let q=[x,z];for(let i=0;i<24;i++){const a=i/8*2*PI,j=1.4-(i>>3)*.35,u=x+Math.sin(a)*j,w=z+Math.cos(a)*j;if(f.di(u,w)===r&&KA.KA.bebasDalam(f,u,w)){q=[u,w];break}}KA.berdiri(f,...q)}else{if(KA.mode!=='jalan')KA.jalan('gerbang');KA.pindahkan(...KA.kosong(x+1.2,z+.6));KA.pijak()}
- rig.updateMatrixWorld(true);cam.getWorldPosition(mata);KA.hadap(Math.atan2(mata.x-x,mata.z-z));buka('')}
+/* berdiri di dekat seseorang, juga bila ia berada di lantai lain */
+async function hampiri(o){if(!o.d||o.d[4]<0)return;buka('');if(!await W.datangi(o.d))return;const[x,,z]=o.d;W.pindahkan(...W.dekat(x,z,1.4));cam.getWorldPosition(mata);W.hadap(Math.atan2(mata.x-x,mata.z-z));lurus()}
 
 /* ---------- jaringan ---------- */
 const mata=V(0,0,0),kaki=V(0,0,0),dulu=V(0,0,0),bulat=v=>Math.round(v*100)/100;let yaw=0,laju=0,terbuka=true;
 const J=AVATARJaringan.buat({profil:()=>({n:aku.n,a:aku.a}),
- pose(){const jalan=!terbuka&&(KA.mode==='jalan'||KA.mode==='dalam'),d=[bulat(kaki.x),bulat(kaki.y),bulat(kaki.z),bulat(yaw),jalan?(KA.dl?KA.dl.g:0):-1,KA.dl?KA.dl.l:0];return XR()&&tanganku?d.concat(tanganku):d},
+ pose(){const jalan=!terbuka&&W.berjalan(),d=[bulat(kaki.x),bulat(kaki.y),bulat(kaki.z),bulat(yaw),...(jalan?W.di():[-1,0])];return XR()&&tanganku?d.concat(tanganku):d},
  status(t,ok){const baru=ok&&!siap;siap=ok;status.textContent=t;status.classList.toggle('ok',ok);if(baru)daftarOrang()},
  orang:aturOrang,
- dariPose(id,d){d=AVATARSaring.pose(d);const o=orang.get(id);if(!o||!d)return;const pindah=!o.d||o.d[4]!==d[4]||o.d[5]!==d[5]||Math.hypot(o.d[0]-d[0],o.d[2]-d[2])>8;o.d=d;if(pindah){o.p.set(d[0],d[1],d[2]);o.yaw=d[3]}o.A.tangan(d.length>6?d.slice(6):null)},
+ dariPose(id,d){d=AVATARSaring.pose(d);const o=orang.get(id);if(!o||!d)return;const pindah=!o.d||o.d[4]!==d[4]||o.d[5]!==d[5]||Math.hypot(o.d[0]-d[0],o.d[2]-d[2])>8;const lantaiBaru=!o.d||o.d[5]!==d[5]||o.d[4]!==d[4];o.d=d;if(pindah){o.p.set(d[0],d[1],d[2]);o.yaw=d[3]}if(lantaiBaru)daftarOrang();o.A.tangan(d.length>6?d.slice(6):null)},
  dariChat(id,s){s=AVATARSaring.chat(s);if(!s||bisu.has(id))return;const a=id===J.saya,o=orang.get(id);if(!a&&!o)return;(a?saya:o.A).bicara(s);catat(a?'Anda':o.n,s);if(!a&&bukaan!=='chat'){belum++;lencana()}},
  dariEmot(id,e){const o=orang.get(id);if(o&&!bisu.has(id)&&AVATARSaring.emot(e))o.A.mainkan(e)}});
 let emotTerakhir=0;function emot(e){const k=Date.now();if(k-emotTerakhir<400)return;emotTerakhir=k;saya.mainkan(e);if(siap)J.emot(e)}
 
 /* ---------- masuk ---------- */
 let pernah=false;
-function bukaPintu(){terbuka=true;pintu.hidden=false;bar.hidden=true;buka('');document.documentElement.classList.add('du-pintu');isiPilihan();if(!pernah)KA.jalan('gerbang');else if(KA.mode==='udara')KA.jalan('gerbang');rig.updateMatrixWorld(true);/* menghadap ke luar supaya kampus menjadi latarnya */if(!KA.dl)yaw=rig.rotation.y+PI;else yaw=rig.rotation.y}
+function bukaPintu(){terbuka=true;pintu.hidden=false;bar.hidden=true;buka('');document.documentElement.classList.add('du-pintu');isiPilihan();if(!W.berjalan())W.awal();rig.updateMatrixWorld(true);yaw=rig.rotation.y+(W.putarAwal||0)}
+/* sesudah dipindahkan: badan menghadap ke arah pandang, dan perpindahannya tidak dihitung sebagai langkah */
+function lurus(){cam.getWorldPosition(mata);kaki.set(mata.x,rig.position.y,mata.z);dulu.copy(kaki);cam.getWorldDirection(arah);yaw=Math.atan2(-arah.x,-arah.z)}
 function masuk(){terbuka=false;yaw=rig.rotation.y;pintu.hidden=true;bar.hidden=false;document.documentElement.classList.remove('du-pintu');
  if(pernah){J.perbarui();daftarOrang();return}pernah=true;
- /* tersebar di sekitar gerbang supaya tidak saling menumpuk */
- cam.getWorldPosition(mata);KA.pindahkan(...KA.kosong(mata.x+(Math.random()-.5)*5,mata.z+(Math.random()-.5)*4));KA.pijak();J.mulai();catat('','W A S D atau stik untuk berjalan. Tekan Enter atau tombol Chat untuk menyapa.')}
+ /* tersebar di sekitar titik awal supaya tidak saling menumpuk */
+ cam.getWorldPosition(mata);W.pindahkan(...W.dekat(mata.x,mata.z+2.5,Math.random()*2.6));lurus();J.mulai();catat('','W A S D atau stik untuk berjalan. Tekan Enter atau tombol Chat untuk menyapa.')}
 l('#du-ubah').onclick=bukaPintu;
 
 /* ---------- kamera di belakang avatar ----------
-   Kampus menghitung segalanya dari kamera di mata. Kamera hanya digeser sesaat sebelum menggambar, lalu dikembalikan. */
-let orang3=LS.get(localStorage,KUNCI+'_kamera')!==0,mundur=0,geser=null;const simpan={rp:V(0,0,0),rr:new THREE.Euler(),cp:V(0,0,0),cr:new THREE.Euler()},arah=V(0,0,0);
+   Rumah sakit menghitung segalanya dari kamera di mata. Kamera hanya digeser sesaat sebelum menggambar, lalu dikembalikan. */
+let orang3=LS.get(localStorage,KUNCI+'_kamera')!==0,mundur=0,samping=0,geser=null;const simpan={rp:V(0,0,0),rr:new THREE.Euler(),cp:V(0,0,0),cr:new THREE.Euler()},arah=V(0,0,0);
 b('#du-pandang').setAttribute('aria-pressed',orang3);b('#du-pandang').onclick=()=>{orang3=!orang3;LS.set(localStorage,KUNCI+'_kamera',orang3?1:0);b('#du-pandang').setAttribute('aria-pressed',orang3)};
 function kembali(){if(!geser)return;geser=null;rig.position.copy(simpan.rp);rig.rotation.copy(simpan.rr);cam.position.copy(simpan.cp);cam.rotation.copy(simpan.cr);rig.updateMatrixWorld(true)}
 function pasang(){if(geser||!tujuan)return;simpan.rp.copy(rig.position);simpan.rr.copy(rig.rotation);simpan.cp.copy(cam.position);simpan.cr.copy(cam.rotation);geser=true;const[x,y,z,py,px]=tujuan;rig.position.set(x,y,z);rig.rotation.set(0,py,0);cam.position.set(0,0,0);cam.rotation.set(px,0,0);rig.updateMatrixWorld(true)}
 let tujuan=null;
-/* tembok dan benda besar menahan kamera: dicari jarak terjauh yang masih bebas dari kepala ke belakang */
-function bebas(x,z){if(!KA.dl)return KA.boleh(x,z);const f=KA.dl;return!!f.di(x,z)&&f.di(x,z)===f.di(kaki.x,kaki.z)}
-function hitungKamera(dt){tujuan=null;if(XR()||!(KA.mode==='jalan'||KA.mode==='dalam'))return false;
- if(terbuka){const lebar=tahap.clientWidth>760,j=lebar?2.9:4.2,s=Math.sin(yaw),c=Math.cos(yaw),g=lebar?.85:0;/* depan avatar = -Z diputar yaw */tujuan=[kaki.x-s*j+c*g,kaki.y+(lebar?1.15:1),kaki.z-c*j-s*g,yaw+PI,lebar?-.06:-.46];return true}
- const mau=orang3?(KA.dl?2.3:3.4):0;cam.getWorldDirection(arah);const px=arah.x,pz=arah.z;let d=0;while(d<mau&&bebas(mata.x-px*(d+.35),mata.z-pz*(d+.35)))d+=.15;d=Math.min(d,mau);
+/* tembok dan benda besar menahan kamera: dicari jarak terjauh yang masih bebas dari kepala ke belakang.
+   Selama layar diredupkan (lift, pindah lantai) kamera tetap di mata, karena tirai gelapnya berada di sana */
+function hitungKamera(dt){tujuan=null;if(XR()||!W.berjalan())return false;if(W.gelap()){mundur=0;return false}
+ if(terbuka){/* di layar tegak formulir menempati bagian bawah, jadi avatar digeser ke sepertiga atas */const lebar=tahap.clientWidth>tahap.clientHeight,tg=Math.tan(cam.fov*PI/360),j=lebar?2.9:3.4/tg,s=Math.sin(yaw),c=Math.cos(yaw),g=lebar?.85:0;/* depan avatar = -Z diputar yaw */tujuan=[kaki.x-s*j+c*g,kaki.y+(lebar?1.15:1),kaki.z-c*j-s*g,yaw+PI,lebar?-.06:-Math.atan(.56*tg)];return true}
+ const diDalam=W.diDalam(mata.x,mata.z),mau=orang3?(diDalam?2.3:3.4):0;cam.getWorldDirection(arah);const px=arah.x,pz=arah.z;let d=0;while(d<mau&&W.lega(mata.x-px*(d+.35),mata.z-pz*(d+.35)))d+=.15;d=Math.min(d,mau);
  mundur=d<mundur?d:mundur+(d-mundur)*(1-Math.exp(-dt*5));if(mundur<.7)return false;
- const y=mata.y+.3-arah.y*mundur;tujuan=[mata.x-px*mundur,Math.max(kaki.y+.25,KA.dl?Math.min(y,kaki.y+2.45):y),mata.z-pz*mundur,rig.rotation.y,cam.rotation.x];return true}
+ /* sedikit di atas bahu kanan, supaya orang di depan tidak tertutup avatar sendiri */const y=mata.y+.35-arah.y*mundur;let sx=mata.x-px*mundur,sz=mata.z-pz*mundur;if(W.lega(sx-pz*.75,sz+px*.75)){samping+=((cam.aspect<1?.3:.5)-samping)*(1-Math.exp(-dt*5))}else samping=0;sx-=pz*samping;sz+=px*samping;tujuan=[sx,Math.max(kaki.y+.25,diDalam?Math.min(y,kaki.y+2.45):y),sz,rig.rotation.y,cam.rotation.x];return true}
 /* ketukan memilih benda menurut kamera yang terlihat, tetapi akibatnya dihitung dari mata */
 addEventListener('pointerup',pasang,true);addEventListener('pointerup',kembali);
-{const m=K.cfg.modes.ka,asli=m.onPick,lihat=m.view;m.onPick=(k,h)=>{kembali();asli(k,h)};
+{const m=K.cfg.modes[W.panel],asli=m.onPick,lihat=m.view;m.onPick=(k,h)=>{kembali();asli(k,h)};
  /* di VR: emote lewat panel. Chat di VR menyusul */
- let menu=false;const tampil=v=>()=>{menu=v;K.go('ka')};m.view=()=>{if(terbuka||!XR())return lihat();if(!menu){const v=lihat();return{...v,opts:[...v.opts,{t:'Emote',fn:tampil(true)}]}}
+ let menu=false;const tampil=v=>()=>{menu=v;K.go(W.panel)};m.view=()=>{if(terbuka||!XR())return lihat();if(!menu){const v=lihat();return{...v,opts:[...v.opts,{t:'Emote',fn:tampil(true)}]}}
   const L=Object.keys(T.EMOT).filter(e=>e!=='duduk').map(e=>({t:T.EMOT[e].t,fn:()=>emot(e)})),o=[];for(let i=0;i<L.length;i+=2)o.push(L[i+1]?K.row(L[i],L[i+1]):L[i]);return{tag:`Dunia bersama · ${orang.size+1} orang`,title:'Emote',body:[],opts:[...o,{t:'Kembali',fn:tampil(false)}]}}}
 
 /* letak tangan pengguna VR terhadap badannya */
@@ -115,12 +117,12 @@ function bacaTangan(){tanganku=null;if(!XR())return;const ss=R.xr.getSession();i
 /* ---------- tiap frame ---------- */
 const putar=(a,z,k)=>a+Math.atan2(Math.sin(z-a),Math.cos(z-a))*k,asli=K.cfg.update;
 K.cfg.update=(dt,t)=>{kembali();asli(dt,t);rig.updateMatrixWorld(true);cam.getWorldPosition(mata);
- const jalan=KA.mode==='jalan'||KA.mode==='dalam';if(jalan)kaki.set(mata.x,rig.position.y,mata.z);
+ if(W.berjalan())kaki.set(mata.x,rig.position.y,mata.z);
  const dx=kaki.x-dulu.x,dz=kaki.z-dulu.z,j=Math.hypot(dx,dz);dulu.copy(kaki);const v=j>1.2?0:j/Math.max(dt,.001);laju+=(v-laju)*Math.min(1,dt*12);
  cam.getWorldDirection(arah);const pandang=Math.atan2(-arah.x,-arah.z);
  if(!terbuka)yaw=XR()||!orang3?putar(yaw,pandang,1-Math.exp(-dt*12)):v>.4?putar(yaw,Math.atan2(-dx,-dz),1-Math.exp(-dt*12)):yaw;
  bacaTangan();const tampak=hitungKamera(dt);
- for(const o of orang.values()){const d=o.d,sama=d&&d[4]>=0&&d[4]===(KA.dl?KA.dl.g:0)&&(d[4]===0||d[4]===7||d[5]===KA.dl.l);
+ for(const o of orang.values()){const d=o.d,sama=d&&d[4]>=0&&W.terlihat(d[4],d[5]);
   if(d){const k=1-Math.exp(-dt*9),x=o.p.x,z=o.p.z;o.p.x+=(d[0]-x)*k;o.p.y+=(d[1]-o.p.y)*k;o.p.z+=(d[2]-z)*k;o.yaw=putar(o.yaw,d[3],k);const w=Math.hypot(o.p.x-x,o.p.z-z)/Math.max(dt,.001);o.laju+=(w-o.laju)*Math.min(1,dt*8)}
   o.A.g.visible=!!sama;o.A.g.position.copy(o.p);o.A.g.rotation.y=o.yaw}
  saya.g.visible=tampak;saya.g.position.copy(kaki);saya.g.rotation.y=yaw;

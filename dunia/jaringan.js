@@ -6,8 +6,9 @@
    J.mulai() J.chat(s) J.emot(e) J.perbarui() J.tutup() J.saya */
 (function(){
 const SERVER=window.DUNIA_SERVER||'';
-const VERSI='1',MAKS=AVATARSaring.MAKS,RUANG=6,UJI=(new URLSearchParams(location.search).get('uji')||'').replace(/[^a-z0-9]/gi,'').slice(0,12);
-const alamat=r=>`avatar-pk-dunia-a-v${VERSI}${UJI?'-'+UJI:''}-${r}`;
+/* tiap dunia punya ruangnya sendiri */
+const DUNIA=window.DuniaTempat.id,VERSI='1',MAKS=AVATARSaring.MAKS,RUANG=6,UJI=(new URLSearchParams(location.search).get('uji')||'').replace(/[^a-z0-9]/gi,'').slice(0,12);
+const alamat=r=>`avatar-pk-dunia-${DUNIA}-v${VERSI}${UJI?'-'+UJI:''}-${r}`;
 const OPSI={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
 const tunggu=(a,b)=>a+Math.random()*(b-a);
 function buat(o){
@@ -29,7 +30,7 @@ function buat(o){
    c.on('open',()=>{if(!sah())return;pusat=c;kirim(c,{t:'masuk',...o.profil()})});
    c.on('data',m=>{if(sah())dariPusat(m)});c.on('close',()=>{if(sah())simpulHilang()})});
   p.on('error',e=>{if(!sah())return;if(e.type==='peer-unavailable')jadiSimpul();else if(JARING.test(e.type))takTerhubung();else gagalLagi(1500)})}
- function cariServer(){bersihkan();const g=giliran,sah=()=>hidup&&g===giliran,w=new WebSocket(`${SERVER}/ruang/${UJI||'a'}-${ruang}`);o.status('Menghubungkan…',false);ulang(12000,takTerhubung);
+ function cariServer(){bersihkan();const g=giliran,sah=()=>hidup&&g===giliran,w=new WebSocket(`${SERVER}/ruang/${UJI||DUNIA}-${ruang}`);o.status('Menghubungkan…',false);ulang(12000,takTerhubung);
   peer={destroy(){w.close()}};pusat={get open(){return w.readyState===1},send(m){w.send(JSON.stringify(m))}};
   w.onopen=()=>{if(sah())kirim(pusat,{t:'masuk',...o.profil()})};w.onmessage=e=>{if(!sah())return;let m;try{m=JSON.parse(e.data)}catch(_){return}dariPusat(m)};
   w.onclose=()=>{if(!sah())return;if(peran==='tamu')simpulHilang();else takTerhubung()}}

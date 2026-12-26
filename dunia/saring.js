@@ -14,7 +14,7 @@ globalThis.AVATARSaring={MAKS:16,
  emot:e=>EMOT.includes(e),
  /* pilihan tampilan: [kulit, kepala, warna, baju, bawahan], jumlahnya sama dengan PILIHAN di avatar.js */
  tampilan:a=>BATAS.map((n,i)=>{const v=Array.isArray(a)?a[i]:0;return Number.isInteger(v)&&v>=0&&v<n?v:0}),
- /* [x, y, z, arah badan, gedung, lantai, (6 angka letak tangan VR)] atau null */
+ /* [x, y, z, arah badan, gedung (-1 bila memakai kamera luar), lantai, (6 angka letak tangan VR)] atau null */
  pose:d=>Array.isArray(d)&&(d.length===6||d.length===12)&&d.every(v=>typeof v==='number'&&Math.abs(v)<1000)?d:null,
  nama:s=>{const n=bersih(s,20).replace(/[^\p{L}\p{M}\p{N} .,'-]/gu,'').replace(/\d{4,}/g,'').trim(),t=tutupi(n);return t&&!t.includes('•')?t:'Pengunjung'},
  /* tautan dan deretan angka panjang (nomor HP, NIM, NIP) tidak ikut terkirim */
