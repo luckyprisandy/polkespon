@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AVATAR Dunia">
+<link rel="apple-touch-icon" href="avatar-mark.png">
+<title>AVATAR · Dunia Bersama Kampus A</title>
+<style>
+#vk-who,#vk-tip{display:none!important}
+#ka-ui{position:absolute;inset:0;pointer-events:none;z-index:4;font:600 15px Inter,system-ui,sans-serif}
+#ka-bawah{position:absolute;left:0;right:0;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 12px}
+#ka-bawah button,#ka-kabar button,#ka-bawah select{pointer-events:auto;min-height:44px;padding:0 16px;border:2px solid #006b68;border-radius:22px;background:#fff;color:#0a3a3a;font:inherit;cursor:pointer}
+#ka-ui select{max-width:270px;text-overflow:ellipsis}
+#ka-bawah button[aria-pressed=true],#ka-ui select.aktif{background:#006b68;color:#fff}
+#ka-ui :is(button,select,a):focus-visible{outline:3px solid #c6dc1d;outline-offset:2px}
+#ka-info{position:absolute;left:12px;top:12px;margin:0;padding:6px 12px;border-radius:8px;background:rgba(10,40,40,.78);color:#fff;font-weight:500;font-size:13px;max-width:calc(100% - 80px)}
+#ka-kabar{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);margin:0;padding:12px 20px;border-radius:12px;background:#006b68;color:#fff;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;text-align:center}
+#ka-kabar[hidden]{display:none}
+#ka-kabar span{display:block;font-weight:500;font-size:14px}
+#ka-ui #ka-kabar button{margin-top:8px;border:0;background:#c6dc1d;color:#0a3232}
+#ka-henti{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:#0b3a40;color:#fff;font:500 18px/1.5 Inter,system-ui,sans-serif;text-align:center}
+#ka-henti a{color:#c6dc1d}
+#ka-osm{position:absolute;left:12px;top:48px;pointer-events:auto;padding:3px 10px;border-radius:8px;background:rgba(10,40,40,.6);color:#fff;font-weight:500;font-size:11px;text-decoration:none}
+#ka-ui.jalan #ka-osm{display:none}
+#ka-bawah i{font-style:normal}
+#ka-bawah [hidden],#ka-ui:not(.dalam) :is(#ka-lantai,#ka-ruang,#ka-keluar),#ka-ui.dalam :is(#ka-udara,#ka-jalan,#ka-nama,#ka-masuk){display:none!important}
+@media(max-width:760px){#ka-bawah i{display:none}#ka-bawah{flex-wrap:nowrap}#ka-ui select{flex:0 1 170px;min-width:0;padding:0 8px 0 12px}#ka-bawah button{flex:none;padding:0 12px;white-space:nowrap}#ka-kabar{bottom:auto;top:56px}}
+#ka-ui.sentuh #ka-info{top:8px;left:8px;padding:4px 10px;font-size:12px}
+#ka-ui.sentuh #ka-kabar{bottom:auto;top:56px}
+#ka-ui.sentuh.jalan #ka-nama{display:none}
+@media(pointer:coarse) and (max-width:480px){#ka-ui.sentuh #ka-kabar{padding:10px 12px}#ka-ui.sentuh #ka-kabar button{margin-top:6px;padding:0 9px}}
+#ka-mulai{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);min-height:56px;padding:0 28px;border:2px solid #0a3232;border-radius:28px;background:#c6dc1d;color:#0a3232;font:600 18px Inter,system-ui,sans-serif;white-space:nowrap;pointer-events:auto;cursor:pointer}
+#ka-mulai[hidden]{display:none}
+@media(pointer:coarse) and (max-width:760px),(pointer:coarse) and (max-height:500px){body .vk-h{padding:6px 10px;gap:6px 10px}body .vk-h p{font-size:0}body .vk-h p a{font-size:13px}body .vk-h h1{font-size:16px}body .vk-logo{width:32px;height:32px}body .vk-t{min-width:120px}#vk-vr:disabled{display:none}body .vk-b{padding:0 12px;font-size:14px}}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:500px){#ka-ui.sentuh.jalan #ka-bawah{left:206px;right:206px;bottom:10px;padding:0;gap:6px;flex-wrap:nowrap}#ka-ui.sentuh.jalan #ka-bawah i{display:none}#ka-ui.sentuh.jalan select{flex:0 1 160px;min-width:0;padding:0 8px 0 12px}#ka-ui.sentuh.jalan #ka-bawah button{flex:none;padding:0 12px}#ka-mulai{bottom:66px}#ka-ui.sentuh #ka-kabar{top:6px;left:12px;right:60px;transform:none;margin:0 auto;max-width:calc(100% - 72px);padding:8px 14px;z-index:6}#ka-ui.sentuh #ka-kabar button{margin:2px 0;padding:0 11px}}
+/* ---------- dunia bersama ---------- */
+#ka-ui.sentuh #ka-kabar,#ka-kabar{z-index:6}
+#ka-info{max-width:calc(100% - 480px)}
+.du-pintu :is(#ka-ui>*,.ks){display:none!important}
+#du-pintu,#du-bar,#du-panel,#du-kilas{font:500 15px/1.4 Inter,system-ui,sans-serif}
+#du-pintu[hidden],#du-bar[hidden],#du-panel[hidden],#du-panel [hidden],#du-bar [hidden]{display:none!important}
+#du-pintu{position:absolute;inset:0;z-index:9;display:flex;align-items:center;padding:16px}
+#du-pintu form{width:min(430px,100%);max-height:100%;overflow:auto;padding:20px;border-radius:16px;background:#fff;color:#0a3232;box-shadow:0 8px 30px rgba(0,30,30,.3)}
+#du-pintu h2{margin:0 0 12px;font-size:21px;line-height:1.2}
+#du-pintu label{display:block;flex:1;font-weight:600;font-size:14px}
+#du-pintu :is(input,select){display:block;width:100%;min-height:44px;margin-top:4px;padding:0 12px;border:2px solid #9db5b3;border-radius:10px;background:#fff;color:#0a3232;font:500 16px Inter,system-ui,sans-serif}
+.du-baris{display:flex;gap:10px;margin-top:10px}.du-baris label:first-child{flex:0 0 38%}
+.du-kecil{margin:8px 0;font-size:13px;color:#3f5a58}
+#du-pilih fieldset{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;padding:0;border:0}#du-pilih legend{padding:0 0 4px;font-weight:600;font-size:14px}
+#du-pintu button,#du-panel button,#du-bar button{min-height:44px;padding:0 14px;border:2px solid #006b68;border-radius:22px;background:#fff;color:#0a3a3a;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+#du-pilih button[aria-pressed=true]{background:#006b68;color:#fff}
+#du-pilih .warna{width:44px;padding:0;border-color:#9db5b3}#du-pilih .warna[aria-pressed=true]{border:3px solid #fff;box-shadow:0 0 0 3px #006b68}
+.du-aksi{position:sticky;bottom:-20px;margin:0 -20px;padding:10px 20px 14px;background:#fff}#du-pintu .du-aksi button{flex:1}#du-pintu .utama{background:#c6dc1d;border-color:#0a3232;color:#0a3232}
+#du-salah{margin:0;color:#a3231b;font-weight:600}
+#du-bar{position:absolute;top:8px;right:60px;z-index:7;display:flex;gap:6px;align-items:center}
+#du-status{padding:4px 10px;border-radius:8px;background:rgba(120,60,10,.9);color:#fff;font-size:13px;white-space:nowrap}#du-status.ok{background:rgba(10,40,40,.78)}#du-status:empty{display:none}
+#du-bar button b{margin-left:6px;padding:1px 7px;border-radius:9px;background:#c6dc1d;color:#0a3232}
+#du-bar button:is([aria-expanded=true],[aria-pressed=true]){background:#006b68;color:#fff}
+#du-panel{position:absolute;top:60px;right:8px;z-index:8;width:min(330px,calc(100% - 16px));padding:12px;border-radius:14px;background:#fff;color:#0a3232;box-shadow:0 6px 24px rgba(0,30,30,.3)}
+#du-panel section[data-p=emot]{display:flex;flex-wrap:wrap;gap:8px}
+#du-log{height:min(240px,34vh);overflow:auto;overflow-wrap:anywhere}#du-log p,#du-orang p{margin:0 0 6px}#du-log .sistem{color:#4d6664;font-size:13px}
+#du-panel form{display:flex;gap:8px;margin-top:8px}#du-ketik{flex:1;min-width:0;min-height:44px;padding:0 12px;border:2px solid #9db5b3;border-radius:22px;background:#fff;color:#0a3232;font:500 16px Inter,system-ui,sans-serif}
+#du-orang{max-height:min(300px,45vh);overflow:auto}#du-orang div{display:flex;gap:6px;align-items:center;margin-bottom:6px}#du-orang span{flex:1;font-weight:600;overflow-wrap:anywhere}#du-orang button{padding:0 11px}
+#du-kilas{position:absolute;left:12px;top:84px;z-index:5;width:min(330px,calc(100% - 24px));pointer-events:none}#du-kilas p{width:fit-content;max-width:100%;margin:0 0 6px;padding:5px 11px;border-radius:10px;background:rgba(10,40,40,.78);color:#fff;font-size:14px;overflow-wrap:anywhere}
+:is(#du-pintu,#du-panel,#du-bar) :is(button,input,select):focus-visible{outline:3px solid #c6dc1d;outline-offset:2px}
+@media(max-width:760px){#ka-info{display:none}#du-bar{left:8px;gap:4px}#du-bar button{padding:0 10px;font-size:13px}#du-status{order:9;position:absolute;top:50px;left:0}#ka-osm{top:88px}#du-kilas{top:92px}#du-panel{top:86px}.du-aksi{bottom:-14px;margin:0 -14px;padding:10px 14px}
+#du-pintu{align-items:flex-end;padding:8px}#du-pintu form{width:100%;max-height:62%;padding:14px}#ka-ui.sentuh #ka-kabar{top:90px}}
+@media(orientation:landscape) and (max-height:500px){#ka-info{display:none}#du-pintu{padding:6px;align-items:center}#du-pintu form{width:min(430px,58%);max-height:100%}#du-log{height:24vh}#du-kilas{top:58px}#ka-ui.sentuh #ka-kabar{top:58px}}
+</style>
+</head>
+<body>
+<script src="three.min.js"></script>
+<script src="config.js"></script>
+<script src="vrkit.js"></script>
+<script src="kontrol-sentuh.js"></script>
+<script src="kampus/bangun.js"></script>
+<script src="kampus/sekitar.js"></script>
+<script src="kampus/kawasan.js"></script>
+<script src="kampus/gedung.js"></script>
+<script src="kampus/denah.js"></script>
+<script src="kampus/interior.js"></script>
+<!-- ruang.js (dipandu dosen) tidak dimuat di sini. DUNIA_SERVER kosong: langsung antar perangkat; atau alamat wss:// server -->
+<script>window.__ruang=1;window.DUNIA_SERVER=location.hostname==='luckyprisandy.github.io'?'wss://avatar.poltekkes-ptk.workers.dev':'';</script>
+<script src="kampus/app.js"></script>
+<script src="dunia/saring.js"></script>
+<script src="dunia/avatar.js"></script>
+<script src="dunia/jaringan.js"></script>
+<script src="dunia/app.js"></script>
+</body>
+</html>

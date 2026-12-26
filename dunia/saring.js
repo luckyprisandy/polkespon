@@ -1,0 +1,22 @@
+/* AVATAR · Dunia bersama — aturan data antar pengguna: penyaring nama, chat, pose, dan tampilan.
+   Dipakai halaman (dunia.html) dan server (dunia-server/), jadi jangan memakai window atau document di sini. */
+(function(){
+/* ---------- penyaring nama dan chat ----------
+   Dipakai pengirim, simpul, dan penerima. Daftar kata hanya saringan awal, bukan pengganti moderator. */
+const KASAR='anjing|anjir|anjay|bangsat|bajingan|babi|kontol|memek|ngentot|entot|jancok|jancuk|pepek|perek|lonte|pelacur|goblok|tolol|kampret|keparat|pantek|puki|bego|setan|tai|fuck|shit|bitch|asshole|dick|pussy|porn'.split('|');
+const SAMAR={0:'o',1:'i',3:'e',4:'a',5:'s',7:'t','@':'a','$':'s','!':'i'};
+const POLA=new RegExp('^('+KASAR.map(k=>[...k].map(h=>h+'+').join('')).join('|')+')(nya|lah|mu|ku|ing|s)?$');
+const datar=s=>s.toLowerCase().replace(/[013457@$!]/g,h=>SAMAR[h]).replace(/[^a-z]/g,'');
+const bersih=(s,n)=>String(s==null?'':s).normalize('NFKC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,' ').replace(/[\u0300-\u036f]{2,}/g,'').replace(/\s+/g,' ').trim().slice(0,n);
+const tutupi=s=>s.split(' ').map(k=>POLA.test(datar(k))?'•••':k).join(' ');
+const EMOT=['lambai','salam','tepuk','jempol','joget','lompat','duduk'],BATAS=[5,4,6,6,5];
+globalThis.AVATARSaring={MAKS:16,
+ emot:e=>EMOT.includes(e),
+ /* pilihan tampilan: [kulit, kepala, warna, baju, bawahan], jumlahnya sama dengan PILIHAN di avatar.js */
+ tampilan:a=>BATAS.map((n,i)=>{const v=Array.isArray(a)?a[i]:0;return Number.isInteger(v)&&v>=0&&v<n?v:0}),
+ /* [x, y, z, arah badan, gedung, lantai, (6 angka letak tangan VR)] atau null */
+ pose:d=>Array.isArray(d)&&(d.length===6||d.length===12)&&d.every(v=>typeof v==='number'&&Math.abs(v)<1000)?d:null,
+ nama:s=>{const n=bersih(s,20).replace(/[^\p{L}\p{M}\p{N} .,'-]/gu,'').replace(/\d{4,}/g,'').trim(),t=tutupi(n);return t&&!t.includes('•')?t:'Pengunjung'},
+ /* tautan dan deretan angka panjang (nomor HP, NIM, NIP) tidak ikut terkirim */
+ chat:s=>tutupi(bersih(s,140).replace(/(https?:\/\/|www\.)\S+|\b[\w-]+\.(com|net|org|id|io|me|ly|xyz|link|site)\b\S*/gi,'[tautan]').replace(/\+?\d(?:[\s.-]?\d){7,}/g,'[nomor]'))};
+})();
