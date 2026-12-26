@@ -5,7 +5,7 @@ const{K,KA}=A,{rig,cam}=K,PI=Math.PI,p=new THREE.Vector3();
 const pindahkan=(x,z)=>{A.pindahkan(x,z);A.pijak();rig.updateMatrixWorld(true)};
 /* di dalam gedung, hanya ruang yang sama yang dianggap tidak terhalang */
 const diRuang=(x0,z0,x,z)=>{const r=A.dl.di(x,z);return!!r&&r===A.dl.di(x0,z0)};
-window.DuniaTempat={K,id:'kampus',nama:'Kampus A',panel:'ka',lain:{t:'Rumah Sakit AVATAR',h:'dunia.html'},pindahkan,putarAwal:PI,/* di gerbang avatar menghadap ke luar supaya kampus menjadi latarnya */
+window.DuniaTempat={K,id:'kampus',nama:'Kampus A',panel:'ka',pindahkan,putarAwal:PI,/* di gerbang avatar menghadap ke luar supaya kampus menjadi latarnya */
  lega(x,z){if(!A.dl)return A.boleh(x,z);cam.getWorldPosition(p);return diRuang(p.x,p.z,x,z)},
  di:()=>A.dl?[A.dl.g,A.dl.l]:[0,0],terlihat:(g,n)=>g===(A.dl?A.dl.g:0)&&(g===0||g===7||n===A.dl.l),
  namaTempat:(g,n)=>g?KA.DATA[g-1].t.replace(/^Gedung /,'')+' · Lantai '+n:'Halaman',

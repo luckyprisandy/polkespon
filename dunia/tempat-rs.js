@@ -1,12 +1,12 @@
 /* AVATAR · Dunia bersama — jembatan ke Rumah Sakit AVATAR (rumahsakit/a01-app.js), lewat window.__A01 dan tanpa mengubahnya.
-   tempat-kampus.js berisi jembatan yang sama untuk Kampus A. */
+   tempat-kampus.js dan tempat-kampus-b.js berisi jembatan yang sama untuk Kampus A dan B. */
 (function(){
 const A=window.__A01;if(!A)return;
 const{K,VH}=A,{rig,cam}=K,PI=Math.PI,p=new THREE.Vector3(),arah=new THREE.Vector3(),LUAR=/^(perspektif|depan|kanan|kiri|belakang|atas)$/;
 const pindahkan=(x,z)=>{rig.updateMatrixWorld(true);cam.getWorldPosition(p);rig.position.x+=x-p.x;rig.position.z+=z-p.z;rig.position.y=VH.tinggi(x,z);rig.updateMatrixWorld(true)};
 /* tidak ada tembok atau benda di antara dua titik */
 const terbuka=(x0,z0,x1,z1)=>{const n=Math.ceil(Math.hypot(x1-x0,z1-z0)/.15);for(let i=1;i<=n;i++)if(!A.boleh(x0+(x1-x0)*i/n,z0+(z1-z0)*i/n))return false;return true};
-window.DuniaTempat={K,id:'rs',nama:'RS AVATAR',panel:'a01',lain:{t:'Kampus A',h:'dunia-kampus.html'},pindahkan,lega:A.boleh,
+window.DuniaTempat={K,id:'rs',nama:'RS AVATAR',panel:'a01',pindahkan,lega:A.boleh,
  /* letak pengunjung: [gedung, lantai]. Rumah sakit hanya satu gedung */
  di:()=>[0,VH.lantaiKini],terlihat:(g,n)=>n===VH.lantaiKini,namaTempat:(g,n)=>VH.LANTAI_GEDUNG[n]?VH.LANTAI_GEDUNG[n].nama:'',
  berjalan:()=>!LUAR.test(A.status().kini),gelap:()=>A.status().gelap>0,diDalam:(x,z)=>VH.tinggi(x,z)>0,

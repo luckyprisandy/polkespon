@@ -1,8 +1,9 @@
 /* AVATAR · Dunia bersama — pintu masuk, avatar sendiri dan orang lain, kamera di belakang avatar, chat, emote, daftar orang.
-   Tempatnya sendiri (rumah sakit) hanya dikenal lewat window.DuniaTempat dari tempat-rs.js atau tempat-kampus.js. */
+   Tempatnya sendiri (rumah sakit) hanya dikenal lewat window.DuniaTempat dari tempat-rs.js, tempat-kampus.js, atau tempat-kampus-b.js. */
 (function(){
 const W=window.DuniaTempat;if(!W)return;
 const K=W.K,{S,cam,rig,R}=K,T=AVATARTubuh,PI=Math.PI,XR=()=>R.xr.isPresenting,V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const DUNIA=[['rs','Rumah Sakit AVATAR','dunia.html'],['kampus','Kampus A','dunia-kampus.html'],['kampusb','Kampus B','dunia-kampus-b.html']];
 const LS={get(s,k){try{return JSON.parse(s.getItem(k))}catch(_){return null}},set(s,k,v){try{s.setItem(k,JSON.stringify(v))}catch(_){}}},KUNCI='avatar_dunia';
 document.querySelector('.vk-h h1').textContent='Dunia Bersama · '+W.nama;
 
@@ -25,7 +26,7 @@ const pintu=el(`<div id="du-pintu"><form aria-labelledby="du-judul" novalidate><
 <div id="du-ident"><label>Nama panggilan<input id="du-nama" maxlength="20" autocomplete="nickname"></label>
 <div class="du-baris"><label>Saya<select id="du-jenis"><option value="nim">Mahasiswa</option><option value="nip">Pegawai</option></select></label><label><span id="du-ln">NIM</span><input id="du-no" maxlength="60" autocomplete="off"></label></div>
 <p class="du-kecil">Nomor tidak ditampilkan dan tidak dikirim ke siapa pun. Pada prototipe ini nomor belum dicocokkan dengan data kampus.</p>
-<p class="du-kecil">Dunia lain: <a href="${W.lain.h}">${W.lain.t}</a></p>
+<p class="du-kecil">Dunia lain: ${DUNIA.filter(d=>d[0]!==W.id).map(d=>`<a href="${d[2]}">${d[1]}</a>`).join(' · ')}</p>
 <p class="du-kecil">Bersikaplah sopan. Jangan membagikan nomor HP, alamat, atau data pasien di chat.</p></div>
 <div class="du-baris du-aksi"><p id="du-salah" role="alert"></p><button type="button" id="du-acak">Acak</button><button type="submit" class="utama"></button></div></form>
 <div id="du-putar"><button type="button" data-a="1" aria-label="Putar avatar ke kiri">⟲</button><span>Geser untuk memutar</span><button type="button" data-a="-1" aria-label="Putar avatar ke kanan">⟳</button></div></div>`);
@@ -88,7 +89,7 @@ const J=AVATARJaringan.buat({profil:()=>({n:aku.n,a:aku.a}),
  status(t,ok){const baru=ok&&!siap;siap=ok;status.textContent=t;status.classList.toggle('ok',ok);if(baru)daftarOrang()},
  orang:aturOrang,
  dariPose(id,d){d=AVATARSaring.pose(d);const o=orang.get(id);if(!o||!d)return;const pindah=!o.d||o.d[4]!==d[4]||o.d[5]!==d[5]||Math.hypot(o.d[0]-d[0],o.d[2]-d[2])>8;const lantaiBaru=!o.d||o.d[5]!==d[5]||o.d[4]!==d[4];o.d=d;if(pindah){o.p.set(d[0],d[1],d[2]);o.yaw=d[3]}if(lantaiBaru)daftarOrang();o.A.tangan(d.length>7?d.slice(6,12):null);
-  const t=d.length%6?tempatKe(d[d.length-1]-1,d[5]):null;if(t!==o.t){o.t=t;o.A.sikap(sikapDi(t))}
+  const t=d.length%6?tempatKe(d[d.length-1]-1,kunci(d[4],d[5])):null;if(t!==o.t){o.t=t;o.A.sikap(sikapDi(t))}
   /* dua orang memilih tempat yang sama pada saat bersamaan: yang nomornya lebih kecil yang mendapatkannya */if(t&&t===pakai&&id<J.saya){berdiri();catat('','Tempat itu sudah dipakai '+o.n+'.')}},
  dariChat(id,s){s=AVATARSaring.chat(s);if(!s||bisu.has(id))return;const a=id===J.saya,o=orang.get(id);if(!a&&!o)return;(a?saya:o.A).bicara(s);catat(a?'Anda':o.n,s);if(!a&&bukaan!=='chat'){belum++;lencana()}},
  dariEmot(id,e){const o=orang.get(id);if(!o||bisu.has(id)||!AVATARSaring.emot(e))return;if(e==='loncat')o.A.loncat();else o.A.mainkan(e)}});
@@ -105,26 +106,26 @@ tahap.addEventListener('click',e=>{const t=e.detail>0&&e.target.closest('button'
 /* ---------- duduk dan berbaring ----------
    W.tempat (hanya ada di dunia yang sudah punya datanya) berisi kursi, sofa, dan tempat tidur. Satu tempat untuk satu orang;
    nomor tempatnya ikut di ujung pose, jadi orang yang baru masuk pun melihatnya. */
-const TEMPAT=(W.tempat||[]).map(([l,j,x,z,y,h,tegak=0],i)=>({i,l,j,x,z,y,h,tegak})),tempatKe=(i,l)=>{const t=TEMPAT[i];return t&&t.l===l?t:null},sikapDi=t=>t&&{baring:t.j,h:t.h,tegak:t.tegak};
+const TEMPAT=(W.tempat||[]).map(([l,j,x,z,y,h,tegak=0,lantai],i)=>({i,l,j,x,z,y,h,tegak,/* tinggi lantainya; kosong bila sama dengan lantai tempat berdiri */lt:lantai})),/* gedung dan lantai menjadi satu nomor, sama dengan di data tempat */kunci=(g,n)=>g*10+n,tempatKe=(i,l)=>{const t=TEMPAT[i];return t&&t.l===l?t:null},sikapDi=t=>t&&{baring:t.j,h:t.h,tegak:t.tegak};
 let pakai=null,asalku=null,tawaran=null,tungguTawar=0;const tombolPakai=el('<button type="button" id="du-pakai" hidden></button>');
 const dipakai=t=>{for(const o of orang.values())if(o.t===t)return o;return null};
 /* titik berdiri di depan (atau di samping) sebuah tempat */
 function depan(t){for(const a of t.j?[PI/2,-PI/2,1.1,-1.1,0]:[0,.4,-.4,.9,-.9,PI/2,-PI/2])for(let r=.6;r<1.8;r+=.15){const x=t.x-Math.sin(t.y+a)*r,z=t.z-Math.cos(t.y+a)*r;if(W.lega(x,z))return[x,z]}return null}
 /* jarak ke tempat; tempat tidur dihitung sepanjang badannya */
 function jarakKe(t){let x=mata.x-t.x,z=mata.z-t.z;if(t.j){const s=-Math.sin(t.y),c=-Math.cos(t.y),k=Math.max(-.7,Math.min(.8,x*s+z*c));x-=s*k;z-=c*k}return Math.hypot(x,z)}
-function cariTempat(){if(terbuka||!W.berjalan()||W.gelap()||pakai)return null;const l=W.di()[1];cam.getWorldDirection(arah);let b=null,n=1.4;for(const t of TEMPAT){if(t.l!==l||Math.abs(t.x-mata.x)>2.2||Math.abs(t.z-mata.z)>2.2)continue;const j=jarakKe(t);if(j>1.3)continue;/* yang dilihat didahulukan */const s=j-.25*((t.x-mata.x)*arah.x+(t.z-mata.z)*arah.z)/(Math.hypot(t.x-mata.x,t.z-mata.z)||1);if(s<n&&!dipakai(t)){n=s;b=t}}return b}
+function cariTempat(){if(terbuka||!W.berjalan()||W.gelap()||pakai)return null;const l=kunci(...W.di());cam.getWorldDirection(arah);let b=null,n=1.4;for(const t of TEMPAT){if(t.l!==l||Math.abs(t.x-mata.x)>2.2||Math.abs(t.z-mata.z)>2.2||t.lt!==undefined&&Math.abs(t.lt-rig.position.y)>.75)continue;const j=jarakKe(t);if(j>1.3)continue;/* yang dilihat didahulukan */const s=j-.25*((t.x-mata.x)*arah.x+(t.z-mata.z)*arah.z)/(Math.hypot(t.x-mata.x,t.z-mata.z)||1);if(s<n&&!dipakai(t)){n=s;b=t}}return b}
 function pilihanPakai(){const t=pakai||tawaran;return t?{t:pakai?'Berdiri':t.j?'Berbaring':'Duduk',fn:()=>pakai?berdiri():duduki(tawaran)}:null}
 function segarkanPakai(){const q=pilihanPakai();tombolPakai.hidden=!q||terbuka||XR();if(q)tombolPakai.textContent=q.t+(matchMedia('(pointer:coarse)').matches?'':' (E)');if(XR())K.go(W.panel)}
 tombolPakai.onclick=()=>{const q=pilihanPakai();if(q)q.fn()};
-function duduki(t){if(!t||dipakai(t)||terbuka)return;if(!pakai)asalku=[mata.x,mata.z];pakai=t;tawaran=null;mundur=samping=0;W.pindahkan(t.x,t.z);const lantai=rig.position.y;
- /* mata setinggi orang duduk; badan menghadap ke arah tempatnya */rig.updateMatrixWorld(true);cam.getWorldPosition(mata);rig.position.y+=lantai+(t.j?1.25:t.h+.8)-mata.y;pakai.lantai=lantai;rig.updateMatrixWorld(true);cam.getWorldPosition(mata);
+function duduki(t){if(!t||dipakai(t)||terbuka)return;if(!pakai)asalku=[mata.x,mata.z,rig.position.y];pakai=t;tawaran=null;mundur=samping=0;W.pindahkan(t.x,t.z,t.lt);const lantai=t.lt===undefined?rig.position.y:t.lt;
+ /* mata setinggi orang duduk; badan menghadap ke arah tempatnya */rig.updateMatrixWorld(true);cam.getWorldPosition(mata);rig.position.y+=lantai+(t.j?1.25:t.h+.8)-mata.y;pakai.lantai=lantai;pakai.rig=rig.position.y;rig.updateMatrixWorld(true);cam.getWorldPosition(mata);
  W.hadap(t.y);if(!XR())ukuran={tunda:4};cam.getWorldPosition(mata);saya.sikap(sikapDi(t));segarkanPakai()}
 /* tetap: true bila pengguna sudah dipindahkan ke tempat lain, misalnya lewat daftar ruangan */
 function berdiri(tetap){if(!pakai)return;const t=pakai;pakai=ukuran=null;saya.sikap(null);if(!tetap||!W.lega(mata.x,mata.z)){const q=asalku&&W.lega(...asalku)?asalku:depan(t);if(q)W.pindahkan(...q)}else if(W.berjalan())W.pindahkan(mata.x,mata.z);mundur=0;lurus();tungguTawar=.4;segarkanPakai()}
 addEventListener('keydown',e=>{if(terbuka||XR()||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName||''))return;if(e.code==='KeyE'&&!e.repeat){const q=pilihanPakai();if(q)q.fn()}else if(pakai&&!e.repeat&&/^(Key[WASD]|Arrow\w+|Space)$/.test(e.code)&&!/^(BUTTON|A)$/.test(e.target.tagName||''))berdiri()});
 /* di HP, menggerakkan stik jalan berarti berdiri */
 tahap.addEventListener('pointerdown',e=>{const s=pakai&&e.target.closest('.ks-stik');if(s&&/jalan/i.test(s.getAttribute('aria-label')))berdiri()},true);
-function periksaPakai(dt){if(pakai){if(ukuran&&!ukuran.siap)lanjutUkur();const pergi=!W.berjalan()||W.di()[1]!==pakai.l||Math.hypot(mata.x-pakai.x,mata.z-pakai.z)>(XR()?.9:.45);let stik=false;if(XR())for(const i of R.xr.getSession().inputSources){const g=i.gamepad;if(i.handedness==='left'&&g&&g.axes.length>3&&Math.hypot(g.axes[2],g.axes[3])>.4)stik=true}if(stik)berdiri();else if(pergi)berdiri(true);return}
+function periksaPakai(dt){if(pakai){if(ukuran&&!ukuran.siap)lanjutUkur();const pergi=!W.berjalan()||kunci(...W.di())!==pakai.l||Math.hypot(mata.x-pakai.x,mata.z-pakai.z)>(XR()?.9:.45);let stik=false;if(XR())for(const i of R.xr.getSession().inputSources){const g=i.gamepad;if(i.handedness==='left'&&g&&g.axes.length>3&&Math.hypot(g.axes[2],g.axes[3])>.4)stik=true}if(stik)berdiri();else if(pergi)berdiri(true);return}
  if(!TEMPAT.length||(tungguTawar-=dt)>0)return;tungguTawar=.2;const t=cariTempat();if(t!==tawaran){tawaran=t;segarkanPakai()}}
 
 /* ---------- masuk ---------- */
@@ -147,8 +148,18 @@ let tujuan=null,dekatWajah=0,serong=0;/* badan diputar sedikit supaya tetap meng
 /* saat duduk atau berbaring, kamera melewati perabot rendah. Karena itu ruang kosong di sekeliling diukur sekali dengan sinar ke 16 arah,
    satu arah tiap frame supaya tidak tersendat, lalu kamera ditempatkan di depan avatar */
 const ARAH=16,LK=2.4,sorot=new THREE.Raycaster(),asalSorot=V(0,0,0),arahSorot=V(0,0,0),ujungSorot=V(0,0,0),bolaBatas=new THREE.Sphere();let ukuran=null;
-function mulaiUkur(){const L=[];asalSorot.set(pakai.x,pakai.lantai+pakai.h+(pakai.j?.65:.85),pakai.z);S.traverseVisible(o=>{if(!o.isMesh||o.isSkinnedMesh||!o.material||o.material.visible===false||o.material.depthTest===false)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();bolaBatas.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);if(bolaBatas.distanceToPoint(asalSorot)<LK+.5)L.push(o)});ukuran={L,j:[]}}
-function lanjutUkur(){/* tunggu sampai ruangan di sekitar tempat baru ini ditampilkan */if(!ukuran.j){if(--ukuran.tunda<=0)mulaiUkur();return}const a=ukuran.j.length/ARAH*2*PI,naik=(pakai.j?1.3:1.2)-(pakai.j?.65:.85),p=Math.hypot(LK+.35,naik);arahSorot.set(Math.sin(a)*(LK+.35),naik,Math.cos(a)*(LK+.35)).divideScalar(p);sorot.far=p;sorot.set(asalSorot,arahSorot);let h=sorot.intersectObjects(ukuran.L)[0],d=h?h.distance:p;
+function mulaiUkur(){const L=[];asalSorot.set(pakai.x,pakai.lantai+pakai.h+(pakai.j?.65:.85),pakai.z);S.traverseVisible(o=>{if(!o.isMesh||o.isSkinnedMesh||!o.material||o.material.visible===false||o.material.depthTest===false)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();bolaBatas.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);if(bolaBatas.distanceToPoint(asalSorot)<LK+.5)L.push(o)});ukuran={L:L.filter(o=>o.isInstancedMesh),kumpul:L.filter(o=>!o.isInstancedMesh),p:[],mulai:0}}
+/* satu gedung kampus bisa berupa satu benda berisi ratusan ribu segitiga, terlalu berat untuk 32 sinar. Karena itu segitiga di sekitar tempat
+   duduk dikumpulkan dulu, dicicil tiap frame, lalu sinar hanya memeriksa kumpulan kecil itu */
+const bahanUkur=new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),balikUkur=new THREE.Matrix4(),pusatUkur=V(0,0,0),tikUkur=V(0,0,0);
+function kumpulkan(){let jatah=150000;const U=ukuran,B=LK+.6;while(U.kumpul.length&&jatah>0){const o=U.kumpul[0],g=o.geometry,P=g.attributes.position,I=g.index&&g.index.array,n=I?I.length:P.count,a=Math.max(0,g.drawRange.start),akhir=Math.min(n,a+g.drawRange.count),sampai=Math.min(akhir,a+U.mulai+jatah*3);
+  /* titik tempat duduk dibawa ke ukuran setempat benda itu, supaya tidak semua sudut perlu dihitung */const s=o.matrixWorld.getMaxScaleOnAxis()||1;balikUkur.copy(o.matrixWorld).invert();pusatUkur.copy(asalSorot).applyMatrix4(balikUkur);const e=o.matrixWorld.elements,k=Math.min(Math.hypot(e[0],e[1],e[2]),Math.hypot(e[4],e[5],e[6]),Math.hypot(e[8],e[9],e[10]))||s,r=B/k,cx=pusatUkur.x,cy=pusatUkur.y,cz=pusatUkur.z,A=P.isInterleavedBufferAttribute?null:P.array;
+  const di=A?(t,s)=>A[t*3+s]:(t,s)=>s===0?P.getX(t):s===1?P.getY(t):P.getZ(t),jauh=(p,q,w,c)=>p>c+r&&q>c+r&&w>c+r||p<c-r&&q<c-r&&w<c-r;
+  let i=a+U.mulai;for(;i<sampai;i+=3){const x=I?I[i]:i,y=I?I[i+1]:i+1,z=I?I[i+2]:i+2;if(jauh(di(x,0),di(y,0),di(z,0),cx)||jauh(di(x,2),di(y,2),di(z,2),cz)||jauh(di(x,1),di(y,1),di(z,1),cy))continue;
+   for(const t of[x,y,z]){tikUkur.set(di(t,0),di(t,1),di(t,2)).applyMatrix4(o.matrixWorld);U.p.push(tikUkur.x,tikUkur.y,tikUkur.z)}}
+  jatah-=(i-a-U.mulai)/3;if(i>=akhir){U.kumpul.shift();U.mulai=0}else U.mulai=i-a}
+ if(U.kumpul.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(U.p,3));if(U.p.length)U.L.push(new THREE.Mesh(g,bahanUkur));U.p=null;U.j=[]}
+function lanjutUkur(){/* tunggu sampai ruangan di sekitar tempat baru ini ditampilkan */if(!ukuran.j){if(ukuran.kumpul)kumpulkan();else if(--ukuran.tunda<=0)mulaiUkur();return}const a=ukuran.j.length/ARAH*2*PI,naik=(pakai.j?1.3:1.2)-(pakai.j?.65:.85),p=Math.hypot(LK+.35,naik);arahSorot.set(Math.sin(a)*(LK+.35),naik,Math.cos(a)*(LK+.35)).divideScalar(p);sorot.far=p;sorot.set(asalSorot,arahSorot);let h=sorot.intersectObjects(ukuran.L)[0],d=h?h.distance:p;
  /* dinding dan tirai yang hanya bermuka satu terlihat dari arah sebaliknya */sorot.set(ujungSorot.copy(asalSorot).addScaledVector(arahSorot,p),arahSorot.negate());const L=sorot.intersectObjects(ukuran.L);if(L.length)d=Math.min(d,p-L[L.length-1].distance);ukuran.j.push(Math.max(0,d-.35))
  if(ukuran.j.length<ARAH||ukuran.siap)return;ukuran.siap=true;ukuran.L=null;if(!orang3)return;for(const batas of[1.7,1.1])for(const a of pakai.j?[PI/2+.5,-PI/2-.5,PI/2,-PI/2,PI]:[PI-.6,PI+.6,PI-1.1,PI+1.1,PI/2,-PI/2]){const y=pakai.y+a;if(ruangDuduk(-Math.sin(y),-Math.cos(y))>batas){W.hadap(y);return}}}
 /* jarak mundur kamera saat duduk, untuk arah pandang (px, pz) */
@@ -178,7 +189,7 @@ function bacaTangan(){tanganku=null;if(!XR())return;const ss=R.xr.getSession();i
 
 /* ---------- tiap frame ---------- */
 const putar=(a,z,k)=>a+Math.atan2(Math.sin(z-a),Math.cos(z-a))*k,asli=K.cfg.update;
-K.cfg.update=(dt,t)=>{kembali();asli(dt,t);rig.updateMatrixWorld(true);cam.getWorldPosition(mata);
+K.cfg.update=(dt,t)=>{kembali();asli(dt,t);/* Kampus B mengatur ulang tinggi mata tiap frame */if(pakai)rig.position.y=pakai.rig;rig.updateMatrixWorld(true);cam.getWorldPosition(mata);
  periksaPakai(dt);if(pakai)kaki.set(pakai.x,pakai.lantai,pakai.z);else if(W.berjalan())kaki.set(mata.x,rig.position.y,mata.z);
  const dx=kaki.x-dulu.x,dz=kaki.z-dulu.z,j=Math.hypot(dx,dz);dulu.copy(kaki);const v=j>1.2?0:j/Math.max(dt,.001);laju+=(v-laju)*Math.min(1,dt*12);
  cam.getWorldDirection(arah);const pandang=Math.atan2(-arah.x,-arah.z);
