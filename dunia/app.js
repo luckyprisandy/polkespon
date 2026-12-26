@@ -8,6 +8,7 @@ document.querySelector('.vk-h h1').textContent='Dunia Bersama · '+W.nama;
 
 /* ---------- profil ---------- */
 const lama=LS.get(localStorage,KUNCI)||{},ident=K.id||{};
+let pernah=false;
 const aku={n:lama.n||ident.nama||'',a:lama.a?AVATARSaring.tampilan(lama.a):T.acak(),/* belum memilih gender: pengguna baru, atau profil lama sebelum ada pilihannya */g:!!lama.a&&lama.a.length===6};
 /* Hanya bentuk nomornya yang diperiksa. Pemeriksaan ke data kampus belum ada, jadi nomor tidak dikirim ke mana pun
    dan hanya diingat sampai tab ditutup. */
@@ -18,25 +19,34 @@ function periksaNomor(j,s){/* hasil tempel sering membawa spasi, tanda hubung, a
 
 /* ---------- halaman ---------- */
 const tahap=document.getElementById('vk-stage'),el=(h,induk=tahap)=>{const d=document.createElement('div');d.innerHTML=h;const e=d.firstElementChild;induk.appendChild(e);return e};
-const hex=c=>'#'+c.toString(16).padStart(6,'0');
-const pintu=el(`<div id="du-pintu"><form aria-labelledby="du-judul"><h2 id="du-judul">Masuk ke Dunia Bersama</h2>
-<label>Nama panggilan<input id="du-nama" maxlength="20" autocomplete="nickname" required></label>
-<div class="du-baris"><label>Saya<select id="du-jenis"><option value="nim">Mahasiswa</option><option value="nip">Pegawai</option></select></label><label><span id="du-ln">NIM</span><input id="du-no" maxlength="60" autocomplete="off" required></label></div>
+const pintu=el(`<div id="du-pintu"><form aria-labelledby="du-judul" novalidate><h2 id="du-judul"></h2>
+<div class="du-langkah" role="group" aria-label="Langkah"><button type="button" data-l="avatar">1. Avatar</button><button type="button" data-l="id">2. Identitas</button></div>
+<div id="du-pilih"></div>
+<div id="du-ident"><label>Nama panggilan<input id="du-nama" maxlength="20" autocomplete="nickname"></label>
+<div class="du-baris"><label>Saya<select id="du-jenis"><option value="nim">Mahasiswa</option><option value="nip">Pegawai</option></select></label><label><span id="du-ln">NIM</span><input id="du-no" maxlength="60" autocomplete="off"></label></div>
 <p class="du-kecil">Nomor tidak ditampilkan dan tidak dikirim ke siapa pun. Pada prototipe ini nomor belum dicocokkan dengan data kampus.</p>
-<div id="du-pilih"></div><p id="du-salah" role="alert"></p>
-<div class="du-baris du-aksi"><button type="button" id="du-acak">Acak avatar</button><button type="submit" class="utama">Masuk</button></div>
 <p class="du-kecil">Dunia lain: <a href="${W.lain.h}">${W.lain.t}</a></p>
-<p class="du-kecil">Bersikaplah sopan. Jangan membagikan nomor HP, alamat, atau data pasien di chat.</p></form></div>`);
+<p class="du-kecil">Bersikaplah sopan. Jangan membagikan nomor HP, alamat, atau data pasien di chat.</p></div>
+<div class="du-baris du-aksi"><p id="du-salah" role="alert"></p><button type="button" id="du-acak">Acak</button><button type="submit" class="utama"></button></div></form>
+<div id="du-putar"><button type="button" data-a="1" aria-label="Putar avatar ke kiri">⟲</button><span>Geser untuk memutar</span><button type="button" data-a="-1" aria-label="Putar avatar ke kanan">⟳</button></div></div>`);
 const p=s=>pintu.querySelector(s),nama=p('#du-nama'),jenis=p('#du-jenis'),nomor=p('#du-no');
 nama.value=aku.n;{const s=LS.get(sessionStorage,KUNCI);if(s){jenis.value=s.j;nomor.value=s.no}else if(ident.nim)nomor.value=ident.nim}
 const labelNo=()=>{p('#du-ln').textContent=jenis.value.toUpperCase()};jenis.onchange=labelNo;labelNo();
-const wadahPilih=p('#du-pilih');
-/* gender paling atas, lalu urutan lainnya */
-function isiPilihan(){wadahPilih.innerHTML='';[5,0,1,2,3,4].forEach(i=>{const q=T.PILIHAN[i];const f=document.createElement('fieldset'),l=document.createElement('legend');l.textContent=q.t;f.appendChild(l);
- const semua=q.warna||q.nama;(q.untuk&&aku.g?q.untuk[aku.a[5]]:semua.map((_,k)=>k)).forEach(k=>{const v=semua[k],b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',aku.a[i]===k&&(i!==5||aku.g));if(q.warna){b.className='warna';b.style.background=hex(v);b.setAttribute('aria-label',`${q.t} ${k+1}`)}else b.textContent=v;
-  b.onclick=()=>{aku.a[i]=k;if(i===5){aku.g=true;p('#du-salah').textContent='';const u=T.PILIHAN[1].untuk[k];if(!u.includes(aku.a[1])||k===1&&aku.a[1]===0)aku.a[1]=u[0]}saya.bentuk(aku.a);if(i===5){isiPilihan();const z=wadahPilih.querySelectorAll('fieldset:first-child button')[k];z&&z.focus({preventScroll:true});return}for(const x of f.querySelectorAll('button'))x.setAttribute('aria-pressed',x===b)};f.appendChild(b)});wadahPilih.appendChild(f)})}
-p('#du-acak').onclick=()=>{aku.a=T.acak(aku.g?aku.a[5]:undefined);saya.bentuk(aku.a);saya.mainkan('lambai');isiPilihan()};
-p('form').onsubmit=e=>{e.preventDefault();const n=AVATARSaring.nama(nama.value),sa=n==='Pengunjung'?'Tulis nama panggilan lain, tanpa simbol atau kata kasar.':periksaNomor(jenis.value,nomor.value)||(aku.g?'':'Pilih gender dulu.');p('#du-salah').textContent=sa;if(sa)return;
+/* dua langkah: membuat avatar, lalu identitas. Yang sudah punya avatar langsung ke identitas */
+const rias=AVATARRias.buat({R,wadah:p('#du-pilih'),aku,berubah(){p('#du-salah').textContent='';saya.bentuk(aku.a)}});let langkah='avatar',putaran=0;
+function keLangkah(l){langkah=l;const av=l==='avatar';p('#du-judul').textContent=av?(pernah?'Ubah avatar':'Buat avatar Anda'):'Isi identitas';p('#du-pilih').hidden=!av;p('#du-ident').hidden=av;p('#du-acak').hidden=!av;p('.utama').textContent=pernah?'Simpan':av?'Lanjut':'Masuk';p('#du-salah').textContent='';
+ for(const t of pintu.querySelectorAll('[data-l]'))t.setAttribute('aria-pressed',t.dataset.l===l);if(av)rias.gambar();p('form').scrollTop=0}
+for(const t of pintu.querySelectorAll('[data-l]'))t.onclick=()=>keLangkah(t.dataset.l);
+p('#du-acak').onclick=()=>{aku.a=T.acak(aku.g?aku.a[5]:undefined);saya.bentuk(aku.a);saya.mainkan('lambai');putaran=0;rias.gambar()};
+/* avatar diputar dengan menggeser di luar formulir, atau dengan dua tombolnya */
+for(const t of pintu.querySelectorAll('#du-putar button'))t.onclick=()=>{putaran+=t.dataset.a*PI/4};
+{let x=null;pintu.addEventListener('pointerdown',e=>{if(e.target===pintu){x=e.clientX;pintu.setPointerCapture(e.pointerId)}});pintu.addEventListener('pointermove',e=>{if(x!==null){putaran+=(e.clientX-x)*.011;x=e.clientX}});for(const k of['pointerup','pointercancel'])pintu.addEventListener(k,()=>{x=null})}
+const salah=(l,t,f)=>{keLangkah(l);p('#du-salah').textContent=t;f&&f.focus()};
+p('form').onsubmit=e=>{e.preventDefault();
+ if(!aku.g){rias.buka('badan');return salah('avatar','Pilih gender dulu.')}
+ if(langkah==='avatar'&&!pernah)return keLangkah('id');
+ const n=AVATARSaring.nama(nama.value);if(!nama.value.trim())return salah('id','Tulis nama panggilan dulu.',nama);if(n==='Pengunjung')return salah('id','Tulis nama panggilan lain, tanpa simbol atau kata kasar.',nama);
+ const sa=periksaNomor(jenis.value,nomor.value);if(sa)return salah('id',sa,nomor);
  aku.n=n;LS.set(localStorage,KUNCI,{n:aku.n,a:aku.a});LS.set(sessionStorage,KUNCI,{j:jenis.value,no:nomor.value});document.activeElement&&document.activeElement.blur();masuk()};
 /* selama pintu terbuka, tombol jalan tidak menggerakkan apa pun */
 addEventListener('keydown',e=>{if(terbuka&&!/^(INPUT|SELECT)$/.test(e.target.tagName||''))e.stopPropagation()},true);
@@ -80,8 +90,7 @@ const J=AVATARJaringan.buat({profil:()=>({n:aku.n,a:aku.a}),
 let emotTerakhir=0;function emot(e){const k=Date.now();if(k-emotTerakhir<400)return;emotTerakhir=k;saya.mainkan(e);if(siap)J.emot(e)}
 
 /* ---------- masuk ---------- */
-let pernah=false;
-function bukaPintu(){terbuka=true;pintu.hidden=false;bar.hidden=true;buka('');document.documentElement.classList.add('du-pintu');isiPilihan();if(!W.berjalan())W.awal();rig.updateMatrixWorld(true);yaw=rig.rotation.y+(W.putarAwal||0)}
+function bukaPintu(){terbuka=true;pintu.hidden=false;bar.hidden=true;buka('');document.documentElement.classList.add('du-pintu');putaran=0;keLangkah(aku.g&&!pernah?'id':'avatar');if(!W.berjalan())W.awal();rig.updateMatrixWorld(true);yaw=rig.rotation.y+(W.putarAwal||0)}
 /* sesudah dipindahkan: badan menghadap ke arah pandang, dan perpindahannya tidak dihitung sebagai langkah */
 function lurus(){cam.getWorldPosition(mata);kaki.set(mata.x,rig.position.y,mata.z);dulu.copy(kaki);cam.getWorldDirection(arah);yaw=Math.atan2(-arah.x,-arah.z)}
 function masuk(){terbuka=false;yaw=rig.rotation.y;pintu.hidden=true;bar.hidden=false;document.documentElement.classList.remove('du-pintu');
@@ -96,11 +105,11 @@ let orang3=LS.get(localStorage,KUNCI+'_kamera')!==0,mundur=0,samping=0,geser=nul
 b('#du-pandang').setAttribute('aria-pressed',orang3);b('#du-pandang').onclick=()=>{orang3=!orang3;LS.set(localStorage,KUNCI+'_kamera',orang3?1:0);b('#du-pandang').setAttribute('aria-pressed',orang3)};
 function kembali(){if(!geser)return;geser=null;rig.position.copy(simpan.rp);rig.rotation.copy(simpan.rr);cam.position.copy(simpan.cp);cam.rotation.copy(simpan.cr);rig.updateMatrixWorld(true)}
 function pasang(){if(geser||!tujuan)return;simpan.rp.copy(rig.position);simpan.rr.copy(rig.rotation);simpan.cp.copy(cam.position);simpan.cr.copy(cam.rotation);geser=true;const[x,y,z,py,px]=tujuan;rig.position.set(x,y,z);rig.rotation.set(0,py,0);cam.position.set(0,0,0);cam.rotation.set(px,0,0);rig.updateMatrixWorld(true)}
-let tujuan=null;
+let tujuan=null,dekatWajah=0,serong=0;/* badan diputar sedikit supaya tetap menghadap kamera yang menyamping */
 /* tembok dan benda besar menahan kamera: dicari jarak terjauh yang masih bebas dari kepala ke belakang.
    Selama layar diredupkan (lift, pindah lantai) kamera tetap di mata, karena tirai gelapnya berada di sana */
 function hitungKamera(dt){tujuan=null;if(XR()||!W.berjalan())return false;if(W.gelap()){mundur=0;return false}
- if(terbuka){/* di layar tegak formulir menempati bagian bawah, jadi avatar digeser ke sepertiga atas */const lebar=tahap.clientWidth>tahap.clientHeight,tg=Math.tan(cam.fov*PI/360),j=lebar?2.9:3.4/tg,s=Math.sin(yaw),c=Math.cos(yaw),g=lebar?.85:0;/* depan avatar = -Z diputar yaw */tujuan=[kaki.x-s*j+c*g,kaki.y+(lebar?1.15:1),kaki.z-c*j-s*g,yaw+PI,lebar?-.06:-Math.atan(.56*tg)];return true}
+ if(terbuka){/* di layar tegak formulir menempati bagian bawah, jadi avatar digeser ke sepertiga atas */const lebar=tahap.clientWidth>tahap.clientHeight,tg=Math.tan(cam.fov*PI/360),/* memilih kepala: kamera mendekat ke wajah */dk=dekatWajah+=((langkah==='avatar'&&rias.bagian==='kepala'?1:0)-dekatWajah)*(1-Math.exp(-dt*7)),j=(lebar?2.9:3.4/tg)*(1-.52*dk),s=Math.sin(yaw),c=Math.cos(yaw),/* di tengah bidang yang tidak tertutup formulir */g=lebar?j*tg*cam.aspect*(p('form').offsetWidth+16)/tahap.clientWidth:0;serong=Math.atan(g/j);/* depan avatar = -Z diputar yaw */tujuan=[kaki.x-s*j+c*g,kaki.y+(lebar?1.15+.38*dk:1+.5*dk),kaki.z-c*j-s*g,yaw+PI,lebar?-.06:-Math.atan(.56*tg)];return true}
  const diDalam=W.diDalam(mata.x,mata.z),mau=orang3?(diDalam?2.3:3.4):0;cam.getWorldDirection(arah);const px=arah.x,pz=arah.z;let d=0;while(d<mau&&W.lega(mata.x-px*(d+.35),mata.z-pz*(d+.35)))d+=.15;d=Math.min(d,mau);
  mundur=d<mundur?d:mundur+(d-mundur)*(1-Math.exp(-dt*5));if(mundur<.7)return false;
  /* sedikit di atas bahu kanan, supaya orang di depan tidak tertutup avatar sendiri */const y=mata.y+.35-arah.y*mundur;let sx=mata.x-px*mundur,sz=mata.z-pz*mundur;if(W.lega(sx-pz*.75,sz+px*.75)){samping+=((cam.aspect<1?.3:.5)-samping)*(1-Math.exp(-dt*5))}else samping=0;sx-=pz*samping;sz+=px*samping;tujuan=[sx,Math.max(kaki.y+.25,diDalam?Math.min(y,kaki.y+2.45):y),sz,rig.rotation.y,cam.rotation.x];return true}
@@ -127,7 +136,7 @@ K.cfg.update=(dt,t)=>{kembali();asli(dt,t);rig.updateMatrixWorld(true);cam.getWo
  for(const o of orang.values()){const d=o.d,sama=d&&d[4]>=0&&W.terlihat(d[4],d[5]);
   if(d){const k=1-Math.exp(-dt*9),x=o.p.x,z=o.p.z;o.p.x+=(d[0]-x)*k;o.p.y+=(d[1]-o.p.y)*k;o.p.z+=(d[2]-z)*k;o.yaw=putar(o.yaw,d[3],k);const w=Math.hypot(o.p.x-x,o.p.z-z)/Math.max(dt,.001);o.laju+=(w-o.laju)*Math.min(1,dt*8)}
   o.A.g.visible=!!sama;o.A.g.position.copy(o.p);o.A.g.rotation.y=o.yaw}
- saya.g.visible=tampak;saya.g.position.copy(kaki);saya.g.rotation.y=yaw;
+ saya.g.visible=tampak;saya.g.position.copy(kaki);saya.g.rotation.y=terbuka?yaw-serong+putaran:yaw;
  pasang();saya.gerak(dt,terbuka?0:laju,cam);for(const o of orang.values())o.A.gerak(dt,o.laju,cam)};
 K.hooks.push(kembali);
 

@@ -49,12 +49,20 @@
 #du-pintu :is(input,select){display:block;width:100%;min-height:44px;margin-top:4px;padding:0 12px;border:2px solid #9db5b3;border-radius:10px;background:#fff;color:#0a3232;font:500 16px Inter,system-ui,sans-serif}
 .du-baris{display:flex;gap:10px;margin-top:10px}.du-baris label:first-child{flex:0 0 38%}
 .du-kecil{margin:8px 0;font-size:13px;color:#3f5a58}
-#du-pilih fieldset{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;padding:0;border:0}#du-pilih legend{padding:0 0 4px;font-weight:600;font-size:14px}
+#du-pintu [hidden]{display:none!important}
+#du-pintu{align-items:flex-start;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#du-pintu input{user-select:text;-webkit-user-select:text}#du-pintu:active{cursor:grabbing}#du-pintu form{cursor:auto;touch-action:pan-y}
+#du-pilih fieldset{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;padding:0;border:0;min-width:0}#du-pilih legend{padding:0 0 5px;font-weight:600;font-size:14px}
+.du-langkah,.du-tab{display:flex;gap:6px;margin:0 0 12px}#du-pintu :is(.du-langkah,.du-tab) button{flex:1;padding:0 6px}
+#du-pintu .du-langkah button{border-width:0 0 4px;border-color:#c9d8d6;border-radius:0;color:#3f5a58}#du-pintu .du-langkah button[aria-pressed=true]{border-color:#006b68;color:#0a3232}
+#du-pilih .kartu{display:grid;grid-template-columns:repeat(4,1fr)}#du-pilih .k3{grid-template-columns:repeat(3,1fr)}#du-pilih .k5{grid-template-columns:repeat(2,1fr)}
+#du-pilih .kartu button{display:flex;flex-direction:column;align-items:center;min-width:0;padding:4px 4px 6px;border-color:#c9d8d6;border-radius:12px;font-size:13px;line-height:1.2}
+#du-pilih .kartu canvas{display:block;width:100%;height:auto;margin-bottom:5px;border-radius:8px}#du-pilih .kartu span{margin:auto 0}#du-pilih .k5 canvas{width:min(100%,130px)}#du-pilih .k3 canvas{width:min(100%,72px)}
+#du-putar{position:absolute;left:calc(50% + 223px);bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;color:#fff;font-weight:600;font-size:13px;white-space:nowrap}#du-putar span{padding:4px 10px;border-radius:8px;background:rgba(10,40,40,.78);pointer-events:none}#du-pintu #du-putar button{width:44px;padding:0;font-size:20px}
 #du-pintu button,#du-panel button,#du-bar button{min-height:44px;padding:0 14px;border:2px solid #006b68;border-radius:22px;background:#fff;color:#0a3a3a;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
-#du-pilih button[aria-pressed=true]{background:#006b68;color:#fff}
+#du-pilih button[aria-pressed=true]{border-color:#006b68;background:#006b68;color:#fff}
 #du-pilih .warna{width:44px;padding:0;border-color:#9db5b3}#du-pilih .warna[aria-pressed=true]{border:3px solid #fff;box-shadow:0 0 0 3px #006b68}
 .du-aksi{position:sticky;bottom:-20px;margin:0 -20px;padding:10px 20px 14px;background:#fff}#du-pintu .du-aksi button{flex:1}#du-pintu .utama{background:#c6dc1d;border-color:#0a3232;color:#0a3232}
-#du-salah{margin:0;color:#a3231b;font-weight:600}
+#du-salah{flex:1 0 100%;margin:0;color:#a3231b;font-weight:600}#du-salah:empty{display:none}.du-aksi{flex-wrap:wrap}
 #du-bar{position:absolute;top:8px;right:60px;z-index:7;display:flex;gap:6px;align-items:center}
 #du-status{padding:4px 10px;border-radius:8px;background:rgba(120,60,10,.9);color:#fff;font-size:13px;white-space:nowrap}#du-status.ok{background:rgba(10,40,40,.78)}#du-status:empty{display:none}
 #du-bar button b{margin-left:6px;padding:1px 7px;border-radius:9px;background:#c6dc1d;color:#0a3232}
@@ -67,8 +75,8 @@
 #du-kilas{position:absolute;left:12px;top:12px;z-index:5;width:min(330px,calc(100% - 24px));pointer-events:none}#du-kilas p{width:fit-content;max-width:100%;margin:0 0 6px;padding:5px 11px;border-radius:10px;background:rgba(10,40,40,.78);color:#fff;font-size:14px;overflow-wrap:anywhere}
 :is(#du-pintu,#du-panel,#du-bar) :is(button,input,select):focus-visible{outline:3px solid #c6dc1d;outline-offset:2px}
 @media(max-width:760px){#du-bar{left:8px;gap:4px}#du-bar button{padding:0 10px;font-size:13px}#du-status{order:9;position:absolute;top:50px;left:0}#du-kilas{top:92px}#du-panel{top:86px}.du-aksi{bottom:-14px;margin:0 -14px;padding:10px 14px}
-#du-pintu{align-items:flex-end;padding:8px}#du-pintu form{width:100%;max-height:62%;padding:14px}body #a01-ui.sentuh #a01-kabar{top:90px}}
-@media(orientation:landscape) and (max-height:500px){#du-pintu{padding:6px;align-items:center}#du-pintu form{width:min(430px,58%);max-height:100%}#du-log{height:24vh}#du-kilas{top:58px}body #a01-ui.sentuh #a01-kabar{top:58px}}
+#du-pintu{align-items:flex-end;padding:8px}#du-pintu form{width:100%;max-height:62%;padding:14px}#du-pintu h2{display:none}.du-langkah,.du-tab{margin-bottom:8px}#du-putar{left:50%;bottom:calc(62% + 14px);width:100%;justify-content:space-between;padding:0 14px;box-sizing:border-box;pointer-events:none}#du-putar button{pointer-events:auto}#du-putar span{display:none}#du-pilih .k5 canvas{width:min(100%,84px)}#du-pilih .k3 button{flex-direction:row;gap:5px;padding:4px;text-align:left;font-size:12px}#du-pilih .k3 canvas{flex:none;width:44px;margin:0}body #a01-ui.sentuh #a01-kabar{top:90px}}
+@media(orientation:landscape) and (max-height:500px){#du-pintu{padding:6px;align-items:center}#du-pintu form{width:min(430px,58%);max-height:100%}#du-pintu h2,#du-putar span{display:none}#du-putar{left:auto;right:12px;bottom:10px;width:auto;transform:none;padding:0}#du-log{height:24vh}#du-kilas{top:58px}body #a01-ui.sentuh #a01-kabar{top:58px}}
 </style>
 </head>
 <body>
@@ -90,10 +98,11 @@
 <!-- ruang.js (dipandu dosen) tidak dimuat di sini. DUNIA_SERVER kosong: langsung antar perangkat; atau alamat wss:// server -->
 <script>window.__ruang=1;window.DUNIA_SERVER=location.hostname==='luckyprisandy.github.io'?'wss://avatar.poltekkes-ptk.workers.dev':'';</script>
 <script src="rumahsakit/a01-app.js"></script>
-<script src="dunia/tempat-rs.js?v=12262026"></script>
-<script src="dunia/saring.js?v=12262026"></script>
-<script src="dunia/avatar.js?v=12262026"></script>
-<script src="dunia/jaringan.js?v=12262026"></script>
-<script src="dunia/app.js?v=12262026"></script>
+<script src="dunia/tempat-rs.js?v=12262110"></script>
+<script src="dunia/saring.js?v=12262110"></script>
+<script src="dunia/avatar.js?v=12262110"></script>
+<script src="dunia/rias.js?v=12262110"></script>
+<script src="dunia/jaringan.js?v=12262110"></script>
+<script src="dunia/app.js?v=12262110"></script>
 </body>
 </html>

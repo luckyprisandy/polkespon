@@ -13,7 +13,7 @@ const PILIHAN=[
 const BAJU=[{a:0xfafaf6,kerah:0x006b68},{a:0x2a9486,kerah:0x1c6e64},{a:0xfafafa,kerah:0x5b8fc4,jas:true},{a:0xa8915f,kerah:0x7c693f},{a:0x3b74c4,kerah:0xffffff},{a:0xc8473f,kerah:0xffffff}];
 const jumlah=p=>(p.warna||p.nama).length,rapikan=AVATARSaring.tampilan;
 /* tampilan acak; gender hanya diacak bila belum dipilih */
-const acak=g=>{const a=PILIHAN.map(p=>Math.floor(Math.random()*jumlah(p)));if(g===0||g===1)a[5]=g;const u=PILIHAN[1].untuk[a[5]];a[1]=u[Math.floor(Math.random()*u.length)];return a};
+const acak=g=>{const a=PILIHAN.map(p=>Math.floor(Math.random()*jumlah(p)));if(g===0||g===1)a[5]=g;const u=PILIHAN[1].untuk[a[5]];a[1]=u[Math.floor(Math.random()*u.length)];if(a[1]<2)a[2]%=2;return a};
 
 const bahan={},cat=c=>bahan[c]||(bahan[c]=new THREE.MeshLambertMaterial({color:lin(c),side:THREE.DoubleSide}));
 const simpan={},geo=(k,f)=>simpan[k]||(simpan[k]=f());
