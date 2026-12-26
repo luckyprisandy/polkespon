@@ -5,7 +5,7 @@
 const PI=Math.PI,lin=c=>new THREE.Color(c).convertSRGBToLinear();
 const PILIHAN=[
  {id:'kulit',t:'Warna kulit',warna:[0xf3cfae,0xe0ac80,0xc68b5e,0x9a6440,0x6b4329]},
- {id:'kepala',t:'Kepala',nama:['Rambut pendek','Rambut panjang','Kerudung','Topi','Peci'],/* pilihan yang ditawarkan: laki-laki, perempuan */untuk:[[0,1,3,4],[2,1,0,3]]},
+ {id:'kepala',t:'Kepala',nama:['Rambut pendek','Rambut panjang','Kerudung','Topi'],/* pilihan yang ditawarkan: laki-laki, perempuan */untuk:[[0,1,3],[2,1,0,3]]},
  {id:'warna',t:'Warna rambut atau penutup kepala',warna:[0x1d1a1a,0x4a2f20,0xf2f2ee,0x006b68,0x27406e,0xb8506a]},
  {id:'baju',t:'Baju',nama:['Seragam putih','Baju jaga hijau','Jas lab','Kemeja khaki','Kaus biru','Kaus merah']},
  {id:'bawahan',t:'Bawahan',warna:[0xf4f4f0,0x24303c,0x1f7a6c,0x8a7650,0x5a5f66]},
@@ -68,7 +68,6 @@ function buat(tampilan){
   const sn=m(geo('senyum',()=>new THREE.TorusGeometry(.045,.0075,6,14,PI*.8)),0x8a3a34,h,0,-.035,-.155);sn.rotation.z=PI+PI*.1;sn.rotation.x=.12;
   if(t[1]===0||t[1]===1){const r=m(bola(.185,0,PI*2,0,1.5),rk,h,0,.02,.012);r.rotation.x=.5;if(t[1]===1){const p=m(kapsul(.14,.24,.11),rk,h,0,-.02,.085);p.scale.z=.6}}
   else if(t[1]===2){/* lubang wajah berada di kutub bola yang diarahkan ke depan */const r=m(geo('kerudung',()=>new THREE.SphereGeometry(.196,26,18,0,PI*2,.86,PI-.86).rotateX(-PI/2)),rk,h,0,.01,.012);r.scale.set(1,1.1,1);const p=m(profil('juntai',[[.25,-.3],[.225,-.2],[.15,-.1],[.13,-.02]]),rk,h,0,-.08,.005);p.scale.z=.78}
-  else if(t[1]===4){const pc=m(geo('peci',()=>new THREE.CylinderGeometry(.158,.172,.115,26)),rk,h,0,.135,.012);pc.scale.set(.96,1,1.06);const r=m(bola(.18,0,PI*2,0,1.5),0x1d1a1a,h,0,.015,.012);r.rotation.x=.55}
   else{m(bola(.186,0,PI*2,0,1.42),rk,h,0,.035,.005);const l=m(geo('lidah',()=>new THREE.CylinderGeometry(.13,.13,.018,20)),rk,h,0,.068,-.14);l.scale.set(1,1,.9);const r=m(bola(.18,0,PI*2,0,1.5),0x1d1a1a,h,0,.015,.012);r.rotation.x=.55}
   g.add(kulitBadan=lebur(badan))}
  bentuk(tampilan);

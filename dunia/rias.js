@@ -4,7 +4,7 @@
 (function(){
 const T=AVATARTubuh,P=T.PILIHAN,hex=c=>'#'+c.toString(16).padStart(6,'0');
 const NAMA_WARNA={0:['terang','kuning langsat','sawo matang','cokelat','cokelat tua'],2:['hitam','cokelat','putih','hijau','biru tua','merah muda'],4:['putih','biru gelap','hijau','khaki','abu-abu']};
-const PENUTUP=['rambut','rambut','kerudung','topi','peci'];
+const PENUTUP=['rambut','rambut','kerudung','topi'];
 /* i = urutan di PILIHAN; bidik = [tinggi titik tengah, lebar bidang] untuk gambar kecilnya */
 const BAGIAN={badan:{t:'Badan',isi:[{i:5,bidik:[1.18,1.3]},{i:0}]},kepala:{t:'Kepala',isi:[{i:1,bidik:[1.5,.66]},{i:2}]},baju:{t:'Baju',isi:[{i:3,bidik:[1.06,.92]},{i:4}]}};
 
