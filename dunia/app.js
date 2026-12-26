@@ -8,7 +8,7 @@ document.querySelector('.vk-h h1').textContent='Dunia Bersama · '+W.nama;
 
 /* ---------- profil ---------- */
 const lama=LS.get(localStorage,KUNCI)||{},ident=K.id||{};
-const aku={n:lama.n||ident.nama||'',a:lama.a?AVATARSaring.tampilan(lama.a):T.acak()};
+const aku={n:lama.n||ident.nama||'',a:lama.a?AVATARSaring.tampilan(lama.a):T.acak(),/* belum memilih gender: pengguna baru, atau profil lama sebelum ada pilihannya */g:!!lama.a&&lama.a.length===6};
 /* Hanya bentuk nomornya yang diperiksa. Pemeriksaan ke data kampus belum ada, jadi nomor tidak dikirim ke mana pun
    dan hanya diingat sampai tab ditutup. */
 function periksaNomor(j,s){s=s.replace(/[\s.-]/g,'').toUpperCase();
@@ -30,11 +30,12 @@ const p=s=>pintu.querySelector(s),nama=p('#du-nama'),jenis=p('#du-jenis'),nomor=
 nama.value=aku.n;{const s=LS.get(sessionStorage,KUNCI);if(s){jenis.value=s.j;nomor.value=s.no}else if(ident.nim)nomor.value=ident.nim}
 const labelNo=()=>{p('#du-ln').textContent=jenis.value.toUpperCase()};jenis.onchange=labelNo;labelNo();
 const wadahPilih=p('#du-pilih');
-function isiPilihan(){wadahPilih.innerHTML='';T.PILIHAN.forEach((q,i)=>{const f=document.createElement('fieldset'),l=document.createElement('legend');l.textContent=q.t;f.appendChild(l);
- (q.warna||q.nama).forEach((v,k)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',aku.a[i]===k);if(q.warna){b.className='warna';b.style.background=hex(v);b.setAttribute('aria-label',`${q.t} ${k+1}`)}else b.textContent=v;
-  b.onclick=()=>{aku.a[i]=k;saya.bentuk(aku.a);[...f.querySelectorAll('button')].forEach((x,n)=>x.setAttribute('aria-pressed',n===k))};f.appendChild(b)});wadahPilih.appendChild(f)})}
-p('#du-acak').onclick=()=>{aku.a=T.acak();saya.bentuk(aku.a);saya.mainkan('lambai');isiPilihan()};
-p('form').onsubmit=e=>{e.preventDefault();const n=AVATARSaring.nama(nama.value),sa=n==='Pengunjung'?'Tulis nama panggilan lain, tanpa simbol atau kata kasar.':periksaNomor(jenis.value,nomor.value);p('#du-salah').textContent=sa;if(sa)return;
+/* gender paling atas, lalu urutan lainnya */
+function isiPilihan(){wadahPilih.innerHTML='';[5,0,1,2,3,4].forEach(i=>{const q=T.PILIHAN[i];const f=document.createElement('fieldset'),l=document.createElement('legend');l.textContent=q.t;f.appendChild(l);
+ const semua=q.warna||q.nama;(q.untuk&&aku.g?q.untuk[aku.a[5]]:semua.map((_,k)=>k)).forEach(k=>{const v=semua[k],b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',aku.a[i]===k&&(i!==5||aku.g));if(q.warna){b.className='warna';b.style.background=hex(v);b.setAttribute('aria-label',`${q.t} ${k+1}`)}else b.textContent=v;
+  b.onclick=()=>{aku.a[i]=k;if(i===5){aku.g=true;p('#du-salah').textContent='';const u=T.PILIHAN[1].untuk[k];if(!u.includes(aku.a[1])||k===1&&aku.a[1]===0)aku.a[1]=u[0]}saya.bentuk(aku.a);if(i===5){isiPilihan();const z=wadahPilih.querySelectorAll('fieldset:first-child button')[k];z&&z.focus({preventScroll:true});return}for(const x of f.querySelectorAll('button'))x.setAttribute('aria-pressed',x===b)};f.appendChild(b)});wadahPilih.appendChild(f)})}
+p('#du-acak').onclick=()=>{aku.a=T.acak(aku.g?aku.a[5]:undefined);saya.bentuk(aku.a);saya.mainkan('lambai');isiPilihan()};
+p('form').onsubmit=e=>{e.preventDefault();const n=AVATARSaring.nama(nama.value),sa=n==='Pengunjung'?'Tulis nama panggilan lain, tanpa simbol atau kata kasar.':periksaNomor(jenis.value,nomor.value)||(aku.g?'':'Pilih gender dulu.');p('#du-salah').textContent=sa;if(sa)return;
  aku.n=n;LS.set(localStorage,KUNCI,{n:aku.n,a:aku.a});LS.set(sessionStorage,KUNCI,{j:jenis.value,no:nomor.value});document.activeElement&&document.activeElement.blur();masuk()};
 /* selama pintu terbuka, tombol jalan tidak menggerakkan apa pun */
 addEventListener('keydown',e=>{if(terbuka&&!/^(INPUT|SELECT)$/.test(e.target.tagName||''))e.stopPropagation()},true);
