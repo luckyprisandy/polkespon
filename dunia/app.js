@@ -51,6 +51,9 @@ p('form').onsubmit=e=>{e.preventDefault();
 /* selama pintu terbuka, tombol jalan tidak menggerakkan apa pun */
 addEventListener('keydown',e=>{if(terbuka&&!/^(INPUT|SELECT)$/.test(e.target.tagName||''))e.stopPropagation()},true);
 
+/* tombol layar penuh milik tempatnya dipindah ke atas, supaya sudah bisa dipakai di halaman masuk */
+{const t=tahap.querySelector('.ks-penuh');if(t){tahap.appendChild(t);t.addEventListener('click',()=>{/* iPhone tidak punya layar penuh, dan petunjuk dari tempatnya tertutup halaman masuk */if(!terbuka||document.documentElement.requestFullscreen||navigator.standalone||!document.documentElement.classList.contains('layar-penuh'))return;const q=el('<div class="ks-pesan" role="status">Untuk layar penuh di iPhone: ketuk Bagikan, pilih Tambah ke Layar Utama, lalu buka AVATAR dari sana.</div>',pintu);setTimeout(()=>q.remove(),10000)})}}
+
 const bar=el(`<div id="du-bar"><span id="du-status" role="status"></span><button type="button" data-p="chat">Chat<b hidden></b></button><button type="button" data-p="emot">Emote</button><button type="button" data-p="orang">Orang<b hidden></b></button><button type="button" id="du-pandang" aria-pressed="true" title="Kamera di belakang avatar">Kamera</button></div>`);
 const panel=el(`<div id="du-panel" hidden><section data-p="chat"><div id="du-log" role="log" aria-label="Chat"></div><form><input id="du-ketik" maxlength="140" placeholder="Tulis pesan" aria-label="Tulis pesan" autocomplete="off" enterkeyhint="send"><button type="submit">Kirim</button></form></section><section data-p="emot"></section><section data-p="orang"><div id="du-orang"></div><button type="button" id="du-ubah">Ubah avatar saya</button></section></div>`);
 const kilas=el('<div id="du-kilas" aria-hidden="true"></div>');
@@ -96,7 +99,7 @@ function lurus(){cam.getWorldPosition(mata);kaki.set(mata.x,rig.position.y,mata.
 function masuk(){terbuka=false;yaw=rig.rotation.y;pintu.hidden=true;bar.hidden=false;document.documentElement.classList.remove('du-pintu');
  if(pernah){J.perbarui();daftarOrang();return}pernah=true;
  /* tersebar di sekitar titik awal supaya tidak saling menumpuk */
- cam.getWorldPosition(mata);W.pindahkan(...W.dekat(mata.x,mata.z+2.5,Math.random()*2.6));lurus();J.mulai();catat('','W A S D atau stik untuk berjalan. Tekan Enter atau tombol Chat untuk menyapa.')}
+ cam.getWorldPosition(mata);W.pindahkan(...W.dekat(mata.x,mata.z+2.5,Math.random()*2.6));lurus();J.mulai();catat('',matchMedia('(pointer:coarse)').matches?'Stik kiri untuk berjalan, stik kanan untuk menoleh. Tekan Chat untuk menyapa.':'W A S D untuk berjalan. Tekan Enter atau tombol Chat untuk menyapa.')}
 l('#du-ubah').onclick=bukaPintu;
 
 /* ---------- kamera di belakang avatar ----------
