@@ -12,7 +12,8 @@ const aku={n:lama.n||ident.nama||'',a:lama.a?AVATARSaring.tampilan(lama.a):T.aca
 /* Hanya bentuk nomornya yang diperiksa. Pemeriksaan ke data kampus belum ada, jadi nomor tidak dikirim ke mana pun
    dan hanya diingat sampai tab ditutup. */
 function periksaNomor(j,s){s=s.replace(/[\s.-]/g,'').toUpperCase();
- if(j==='nip'){const m=s.match(/^(\d{4})(\d\d)(\d\d)(\d{4})(\d\d)[12]\d{3}$/);return m&&+m[1]>1940&&+m[2]>0&&+m[2]<13&&+m[3]>0&&+m[3]<32&&+m[4]>1960&&+m[5]>0&&+m[5]<13?'':'NIP terdiri dari 18 angka. Periksa lagi nomornya.'}
+ /* tanggal lahir (8), tahun dan bulan pengangkatan (6), jenis kelamin (1), nomor urut (3). Pada PPPK, tempat bulan berisi kode seperti 21, jadi bulan pengangkatan tidak dibatasi 1 sampai 12 */
+ if(j==='nip'){if(!/^\d{18}$/.test(s))return'NIP terdiri dari 18 angka. Yang terisi '+s.replace(/\D/g,'').length+' angka.';const m=s.match(/^(\d{4})(\d\d)(\d\d)(\d{4})\d\d[12]\d{3}$/);return m&&+m[1]>1940&&+m[2]>0&&+m[2]<13&&+m[3]>0&&+m[3]<32&&+m[4]>1960?'':'Susunan NIP tidak sesuai. Periksa lagi angkanya.'}
  return/^[A-Z0-9]{6,20}$/.test(s)&&(s.match(/\d/g)||[]).length>=5?'':'NIM belum lengkap. Periksa lagi nomornya.'}
 
 /* ---------- halaman ---------- */
