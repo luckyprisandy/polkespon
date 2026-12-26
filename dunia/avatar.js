@@ -44,6 +44,7 @@ function bagi(g,teks,lebar,maks){const L=[];let b='';for(let k of teks.split(/\s
 
 const EMOT={lambai:{t:'Lambai',i:'👋',d:3},salam:{t:'Salam',i:'🙏',d:3},tepuk:{t:'Tepuk tangan',i:'👏',d:3.5},jempol:{t:'Setuju',i:'👍',d:3},joget:{t:'Joget',i:'🎵',d:7},lompat:{t:'Lompat',i:'🎉',d:2.4},duduk:{t:'Duduk',i:'',d:1e9}};
 /* sendi: x positif = ke depan; kiri dan kanan dari sudut pandang avatar */
+const LONCAT=.66;
 const NOL={kix:0,kiz:-.1,kis:.12,kisz:0,kax:0,kaz:.1,kas:.12,kasz:0,pki:0,lki:0,pka:0,lka:0,y:0,putar:0,bungkuk:0};
 
 function buat(tampilan){
@@ -72,15 +73,17 @@ function buat(tampilan){
   g.add(kulitBadan=lebur(badan))}
  bentuk(tampilan);
  const pNama=papan(),pChat=papan(),pEmot=papan();pNama.s.position.y=1.93;g.add(pNama.s,pChat.s,pEmot.s);
- const skala=(s,k)=>s.scale.set(s.userData.w*k,s.userData.h*k,1),ini={...NOL};let fase=0,t=Math.random()*9,emot=null,te=0,sisaChat=0,tangan=null;const dunia=new THREE.Vector3(),mata=new THREE.Vector3(),arah=new THREE.Vector3(),turun=new THREE.Vector3(0,-1,0),q=new THREE.Quaternion();
- const A={g,bentuk,get emot(){return emot},
+ const skala=(s,k)=>s.scale.set(s.userData.w*k,s.userData.h*k,1),ini={...NOL};let ly=0,tl=-1,fase=0,t=Math.random()*9,emot=null,te=0,sisaChat=0,tangan=null;const dunia=new THREE.Vector3(),mata=new THREE.Vector3(),arah=new THREE.Vector3(),turun=new THREE.Vector3(0,-1,0),q=new THREE.Quaternion();
+ const A={g,bentuk,get tinggi(){return ly},
+  /* satu lompatan setinggi setengah meter, bisa sambil berjalan */
+  loncat(){if(tl<0){tl=0;if(emot==='duduk')emot=null}},get emot(){return emot},
   nama(n){pNama.gambar(8,8,x=>{},.2);const c=document.createElement('canvas').getContext('2d');c.font='700 40px '+HURUF;const w=Math.ceil(c.measureText(n).width)+44;pNama.gambar(w,60,x=>{x.fillStyle='rgba(6,40,44,.82)';bulat(x,0,0,w,60,30);x.font='700 40px '+HURUF;x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(n,w/2,32)},.17)},
   bicara(s){const c=document.createElement('canvas').getContext('2d');c.font='600 40px '+HURUF;const L=bagi(c,s,520,4),w=Math.ceil(Math.max(...L.map(l=>c.measureText(l).width)))+56,h=L.length*50+34;
    pChat.gambar(w,h+20,x=>{x.fillStyle='#fff';bulat(x,0,0,w,h,28);x.beginPath();x.moveTo(w/2-16,h-1);x.lineTo(w/2+16,h-1);x.lineTo(w/2,h+19);x.fill();x.font='600 40px '+HURUF;x.fillStyle='#0a3232';x.textAlign='center';x.textBaseline='middle';L.forEach((l,i)=>x.fillText(l,w/2,43+i*50))},(h+20)/60*.17);sisaChat=5+s.length*.05},
   mainkan(e){if(!EMOT[e])return;emot=e;te=0;pEmot.s.visible=false;if(EMOT[e].i)pEmot.gambar(96,96,x=>{x.font='72px "Segoe UI Emoji","Noto Color Emoji","Apple Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(EMOT[e].i,48,52)},.34)},
   /* letak kedua tangan pengguna VR, terhadap badan: [kiri x,y,z, kanan x,y,z] */
   tangan(h){tangan=h},
-  gerak(dt,laju,kamera){t+=dt;const T={...NOL},a=Math.min(1,laju/3.2),lari=Math.min(1,Math.max(0,(laju-4.5)/3));
+  gerak(dt,laju,kamera){t+=dt;if(tl>=0&&(tl+=dt)>LONCAT)tl=-1;ly=tl<0?0:3.1*tl*(1-tl/LONCAT);const T={...NOL},a=Math.min(1,laju/3.2),lari=Math.min(1,Math.max(0,(laju-4.5)/3));
    if(laju>.25){fase+=dt*(4.2+laju*1.25);const s=Math.sin(fase),ay=(.55+.35*lari)*a;T.pki=s*ay;T.pka=-s*ay;T.lki=-Math.max(0,-Math.cos(fase))*(.7+.7*lari)*a;T.lka=-Math.max(0,Math.cos(fase))*(.7+.7*lari)*a;T.kix=-s*ay*.9;T.kax=s*ay*.9;T.kis=T.kas=.2+lari*1.1;T.y=Math.abs(Math.cos(fase))*.03*a;T.bungkuk=lari*.14;if(emot==='duduk'||emot==='joget')emot=null}
    else{T.kiz-=.02*Math.sin(t*1.6);T.kaz+=.02*Math.sin(t*1.6)}
    if(emot){te+=dt;const s=Math.sin(te*9);
@@ -92,13 +95,14 @@ function buat(tampilan){
     else if(emot==='lompat'){const p=Math.abs(Math.sin(te*PI/.6));T.y=p*.34;T.kiz=-2.6;T.kaz=2.6;T.pki=T.pka=.25*(1-p);T.lki=T.lka=-.5*(1-p)}
     else if(emot==='duduk'){T.y=-.66;T.pki=T.pka=1.5;T.lki=T.lka=-.25;T.kix=T.kax=.55;T.kis=T.kas=.35}
     if(te>EMOT[emot].d)emot=null}
-   const k=1-Math.exp(-dt*(emot==='tepuk'||emot==='lompat'?30:13));for(const n in ini)ini[n]+=(T[n]-ini[n])*k;
-   badan.position.y=ini.y;badan.rotation.y=ini.putar;J.dada.rotation.x=-ini.bungkuk;J.kepala.rotation.x=ini.bungkuk*.5;
+   if(tl>=0){T.pki=.75;T.lki=-1.15;T.pka=.15;T.lka=-.5;T.kiz=-.75;T.kaz=.75;T.kis=T.kas=.5}
+   const k=1-Math.exp(-dt*(tl>=0?22:emot==='tepuk'||emot==='lompat'?30:13));for(const n in ini)ini[n]+=(T[n]-ini[n])*k;
+   badan.position.y=ini.y+ly;badan.rotation.y=ini.putar;J.dada.rotation.x=-ini.bungkuk;J.kepala.rotation.x=ini.bungkuk*.5;
    J.pki.rotation.x=ini.pki;J.pka.rotation.x=ini.pka;J.lki.rotation.x=ini.lki;J.lka.rotation.x=ini.lka;
    J.bki.rotation.set(ini.kix,0,ini.kiz);J.bka.rotation.set(ini.kax,0,ini.kaz);J.ski.rotation.set(ini.kis,0,ini.kisz);J.ska.rotation.set(ini.kas,0,ini.kasz);
    if(tangan&&!emot)for(const[i,b,s]of[[0,'bki','ski'],[3,'bka','ska']]){const o=J[b].position;arah.set(tangan[i]-o.x,tangan[i+1]-.78-o.y,tangan[i+2]-o.z);const j=arah.length();if(j<.05||j>1.6)continue;/* siku ditekuk sesuai jarak tangan ke bahu */const lipat=2*Math.acos(Math.min(1,j/.5));J[b].quaternion.setFromUnitVectors(turun,arah.normalize()).multiply(q.setFromAxisAngle(mata.set(1,0,0),-lipat/2));J[s].rotation.set(lipat,0,0)}
    bayang.position.y=.025;
-   if(kamera){g.getWorldPosition(dunia);kamera.getWorldPosition(mata);const z=Math.max(.55,Math.min(5,dunia.distanceTo(mata)*.17)),y=emot==='duduk'?-.6:0;skala(pNama.s,z);pNama.s.position.y=1.9+y+.05*z;let atas=pNama.s.position.y+.11*z;
+   if(kamera){g.getWorldPosition(dunia);kamera.getWorldPosition(mata);const z=Math.max(.55,Math.min(5,dunia.distanceTo(mata)*.17)),y=ly+(emot==='duduk'?-.6:0);skala(pNama.s,z);pNama.s.position.y=1.9+y+.05*z;let atas=pNama.s.position.y+.11*z;
     if(sisaChat>0&&(sisaChat-=dt)<=0)pChat.s.visible=false;if(pChat.s.visible){skala(pChat.s,z);pChat.s.position.y=atas+pChat.s.scale.y/2;atas+=pChat.s.scale.y}
     if(!emot||!EMOT[emot].i)pEmot.s.visible=false;if(pEmot.s.visible){skala(pEmot.s,z);pEmot.s.position.y=atas+.2*z+Math.sin(te*5)*.03}}},
   hapus(){if(g.parent)g.parent.remove(g);buang();for(const p of[pNama,pChat,pEmot]){p.s.material.map.dispose();p.s.material.dispose()}}};

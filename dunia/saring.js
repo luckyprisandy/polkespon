@@ -9,7 +9,7 @@ const POLA=new RegExp('^('+KASAR.map(k=>[...k].map(h=>h+'+').join('')).join('|')
 const datar=s=>s.toLowerCase().replace(/[013457@$!]/g,h=>SAMAR[h]).replace(/[^a-z]/g,'');
 const bersih=(s,n)=>String(s==null?'':s).normalize('NFKC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,' ').replace(/[\u0300-\u036f]{2,}/g,'').replace(/\s+/g,' ').trim().slice(0,n);
 const tutupi=s=>s.split(' ').map(k=>POLA.test(datar(k))?'•••':k).join(' ');
-const EMOT=['lambai','salam','tepuk','jempol','joget','lompat','duduk'],BATAS=[5,4,6,6,5,2];
+const EMOT=['lambai','salam','tepuk','jempol','joget','lompat','duduk',/* satu lompatan, dari tombol Spasi */'loncat'],BATAS=[5,4,6,6,5,2];
 globalThis.AVATARSaring={MAKS:16,
  emot:e=>EMOT.includes(e),
  /* pilihan tampilan: [kulit, kepala, warna, baju, bawahan, gender], jumlahnya sama dengan PILIHAN di avatar.js */

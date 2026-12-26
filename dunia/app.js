@@ -89,8 +89,16 @@ const J=AVATARJaringan.buat({profil:()=>({n:aku.n,a:aku.a}),
  orang:aturOrang,
  dariPose(id,d){d=AVATARSaring.pose(d);const o=orang.get(id);if(!o||!d)return;const pindah=!o.d||o.d[4]!==d[4]||o.d[5]!==d[5]||Math.hypot(o.d[0]-d[0],o.d[2]-d[2])>8;const lantaiBaru=!o.d||o.d[5]!==d[5]||o.d[4]!==d[4];o.d=d;if(pindah){o.p.set(d[0],d[1],d[2]);o.yaw=d[3]}if(lantaiBaru)daftarOrang();o.A.tangan(d.length>6?d.slice(6):null)},
  dariChat(id,s){s=AVATARSaring.chat(s);if(!s||bisu.has(id))return;const a=id===J.saya,o=orang.get(id);if(!a&&!o)return;(a?saya:o.A).bicara(s);catat(a?'Anda':o.n,s);if(!a&&bukaan!=='chat'){belum++;lencana()}},
- dariEmot(id,e){const o=orang.get(id);if(o&&!bisu.has(id)&&AVATARSaring.emot(e))o.A.mainkan(e)}});
+ dariEmot(id,e){const o=orang.get(id);if(!o||bisu.has(id)||!AVATARSaring.emot(e))return;if(e==='loncat')o.A.loncat();else o.A.mainkan(e)}});
 let emotTerakhir=0;function emot(e){const k=Date.now();if(k-emotTerakhir<400)return;emotTerakhir=k;saya.mainkan(e);if(siap)J.emot(e)}
+
+/* ---------- melompat ----------
+   Spasi di laptop, tombol Lompat di HP. Spasi di kotak chat tetap menjadi spasi. */
+let loncatTerakhir=0;function loncat(){const k=Date.now();if(terbuka||XR()||!W.berjalan()||W.gelap()||k-loncatTerakhir<720)return;loncatTerakhir=k;saya.loncat();if(siap)J.emot('loncat')}
+addEventListener('keydown',e=>{if(e.code!=='Space'||terbuka||/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(e.target.tagName||''))return;e.preventDefault();loncat()});
+/* tombol yang baru diklik tetikus tidak menahan fokus, supaya Spasi sesudahnya berarti melompat */
+tahap.addEventListener('click',e=>{const t=e.detail>0&&e.target.closest('button');if(t&&!pintu.contains(t))t.blur()});
+{const w=tahap.querySelector('.ks');if(w){const t=document.createElement('button');t.type='button';t.className='ks-lompat';t.textContent='Lompat';t.addEventListener('pointerdown',e=>{e.preventDefault();loncat()});t.addEventListener('click',e=>{if(!e.detail)loncat()});w.appendChild(t)}}
 
 /* ---------- masuk ---------- */
 function bukaPintu(){terbuka=true;pintu.hidden=false;bar.hidden=true;buka('');document.documentElement.classList.add('du-pintu');putaran=0;keLangkah(aku.g&&!pernah?'id':'avatar');if(!W.berjalan())W.awal();rig.updateMatrixWorld(true);yaw=rig.rotation.y+(W.putarAwal||0)}
@@ -99,7 +107,7 @@ function lurus(){cam.getWorldPosition(mata);kaki.set(mata.x,rig.position.y,mata.
 function masuk(){terbuka=false;yaw=rig.rotation.y;pintu.hidden=true;bar.hidden=false;document.documentElement.classList.remove('du-pintu');
  if(pernah){J.perbarui();daftarOrang();return}pernah=true;
  /* tersebar di sekitar titik awal supaya tidak saling menumpuk */
- cam.getWorldPosition(mata);W.pindahkan(...W.dekat(mata.x,mata.z+2.5,Math.random()*2.6));lurus();J.mulai();catat('',matchMedia('(pointer:coarse)').matches?'Stik kiri untuk berjalan, stik kanan untuk menoleh. Tekan Chat untuk menyapa.':'W A S D untuk berjalan. Tekan Enter atau tombol Chat untuk menyapa.')}
+ cam.getWorldPosition(mata);W.pindahkan(...W.dekat(mata.x,mata.z+2.5,Math.random()*2.6));lurus();J.mulai();catat('',matchMedia('(pointer:coarse)').matches?'Stik kiri untuk berjalan, stik kanan untuk menoleh. Tekan Chat untuk menyapa.':'W A S D untuk berjalan, Spasi untuk melompat. Tekan Enter atau tombol Chat untuk menyapa.')}
 l('#du-ubah').onclick=bukaPintu;
 
 /* ---------- kamera di belakang avatar ----------
@@ -114,7 +122,7 @@ let tujuan=null,dekatWajah=0,serong=0;/* badan diputar sedikit supaya tetap meng
 function hitungKamera(dt){tujuan=null;if(XR()||!W.berjalan())return false;if(W.gelap()){mundur=0;return false}
  if(terbuka){/* di layar tegak formulir menempati bagian bawah, jadi avatar digeser ke sepertiga atas */const lebar=tahap.clientWidth>tahap.clientHeight,tg=Math.tan(cam.fov*PI/360),/* memilih kepala: kamera mendekat ke wajah */dk=dekatWajah+=((langkah==='avatar'&&rias.bagian==='kepala'?1:0)-dekatWajah)*(1-Math.exp(-dt*7)),j=(lebar?2.9:3.4/tg)*(1-.52*dk),s=Math.sin(yaw),c=Math.cos(yaw),/* di tengah bidang yang tidak tertutup formulir */g=lebar?j*tg*cam.aspect*(p('form').offsetWidth+16)/tahap.clientWidth:0;serong=Math.atan(g/j);/* depan avatar = -Z diputar yaw */tujuan=[kaki.x-s*j+c*g,kaki.y+(lebar?1.15+.38*dk:1+.5*dk),kaki.z-c*j-s*g,yaw+PI,lebar?-.06:-Math.atan(.56*tg)];return true}
  const diDalam=W.diDalam(mata.x,mata.z),mau=orang3?(diDalam?2.3:3.4):0;cam.getWorldDirection(arah);const px=arah.x,pz=arah.z;let d=0;while(d<mau&&W.lega(mata.x-px*(d+.35),mata.z-pz*(d+.35)))d+=.15;d=Math.min(d,mau);
- mundur=d<mundur?d:mundur+(d-mundur)*(1-Math.exp(-dt*5));if(mundur<.7)return false;
+ mundur=d<mundur?d:mundur+(d-mundur)*(1-Math.exp(-dt*5));if(mundur<.7){/* dari mata sendiri, pandangan ikut naik */if(saya.tinggi>0)tujuan=[mata.x,mata.y+saya.tinggi,mata.z,rig.rotation.y,cam.rotation.x];return false}
  /* sedikit di atas bahu kanan, supaya orang di depan tidak tertutup avatar sendiri */const y=mata.y+.35-arah.y*mundur;let sx=mata.x-px*mundur,sz=mata.z-pz*mundur;if(W.lega(sx-pz*.75,sz+px*.75)){samping+=((cam.aspect<1?.3:.5)-samping)*(1-Math.exp(-dt*5))}else samping=0;sx-=pz*samping;sz+=px*samping;tujuan=[sx,Math.max(kaki.y+.25,diDalam?Math.min(y,kaki.y+2.45):y),sz,rig.rotation.y,cam.rotation.x];return true}
 /* ketukan memilih benda menurut kamera yang terlihat, tetapi akibatnya dihitung dari mata */
 addEventListener('pointerup',pasang,true);addEventListener('pointerup',kembali);
