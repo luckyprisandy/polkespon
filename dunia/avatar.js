@@ -21,6 +21,21 @@ const kapsul=(r,p,r2)=>geo('k'+[r,p,r2],()=>{const q=[],b=r2||r;for(let i=0;i<=5
 const bola=(r,...x)=>geo('b'+[r,...x],()=>new THREE.SphereGeometry(r,22,16,...x));
 const profil=(k,t)=>geo('p'+k,()=>new THREE.LatheGeometry(t.map(q=>new THREE.Vector2(q[0],q[1])),20));
 
+/* Semua bagian badan dilebur menjadi satu bentuk yang digerakkan sendi-sendinya, sehingga satu avatar cukup sekali perintah gambar.
+   Bentuk, warna, dan jumlah segitiganya sama persis dengan bagian-bagian asalnya. */
+let bahanBadan=null;
+function lebur(badan){
+ const tulang=[],bagian=[];badan.traverse(o=>{if(o.isMesh)bagian.push(o);else tulang.push(o)});let nv=0,ni=0;for(const o of bagian){nv+=o.geometry.attributes.position.count;ni+=o.geometry.index.count}
+ const P=new Float32Array(nv*3),N=new Float32Array(nv*3),C=new Float32Array(nv*3),SI=new Uint8Array(nv*4),SW=new Uint8Array(nv*4),I=new Uint16Array(ni),v=new THREE.Vector3(),nm=new THREE.Matrix3();let a=0,b=0;
+ for(const o of bagian){o.updateMatrix();nm.getNormalMatrix(o.matrix);const p=o.geometry.attributes.position,n=o.geometry.attributes.normal,x=o.geometry.index,c=o.material.color,s=tulang.indexOf(o.parent);
+  for(let i=0;i<p.count;i++){const k=a+i;v.fromBufferAttribute(p,i).applyMatrix4(o.matrix).toArray(P,k*3);v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize().toArray(N,k*3);c.toArray(C,k*3);SI[k*4]=s;SW[k*4]=1}
+  for(let i=0;i<x.count;i++)I[b+i]=a+x.getX(i);a+=p.count;b+=x.count;o.parent.remove(o)}
+ const g=new THREE.BufferGeometry(),at=(n,d,u)=>g.setAttribute(n,new THREE.BufferAttribute(d,u));at('position',P,3);at('normal',N,3);at('color',C,3);at('skinIndex',SI,4);at('skinWeight',SW,4);g.setIndex(new THREE.BufferAttribute(I,1));
+ /* titik-titiknya terhadap sendi masing-masing, jadi batasnya ditulis sendiri: seluruh avatar termasuk saat melompat */
+ g.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1,0),1.5);
+ bahanBadan=bahanBadan||new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,skinning:true});
+ const m=new THREE.SkinnedMesh(g,bahanBadan),nol=new THREE.Matrix4();m.bind(new THREE.Skeleton(tulang,tulang.map(()=>nol)),nol);m.raycast=()=>{};return m}
+
 function papan(){const c=document.createElement('canvas'),t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,fog:false,depthWrite:false}));s.visible=false;s.renderOrder=21;
  return{s,gambar(w,h,f,tinggi){t.dispose();c.width=w;c.height=h;const g=c.getContext('2d');f(g);t.needsUpdate=true;s.userData.w=tinggi*w/h;s.userData.h=tinggi;s.visible=true}}}
@@ -35,8 +50,8 @@ function buat(tampilan){
  const g=new THREE.Group(),badan=new THREE.Group();g.add(badan);
  const m=(ge,c,induk,x=0,y=0,z=0)=>{const o=new THREE.Mesh(ge,cat(c));o.position.set(x,y,z);induk.add(o);return o},sendi=(induk,x,y,z=0)=>{const o=new THREE.Group();o.position.set(x,y,z);induk.add(o);return o};
  const bayang=new THREE.Mesh(geo('bayang',()=>new THREE.CircleGeometry(.3,20)),bahan.bayang||(bahan.bayang=new THREE.MeshBasicMaterial({color:0x0a1a1a,transparent:true,opacity:.28,depthWrite:false})));bayang.rotation.x=-PI/2;bayang.position.y=.025;g.add(bayang);
- let J={};
- function bentuk(t){t=rapikan(t);badan.clear();J={};
+ let J={},kulitBadan=null;const buang=()=>{if(kulitBadan){g.remove(kulitBadan);kulitBadan.geometry.dispose();kulitBadan.skeleton.dispose()}};
+ function bentuk(t){t=rapikan(t);badan.clear();buang();J={};
   const kulit=PILIHAN[0].warna[t[0]],rk=PILIHAN[2].warna[t[2]],b=BAJU[t[3]],celana=PILIHAN[4].warna[t[4]],pr=t[5]===1,bahu=pr?.19:.222;
   for(const[s,x]of[['ki',pr?-.08:-.095],['ka',pr?.08:.095]]){const p=J['p'+s]=sendi(badan,x,.79);m(pr?kapsul(.078,.33,.066):kapsul(.088,.33,.07),celana,p);const l=J['l'+s]=sendi(p,0,-.37);m(kapsul(.07,.3,.058),celana,l);const sp=m(bola(.075),0x20262a,l,0,-.365,-.045);sp.scale.set(.85,.62,1.5)}
   const d=J.dada=sendi(badan,0,.78);
@@ -55,7 +70,7 @@ function buat(tampilan){
   else if(t[1]===2){/* lubang wajah berada di kutub bola yang diarahkan ke depan */const r=m(geo('kerudung',()=>new THREE.SphereGeometry(.196,26,18,0,PI*2,.86,PI-.86).rotateX(-PI/2)),rk,h,0,.01,.012);r.scale.set(1,1.1,1);const p=m(profil('juntai',[[.25,-.3],[.225,-.2],[.15,-.1],[.13,-.02]]),rk,h,0,-.08,.005);p.scale.z=.78}
   else if(t[1]===4){const pc=m(geo('peci',()=>new THREE.CylinderGeometry(.158,.172,.115,26)),rk,h,0,.135,.012);pc.scale.set(.96,1,1.06);const r=m(bola(.18,0,PI*2,0,1.5),0x1d1a1a,h,0,.015,.012);r.rotation.x=.55}
   else{m(bola(.186,0,PI*2,0,1.42),rk,h,0,.035,.005);const l=m(geo('lidah',()=>new THREE.CylinderGeometry(.13,.13,.018,20)),rk,h,0,.068,-.14);l.scale.set(1,1,.9);const r=m(bola(.18,0,PI*2,0,1.5),0x1d1a1a,h,0,.015,.012);r.rotation.x=.55}
- }
+  g.add(kulitBadan=lebur(badan))}
  bentuk(tampilan);
  const pNama=papan(),pChat=papan(),pEmot=papan();pNama.s.position.y=1.93;g.add(pNama.s,pChat.s,pEmot.s);
  const skala=(s,k)=>s.scale.set(s.userData.w*k,s.userData.h*k,1),ini={...NOL};let fase=0,t=Math.random()*9,emot=null,te=0,sisaChat=0,tangan=null;const dunia=new THREE.Vector3(),mata=new THREE.Vector3(),arah=new THREE.Vector3(),turun=new THREE.Vector3(0,-1,0),q=new THREE.Quaternion();
@@ -87,7 +102,7 @@ function buat(tampilan){
    if(kamera){g.getWorldPosition(dunia);kamera.getWorldPosition(mata);const z=Math.max(.55,Math.min(5,dunia.distanceTo(mata)*.17)),y=emot==='duduk'?-.6:0;skala(pNama.s,z);pNama.s.position.y=1.9+y+.05*z;let atas=pNama.s.position.y+.11*z;
     if(sisaChat>0&&(sisaChat-=dt)<=0)pChat.s.visible=false;if(pChat.s.visible){skala(pChat.s,z);pChat.s.position.y=atas+pChat.s.scale.y/2;atas+=pChat.s.scale.y}
     if(!emot||!EMOT[emot].i)pEmot.s.visible=false;if(pEmot.s.visible){skala(pEmot.s,z);pEmot.s.position.y=atas+.2*z+Math.sin(te*5)*.03}}},
-  hapus(){if(g.parent)g.parent.remove(g);for(const p of[pNama,pChat,pEmot]){p.s.material.map.dispose();p.s.material.dispose()}}};
+  hapus(){if(g.parent)g.parent.remove(g);buang();for(const p of[pNama,pChat,pEmot]){p.s.material.map.dispose();p.s.material.dispose()}}};
  return A}
 window.AVATARTubuh={PILIHAN,EMOT,rapikan,acak,buat};
 })();

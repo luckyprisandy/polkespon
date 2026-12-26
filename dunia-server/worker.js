@@ -5,28 +5,50 @@ import {DurableObject} from 'cloudflare:workers';
 import '../dunia/saring.js';
 const S=globalThis.AVATARSaring;
 
+/* Kerja server dibuat sesedikit mungkin:
+   - hanya bekerja saat ada yang berubah. Bila semua diam, ruang ditidurkan Cloudflare dan sambungannya tetap hidup; 'ping' dijawab
+     tanpa membangunkannya. Karena itu data tiap orang dititipkan pada sambungannya (serializeAttachment)
+   - posisi hanya dikirim ke orang di lantai yang sama. Untuk lantai lain cukup tiap 2 detik, untuk daftar orang dan tombol Hampiri */
+const SELA=200,JAUH=2000,MATI=25000,PERIKSA=30000;
+/* kunci tempat: gedung dan lantai. Aula (gedung 7) satu ruang terbuka. null = memakai kamera luar, melihat semua */
+const tempat=d=>!d||d[4]<0?null:d[4]===7?700:d[4]*100+d[5];
+
 export class Ruang extends DurableObject{
- orang=new Map();jam=null;
- async fetch(){const[a,b]=Object.values(new WebSocketPair());b.accept();this.sambut(b);return new Response(null,{status:101,webSocket:a})}
+ orang=new Map();jam=null;jamJauh=null;terakhir=0;jauhTerakhir=0;
+ constructor(ctx,env){super(ctx,env);ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping','pong'));
+  for(const w of ctx.getWebSockets()){const q=w.deserializeAttachment();if(q)this.orang.set(w,q)}}
+ async fetch(){const[a,b]=Object.values(new WebSocketPair());this.ctx.acceptWebSocket(b);this.sapu();
+  if(this.orang.size>=S.MAKS){this.kirim(b,{t:'penuh'});b.close(1000,'penuh')}
+  else{const q={id:crypto.randomUUID().slice(0,8),t:Date.now(),chat:0};this.orang.set(b,q);this.titip(b,q);if(!await this.ctx.storage.getAlarm())await this.ctx.storage.setAlarm(Date.now()+PERIKSA)}
+  return new Response(null,{status:101,webSocket:a})}
  kirim(w,m){try{w.send(typeof m==='string'?m:JSON.stringify(m))}catch{}}
- siar(m,kecuali){const s=JSON.stringify(m);for(const[id,q]of this.orang)if(q.n&&id!==kecuali)this.kirim(q.w,s)}
- umumkan(){this.siar({t:'daftar',L:[...this.orang].filter(([,q])=>q.n).map(([id,q])=>({id,n:q.n,a:q.a}))})}
- sambut(w){
-  if(this.orang.size>=S.MAKS){this.kirim(w,{t:'penuh'});w.close(1000,'penuh');return}
-  const id=crypto.randomUUID().slice(0,8),q={w,t:Date.now(),detik:0,jatah:0,chat:0};this.orang.set(id,q);
-  w.addEventListener('message',e=>{if(typeof e.data!=='string'||e.data.length>2000)return;let m;try{m=JSON.parse(e.data)}catch{return}if(m&&typeof m==='object')this.terima(id,q,m)});
-  const lepas=()=>this.lepas(id);w.addEventListener('close',lepas);w.addEventListener('error',lepas);
-  this.jam??=setInterval(()=>this.detak(),200)}
- lepas(id){const q=this.orang.get(id);if(!q)return;this.orang.delete(id);try{q.w.close()}catch{}this.umumkan();if(!this.orang.size){clearInterval(this.jam);this.jam=null}}
- terima(id,q,m){const kini=Date.now();q.t=kini;if(kini-q.detik>1000){q.detik=kini;q.jatah=0}if(++q.jatah>40)return;
-  if(m.t==='masuk'||m.t==='profil'){q.n=S.nama(m.n);q.a=S.tampilan(m.a);if(m.t==='masuk')this.kirim(q.w,{t:'halo',id});this.umumkan()}
+ siar(m,kecuali){const s=JSON.stringify(m);for(const[w,q]of this.orang)if(q.n&&w!==kecuali)this.kirim(w,s)}
+ titip(w,q){try{w.serializeAttachment({id:q.id,t:q.t,chat:q.chat,n:q.n,a:q.a,pose:q.pose})}catch{}}
+ umumkan(){this.siar({t:'daftar',L:[...this.orang.values()].filter(q=>q.n).map(q=>({id:q.id,n:q.n,a:q.a}))})}
+ lepas(w){const q=this.orang.get(w);if(!q)return;this.orang.delete(w);try{w.close(1000)}catch{}if(q.n)this.umumkan()}
+ /* melepas sambungan yang diam-diam mati, misalnya HP yang kehilangan sinyal */
+ sapu(){const k=Date.now();for(const[w,q]of[...this.orang]){const p=this.ctx.getWebSocketAutoResponseTimestamp(w);if(k-Math.max(q.t,p?p.getTime():0)>MATI)this.lepas(w)}}
+ async alarm(){this.sapu();if(this.orang.size)await this.ctx.storage.setAlarm(Date.now()+PERIKSA)}
+ webSocketClose(w){this.lepas(w)}
+ webSocketError(w){this.lepas(w)}
+ webSocketMessage(w,data){const q=this.orang.get(w);if(!q||typeof data!=='string'||data.length>2000)return;let m;try{m=JSON.parse(data)}catch{return}if(!m||typeof m!=='object')return;
+  const kini=q.t=Date.now();if(kini-(q.detik||0)>1000){q.detik=kini;q.jatah=0}if(++q.jatah>40)return;
+  if(m.t==='masuk'||m.t==='profil'){q.n=S.nama(m.n);q.a=S.tampilan(m.a);if(m.t==='masuk'){q.semua=true;this.kirim(w,{t:'halo',id:q.id})}this.titip(w,q);this.umumkan();this.jadwalkan()}
   else if(!q.n)return;
-  else if(m.t==='p'){const d=S.pose(m.d);if(d){q.pose=d;q.baru=true}}
-  else if(m.t==='c'){if(kini-q.chat<900)return;q.chat=kini;const s=S.chat(m.s);if(s)this.siar({t:'c',id,s})}
-  else if(m.t==='e'&&S.emot(m.e))this.siar({t:'e',id,e:m.e},id)}
- /* lima kali per detik: kirim posisi yang berubah. Tiap 4 detik semua posisi, sekaligus tanda bahwa server masih hidup */
- n=0;detak(){const kini=Date.now(),semua=++this.n%20===0;for(const[id,q]of[...this.orang])if(kini-q.t>15000)this.lepas(id);
-  const L=[];for(const[id,q]of this.orang)if(q.pose&&(q.baru||semua)){L.push([id,q.pose]);q.baru=false}if(L.length||semua)this.siar({t:'P',L})}
+  else if(m.t==='p'){const d=S.pose(m.d);if(!d)return;const sama=q.pose&&q.pose.length===d.length&&q.pose.every((v,i)=>v===d[i]);
+   /* posisi yang tidak berubah hanya tanda hidup dari halaman versi lama */
+   if(sama){this.kirim(w,'{"t":"P","L":[]}');return}
+   if(!q.pose||tempat(q.pose)!==tempat(d))q.pindah=q.semua=true;q.pose=d;q.baru=q.jauh=true;this.jadwalkan()}
+  else if(m.t==='c'){if(kini-q.chat<900)return;q.chat=kini;const s=S.chat(m.s);if(s)this.siar({t:'c',id:q.id,s})}
+  else if(m.t==='e'&&S.emot(m.e))this.siar({t:'e',id:q.id,e:m.e},w)}
+ jadwalkan(){this.jam??=setTimeout(()=>{this.jam=null;this.sebar()},Math.max(0,SELA-(Date.now()-this.terakhir)))}
+ sebar(){const kini=this.terakhir=Date.now(),giliranJauh=kini-this.jauhTerakhir>=JAUH;if(giliranJauh)this.jauhTerakhir=kini;const ada=[...this.orang].filter(([,q])=>q.pose);
+  for(const[w,q]of this.orang){if(!q.n)continue;const sini=tempat(q.pose),L=[];
+   for(const[v,r]of ada)if(v!==w&&(q.semua||r.pindah||(sini===null||tempat(r.pose)===sini?r.baru:giliranJauh&&r.jauh)))L.push([r.id,r.pose]);
+   q.semua=false;if(L.length)this.kirim(w,{t:'P',L})}
+  let sisa=false;for(const[w,r]of ada){if(r.baru)this.titip(w,r);r.baru=r.pindah=false;if(giliranJauh)r.jauh=false;else if(r.jauh)sisa=true}
+  /* posisi terakhir orang yang baru berhenti tetap harus sampai ke lantai lain */
+  if(sisa)this.jamJauh??=setTimeout(()=>{this.jamJauh=null;this.jadwalkan()},JAUH-(kini-this.jauhTerakhir))}
 }
 export default{async fetch(req,env){const u=new URL(req.url),r=u.pathname.match(/^\/ruang\/([a-z0-9]{1,12}-[1-6])$/i);
  /* alamat pendek: membuka alamat server di browser langsung menuju halamannya */

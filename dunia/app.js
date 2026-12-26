@@ -79,7 +79,7 @@ function daftarOrang(){const w=l('#du-orang');w.innerHTML='';const baris=(n,...t
  baris(aku.n+' (Anda)');for(const[id,o]of orang)baris(o.n+(!o.d?'':o.d[4]<0?' · melihat dari luar':' · '+W.namaTempat(o.d[4],o.d[5])),['Hampiri',()=>hampiri(o)],[bisu.has(id)?'Suarakan':'Bisukan',()=>{bisu.has(id)?bisu.delete(id):bisu.add(id);daftarOrang()}]);
  if(!orang.size){const e=document.createElement('p');e.textContent=siap?'Belum ada orang lain di sini.':'Belum tersambung.';w.appendChild(e)}}
 /* berdiri di dekat seseorang, juga bila ia berada di lantai lain */
-async function hampiri(o){if(!o.d||o.d[4]<0)return;buka('');if(!await W.datangi(o.d))return;const[x,,z]=o.d;W.pindahkan(...W.dekat(x,z,1.4));cam.getWorldPosition(mata);W.hadap(Math.atan2(mata.x-x,mata.z-z));lurus()}
+async function hampiri(o){if(!o.d||o.d[4]<0)return;buka('');const jauh=!W.terlihat(o.d[4],o.d[5]);if(!await W.datangi(o.d))return;/* posisi orang di lantai lain dikirim lebih jarang, jadi tunggu yang terbaru */if(jauh)await new Promise(r=>setTimeout(r,600));const[x,,z]=o.d;W.pindahkan(...W.dekat(x,z,1.4));cam.getWorldPosition(mata);W.hadap(Math.atan2(mata.x-x,mata.z-z));lurus()}
 
 /* ---------- jaringan ---------- */
 const mata=V(0,0,0),kaki=V(0,0,0),dulu=V(0,0,0),bulat=v=>Math.round(v*100)/100;let yaw=0,laju=0,terbuka=true;
