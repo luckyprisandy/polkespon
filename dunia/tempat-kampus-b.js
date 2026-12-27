@@ -12,7 +12,7 @@ const terbuka=(x0,z0,x1,z1)=>{const n=Math.ceil(Math.hypot(x1-x0,z1-z0)/.15);for
 /* lantai pada titik (x, z) dan ketinggian y; aturannya sama dengan di data-kampus.js */
 const lantaiDi=(x,z,y)=>{y+=.01;const r=KB.ruangDi(x,z,y);return r?r.zona==='aula'?AULA:r.lt:y>4.4&&x>KB.X(1151)&&x<KB.X(1400)&&z>KB.Z(838)&&z<KB.Z(1175)?AULA/* tribun */:r?r.lt:y<1?1:z<KB.Z(400)?1+[2,3,4,5,6,7].filter(l=>y>KB.HA(l)-.7).length:1+KB.H.slice(1).filter(h=>y>h-.7).length};
 let simpan=[];const lantai=()=>{cam.getWorldPosition(p);const y=A.kaki;if(simpan[0]!==p.x||simpan[1]!==p.z||simpan[2]!==y)simpan=[p.x,p.z,y,lantaiDi(p.x,p.z,y)];return simpan[3]};
-window.DuniaTempat={K,id:'kampusb',nama:'Kampus B',panel:'kb',pindahkan,lega,putarAwal:PI,
+window.DuniaTempat={K,id:'kampusb',nama:'Kampus B',panel:'kb',pindahkan,lega,putarAwal:PI,tampakKaki:true,raih:1.55,/* jarak jangkau kursi; bangku kuliah berjajar rapat */
  di:()=>[0,lantai()],terlihat:(g,n)=>n===lantai(),namaTempat:(g,n)=>n===AULA?'Aula Auditorium':'Lantai '+n,
  berjalan:()=>A.mode==='jalan',gelap:()=>false,diDalam:()=>!!A.ruang||A.diLift||A.kaki>1,
  awal:()=>A.jalan('gerbang'),
