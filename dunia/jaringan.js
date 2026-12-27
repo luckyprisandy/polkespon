@@ -8,7 +8,7 @@
 (function(){
 const SERVER=window.DUNIA_SERVER||'';
 /* tiap dunia punya ruangnya sendiri */
-const DUNIA=window.DuniaTempat.id,VERSI='1',MAKS=AVATARSaring.MAKS,RUANG=6,UJI=(new URLSearchParams(location.search).get('uji')||'').replace(/[^a-z0-9]/gi,'').slice(0,12);
+const DUNIA=window.DuniaTempat.id,VERSI='1',MAKS=AVATARSaring.MAKS,/* jalur cadangan antar perangkat lebih berat, jadi batasnya lebih kecil */MAKS_P=Math.min(16,MAKS),RUANG=6,UJI=(new URLSearchParams(location.search).get('uji')||'').replace(/[^a-z0-9]/gi,'').slice(0,12);
 const alamat=r=>`avatar-pk-dunia-${DUNIA}-v${VERSI}${UJI?'-'+UJI:''}-${r}`;
 const OPSI={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
 const tunggu=(a,b)=>a+Math.random()*(b-a);
@@ -47,7 +47,7 @@ function buat(o){
  function jadiSimpul(){bersihkan();const g=giliran,sah=()=>hidup&&g===giliran,p=peer=new Peer(alamat(ruang),OPSI);ulang(12000,takTerhubung);
   p.on('open',()=>{if(!sah())return;clearTimeout(pewaktu);if(peran!=='simpul'){peran='simpul';saya='simpul';gagal=putus=0}umumkan()});
   p.on('connection',c=>{if(!sah())return;const id=c.peer;
-   c.on('open',()=>{if(!sah())return;if(tamu.size>=MAKS-1){kirim(c,{t:'penuh'});setTimeout(()=>c.close(),800);return}tamu.set(id,{c,t:Date.now(),chat:0,jatah:0,detik:0})});
+   c.on('open',()=>{if(!sah())return;if(tamu.size>=MAKS_P-1){kirim(c,{t:'penuh'});setTimeout(()=>c.close(),800);return}tamu.set(id,{c,t:Date.now(),chat:0,jatah:0,detik:0})});
    c.on('data',m=>{if(sah())dariTamu(id,m)});c.on('close',()=>{if(sah()&&tamu.get(id)&&tamu.get(id).c===c)lepas(id)})});
   p.on('disconnected',()=>{if(sah()&&peran==='simpul')setTimeout(()=>{if(sah()&&!p.destroyed&&p.disconnected)try{p.reconnect()}catch(_){}},2000)});
   p.on('error',e=>{if(!sah())return;if(e.type==='unavailable-id')gagalLagi(tunggu(700,2500));else if(JARING.test(e.type)&&peran!=='simpul')takTerhubung()})}

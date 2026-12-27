@@ -11,7 +11,7 @@ window.DuniaTempat={K,id:'rs',nama:'RS AVATAR',panel:'a01',/* kamera menunduk se
  musik(x,z){if(VH.lantaiKini!==1)return 0;const j=Math.hypot(x,z-9),k=Math.max(0,Math.min(1,1-(j-15)/22));return VH.tinggi(x,z)>0?k:k*.25},pindahkan,lega:A.boleh,
  /* letak pengunjung: [gedung, lantai]. Rumah sakit hanya satu gedung */
  di:()=>[0,VH.lantaiKini],terlihat:(g,n)=>n===VH.lantaiKini,namaTempat:(g,n)=>VH.LANTAI_GEDUNG[n]?VH.LANTAI_GEDUNG[n].nama:'',
- /* ruang rapat: semua orang di dalamnya terdengar sama jelas */rapat:()=>!!window.DuniaRapat&&DuniaRapat.di(),
+ /* nomor ruang rapat yang sedang dimasuki, atau 0: semua orang di dalamnya terdengar sama jelas, orang di luarnya tidak */rapat:()=>window.DuniaRapat?DuniaRapat.di():0,
  berjalan:()=>!LUAR.test(A.status().kini),gelap:()=>A.status().gelap>0,diDalam:(x,z)=>VH.tinggi(x,z)>0,
  awal:()=>A.tampak('lobi'),
  /* pindah ke lantai tempat d (pose) berada; benar bila berhasil */

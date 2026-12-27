@@ -10,7 +10,11 @@ const datar=s=>s.toLowerCase().replace(/[013457@$!]/g,h=>SAMAR[h]).replace(/[^a-
 const bersih=(s,n)=>String(s==null?'':s).normalize('NFKC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,' ').replace(/[\u0300-\u036f]{2,}/g,'').replace(/\s+/g,' ').trim().slice(0,n);
 const tutupi=s=>s.split(' ').map(k=>POLA.test(datar(k))?'•••':k).join(' ');
 const EMOT=['lambai','salam','tepuk','jempol','joget','lompat','duduk',/* satu lompatan, dari tombol Spasi */'loncat'],BATAS=[5,9,6,10,5,2];
-globalThis.AVATARSaring={MAKS:16,
+/* ruang rapat di Lantai 6 rumah sakit (nomor 7): [x0, x1, z0, z1] */
+const RAPAT=[[18.4,37.4,9.06,24.1],[-28,-18.4,9.66,24.1],[-28,-18.4,2.42,9.54]];
+globalThis.AVATARSaring={MAKS:32,
+ /* nomor ruang rapat (1 sampai 3) tempat pose d berada, atau 0 */
+ ruangRapat:d=>d&&d[4]===0&&d[5]===7?RAPAT.findIndex(([a,b,c,e])=>d[0]>a&&d[0]<b&&d[2]>c&&d[2]<e)+1:0,
  emot:e=>EMOT.includes(e),
  /* pilihan tampilan: [kulit, kepala, warna, baju, bawahan, gender], jumlahnya sama dengan PILIHAN di avatar.js */
  tampilan:a=>{/* peci (kepala 4) sudah dihapus: pemakainya menjadi berambut pendek, dan warna pecinya tidak menjadi warna rambut */if(Array.isArray(a)&&a[1]===4){a=a.slice();a[1]=0;if(a[2]>1)a[2]=0}return BATAS.map((n,i)=>{const v=Array.isArray(a)?a[i]:0;return Number.isInteger(v)&&v>=0&&v<n?v:0})},

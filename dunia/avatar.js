@@ -78,7 +78,7 @@ function buat(tampilan){
  bentuk(tampilan);
  const pNama=papan(),pChat=papan(),pEmot=papan(),pMik=papan();let mik=0,mikDulu=-1;pNama.s.position.y=1.93;g.add(pNama.s,pChat.s,pEmot.s,pMik.s);pMik.s.visible=false;
  const skala=(s,k)=>s.scale.set(s.userData.w*k,s.userData.h*k,1),ini={...NOL};let ly=0,tl=-1,fase=0,t=Math.random()*9,emot=null,te=0,sisaChat=0,tangan=null,sikap=null;const dunia=new THREE.Vector3(),mata=new THREE.Vector3(),arah=new THREE.Vector3(),turun=new THREE.Vector3(0,-1,0),q=new THREE.Quaternion();
- const A={g,bentuk,get tinggi(){return ly},/* bertambah satu tiap kali satu kaki menapak */get langkah(){return Math.floor(fase/PI-.5)},
+ const A={g,bentuk,/* papan nama memudar saat pandangan mendekat ke layar rapat, supaya tidak menutupi tulisannya */pudar(v){pNama.s.material.opacity=1-v},get tinggi(){return ly},/* bertambah satu tiap kali satu kaki menapak */get langkah(){return Math.floor(fase/PI-.5)},
   /* satu lompatan setinggi setengah meter, bisa sambil berjalan */
   loncat(){if(tl<0&&!sikap){tl=0;if(emot==='duduk')emot=null}},get emot(){return emot},
   nama(n){pNama.gambar(8,8,x=>{},.2);const c=document.createElement('canvas').getContext('2d');c.font='700 40px '+HURUF;const w=Math.ceil(c.measureText(n).width)+44;pNama.gambar(w,60,x=>{x.fillStyle='rgba(6,40,44,.82)';bulat(x,0,0,w,60,30);x.font='700 40px '+HURUF;x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(n,w/2,32)},.17)},

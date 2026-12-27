@@ -14,11 +14,12 @@ const SELA=200,JAUH=2000,MATI=25000,PERIKSA=30000;
 /* kunci tempat: gedung dan lantai. Aula (gedung 7) satu ruang terbuka. null = memakai kamera luar, melihat semua */
 const tempat=d=>!d||d[4]<0?null:d[4]===7?700:d[4]*100+d[5];
 
-/* layar ruang rapat (lantai 7): gambar layar penyaji diteruskan hanya ke orang di ruang itu. Gambar terakhir hanya disimpan di memori */
-const diRapat=q=>!!q.pose&&q.pose[4]===0&&q.pose[5]===7,LAYAR_MAKS=1e6,LAYAR_PER_DETIK=4e6;
+/* layar ruang rapat: gambar layar penyaji diteruskan hanya ke orang di ruang rapat yang sama. Gambar terakhir tiap ruang hanya di memori.
+   q.l = nomor ruang rapat tempat orang itu sedang menyaji */
+const diRapat=q=>S.ruangRapat(q.pose),LAYAR_MAKS=1e6,LAYAR_PER_DETIK=4e6;
 
 export class Ruang extends DurableObject{
- orang=new Map();jam=null;jamJauh=null;terakhir=0;jauhTerakhir=0;layar=null;
+ orang=new Map();jam=null;jamJauh=null;terakhir=0;jauhTerakhir=0;layar={};
  constructor(ctx,env){super(ctx,env);ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping','pong'));
   for(const w of ctx.getWebSockets()){const q=w.deserializeAttachment();if(q)this.orang.set(w,q)}}
  async fetch(){const[a,b]=Object.values(new WebSocketPair());this.ctx.acceptWebSocket(b);this.sapu();
@@ -30,11 +31,11 @@ export class Ruang extends DurableObject{
  titip(w,q){try{w.serializeAttachment({id:q.id,t:q.t,chat:q.chat,n:q.n,a:q.a,m:q.m,pose:q.pose,l:q.l})}catch{}}
  umumkan(){this.siar({t:'daftar',L:[...this.orang.values()].filter(q=>q.n).map(q=>({id:q.id,n:q.n,a:q.a,m:q.m}))})}
  lepas(w){const q=this.orang.get(w);if(!q)return;this.orang.delete(w);if(q.l)this.usai(w,q);try{w.close(1000)}catch{}if(q.n)this.umumkan()}
- penyaji(){for(const[w,q]of this.orang)if(q.l)return[w,q];return null}
- siarRapat(m){for(const[w,q]of this.orang)if(q.n&&diRapat(q))this.kirim(w,m)}
- usai(w,q){delete q.l;this.layar=null;this.titip(w,q);this.siarRapat({t:'L',id:null})}
+ penyaji(r){for(const[w,q]of this.orang)if(q.l===r)return[w,q];return null}
+ siarRapat(r,m){for(const[w,q]of this.orang)if(q.n&&diRapat(q)===r)this.kirim(w,m)}
+ usai(w,q){const r=q.l;delete q.l;delete this.layar[r];this.titip(w,q);this.siarRapat(r,{t:'L',id:null})}
  /* perangkat yang lambat hanya menerima gambar terbaru: gambar berikutnya dikirim sesudah yang sebelumnya diterima */
- kirimLayar(w,q){const k=Date.now();if(!this.layar)return;if(q.tunggu&&k-q.tunggu<8000){q.susul=true;return}q.susul=false;q.tunggu=k;try{w.send(this.layar)}catch{}}
+ kirimLayar(w,q){const k=Date.now(),b=this.layar[diRapat(q)];if(!b)return;if(q.tunggu&&k-q.tunggu<8000){q.susul=true;return}q.susul=false;q.tunggu=k;try{w.send(b)}catch{}}
  /* melepas sambungan yang diam-diam mati, misalnya HP yang kehilangan sinyal */
  sapu(){const k=Date.now();for(const[w,q]of[...this.orang]){const p=this.ctx.getWebSocketAutoResponseTimestamp(w);if(k-Math.max(q.t,p?p.getTime():0)>MATI)this.lepas(w)}}
  async alarm(){this.sapu();if(this.orang.size)await this.ctx.storage.setAlarm(Date.now()+PERIKSA)}
@@ -48,14 +49,14 @@ export class Ruang extends DurableObject{
    /* posisi yang tidak berubah hanya tanda hidup dari halaman versi lama */
    if(sama){this.kirim(w,'{"t":"P","L":[]}');return}
    const dulu=diRapat(q);if(!q.pose||tempat(q.pose)!==tempat(d))q.pindah=q.semua=true;q.pose=d;q.baru=q.jauh=true;this.jadwalkan();
-   if(dulu!==diRapat(q)){if(dulu){if(q.l)this.usai(w,q)}else{const p=this.penyaji();q.tunggu=0;if(p){this.kirim(w,{t:'L',id:p[1].id});if(this.layar)this.kirimLayar(w,q);else this.kirim(p[0],{t:'L',minta:1})}}}}
+   const r=diRapat(q);if(dulu!==r){if(q.l)this.usai(w,q);if(r){const p=this.penyaji(r);q.tunggu=0;if(p){this.kirim(w,{t:'L',id:p[1].id});if(this.layar[r])this.kirimLayar(w,q);else this.kirim(p[0],{t:'L',minta:1})}}}}
   else if(m.t==='c'){if(kini-q.chat<900)return;q.chat=kini;const s=S.chat(m.s);if(s)this.siar({t:'c',id:q.id,s})}
   else if(m.t==='v'){const d=S.suara(m.d);if(d)for(const[v,r]of this.orang)if(r.id===m.ke&&r.n&&v!==w)this.kirim(v,{t:'v',id:q.id,d})}
   else if(m.t==='L'){if(m.ok){q.tunggu=0;if(q.susul&&diRapat(q))this.kirimLayar(w,q)}else if(m.off){if(q.l)this.usai(w,q)}
-   else if(m.on&&diRapat(q)){const p=this.penyaji();if(p&&p[1]!==q){this.kirim(w,{t:'L',tolak:p[1].id});return}q.l=1;this.titip(w,q);this.siarRapat({t:'L',id:q.id})}}
+   else if(m.on&&diRapat(q)){const r=diRapat(q),p=this.penyaji(r);if(p&&p[1]!==q){this.kirim(w,{t:'L',tolak:p[1].id});return}q.l=r;this.titip(w,q);this.siarRapat(r,{t:'L',id:q.id})}}
   else if(m.t==='ice')this.penerus().then(L=>this.kirim(w,{t:'ice',L}))
   else if(m.t==='e'&&S.emot(m.e))this.siar({t:'e',id:q.id,e:m.e},w)}
- bingkai(w,q,b){const k=q.t=Date.now();if(!q.l||!diRapat(q)||b.byteLength>LAYAR_MAKS||b.byteLength<100)return;if(k-(q.bt||0)>1000){q.bt=k;q.bj=0}if((q.bj+=b.byteLength)>LAYAR_PER_DETIK)return;this.layar=b;for(const[v,r]of this.orang)if(r!==q&&r.n&&diRapat(r))this.kirimLayar(v,r)}
+ bingkai(w,q,b){const k=q.t=Date.now(),n=diRapat(q);if(!q.l||q.l!==n||b.byteLength>LAYAR_MAKS||b.byteLength<100)return;if(k-(q.bt||0)>1000){q.bt=k;q.bj=0}if((q.bj+=b.byteLength)>LAYAR_PER_DETIK)return;this.layar[n]=b;for(const[v,r]of this.orang)if(r!==q&&r.n&&diRapat(r)===n)this.kirimLayar(v,r)}
  /* sandi sementara untuk penerus suara (Cloudflare TURN), dipakai bila dua perangkat tidak bisa terhubung langsung.
     Kosong selama TURN_KEY_ID dan TURN_KEY_API_TOKEN belum diisi. Berlaku 12 jam, dipakai bersama satu ruang selama 4 jam */
  penerus(){const e=this.env,k=Date.now();if(!e.TURN_KEY_ID||!e.TURN_KEY_API_TOKEN)return Promise.resolve([]);if(this.turn&&k<this.turnSampai)return this.turn;this.turnSampai=k+4*36e5;
