@@ -1,4 +1,4 @@
-/* AVATAR · Dunia bersama — layar ruang rapat: berbagi layar laptop, membuka PDF dan gambar, serta tombol Perbesar.
+/* AVATAR · Dunia bersama — layar ruang rapat: berbagi layar laptop, membuka PowerPoint, PDF, dan gambar, serta tombol Perbesar.
    Yang dikirim adalah gambar layar, bukan video: tulisannya tetap tajam, dan selagi slide diam tidak ada yang dikirim. Gambarnya lewat
    server dan hanya diteruskan ke orang yang berada di ruang rapat; server menyimpan gambar terakhir di memori saja, tidak pernah ke disk.
    Berkas dibuka di perangkat penyaji sendiri dan tidak diunggah.
@@ -7,7 +7,7 @@
 const D=window.DuniaRapat;if(!D)return;
 const V='?v='+((document.currentScript.src.match(/v=(\d+)/)||[])[1]||''),HP=matchMedia('(pointer:coarse)').matches,BISA_LAYAR=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)&&!(HP&&/Android|iPhone|iPad/i.test(navigator.userAgent)),DASAR=new URL('dunia/',location.href).href;
 window.AVATARLayar={buat(o){const{J,tahap,catat}=o;
- const bar=document.createElement('div');bar.id='du-rapat';bar.hidden=true;bar.innerHTML='<span id="ra-ket" role="status"></span><button type="button" id="ra-layar">Bagikan layar</button><button type="button" id="ra-berkas">Buka berkas</button><button type="button" id="ra-mundur" aria-label="Halaman sebelumnya">‹</button><span id="ra-hal"></span><button type="button" id="ra-maju" aria-label="Halaman berikutnya">›</button><button type="button" id="ra-henti">Berhenti</button><button type="button" id="ra-besar">Perbesar</button><input type="file" id="ra-pilih" hidden accept=".pdf,application/pdf,image/*,.ppt,.pptx">';tahap.appendChild(bar);
+ const bar=document.createElement('div');bar.id='du-rapat';bar.hidden=true;bar.innerHTML='<span id="ra-ket" role="status"></span><button type="button" id="ra-layar">Bagikan layar</button><button type="button" id="ra-berkas">Buka berkas</button><button type="button" id="ra-mundur" aria-label="Halaman sebelumnya">‹</button><span id="ra-hal"></span><button type="button" id="ra-maju" aria-label="Halaman berikutnya">›</button><button type="button" id="ra-henti">Berhenti</button><button type="button" id="ra-besar">Perbesar</button><input type="file" id="ra-pilih" hidden accept=".pdf,application/pdf,image/*,.pptx,.ppsx">';tahap.appendChild(bar);
  const besar=document.createElement('div');besar.id='ra-penuh';besar.hidden=true;besar.innerHTML='<img alt="Layar rapat" draggable="false"><button type="button">Tutup</button>';tahap.appendChild(besar);
  const e=s=>bar.querySelector('#ra-'+s),img=besar.querySelector('img');
  let penyaji=null,aku=null,diterima=false,tAjukan=0,kerja=null,adaGambar=false,url='',dalam=false,terakhir=null;
@@ -34,7 +34,7 @@ window.AVATARLayar={buat(o){const{J,tahap,catat}=o;
  function detak(){if(!aku)return;if(document.hidden){J.denyut();o.latar()}else if(aku.lama&&terakhir){aku.lama=false;tampilkan(new Blob([terakhir]))}if(!diterima&&Date.now()-tAjukan>1200)ajukan();if(aku.video&&aku.video.videoWidth&&Date.now()-aku.tv>400){aku.tv=Date.now();createImageBitmap(aku.video).then(g=>{if(aku)kerja.postMessage({gambar:g},[g]);else g.close()}).catch(()=>{})}}
  function ajukan(){tAjukan=Date.now();if(J.bisaLayar)J.layar({on:1});else if(!aku.kabar){aku.kabar=true;catat('Layar belum bisa dibagikan karena server belum tersambung. Akan dicoba lagi otomatis.')}}
  function mulai(q){if(aku)henti();aku=Object.assign({i:1,n:1},q);diterima=false;terakhir=null;pekerja();ajukan();tombol()}
- function henti(t){if(!aku)return;const q=aku;aku=null;if(diterima)J.layar({off:1});diterima=false;terakhir=null;if(q.aliran)for(const j of q.aliran.getTracks()){j.onended=null;j.stop()}if(q.pdf)q.pdf.loadingTask.destroy();kerja.terminate();kerja=null;penyaji=null;kosongkan();if(t)catat(t)}
+ function henti(t){if(!aku)return;const q=aku;aku=null;if(diterima)J.layar({off:1});diterima=false;terakhir=null;if(q.aliran)for(const j of q.aliran.getTracks()){j.onended=null;j.stop()}if(q.dok)q.dok.tutup();kerja.terminate();kerja=null;penyaji=null;kosongkan();if(t)catat(t)}
  async function bagikanLayar(){let s;try{s=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:8,max:15}},audio:false,selfBrowserSurface:'exclude',surfaceSwitching:'include'})}catch(v){if(v.name!=='NotAllowedError')catat('Layar tidak bisa dibagikan dari browser ini. Coba Chrome atau Edge di laptop.');return}
   if(!D.di()){for(const t of s.getTracks())t.stop();return}const j=s.getVideoTracks()[0];try{j.contentHint='text'}catch(_){}
   if(penyaji&&penyaji!==J.saya){for(const t of s.getTracks())t.stop();catat((o.nama(penyaji)||'Orang lain')+' sudah lebih dulu presentasi.');return}
@@ -43,14 +43,18 @@ window.AVATARLayar={buat(o){const{J,tahap,catat}=o;
   const v=document.createElement('video');v.muted=true;v.playsInline=true;v.srcObject=s;v.play().catch(()=>{});aku.video=v;aku.tv=0}
  /* ---------- membuka berkas ---------- */
  let pustaka=null;const muatPdf=()=>pustaka=pustaka||import(DASAR+'pdf/pdf.min.mjs').then(p=>{p.GlobalWorkerOptions.workerSrc=DASAR+'pdf/pdf.worker.min.mjs';return p}).catch(v=>{pustaka=null;throw v});
- async function gambarHalaman(){const q=aku,i=q.i,h=await q.pdf.getPage(i),a=h.getViewport({scale:1}),s=Math.min(1920/a.width,1200/a.height),v=h.getViewport({scale:s}),k=document.createElement('canvas');k.width=Math.round(v.width);k.height=Math.round(v.height);await h.render({canvas:k,viewport:v,background:'#fff'}).promise;if(aku!==q||q.i!==i)return;const g=await createImageBitmap(k);if(aku===q&&q.i===i)kerja.postMessage({gambar:g,tajam:true},[g]);else g.close()}
- function halaman(d){if(!aku||!aku.pdf)return;const i=Math.max(1,Math.min(aku.n,aku.i+d));if(i===aku.i)return;aku.i=i;tombol();gambarHalaman().catch(()=>catat('Halaman '+i+' tidak bisa ditampilkan.'))}
+ /* berkas berhalaman: {n, gambar(i mulai 1) => kanvas, tutup()} */
+ async function dokPdf(buf){const p=await muatPdf(),pdf=await p.getDocument({data:buf,isEvalSupported:false,enableXfa:false,standardFontDataUrl:DASAR+'pdf/standard_fonts/',wasmUrl:DASAR+'pdf/wasm/'}).promise;
+  return{n:pdf.numPages,async gambar(i){const h=await pdf.getPage(i),a=h.getViewport({scale:1}),v=h.getViewport({scale:Math.min(1920/a.width,1200/a.height)}),k=document.createElement('canvas');k.width=Math.round(v.width);k.height=Math.round(v.height);await h.render({canvas:k,viewport:v,background:'#fff'}).promise;return k},tutup(){pdf.loadingTask.destroy()}}}
+ async function dokPpt(buf){const p=await(await import(DASAR+'rapat-ppt.js'+V)).buka(buf);return{n:p.n,gambar:i=>p.gambar(i-1,1920),tutup:p.tutup}}
+ async function gambarHalaman(){const q=aku,i=q.i,k=await q.dok.gambar(i);if(aku!==q||q.i!==i)return;const g=await createImageBitmap(k);if(aku===q&&q.i===i)kerja.postMessage({gambar:g,tajam:true},[g]);else g.close()}
+ function halaman(d){if(!aku||!aku.dok)return;const i=Math.max(1,Math.min(aku.n,aku.i+d));if(i===aku.i)return;aku.i=i;tombol();gambarHalaman().catch(()=>catat('Halaman '+i+' tidak bisa ditampilkan.'))}
  async function bukaBerkas(f){if(!f)return;if(penyaji&&penyaji!==J.saya)return catat((o.nama(penyaji)||'Orang lain')+' sudah lebih dulu presentasi.');const n=f.name.toLowerCase();if(f.size>80e6)return catat('Berkasnya terlalu besar. Batasnya 80 MB.');
-  if(/\.pptx?$/.test(n))return catat('Berkas PowerPoint belum bisa dibuka langsung. '+(BISA_LAYAR?'Buka di PowerPoint lalu tekan Bagikan layar, atau simpan':'Simpan')+' dulu sebagai PDF lalu buka di sini.');
+  const saran=(BISA_LAYAR?'Buka di PowerPoint lalu tekan Bagikan layar, atau simpan':'Simpan')+' dulu sebagai PDF lalu buka di sini.',ppt=/\.(pptx|ppsx)$/.test(n);if(/\.(ppt|pps)$/.test(n))return catat('Berkas PowerPoint lama (.ppt) tidak bisa dibuka langsung. '+saran);
   e('ket').hidden=false;e('ket').textContent='Membuka berkas…';try{
-   if(/\.pdf$/.test(n)||f.type==='application/pdf'){const p=await muatPdf(),pdf=await p.getDocument({data:await f.arrayBuffer(),isEvalSupported:false,enableXfa:false,standardFontDataUrl:DASAR+'pdf/standard_fonts/',wasmUrl:DASAR+'pdf/wasm/'}).promise;if(!D.di()){pdf.loadingTask.destroy();return}mulai({pdf,n:pdf.numPages});await gambarHalaman()}
+   if(ppt||/\.pdf$/.test(n)||f.type==='application/pdf'){const dok=await(ppt?dokPpt:dokPdf)(await f.arrayBuffer());if(!D.di()||!dok.n){dok.tutup();tombol();return}mulai({dok,n:dok.n});await gambarHalaman();if(ppt)catat('Slide PowerPoint ditampilkan tanpa animasi. Bila ada yang tampil berbeda, '+(BISA_LAYAR?'pakai Bagikan layar.':'simpan dulu sebagai PDF.'))}
    else{const g=await createImageBitmap(f);if(!D.di()){g.close();return}mulai({});kerja.postMessage({gambar:g,tajam:true},[g])}}
-  catch(v){console.warn(v);if(aku)henti();catat(v&&v.name==='PasswordException'?'PDF ini memakai kata sandi, jadi tidak bisa dibuka di sini.':'Berkas ini tidak bisa dibuka. Yang bisa: PDF dan gambar.')}tombol()}
+  catch(v){console.warn(v);if(aku)henti();catat(v&&v.name==='PasswordException'?'PDF ini memakai kata sandi, jadi tidak bisa dibuka di sini.':ppt?'Berkas PowerPoint ini tidak bisa dibuka langsung. '+saran:'Berkas ini tidak bisa dibuka. Yang bisa: PowerPoint, PDF, dan gambar.')}tombol()}
  e('layar').onclick=bagikanLayar;e('berkas').onclick=()=>e('pilih').click();e('pilih').onchange=()=>{const f=e('pilih').files[0];e('pilih').value='';bukaBerkas(f)};e('mundur').onclick=()=>halaman(-1);e('maju').onclick=()=>halaman(1);e('henti').onclick=()=>henti('Presentasi selesai.');
  tombol();
  return{get penyaji(){return penyaji},get aku(){return aku},get adaGambar(){return adaGambar},bukaBerkas,henti,buka,tutup,tombol,
