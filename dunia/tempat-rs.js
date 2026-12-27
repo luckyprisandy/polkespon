@@ -11,10 +11,11 @@ window.DuniaTempat={K,id:'rs',nama:'RS AVATAR',panel:'a01',/* kamera menunduk se
  musik(x,z){if(VH.lantaiKini!==1)return 0;const j=Math.hypot(x,z-9),k=Math.max(0,Math.min(1,1-(j-15)/22));return VH.tinggi(x,z)>0?k:k*.25},pindahkan,lega:A.boleh,
  /* letak pengunjung: [gedung, lantai]. Rumah sakit hanya satu gedung */
  di:()=>[0,VH.lantaiKini],terlihat:(g,n)=>n===VH.lantaiKini,namaTempat:(g,n)=>VH.LANTAI_GEDUNG[n]?VH.LANTAI_GEDUNG[n].nama:'',
+ /* ruang rapat: semua orang di dalamnya terdengar sama jelas */rapat:()=>!!window.DuniaRapat&&DuniaRapat.di(),
  berjalan:()=>!LUAR.test(A.status().kini),gelap:()=>A.status().gelap>0,diDalam:(x,z)=>VH.tinggi(x,z)>0,
  awal:()=>A.tampak('lobi'),
  /* pindah ke lantai tempat d (pose) berada; benar bila berhasil */
- async datangi([,,,,,n]){if(!VH.LANTAI_GEDUNG[n]||A.status().sibuk)return false;if(VH.lantaiKini!==n||LUAR.test(A.status().kini))await A.tampak(n===1?'lobi':'lt'+n);return VH.lantaiKini===n},
+ async datangi([,,,,,n]){if(!VH.LANTAI_GEDUNG[n]||A.status().sibuk)return false;if(window.DuniaRapat&&n===DuniaRapat.NO)return DuniaRapat.masuk();if(VH.lantaiKini!==n||LUAR.test(A.status().kini))await A.tampak(n===1?'lobi':'lt'+n);return VH.lantaiKini===n},
  /* titik bebas sejauh kira-kira j dari (x, z) dan tidak terhalang tembok */
  dekat(x,z,j){const m=Math.random()*2*PI;for(let r=j;r>.3;r-=.25)for(let i=0;i<12;i++){const a=m+i/12*2*PI,u=x+Math.sin(a)*r,w=z+Math.cos(a)*r;if(terbuka(x,z,u,w))return[u,w]}return[x,z]},
  hadap(y){if(K.R.xr.isPresenting){cam.getWorldDirection(arah);rig.rotation.y+=y-Math.atan2(-arah.x,-arah.z)}else{rig.rotation.y=y;cam.rotation.set(0,0,0)}rig.updateMatrixWorld(true)}};

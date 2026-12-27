@@ -89,3 +89,5 @@ if(window.DuniaTempat)DuniaTempat.tempat=[
 ];
 /* kursi petugas di balik meja layanan, dan kursi yang jalannya tertutup perabot: ditawarkan juga dari seberang mejanya */
 if(window.DuniaTempat)DuniaTempat.jauh=[48,49,58,59,60,61,62,63,80,85,89,93,99,102,103,104,129,130,140,141,142,157,158,159,176,177,184,185,191,192,193,200,201,204,209,210,231,232,245,246,262,263,295,296,297,310,311,325,326,345,348,349,351,354,355,357,360,361,385,386,387,388,390,391,392,393,395,407,408,432,433,459,462,463,464,465];
+/* 16 kursi ruang rapat, sesudah semua tempat lain supaya nomor yang lama tidak berubah */
+if(window.DuniaTempat&&window.DuniaRapat)for(const[x,z,a]of DuniaRapat.KURSI)DuniaTempat.tempat.push([DuniaRapat.NO,0,x,z,Math.atan2(Math.sin(a+Math.PI),Math.cos(a+Math.PI)),.52,.1]);

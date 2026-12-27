@@ -40,8 +40,8 @@ function buat(o){
    c.on('data',m=>{if(sah())dariPusat(m)});c.on('close',()=>{if(sah())simpulHilang()})});
   p.on('error',e=>{if(!sah())return;if(e.type==='peer-unavailable')jadiSimpul();else if(JARING.test(e.type))takTerhubung();else gagalLagi(1500)})}
  function cariServer(){bersihkan();const g=giliran,sah=()=>hidup&&g===giliran,w=new WebSocket(`${SERVER}/ruang/${UJI||DUNIA}-${ruang}`);o.status('Menghubungkan…',false);ulang(12000,takTerhubung);
-  peer={destroy(){w.close()}};pusat={get open(){return w.readyState===1},send(m){w.send(typeof m==='string'?m:JSON.stringify(m))}};
-  w.onopen=()=>{if(sah())kirim(pusat,{t:'masuk',...o.profil()})};w.onmessage=e=>{if(!sah())return;if(e.data==='pong'){terakhirPusat=Date.now();return}let m;try{m=JSON.parse(e.data)}catch(_){return}dariPusat(m)};
+  w.binaryType='arraybuffer';peer={destroy(){w.close()}};pusat={get open(){return w.readyState===1},send(m){w.send(typeof m==='string'||m instanceof ArrayBuffer?m:JSON.stringify(m))},get antre(){return w.bufferedAmount}};
+  w.onopen=()=>{if(sah())kirim(pusat,{t:'masuk',...o.profil()})};w.onmessage=e=>{if(!sah())return;if(typeof e.data!=='string'){terakhirPusat=Date.now();if(o.dariBingkai)o.dariBingkai(e.data);return}if(e.data==='pong'){terakhirPusat=Date.now();return}let m;try{m=JSON.parse(e.data)}catch(_){return}dariPusat(m)};
   w.onclose=()=>{if(!sah())return;if(peran==='tamu')simpulHilang();else takTerhubung()}}
  function simpulHilang(){const pernah=peran==='tamu';bersihkan();o.orang([]);o.status('Menyambung ulang…',false);if(pernah)gagal=0;else gagal++;if(gagal>=3)pindah();ulang(tunggu(200,1800),cari)}
  function jadiSimpul(){bersihkan();const g=giliran,sah=()=>hidup&&g===giliran,p=peer=new Peer(alamat(ruang),OPSI);ulang(12000,takTerhubung);
@@ -62,23 +62,24 @@ function buat(o){
   else if(m.t==='e'&&AVATARSaring.emot(m.e)){siar({t:'e',id,e:m.e},id);o.dariEmot(id,m.e)}}
  /* pesan perantara suara, dari seseorang ke satu orang saja */
  function antar(dari,ke,d){if(ke==='simpul'){if(o.dariSuara)o.dariSuara(dari,d)}else if(tamu.has(ke))kirim(tamu.get(ke).c,{t:'v',id:dari,d})}
- let tungguIce=null;
+ let tungguIce=null,susul=0;
  function dariPusat(m){if(!m||typeof m!=='object')return;terakhirPusat=Date.now();
   if(m.t==='halo'){clearTimeout(pewaktu);peran='tamu';saya=m.id;gagal=gagalServer=putus=0;poseLalu='';o.status(`Ruang ${ruang}`,true)}
   else if(m.t==='penuh'){pindah();bersihkan();ulang(300,cari)}
   else if(m.t==='daftar'&&Array.isArray(m.L))o.orang(m.L.slice(0,MAKS));
   else if(m.t==='P'&&Array.isArray(m.L)){for(const q of m.L)if(Array.isArray(q)&&q[0]!==saya)o.dariPose(q[0],q[1])}
   else if(m.t==='c')o.dariChat(m.id,m.s);else if(m.t==='e')o.dariEmot(m.id,m.e);
+  else if(m.t==='L'){if(o.dariLayar)o.dariLayar(m)}
   else if(m.t==='v'){const d=AVATARSaring.suara(m.d);if(d&&o.dariSuara)o.dariSuara(m.id,d)}else if(m.t==='ice'&&Array.isArray(m.L)&&tungguIce){tungguIce(m.L);tungguIce=null}}
  /* diteruskan saat data datang juga, supaya simpul yang tabnya di belakang tetap lancar */
  function siarPose(){const k=Date.now();if(k-tSiar<90)return;tSiar=k;const L=[['simpul',o.pose()]];for(const[id,q]of tamu)if(q.pose)L.push([id,q.pose]);siar({t:'P',L})}
- setInterval(()=>{if(!hidup||!peran)return;const k=Date.now();
+ const denyut=()=>{if(!hidup||!peran)return;const k=Date.now();
   if(peran==='simpul'){siarPose();for(const[id,q]of[...tamu])if(k-q.t>15000)lepas(id);return}
   if(k-terakhirPusat>(lewatServer?20000:9000)){simpulHilang();return}
   const d=o.pose(),s=JSON.stringify(d);
   /* lewat server: posisi dikirim hanya bila berubah, dan selebihnya cukup 'ping' yang dijawab tanpa membangunkan ruang */
   if(lewatServer){if(s!==poseLalu&&k-tPose>190){poseLalu=s;tPose=k;kirim(pusat,{t:'p',d})}else if(k-Math.max(tPose,tPing)>5000){tPing=k;kirim(pusat,'ping')}return}
-  if(s!==poseLalu||k-tPose>1000){poseLalu=s;tPose=k;kirim(pusat,{t:'p',d})}},100);
+  if(s!==poseLalu||k-tPose>1000){poseLalu=s;tPose=k;kirim(pusat,{t:'p',d})}};setInterval(denyut,100);
  /* internet perangkat baru kembali: langsung coba server lagi, tanpa menunggu jeda */
  addEventListener('online',()=>{if(hidup&&!peran){clearTimeout(intip);lewatServer=!!SERVER;gagalServer=gagal=putus=0;ruang=1;if(lewatServer||window.Peer)cari();else muatPeer(cari)}});
  addEventListener('pagehide',()=>{if(hidup)bersihkan()});addEventListener('pageshow',e=>{if(e.persisted&&hidup)cari()});
@@ -89,6 +90,8 @@ function buat(o){
   perbarui(){if(peran==='simpul')umumkan();else if(peran)kirim(pusat,{t:'profil',...o.profil()})},
   chat(s){if(peran==='simpul'){siar({t:'c',id:saya,s});o.dariChat(saya,s)}else kirim(pusat,{t:'c',s})},
   suara(ke,d){if(peran==='simpul')antar(saya,ke,d);else kirim(pusat,{t:'v',ke,d})},
+  /* layar ruang rapat, hanya lewat server. biner() melewatkan gambar bila internet penyaji belum selesai mengirim yang sebelumnya */
+  denyut,get bisaLayar(){return lewatServer&&peran==='tamu'},layar(m){if(lewatServer&&peran)kirim(pusat,{t:'L',...m})},biner(b){if(!lewatServer||!peran)return;clearTimeout(susul);if(pusat.antre>4e5){susul=setTimeout(()=>this.biner(b),300);return}kirim(pusat,b)},
   /* alamat penerus suara, hanya ada lewat server */
   ice(){if(!lewatServer||peran!=='tamu')return Promise.resolve([]);return new Promise(r=>{tungguIce=r;kirim(pusat,{t:'ice'})})},
   emot(e){if(peran==='simpul')siar({t:'e',id:saya,e});else kirim(pusat,{t:'e',e})}}}

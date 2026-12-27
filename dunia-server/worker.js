@@ -1,5 +1,5 @@
 /* AVATAR · Dunia bersama — server ruang (Cloudflare Workers + Durable Objects).
-   Satu ruang = satu Durable Object. Hanya meneruskan posisi, emote, dan chat, serta mempertemukan dua perangkat
+   Satu ruang = satu Durable Object. Hanya meneruskan posisi, emote, dan chat, meneruskan layar ruang rapat, serta mempertemukan dua perangkat
    yang ingin ngobrol dengan suara (suaranya sendiri tidak lewat sini). Tidak menyimpan apa pun.
    Pesannya sama dengan jalur antar perangkat di dunia/jaringan.js. Jalankan di laptop: npx wrangler dev */
 import {DurableObject} from 'cloudflare:workers';
@@ -14,8 +14,11 @@ const SELA=200,JAUH=2000,MATI=25000,PERIKSA=30000;
 /* kunci tempat: gedung dan lantai. Aula (gedung 7) satu ruang terbuka. null = memakai kamera luar, melihat semua */
 const tempat=d=>!d||d[4]<0?null:d[4]===7?700:d[4]*100+d[5];
 
+/* layar ruang rapat (lantai 7): gambar layar penyaji diteruskan hanya ke orang di ruang itu. Gambar terakhir hanya disimpan di memori */
+const diRapat=q=>!!q.pose&&q.pose[4]===0&&q.pose[5]===7,LAYAR_MAKS=1e6,LAYAR_PER_DETIK=4e6;
+
 export class Ruang extends DurableObject{
- orang=new Map();jam=null;jamJauh=null;terakhir=0;jauhTerakhir=0;
+ orang=new Map();jam=null;jamJauh=null;terakhir=0;jauhTerakhir=0;layar=null;
  constructor(ctx,env){super(ctx,env);ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping','pong'));
   for(const w of ctx.getWebSockets()){const q=w.deserializeAttachment();if(q)this.orang.set(w,q)}}
  async fetch(){const[a,b]=Object.values(new WebSocketPair());this.ctx.acceptWebSocket(b);this.sapu();
@@ -24,26 +27,35 @@ export class Ruang extends DurableObject{
   return new Response(null,{status:101,webSocket:a})}
  kirim(w,m){try{w.send(typeof m==='string'?m:JSON.stringify(m))}catch{}}
  siar(m,kecuali){const s=JSON.stringify(m);for(const[w,q]of this.orang)if(q.n&&w!==kecuali)this.kirim(w,s)}
- titip(w,q){try{w.serializeAttachment({id:q.id,t:q.t,chat:q.chat,n:q.n,a:q.a,m:q.m,pose:q.pose})}catch{}}
+ titip(w,q){try{w.serializeAttachment({id:q.id,t:q.t,chat:q.chat,n:q.n,a:q.a,m:q.m,pose:q.pose,l:q.l})}catch{}}
  umumkan(){this.siar({t:'daftar',L:[...this.orang.values()].filter(q=>q.n).map(q=>({id:q.id,n:q.n,a:q.a,m:q.m}))})}
- lepas(w){const q=this.orang.get(w);if(!q)return;this.orang.delete(w);try{w.close(1000)}catch{}if(q.n)this.umumkan()}
+ lepas(w){const q=this.orang.get(w);if(!q)return;this.orang.delete(w);if(q.l)this.usai(w,q);try{w.close(1000)}catch{}if(q.n)this.umumkan()}
+ penyaji(){for(const[w,q]of this.orang)if(q.l)return[w,q];return null}
+ siarRapat(m){for(const[w,q]of this.orang)if(q.n&&diRapat(q))this.kirim(w,m)}
+ usai(w,q){delete q.l;this.layar=null;this.titip(w,q);this.siarRapat({t:'L',id:null})}
+ /* perangkat yang lambat hanya menerima gambar terbaru: gambar berikutnya dikirim sesudah yang sebelumnya diterima */
+ kirimLayar(w,q){const k=Date.now();if(!this.layar)return;if(q.tunggu&&k-q.tunggu<8000){q.susul=true;return}q.susul=false;q.tunggu=k;try{w.send(this.layar)}catch{}}
  /* melepas sambungan yang diam-diam mati, misalnya HP yang kehilangan sinyal */
  sapu(){const k=Date.now();for(const[w,q]of[...this.orang]){const p=this.ctx.getWebSocketAutoResponseTimestamp(w);if(k-Math.max(q.t,p?p.getTime():0)>MATI)this.lepas(w)}}
  async alarm(){this.sapu();if(this.orang.size)await this.ctx.storage.setAlarm(Date.now()+PERIKSA)}
  webSocketClose(w){this.lepas(w)}
  webSocketError(w){this.lepas(w)}
- webSocketMessage(w,data){const q=this.orang.get(w);if(!q||typeof data!=='string'||data.length>9000)return;let m;try{m=JSON.parse(data)}catch{return}if(!m||typeof m!=='object'||data.length>2000&&m.t!=='v')return;
+ webSocketMessage(w,data){const q=this.orang.get(w);if(!q)return;if(typeof data!=='string'){this.bingkai(w,q,data);return}if(data.length>9000)return;let m;try{m=JSON.parse(data)}catch{return}if(!m||typeof m!=='object'||data.length>2000&&m.t!=='v')return;
   const kini=q.t=Date.now();if(kini-(q.detik||0)>1000){q.detik=kini;q.jatah=0}if(++q.jatah>40)return;
   if(m.t==='masuk'||m.t==='profil'){q.n=S.nama(m.n);q.a=S.tampilan(m.a);/* mikrofonnya menyala */q.m=m.m===1?1:undefined;if(m.t==='masuk'){q.semua=true;this.kirim(w,{t:'halo',id:q.id})}this.titip(w,q);this.umumkan();this.jadwalkan()}
   else if(!q.n)return;
   else if(m.t==='p'){const d=S.pose(m.d);if(!d)return;const sama=q.pose&&q.pose.length===d.length&&q.pose.every((v,i)=>v===d[i]);
    /* posisi yang tidak berubah hanya tanda hidup dari halaman versi lama */
    if(sama){this.kirim(w,'{"t":"P","L":[]}');return}
-   if(!q.pose||tempat(q.pose)!==tempat(d))q.pindah=q.semua=true;q.pose=d;q.baru=q.jauh=true;this.jadwalkan()}
+   const dulu=diRapat(q);if(!q.pose||tempat(q.pose)!==tempat(d))q.pindah=q.semua=true;q.pose=d;q.baru=q.jauh=true;this.jadwalkan();
+   if(dulu!==diRapat(q)){if(dulu){if(q.l)this.usai(w,q)}else{const p=this.penyaji();q.tunggu=0;if(p){this.kirim(w,{t:'L',id:p[1].id});if(this.layar)this.kirimLayar(w,q);else this.kirim(p[0],{t:'L',minta:1})}}}}
   else if(m.t==='c'){if(kini-q.chat<900)return;q.chat=kini;const s=S.chat(m.s);if(s)this.siar({t:'c',id:q.id,s})}
   else if(m.t==='v'){const d=S.suara(m.d);if(d)for(const[v,r]of this.orang)if(r.id===m.ke&&r.n&&v!==w)this.kirim(v,{t:'v',id:q.id,d})}
+  else if(m.t==='L'){if(m.ok){q.tunggu=0;if(q.susul&&diRapat(q))this.kirimLayar(w,q)}else if(m.off){if(q.l)this.usai(w,q)}
+   else if(m.on&&diRapat(q)){const p=this.penyaji();if(p&&p[1]!==q){this.kirim(w,{t:'L',tolak:p[1].id});return}q.l=1;this.titip(w,q);this.siarRapat({t:'L',id:q.id})}}
   else if(m.t==='ice')this.penerus().then(L=>this.kirim(w,{t:'ice',L}))
   else if(m.t==='e'&&S.emot(m.e))this.siar({t:'e',id:q.id,e:m.e},w)}
+ bingkai(w,q,b){const k=q.t=Date.now();if(!q.l||!diRapat(q)||b.byteLength>LAYAR_MAKS||b.byteLength<100)return;if(k-(q.bt||0)>1000){q.bt=k;q.bj=0}if((q.bj+=b.byteLength)>LAYAR_PER_DETIK)return;this.layar=b;for(const[v,r]of this.orang)if(r!==q&&r.n&&diRapat(r))this.kirimLayar(v,r)}
  /* sandi sementara untuk penerus suara (Cloudflare TURN), dipakai bila dua perangkat tidak bisa terhubung langsung.
     Kosong selama TURN_KEY_ID dan TURN_KEY_API_TOKEN belum diisi. Berlaku 12 jam, dipakai bersama satu ruang selama 4 jam */
  penerus(){const e=this.env,k=Date.now();if(!e.TURN_KEY_ID||!e.TURN_KEY_API_TOKEN)return Promise.resolve([]);if(this.turn&&k<this.turnSampai)return this.turn;this.turnSampai=k+4*36e5;
