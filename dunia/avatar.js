@@ -76,7 +76,7 @@ function buat(tampilan){
   else{m(bola(.186,0,PI*2,0,1.42),rk,h,0,.035,.005);const l=m(geo('lidah',()=>new THREE.CylinderGeometry(.13,.13,.018,20)),rk,h,0,.068,-.14);l.scale.set(1,1,.9);const r=m(bola(.18,0,PI*2,0,1.5),0x1d1a1a,h,0,.015,.012);r.rotation.x=.55}
   g.add(kulitBadan=lebur(badan))}
  bentuk(tampilan);
- const pNama=papan(),pChat=papan(),pEmot=papan();pNama.s.position.y=1.93;g.add(pNama.s,pChat.s,pEmot.s);
+ const pNama=papan(),pChat=papan(),pEmot=papan(),pMik=papan();let mik=0,mikDulu=-1;pNama.s.position.y=1.93;g.add(pNama.s,pChat.s,pEmot.s,pMik.s);pMik.s.visible=false;
  const skala=(s,k)=>s.scale.set(s.userData.w*k,s.userData.h*k,1),ini={...NOL};let ly=0,tl=-1,fase=0,t=Math.random()*9,emot=null,te=0,sisaChat=0,tangan=null,sikap=null;const dunia=new THREE.Vector3(),mata=new THREE.Vector3(),arah=new THREE.Vector3(),turun=new THREE.Vector3(0,-1,0),q=new THREE.Quaternion();
  const A={g,bentuk,get tinggi(){return ly},/* bertambah satu tiap kali satu kaki menapak */get langkah(){return Math.floor(fase/PI-.5)},
   /* satu lompatan setinggi setengah meter, bisa sambil berjalan */
@@ -85,6 +85,8 @@ function buat(tampilan){
   bicara(s){const c=document.createElement('canvas').getContext('2d');c.font='600 40px '+HURUF;const L=bagi(c,s,520,4),w=Math.ceil(Math.max(...L.map(l=>c.measureText(l).width)))+56,h=L.length*50+34;
    pChat.gambar(w,h+20,x=>{x.fillStyle='#fff';bulat(x,0,0,w,h,28);x.beginPath();x.moveTo(w/2-16,h-1);x.lineTo(w/2+16,h-1);x.lineTo(w/2,h+19);x.fill();x.font='600 40px '+HURUF;x.fillStyle='#0a3232';x.textAlign='center';x.textBaseline='middle';L.forEach((l,i)=>x.fillText(l,w/2,43+i*50))},(h+20)/60*.17);sisaChat=5+s.length*.05},
   mainkan(e){if(!EMOT[e]||sikap&&/^(joget|lompat|duduk)$/.test(e))return;emot=e;te=0;pEmot.s.visible=false;if(EMOT[e].i)pEmot.gambar(96,96,x=>{x.font='72px "Segoe UI Emoji","Noto Color Emoji","Apple Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(EMOT[e].i,48,52)},.34)},
+  /* mikrofon: 0 mati, 1 menyala, 2 sedang bicara. Lambangnya di sebelah kiri nama */
+  mik(v){if(v===mik)return;mik=v;if(!v){pMik.s.visible=false;return}if(mikDulu===v){pMik.s.visible=true;return}mikDulu=v;pMik.gambar(60,60,x=>{x.fillStyle=v===2?'#c6dc1d':'rgba(6,40,44,.82)';x.beginPath();x.arc(30,30,30,0,PI*2);x.fill();x.strokeStyle=x.fillStyle=v===2?'#0a3232':'#fff';x.lineWidth=4;x.lineCap='round';bulat(x,23,12,14,24,7);x.beginPath();x.arc(30,29,13,.15,PI-.15);x.moveTo(30,42);x.lineTo(30,49);x.stroke()},.17)},
   /* memakai perabot: null, atau {baring, h: tinggi permukaan, tegak: kemiringan sandaran}. Tangan tetap bisa melambai */
   sikap(q){if(q&&!sikap){emot=null;tl=-1}sikap=q;bayang.visible=!q},
   /* letak kedua tangan pengguna VR, terhadap badan: [kiri x,y,z, kanan x,y,z] */
@@ -109,10 +111,10 @@ function buat(tampilan){
    J.bki.rotation.set(ini.kix,0,ini.kiz);J.bka.rotation.set(ini.kax,0,ini.kaz);J.ski.rotation.set(ini.kis,0,ini.kisz);J.ska.rotation.set(ini.kas,0,ini.kasz);
    if(tangan&&!emot)for(const[i,b,s]of[[0,'bki','ski'],[3,'bka','ska']]){const o=J[b].position;arah.set(tangan[i]-o.x,tangan[i+1]-.78-o.y,tangan[i+2]-o.z);const j=arah.length();if(j<.05||j>1.6)continue;/* siku ditekuk sesuai jarak tangan ke bahu */const lipat=2*Math.acos(Math.min(1,j/.5));J[b].quaternion.setFromUnitVectors(turun,arah.normalize()).multiply(q.setFromAxisAngle(mata.set(1,0,0),-lipat/2));J[s].rotation.set(lipat,0,0)}
    bayang.position.y=.025;
-   if(kamera){g.getWorldPosition(dunia);kamera.getWorldPosition(mata);const z=Math.max(.55,Math.min(5,dunia.distanceTo(mata)*.17)),y=ly+(sikap?sikap.h-(sikap.baring?1.05:.73):emot==='duduk'?-.6:0);skala(pNama.s,z);pNama.s.position.y=1.9+y+.05*z;let atas=pNama.s.position.y+.11*z;
+   if(kamera){g.getWorldPosition(dunia);kamera.getWorldPosition(mata);const z=Math.max(.55,Math.min(5,dunia.distanceTo(mata)*.17)),y=ly+(sikap?sikap.h-(sikap.baring?1.05:.73):emot==='duduk'?-.6:0);skala(pNama.s,z);pNama.s.position.y=1.9+y+.05*z;if(mik){const s=pMik.s;skala(s,z);s.position.y=pNama.s.position.y;s.center.set(.5+(pNama.s.userData.w/2+s.userData.w*.62)/s.userData.w,.5)}let atas=pNama.s.position.y+.11*z;
     if(sisaChat>0&&(sisaChat-=dt)<=0)pChat.s.visible=false;if(pChat.s.visible){skala(pChat.s,z);pChat.s.position.y=atas+pChat.s.scale.y/2;atas+=pChat.s.scale.y}
     if(!emot||!EMOT[emot].i)pEmot.s.visible=false;if(pEmot.s.visible){skala(pEmot.s,z);pEmot.s.position.y=atas+.2*z+Math.sin(te*5)*.03}}},
-  hapus(){if(g.parent)g.parent.remove(g);buang();for(const p of[pNama,pChat,pEmot]){p.s.material.map.dispose();p.s.material.dispose()}}};
+  hapus(){if(g.parent)g.parent.remove(g);buang();for(const p of[pNama,pChat,pEmot,pMik]){p.s.material.map.dispose();p.s.material.dispose()}}};
  return A}
 window.AVATARTubuh={PILIHAN,penutup,EMOT,rapikan,acak,buat};
 })();

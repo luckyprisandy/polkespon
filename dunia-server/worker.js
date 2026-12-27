@@ -1,5 +1,6 @@
 /* AVATAR · Dunia bersama — server ruang (Cloudflare Workers + Durable Objects).
-   Satu ruang = satu Durable Object. Hanya meneruskan posisi, emote, dan chat; tidak menyimpan apa pun.
+   Satu ruang = satu Durable Object. Hanya meneruskan posisi, emote, dan chat, serta mempertemukan dua perangkat
+   yang ingin ngobrol dengan suara (suaranya sendiri tidak lewat sini). Tidak menyimpan apa pun.
    Pesannya sama dengan jalur antar perangkat di dunia/jaringan.js. Jalankan di laptop: npx wrangler dev */
 import {DurableObject} from 'cloudflare:workers';
 import '../dunia/saring.js';
@@ -23,24 +24,31 @@ export class Ruang extends DurableObject{
   return new Response(null,{status:101,webSocket:a})}
  kirim(w,m){try{w.send(typeof m==='string'?m:JSON.stringify(m))}catch{}}
  siar(m,kecuali){const s=JSON.stringify(m);for(const[w,q]of this.orang)if(q.n&&w!==kecuali)this.kirim(w,s)}
- titip(w,q){try{w.serializeAttachment({id:q.id,t:q.t,chat:q.chat,n:q.n,a:q.a,pose:q.pose})}catch{}}
- umumkan(){this.siar({t:'daftar',L:[...this.orang.values()].filter(q=>q.n).map(q=>({id:q.id,n:q.n,a:q.a}))})}
+ titip(w,q){try{w.serializeAttachment({id:q.id,t:q.t,chat:q.chat,n:q.n,a:q.a,m:q.m,pose:q.pose})}catch{}}
+ umumkan(){this.siar({t:'daftar',L:[...this.orang.values()].filter(q=>q.n).map(q=>({id:q.id,n:q.n,a:q.a,m:q.m}))})}
  lepas(w){const q=this.orang.get(w);if(!q)return;this.orang.delete(w);try{w.close(1000)}catch{}if(q.n)this.umumkan()}
  /* melepas sambungan yang diam-diam mati, misalnya HP yang kehilangan sinyal */
  sapu(){const k=Date.now();for(const[w,q]of[...this.orang]){const p=this.ctx.getWebSocketAutoResponseTimestamp(w);if(k-Math.max(q.t,p?p.getTime():0)>MATI)this.lepas(w)}}
  async alarm(){this.sapu();if(this.orang.size)await this.ctx.storage.setAlarm(Date.now()+PERIKSA)}
  webSocketClose(w){this.lepas(w)}
  webSocketError(w){this.lepas(w)}
- webSocketMessage(w,data){const q=this.orang.get(w);if(!q||typeof data!=='string'||data.length>2000)return;let m;try{m=JSON.parse(data)}catch{return}if(!m||typeof m!=='object')return;
+ webSocketMessage(w,data){const q=this.orang.get(w);if(!q||typeof data!=='string'||data.length>9000)return;let m;try{m=JSON.parse(data)}catch{return}if(!m||typeof m!=='object'||data.length>2000&&m.t!=='v')return;
   const kini=q.t=Date.now();if(kini-(q.detik||0)>1000){q.detik=kini;q.jatah=0}if(++q.jatah>40)return;
-  if(m.t==='masuk'||m.t==='profil'){q.n=S.nama(m.n);q.a=S.tampilan(m.a);if(m.t==='masuk'){q.semua=true;this.kirim(w,{t:'halo',id:q.id})}this.titip(w,q);this.umumkan();this.jadwalkan()}
+  if(m.t==='masuk'||m.t==='profil'){q.n=S.nama(m.n);q.a=S.tampilan(m.a);/* mikrofonnya menyala */q.m=m.m===1?1:undefined;if(m.t==='masuk'){q.semua=true;this.kirim(w,{t:'halo',id:q.id})}this.titip(w,q);this.umumkan();this.jadwalkan()}
   else if(!q.n)return;
   else if(m.t==='p'){const d=S.pose(m.d);if(!d)return;const sama=q.pose&&q.pose.length===d.length&&q.pose.every((v,i)=>v===d[i]);
    /* posisi yang tidak berubah hanya tanda hidup dari halaman versi lama */
    if(sama){this.kirim(w,'{"t":"P","L":[]}');return}
    if(!q.pose||tempat(q.pose)!==tempat(d))q.pindah=q.semua=true;q.pose=d;q.baru=q.jauh=true;this.jadwalkan()}
   else if(m.t==='c'){if(kini-q.chat<900)return;q.chat=kini;const s=S.chat(m.s);if(s)this.siar({t:'c',id:q.id,s})}
+  else if(m.t==='v'){const d=S.suara(m.d);if(d)for(const[v,r]of this.orang)if(r.id===m.ke&&r.n&&v!==w)this.kirim(v,{t:'v',id:q.id,d})}
+  else if(m.t==='ice')this.penerus().then(L=>this.kirim(w,{t:'ice',L}))
   else if(m.t==='e'&&S.emot(m.e))this.siar({t:'e',id:q.id,e:m.e},w)}
+ /* sandi sementara untuk penerus suara (Cloudflare TURN), dipakai bila dua perangkat tidak bisa terhubung langsung.
+    Kosong selama TURN_KEY_ID dan TURN_KEY_API_TOKEN belum diisi. Berlaku 12 jam, dipakai bersama satu ruang selama 4 jam */
+ penerus(){const e=this.env,k=Date.now();if(!e.TURN_KEY_ID||!e.TURN_KEY_API_TOKEN)return Promise.resolve([]);if(this.turn&&k<this.turnSampai)return this.turn;this.turnSampai=k+4*36e5;
+  return this.turn=fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${e.TURN_KEY_ID}/credentials/generate-ice-servers`,{method:'POST',headers:{Authorization:'Bearer '+e.TURN_KEY_API_TOKEN,'Content-Type':'application/json'},body:'{"ttl":43200}'})
+   .then(async r=>{if(!r.ok)throw new Error('TURN '+r.status);const L=(await r.json()).iceServers.filter(s=>s.username).map(s=>({username:s.username,credential:s.credential,urls:[].concat(s.urls).filter(u=>/:3478\?transport=udp|^turns:.*:443\?/.test(u))}));return L}).catch(x=>{console.log(String(x));this.turnSampai=Date.now()+60000;return[]})}
  jadwalkan(){this.jam??=setTimeout(()=>{this.jam=null;this.sebar()},Math.max(0,SELA-(Date.now()-this.terakhir)))}
  sebar(){const kini=this.terakhir=Date.now(),giliranJauh=kini-this.jauhTerakhir>=JAUH;if(giliranJauh)this.jauhTerakhir=kini;const ada=[...this.orang].filter(([,q])=>q.pose);
   for(const[w,q]of this.orang){if(!q.n)continue;const sini=tempat(q.pose),L=[];

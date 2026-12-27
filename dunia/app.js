@@ -73,18 +73,18 @@ const orang=new Map(),bisu=new Set();let siap=false;
 const saya=T.buat(aku.a);S.add(saya.g);
 function aturOrang(L){const ada=new Set();for(const q of L){if(!q||typeof q.id!=='string'||q.id===J.saya)continue;ada.add(q.id);const n=AVATARSaring.nama(q.n),a=AVATARSaring.tampilan(q.a),kunci=a.join();let o=orang.get(q.id);
   if(!o){o={n,kunci,A:T.buat(a),d:null,laju:0,p:V(0,0,0),yaw:0};o.A.nama(n);o.A.g.visible=false;S.add(o.A.g);orang.set(q.id,o);if(siap)catat('',n+' masuk.')}
-  else{if(o.n!==n){o.n=n;o.A.nama(n)}if(o.kunci!==kunci){o.kunci=kunci;o.A.bentuk(a)}}}
+  else{if(o.n!==n){o.n=n;o.A.nama(n)}if(o.kunci!==kunci){o.kunci=kunci;o.A.bentuk(a)}}orang.get(q.id).m=q.m===1}
  for(const[id,o]of orang)if(!ada.has(id)){o.A.hapus();orang.delete(id);bisu.delete(id);if(siap)catat('',o.n+' keluar.')}
  lencana();daftarOrang()}
 function daftarOrang(){const w=l('#du-orang');w.innerHTML='';const baris=(n,...t)=>{const d=document.createElement('div'),s=document.createElement('span');s.textContent=n;d.appendChild(s);for(const[x,f]of t){const k=document.createElement('button');k.type='button';k.textContent=x;k.onclick=f;d.appendChild(k)}w.appendChild(d)};
- baris(aku.n+' (Anda)');for(const[id,o]of orang)baris(o.n+(!o.d?'':o.d[4]<0?' · melihat dari luar':' · '+W.namaTempat(o.d[4],o.d[5])),['Hampiri',()=>hampiri(o)],[bisu.has(id)?'Suarakan':'Bisukan',()=>{bisu.has(id)?bisu.delete(id):bisu.add(id);daftarOrang()}]);
+ baris(aku.n+' (Anda)');for(const[id,o]of orang)baris(o.n+(!o.d?'':o.d[4]<0?' · melihat dari luar':' · '+W.namaTempat(o.d[4],o.d[5]))+(!M||!o.m?'':M.keadaan(id)==='gagal'?' · suaranya belum bisa tersambung':' · mikrofon menyala'),['Hampiri',()=>hampiri(o)],[bisu.has(id)?'Suarakan':'Bisukan',()=>{bisu.has(id)?bisu.delete(id):bisu.add(id);daftarOrang()}]);
  if(!orang.size){const e=document.createElement('p');e.textContent=siap?'Belum ada orang lain di sini.':'Belum tersambung.';w.appendChild(e)}}
 /* berdiri di dekat seseorang, juga bila ia berada di lantai lain */
 async function hampiri(o){if(!o.d||o.d[4]<0)return;buka('');if(pakai)berdiri();const jauh=!W.terlihat(o.d[4],o.d[5]);if(!await W.datangi(o.d))return;/* posisi orang di lantai lain dikirim lebih jarang, jadi tunggu yang terbaru */if(jauh)await new Promise(r=>setTimeout(r,600));const[x,,z]=o.d;W.pindahkan(...(o.t&&depan(o.t)||W.dekat(x,z,1.4)));cam.getWorldPosition(mata);W.hadap(Math.atan2(mata.x-x,mata.z-z));lurus()}
 
 /* ---------- jaringan ---------- */
 const mata=V(0,0,0),kaki=V(0,0,0),dulu=V(0,0,0),bulat=v=>Math.round(v*100)/100;let yaw=0,laju=0,terbuka=true;
-const J=AVATARJaringan.buat({profil:()=>({n:aku.n,a:aku.a}),
+const J=AVATARJaringan.buat({profil:()=>({n:aku.n,a:aku.a,m:M&&M.nyala?1:undefined}),dariSuara(id,d){if(M&&orang.has(id))M.dari(id,d)},
  pose(){const jalan=!terbuka&&W.berjalan(),d=[bulat(kaki.x),bulat(kaki.y),bulat(kaki.z),bulat(yaw),...(jalan?W.di():[-1,0])];if(XR()&&tanganku)d.push(...tanganku);if(jalan&&pakai)d.push(pakai.i+1);return d},
  status(t,ok){const baru=ok&&!siap;siap=ok;status.textContent=t;status.classList.toggle('ok',ok);if(baru)daftarOrang()},
  orang:aturOrang,
@@ -106,14 +106,14 @@ tahap.addEventListener('click',e=>{const t=e.detail>0&&e.target.closest('button'
 /* ---------- duduk dan berbaring ----------
    W.tempat (hanya ada di dunia yang sudah punya datanya) berisi kursi, sofa, dan tempat tidur. Satu tempat untuk satu orang;
    nomor tempatnya ikut di ujung pose, jadi orang yang baru masuk pun melihatnya. */
-const TEMPAT=(W.tempat||[]).map(([l,j,x,z,y,h,tegak=0,lantai],i)=>({i,l,j,x,z,y,h,tegak,/* tinggi lantainya; kosong bila sama dengan lantai tempat berdiri */lt:lantai})),/* gedung dan lantai menjadi satu nomor, sama dengan di data tempat */kunci=(g,n)=>g*10+n,tempatKe=(i,l)=>{const t=TEMPAT[i];return t&&t.l===l?t:null},sikapDi=t=>t&&{baring:t.j,h:t.h,tegak:t.tegak};
+const TEMPAT=(W.tempat||[]).map(([l,j,x,z,y,h,tegak=0,lantai],i)=>({i,l,j,x,z,y,h,tegak,jauh:!!W.jauh&&W.jauh.includes(i),/* tinggi lantainya; kosong bila sama dengan lantai tempat berdiri */lt:lantai})),/* gedung dan lantai menjadi satu nomor, sama dengan di data tempat */kunci=(g,n)=>g*10+n,tempatKe=(i,l)=>{const t=TEMPAT[i];return t&&t.l===l?t:null},sikapDi=t=>t&&{baring:t.j,h:t.h,tegak:t.tegak};
 let pakai=null,asalku=null,tawaran=null,tungguTawar=0;const tombolPakai=el('<button type="button" id="du-pakai" hidden></button>');
 const dipakai=t=>{for(const o of orang.values())if(o.t===t)return o;return null};
 /* titik berdiri di depan (atau di samping) sebuah tempat */
 function depan(t){for(const a of t.j?[PI/2,-PI/2,1.1,-1.1,0]:[0,.4,-.4,.9,-.9,PI/2,-PI/2])for(let r=.6;r<1.8;r+=.15){const x=t.x-Math.sin(t.y+a)*r,z=t.z-Math.cos(t.y+a)*r;if(W.lega(x,z))return[x,z]}return null}
 /* jarak ke tempat; tempat tidur dihitung sepanjang badannya */
 function jarakKe(t){let x=mata.x-t.x,z=mata.z-t.z;if(t.j){const s=-Math.sin(t.y),c=-Math.cos(t.y),k=Math.max(-.7,Math.min(.8,x*s+z*c));x-=s*k;z-=c*k}return Math.hypot(x,z)}
-function cariTempat(){if(terbuka||!W.berjalan()||W.gelap()||pakai)return null;const l=kunci(...W.di());cam.getWorldDirection(arah);let b=null,n=1.8;for(const t of TEMPAT){if(t.l!==l||Math.abs(t.x-mata.x)>2.6||Math.abs(t.z-mata.z)>2.6||t.lt!==undefined&&Math.abs(t.lt-rig.position.y)>.75)continue;const j=jarakKe(t);/* tempat tidur dan kursi periksa lebih lebar, jadi bisa dijangkau dari sedikit lebih jauh */if(j>(t.j?1.65:1.3))continue;/* yang dilihat didahulukan */const s=j-.25*((t.x-mata.x)*arah.x+(t.z-mata.z)*arah.z)/(Math.hypot(t.x-mata.x,t.z-mata.z)||1);if(s<n&&!dipakai(t)){n=s;b=t}}return b}
+function cariTempat(){if(terbuka||!W.berjalan()||W.gelap()||pakai)return null;const l=kunci(...W.di());cam.getWorldDirection(arah);let b=null,n=1.8,c=null,nc=9;for(const t of TEMPAT){if(t.l!==l||Math.abs(t.x-mata.x)>2.6||Math.abs(t.z-mata.z)>2.6||t.lt!==undefined&&Math.abs(t.lt-rig.position.y)>.75)continue;const j=jarakKe(t);/* tempat tidur dan kursi periksa lebih lebar, jadi bisa dijangkau dari sedikit lebih jauh */if(j>(t.j?1.65:t.jauh?2.5:1.3))continue;/* yang dilihat didahulukan */const lihat=((t.x-mata.x)*arah.x+(t.z-mata.z)*arah.z)/(Math.hypot(t.x-mata.x,t.z-mata.z)||1),s=j-.25*lihat;/* dari seberang meja: hanya kursi yang dilihat, dan hanya bila tidak ada yang lebih dekat */if(!t.j&&j>1.3){if(lihat>.6&&j-lihat<nc&&!dipakai(t)){nc=j-lihat;c=t}continue}if(s<n&&!dipakai(t)){n=s;b=t}}return b||c}
 function pilihanPakai(){const t=pakai||tawaran;return t?{t:pakai?'Berdiri':t.j?'Berbaring':'Duduk',fn:()=>pakai?berdiri():duduki(tawaran)}:null}
 function segarkanPakai(){const q=pilihanPakai();tombolPakai.hidden=!q||terbuka||XR();if(q)tombolPakai.textContent=q.t+(matchMedia('(pointer:coarse)').matches?'':' (E)');if(XR())K.go(W.panel)}
 tombolPakai.onclick=()=>{const q=pilihanPakai();if(q)q.fn()};
@@ -134,6 +134,18 @@ const U=window.AVATARSuara&&AVATARSuara.buat(LS.get(localStorage,KUNCI+'_suara')
 function aturSuara(v){U.ubah(v);LS.set(localStorage,KUNCI+'_suara',v?1:0);gambarSuara()}
 function gambarSuara(){const t=b('#du-suara');t.setAttribute('aria-pressed',U.nyala);t.title=U.nyala?'Matikan suara':'Nyalakan suara';t.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SUARA[0]}"/><path d="${SUARA[U.nyala?1:2]}"/></svg>`}
 if(U){const t=document.createElement('button');t.type='button';t.id='du-suara';t.setAttribute('aria-label','Suara');t.onclick=()=>aturSuara(!U.nyala);bar.appendChild(t);gambarSuara()}
+/* ---------- ngobrol dengan suara ----------
+   Hanya ada di dunia yang memuat mikrofon.js. Mikrofon selalu mati saat masuk. Suara terdengar oleh orang di lantai yang sama,
+   penuh sampai 3 meter lalu mengecil dan hilang pada DENGAR meter. */
+const DENGAR=16,M=window.AVATARMikrofon&&AVATARMikrofon.bisa?AVATARMikrofon.buat({saya:()=>J.saya,kirim:(id,d)=>J.suara(id,d),ice:()=>J.ice(),konteks:()=>U&&U.konteks,berubah(){gambarMik();daftarOrang()}}):null,GAGAL_MIK={izin:'Mikrofon belum diizinkan. Buka izin situs di browser, izinkan mikrofon, lalu coba lagi.','tidak ada':'Mikrofon tidak ditemukan di perangkat ini.',dipakai:'Mikrofon sedang dipakai aplikasi lain. Tutup aplikasi itu, lalu coba lagi.'};
+let sibukMik=false,tMik=0,bicaraku=0,adaBicara=0;
+async function aturMik(v){if(!M||sibukMik)return;sibukMik=true;const dulu=M.nyala;if(v&&U&&!U.nyala)aturSuara(true);const e=await M.ubah(v,U&&U.konteks);sibukMik=false;if(e)catat('',GAGAL_MIK[e]);else if(M.nyala!==dulu){J.perbarui();catat('',M.nyala?'Mikrofon menyala. Suara Anda terdengar oleh orang yang berada di dekat Anda.':'Mikrofon mati.')}gambarMik();if(XR())K.go(W.panel)}
+function gambarMik(){const t=b('#du-mik');if(!t)return;t.setAttribute('aria-pressed',M.nyala);t.title=M.nyala?'Matikan mikrofon':'Nyalakan mikrofon untuk ngobrol';t.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>'+(M.nyala?'':'<path d="M4 4l16 16"/>')+'</svg>'}
+if(M){const t=document.createElement('button');t.type='button';t.id='du-mik';t.setAttribute('aria-label','Mikrofon');t.onclick=()=>aturMik(!M.nyala);bar.appendChild(t);gambarMik();
+ /* di HP, berpindah ke aplikasi lain mematikan mikrofon supaya tidak lupa menyala */document.addEventListener('visibilitychange',()=>{if(document.hidden&&M.nyala&&!XR()&&matchMedia('(pointer:coarse)').matches)aturMik(false)});addEventListener('pagehide',()=>M.tutup())}
+function hitungMik(jalan){const k=Date.now();if(k-tMik<100)return;tMik=k;const L=[];for(const[id,o]of orang){const sama=jalan&&o.d&&o.d[4]>=0&&W.terlihat(o.d[4],o.d[5]),j=sama?Math.hypot(o.p.x-mata.x,o.p.y-kaki.y,o.p.z-mata.z):1e3;L.push({id,mik:o.m,dekat:j<DENGAR+3,boleh:j<DENGAR+8,keras:bisu.has(id)||U&&!U.nyala?0:Math.pow(Math.max(0,Math.min(1,(DENGAR-j)/(DENGAR-3))),1.6)})}M.atur(L);
+ for(const[id,o]of orang){const c=o.m&&M.bicara(id);if(c&&!bisu.has(id))adaBicara=k;o.A.mik(!o.m?0:c?2:1)}
+ if(M.nyala&&M.level>.12)bicaraku=k;const c=M.nyala&&k-bicaraku<450;saya.mik(!M.nyala?0:c?2:1);b('#du-mik').classList.toggle('bicara',c)}
 function bunyikan(A,p,keras){const n=A.langkah,udara=A.tinggi>.02,arahnya=()=>{const x=p.x-mata.x,z=p.z-mata.z,j=Math.hypot(x,z);return A===saya||j<.3?0:(x*-arah.z+z*arah.x)/j*.8},k=A===saya?keras:keras/(1+Math.pow(Math.hypot(p.x-mata.x,p.z-mata.z)/2.5,2));
  if(A.napak!==n){if(A.napak!==undefined&&!udara)U.langkah(W.diDalam(p.x,p.z),k,arahnya());A.napak=n}if(A.udara&&!udara)U.mendarat(k*1.2,arahnya());A.udara=udara}
 
@@ -191,8 +203,8 @@ function tunduk(x,y,z){const h=tahap.clientHeight,mendatar=tahap.clientWidth>h,s
 addEventListener('pointerup',pasang,true);addEventListener('pointerup',kembali);
 {const m=K.cfg.modes[W.panel],asli=m.onPick,lihat=m.view;m.onPick=(k,h)=>{kembali();asli(k,h)};
  /* di VR: emote lewat panel. Chat di VR menyusul */
- let menu=false;const tampil=v=>()=>{menu=v;K.go(W.panel)};m.view=()=>{if(terbuka||!XR())return lihat();if(!menu){const v=lihat(),q=pilihanPakai();return{...v,opts:[...(q?[q]:[]),...v.opts,{t:'Emote',fn:tampil(true)}]}}
-  const L=Object.keys(T.EMOT).filter(e=>e!=='duduk').map(e=>({t:T.EMOT[e].t,fn:()=>emot(e)})),o=[];for(let i=0;i<L.length;i+=2)o.push(L[i+1]?K.row(L[i],L[i+1]):L[i]);if(U)o.push({t:U.nyala?'Matikan suara':'Nyalakan suara',fn:()=>{aturSuara(!U.nyala);K.go(W.panel)}});return{tag:`Dunia bersama · ${orang.size+1} orang`,title:'Emote',body:[],opts:[...o,{t:'Kembali',fn:tampil(false)}]}}}
+ let menu=false;const tampil=v=>()=>{menu=v;K.go(W.panel)};m.view=()=>{if(terbuka||!XR())return lihat();if(!menu){const v=lihat(),q=pilihanPakai();return{...v,opts:[...(q?[q]:[]),...v.opts,{t:M?'Emote dan mikrofon':'Emote',fn:tampil(true)}]}}
+  const L=Object.keys(T.EMOT).filter(e=>e!=='duduk').map(e=>({t:T.EMOT[e].t,fn:()=>emot(e)})),o=[];for(let i=0;i<L.length;i+=2)o.push(L[i+1]?K.row(L[i],L[i+1]):L[i]);if(U)o.push({t:U.nyala?'Matikan suara':'Nyalakan suara',fn:()=>{aturSuara(!U.nyala);K.go(W.panel)}});if(M)o.push({t:M.nyala?'Matikan mikrofon':'Nyalakan mikrofon',fn:()=>aturMik(!M.nyala)});return{tag:`Dunia bersama · ${orang.size+1} orang`,title:M?'Emote dan suara':'Emote',body:[],opts:[...o,{t:'Kembali',fn:tampil(false)}]}}}
 
 /* letak tangan pengguna VR terhadap badannya */
 let tanganku=null;const balik=new THREE.Matrix4(),tg=V(0,0,0);
@@ -213,9 +225,9 @@ K.cfg.update=(dt,t)=>{kembali();asli(dt,t);/* Kampus B mengatur ulang tinggi mat
   o.A.g.visible=!!sama;o.A.g.position.copy(o.p);o.A.g.rotation.y=o.yaw}
  saya.g.visible=tampak;saya.g.position.copy(kaki);saya.g.rotation.y=terbuka?yaw-serong+putaran:yaw;
  pasang();saya.gerak(dt,terbuka?0:laju,cam);for(const o of orang.values())o.A.gerak(dt,o.laju,cam);
- if(U){const jalan=!terbuka&&W.berjalan();if(jalan)bunyikan(saya,kaki,.5);for(const o of orang.values())if(jalan&&o.A.g.visible)bunyikan(o.A,o.p,.5);else o.A.napak=undefined;U.suasana(!jalan?false:W.diDalam(mata.x,mata.z),dt);if(W.musik)U.musik(jalan?W.musik(mata.x,mata.z):0)}};
+ if(U){const jalan=!terbuka&&W.berjalan();if(jalan)bunyikan(saya,kaki,.5);for(const o of orang.values())if(jalan&&o.A.g.visible)bunyikan(o.A,o.p,.5);else o.A.napak=undefined;U.suasana(!jalan?false:W.diDalam(mata.x,mata.z),dt);if(W.musik)U.musik((jalan?W.musik(mata.x,mata.z):0)*(/* musik mengalah saat ada yang bicara */Date.now()-Math.max(bicaraku,adaBicara)<1500?.35:1))}if(M)hitungMik(!terbuka&&W.berjalan())};
 K.hooks.push(kembali);
 
-window.__DU={U,TEMPAT,duduki,berdiri,get pakai(){return pakai},get tawaran(){return tawaran},get mundur(){return mundur},J,orang,emot,hampiri,saya,aku,kaki,get siap(){return siap},get geser(){return geser},masukUji(n,a){aku.n=n;if(a){aku.a=a;saya.bentuk(a)}masuk()}};
+window.__DU={U,M,aturMik,TEMPAT,duduki,berdiri,get pakai(){return pakai},get tawaran(){return tawaran},get mundur(){return mundur},J,orang,emot,hampiri,saya,aku,kaki,get siap(){return siap},get geser(){return geser},masukUji(n,a){aku.n=n;if(a){aku.a=a;saya.bentuk(a)}masuk()}};
 bukaPintu();saya.mainkan('lambai');daftarOrang();
 })();

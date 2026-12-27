@@ -3,8 +3,8 @@
    2. kosong: langsung antar perangkat (WebRTC lewat PeerJS, sama seperti ruang.js), tanpa server sendiri. Orang pertama
       yang masuk menjadi simpul dan meneruskan data. Bila ia keluar, salah satu yang tersisa menggantikannya.
    Bila server tidak terjangkau, jalur 2 menjadi cadangan sampai server pulih. Berjalan dan menjelajah tidak pernah bergantung pada sambungan.
-   const J=AVATARJaringan.buat({profil:()=>({n,a}),pose:()=>[…],status(teks,tersambung),orang(daftar),dariPose(id,d),dariChat(id,s),dariEmot(id,e)});
-   J.mulai() J.chat(s) J.emot(e) J.perbarui() J.tutup() J.saya */
+   const J=AVATARJaringan.buat({profil:()=>({n,a}),pose:()=>[…],status(teks,tersambung),orang(daftar),dariPose(id,d),dariChat(id,s),dariEmot(id,e),dariSuara(id,d)});
+   J.mulai() J.chat(s) J.emot(e) J.perbarui() J.suara(id,d) J.ice() J.tutup() J.saya */
 (function(){
 const SERVER=window.DUNIA_SERVER||'';
 /* tiap dunia punya ruangnya sendiri */
@@ -18,7 +18,7 @@ function buat(o){
  /* tamu: id -> {c,n,a,pose,t,chat,jatah} ; hanya dipakai simpul */
  const tamu=new Map();
  const kirim=(c,m)=>{if(c&&c.open)try{c.send(m)}catch(_){}},siar=(m,kecuali)=>{for(const[id,q]of tamu)if(q.n&&id!==kecuali)kirim(q.c,m)};
- const daftar=()=>[{id:'simpul',...o.profil()},...[...tamu].filter(([,q])=>q.n).map(([id,q])=>({id,n:q.n,a:q.a}))];
+ const daftar=()=>[{id:'simpul',...o.profil()},...[...tamu].filter(([,q])=>q.n).map(([id,q])=>({id,n:q.n,a:q.a,m:q.m}))];
  const umumkan=()=>{const L=daftar();siar({t:'daftar',L});o.orang(L);o.status(`Ruang ${ruang}`,true)};
  function bersihkan(){giliran++;clearTimeout(pewaktu);if(peer){const p=peer;peer=null;try{p.destroy()}catch(_){}}pusat=null;peran=null;tamu.clear();poseLalu=''}
  const ulang=(ms,f)=>{const g=giliran;clearTimeout(pewaktu);pewaktu=setTimeout(()=>{if(hidup&&g===giliran)f()},ms)};
@@ -54,17 +54,22 @@ function buat(o){
  function lepas(id){const q=tamu.get(id);if(!q)return;tamu.delete(id);try{q.c.close()}catch(_){}umumkan()}
  function dariTamu(id,m){const q=tamu.get(id);if(!q||!m||typeof m!=='object')return;const kini=Date.now();q.t=kini;
   if(kini-q.detik>1000){q.detik=kini;q.jatah=0}if(++q.jatah>40)return;
-  if(m.t==='masuk'||m.t==='profil'){const n=AVATARSaring.nama(m.n);q.n=n;q.a=AVATARSaring.tampilan(m.a);if(m.t==='masuk')kirim(q.c,{t:'halo',id,r:ruang});umumkan()}
+  if(m.t==='masuk'||m.t==='profil'){const n=AVATARSaring.nama(m.n);q.n=n;q.a=AVATARSaring.tampilan(m.a);q.m=m.m===1?1:undefined;if(m.t==='masuk')kirim(q.c,{t:'halo',id,r:ruang});umumkan()}
   else if(!q.n)return;
   else if(m.t==='p'){const d=AVATARSaring.pose(m.d);if(!d)return;q.pose=d;o.dariPose(id,d);siarPose()}
   else if(m.t==='c'){if(kini-q.chat<900)return;q.chat=kini;const s=AVATARSaring.chat(m.s);if(s){siar({t:'c',id,s});o.dariChat(id,s)}}
+  else if(m.t==='v'){const d=AVATARSaring.suara(m.d);if(d)antar(id,m.ke,d)}
   else if(m.t==='e'&&AVATARSaring.emot(m.e)){siar({t:'e',id,e:m.e},id);o.dariEmot(id,m.e)}}
+ /* pesan perantara suara, dari seseorang ke satu orang saja */
+ function antar(dari,ke,d){if(ke==='simpul'){if(o.dariSuara)o.dariSuara(dari,d)}else if(tamu.has(ke))kirim(tamu.get(ke).c,{t:'v',id:dari,d})}
+ let tungguIce=null;
  function dariPusat(m){if(!m||typeof m!=='object')return;terakhirPusat=Date.now();
   if(m.t==='halo'){clearTimeout(pewaktu);peran='tamu';saya=m.id;gagal=gagalServer=putus=0;poseLalu='';o.status(`Ruang ${ruang}`,true)}
   else if(m.t==='penuh'){pindah();bersihkan();ulang(300,cari)}
   else if(m.t==='daftar'&&Array.isArray(m.L))o.orang(m.L.slice(0,MAKS));
   else if(m.t==='P'&&Array.isArray(m.L)){for(const q of m.L)if(Array.isArray(q)&&q[0]!==saya)o.dariPose(q[0],q[1])}
-  else if(m.t==='c')o.dariChat(m.id,m.s);else if(m.t==='e')o.dariEmot(m.id,m.e)}
+  else if(m.t==='c')o.dariChat(m.id,m.s);else if(m.t==='e')o.dariEmot(m.id,m.e);
+  else if(m.t==='v'){const d=AVATARSaring.suara(m.d);if(d&&o.dariSuara)o.dariSuara(m.id,d)}else if(m.t==='ice'&&Array.isArray(m.L)&&tungguIce){tungguIce(m.L);tungguIce=null}}
  /* diteruskan saat data datang juga, supaya simpul yang tabnya di belakang tetap lancar */
  function siarPose(){const k=Date.now();if(k-tSiar<90)return;tSiar=k;const L=[['simpul',o.pose()]];for(const[id,q]of tamu)if(q.pose)L.push([id,q.pose]);siar({t:'P',L})}
  setInterval(()=>{if(!hidup||!peran)return;const k=Date.now();
@@ -83,6 +88,9 @@ function buat(o){
   tutup(){hidup=false;clearTimeout(intip);bersihkan();o.orang([])},
   perbarui(){if(peran==='simpul')umumkan();else if(peran)kirim(pusat,{t:'profil',...o.profil()})},
   chat(s){if(peran==='simpul'){siar({t:'c',id:saya,s});o.dariChat(saya,s)}else kirim(pusat,{t:'c',s})},
+  suara(ke,d){if(peran==='simpul')antar(saya,ke,d);else kirim(pusat,{t:'v',ke,d})},
+  /* alamat penerus suara, hanya ada lewat server */
+  ice(){if(!lewatServer||peran!=='tamu')return Promise.resolve([]);return new Promise(r=>{tungguIce=r;kirim(pusat,{t:'ice'})})},
   emot(e){if(peran==='simpul')siar({t:'e',id:saya,e});else kirim(pusat,{t:'e',e})}}}
 window.AVATARJaringan={buat};
 })();

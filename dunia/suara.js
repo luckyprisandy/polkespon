@@ -52,8 +52,6 @@ window.AVATARSuara={buat(nyala){
  function atur(){if(!C)return;if(nyala&&!document.hidden){if(C.state!=='running')C.resume().catch(()=>{})}else if(C.state==='running')C.suspend().catch(()=>{})}
  function putar(b,keras,arah=0,laju=1){if(!jalan()||keras<.004)return;const s=C.createBufferSource(),g=C.createGain();s.buffer=b;s.playbackRate.value=laju;g.gain.value=keras;let u=s.connect(g);if(C.createStereoPanner){const p=C.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,arah));u=u.connect(p)}u.connect(utama);s.start()}
  function nada(f,mulai,lama,keras,f2=f){const t=C.currentTime+mulai,o=C.createOscillator(),g=C.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+lama);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(keras,t+Math.min(.012,lama/4));g.gain.exponentialRampToValueAtTime(.0001,t+lama);o.connect(g).connect(utama);o.start(t);o.stop(t+lama+.02)}
- /* bel pengumuman dari kejauhan */
- const bel=()=>[659.3,523.3,392].forEach((f,i)=>{nada(f,i*.42,1.5,.03);nada(f*2,i*.42,.7,.007)});
  const burung=()=>{const f=acak(2500,3700),n=2+Math.floor(Math.random()*4),j=acak(.1,.17);for(let i=0;i<n;i++)nada(f*acak(.95,1.05),i*j,.075,acak(.012,.024),f*acak(1.12,1.35))};
  document.addEventListener('visibilitychange',atur);
  /* setelah telepon masuk atau pindah aplikasi, suara baru boleh menyala lagi lewat sentuhan */
@@ -63,8 +61,8 @@ window.AVATARSuara={buat(nyala){
   ubah(v){nyala=v;if(v&&!C)siapkan();atur()},
   langkah(diDalam,keras,arah){if(!jalan()||!L.dalam)return;const D=diDalam?L.dalam:L.luar;let i;do i=Math.floor(Math.random()*D.length);while(i===terakhir);terakhir=i;hitung++;putar(D[i],keras*acak(.8,1),arah,acak(.93,1.07))},
   mendarat(keras,arah){putar(L.hentak&&L.hentak[0],keras,arah,acak(.95,1.05))},
-  suasana(diDalam,dt){if(!jalan()||!dalam)return;if(di!==diDalam){di=diDalam;const t=C.currentTime;dalam.setTargetAtTime(diDalam?.03:0,t,.7);luar.setTargetAtTime(diDalam?.006:.045,t,.7);tunggu=diDalam?acak(25,40):acak(2,5)}
-   if((tunggu-=dt)<0){diDalam?bel():burung();tunggu=diDalam?acak(100,180):acak(4,12)}},
+  suasana(diDalam,dt){if(!jalan()||!dalam)return;if(di!==diDalam){di=diDalam;const t=C.currentTime;dalam.setTargetAtTime(diDalam?.03:0,t,.7);luar.setTargetAtTime(diDalam?.006:.045,t,.7);tunggu=acak(2,5)}
+   /* burung, hanya di luar */if(!diDalam&&(tunggu-=dt)<0){burung();tunggu=acak(4,12)}},
   /* musik latar; keras 0 sampai 1. Baru dibuat saat pertama kali diperlukan */
   musik(keras){if(!jalan())return;if(!musik){if(keras<=0)return;musik={};hitungkan('musik').then(d=>{const s=C.createBufferSource(),g=C.createGain();s.buffer=simpan(d);s.loop=true;g.gain.value=0;s.connect(g).connect(utama);s.start();musik.g=g.gain;kerasMusik=-1})}
    if(musik.g&&Math.abs(keras-kerasMusik)>.02){kerasMusik=keras;musik.g.setTargetAtTime(keras*.17,C.currentTime,1.2)}},get kerasMusik(){return musik&&musik.g?musik.g.value:0}}}};
