@@ -6,7 +6,9 @@ const{K,VH}=A,{rig,cam}=K,PI=Math.PI,p=new THREE.Vector3(),arah=new THREE.Vector
 const pindahkan=(x,z)=>{rig.updateMatrixWorld(true);cam.getWorldPosition(p);rig.position.x+=x-p.x;rig.position.z+=z-p.z;rig.position.y=VH.tinggi(x,z);rig.updateMatrixWorld(true)};
 /* tidak ada tembok atau benda di antara dua titik */
 const terbuka=(x0,z0,x1,z1)=>{const n=Math.ceil(Math.hypot(x1-x0,z1-z0)/.15);for(let i=1;i<=n;i++)if(!A.boleh(x0+(x1-x0)*i/n,z0+(z1-z0)*i/n))return false;return true};
-window.DuniaTempat={K,id:'rs',nama:'RS AVATAR',panel:'a01',/* kamera menunduk secukupnya supaya kaki avatar terlihat */tampakKaki:true,pindahkan,lega:A.boleh,
+window.DuniaTempat={K,id:'rs',nama:'RS AVATAR',panel:'a01',/* kamera menunduk secukupnya supaya kaki avatar terlihat */tampakKaki:true,
+ /* musik terdengar penuh di lobi lantai 1, mengecil ke arah poliklinik dan IGD, tinggal sayup di luar pintu, dan hening di lantai lain */
+ musik(x,z){if(VH.lantaiKini!==1)return 0;const j=Math.hypot(x,z-9),k=Math.max(0,Math.min(1,1-(j-15)/22));return VH.tinggi(x,z)>0?k:k*.25},pindahkan,lega:A.boleh,
  /* letak pengunjung: [gedung, lantai]. Rumah sakit hanya satu gedung */
  di:()=>[0,VH.lantaiKini],terlihat:(g,n)=>n===VH.lantaiKini,namaTempat:(g,n)=>VH.LANTAI_GEDUNG[n]?VH.LANTAI_GEDUNG[n].nama:'',
  berjalan:()=>!LUAR.test(A.status().kini),gelap:()=>A.status().gelap>0,diDalam:(x,z)=>VH.tinggi(x,z)>0,

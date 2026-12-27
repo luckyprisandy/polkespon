@@ -113,7 +113,7 @@ const dipakai=t=>{for(const o of orang.values())if(o.t===t)return o;return null}
 function depan(t){for(const a of t.j?[PI/2,-PI/2,1.1,-1.1,0]:[0,.4,-.4,.9,-.9,PI/2,-PI/2])for(let r=.6;r<1.8;r+=.15){const x=t.x-Math.sin(t.y+a)*r,z=t.z-Math.cos(t.y+a)*r;if(W.lega(x,z))return[x,z]}return null}
 /* jarak ke tempat; tempat tidur dihitung sepanjang badannya */
 function jarakKe(t){let x=mata.x-t.x,z=mata.z-t.z;if(t.j){const s=-Math.sin(t.y),c=-Math.cos(t.y),k=Math.max(-.7,Math.min(.8,x*s+z*c));x-=s*k;z-=c*k}return Math.hypot(x,z)}
-function cariTempat(){if(terbuka||!W.berjalan()||W.gelap()||pakai)return null;const l=kunci(...W.di());cam.getWorldDirection(arah);let b=null,n=1.4;for(const t of TEMPAT){if(t.l!==l||Math.abs(t.x-mata.x)>2.2||Math.abs(t.z-mata.z)>2.2||t.lt!==undefined&&Math.abs(t.lt-rig.position.y)>.75)continue;const j=jarakKe(t);if(j>1.3)continue;/* yang dilihat didahulukan */const s=j-.25*((t.x-mata.x)*arah.x+(t.z-mata.z)*arah.z)/(Math.hypot(t.x-mata.x,t.z-mata.z)||1);if(s<n&&!dipakai(t)){n=s;b=t}}return b}
+function cariTempat(){if(terbuka||!W.berjalan()||W.gelap()||pakai)return null;const l=kunci(...W.di());cam.getWorldDirection(arah);let b=null,n=1.8;for(const t of TEMPAT){if(t.l!==l||Math.abs(t.x-mata.x)>2.6||Math.abs(t.z-mata.z)>2.6||t.lt!==undefined&&Math.abs(t.lt-rig.position.y)>.75)continue;const j=jarakKe(t);/* tempat tidur dan kursi periksa lebih lebar, jadi bisa dijangkau dari sedikit lebih jauh */if(j>(t.j?1.65:1.3))continue;/* yang dilihat didahulukan */const s=j-.25*((t.x-mata.x)*arah.x+(t.z-mata.z)*arah.z)/(Math.hypot(t.x-mata.x,t.z-mata.z)||1);if(s<n&&!dipakai(t)){n=s;b=t}}return b}
 function pilihanPakai(){const t=pakai||tawaran;return t?{t:pakai?'Berdiri':t.j?'Berbaring':'Duduk',fn:()=>pakai?berdiri():duduki(tawaran)}:null}
 function segarkanPakai(){const q=pilihanPakai();tombolPakai.hidden=!q||terbuka||XR();if(q)tombolPakai.textContent=q.t+(matchMedia('(pointer:coarse)').matches?'':' (E)');if(XR())K.go(W.panel)}
 tombolPakai.onclick=()=>{const q=pilihanPakai();if(q)q.fn()};
@@ -213,7 +213,7 @@ K.cfg.update=(dt,t)=>{kembali();asli(dt,t);/* Kampus B mengatur ulang tinggi mat
   o.A.g.visible=!!sama;o.A.g.position.copy(o.p);o.A.g.rotation.y=o.yaw}
  saya.g.visible=tampak;saya.g.position.copy(kaki);saya.g.rotation.y=terbuka?yaw-serong+putaran:yaw;
  pasang();saya.gerak(dt,terbuka?0:laju,cam);for(const o of orang.values())o.A.gerak(dt,o.laju,cam);
- if(U){const jalan=!terbuka&&W.berjalan();if(jalan)bunyikan(saya,kaki,.5);for(const o of orang.values())if(jalan&&o.A.g.visible)bunyikan(o.A,o.p,.5);else o.A.napak=undefined;U.suasana(!jalan?false:W.diDalam(mata.x,mata.z),dt)}};
+ if(U){const jalan=!terbuka&&W.berjalan();if(jalan)bunyikan(saya,kaki,.5);for(const o of orang.values())if(jalan&&o.A.g.visible)bunyikan(o.A,o.p,.5);else o.A.napak=undefined;U.suasana(!jalan?false:W.diDalam(mata.x,mata.z),dt);if(W.musik)U.musik(jalan?W.musik(mata.x,mata.z):0)}};
 K.hooks.push(kembali);
 
 window.__DU={U,TEMPAT,duduki,berdiri,get pakai(){return pakai},get tawaran(){return tawaran},get mundur(){return mundur},J,orang,emot,hampiri,saya,aku,kaki,get siap(){return siap},get geser(){return geser},masukUji(n,a){aku.n=n;if(a){aku.a=a;saya.bentuk(a)}masuk()}};
