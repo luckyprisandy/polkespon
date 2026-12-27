@@ -56,7 +56,9 @@ window.AVATARSuara={buat(nyala){
  document.addEventListener('visibilitychange',atur);
  /* setelah telepon masuk atau pindah aplikasi, suara baru boleh menyala lagi lewat sentuhan */
  for(const k of['pointerup','keydown'])addEventListener(k,()=>{if(C&&nyala&&C.state!=='running')atur()},true);
- return{get nyala(){return nyala},get jumlah(){return hitung},get konteks(){return C},get utama(){return utama},
+ let redupnya=1;return{get nyala(){return nyala},
+  /* mengecilkan semua suara dunia, misalnya saat ada yang bicara: cepat turun, pelan naik */
+  redup(k){if(!C||k===redupnya)return;redupnya=k;utama.gain.setTargetAtTime(k,C.currentTime,k<1?.12:.9)},get jumlah(){return hitung},get konteks(){return C},get utama(){return utama},
   buka(){if(nyala&&(C||siapkan()))atur()},
   ubah(v){nyala=v;if(v&&!C)siapkan();atur()},
   langkah(diDalam,keras,arah){if(!jalan()||!L.dalam)return;const D=diDalam?L.dalam:L.luar;let i;do i=Math.floor(Math.random()*D.length);while(i===terakhir);terakhir=i;hitung++;putar(D[i],keras*acak(.8,1),arah,acak(.93,1.07))},

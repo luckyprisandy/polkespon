@@ -93,6 +93,8 @@ body .vk-h{padding-left:calc(12px + var(--al))!important;padding-right:calc(12px
 @media(max-width:760px){#du-bar{left:calc(8px + var(--al));gap:4px}#du-bar button{padding:0 10px;font-size:13px}#du-status{order:9;position:absolute;top:50px;left:0;max-width:calc(100vw - 72px);box-sizing:border-box;overflow:hidden;text-overflow:ellipsis}#du-kilas{top:calc(92px + var(--at));width:min(330px,calc(100% - 76px))}#du-panel{top:calc(86px + var(--at))}.du-aksi{bottom:-14px;margin:0 -14px;padding:10px 14px}
 #du-pintu{align-items:flex-end;padding:8px}#du-pintu form{width:100%;max-height:62%;padding:14px}#du-pintu h2{display:none}.du-langkah,.du-tab{margin-bottom:8px}#du-putar{left:50%;bottom:calc(62% + 14px);width:100%;justify-content:space-between;padding:0 14px;box-sizing:border-box;pointer-events:none}#du-putar button{pointer-events:auto}#du-putar span{display:none}#du-pilih .k5 canvas{width:min(100%,84px)}#du-pilih .k3 button{flex-direction:row;gap:5px;padding:4px;text-align:left;font-size:12px}#du-pilih .k3 canvas{flex:none;width:44px;margin:0}body #a01-ui.sentuh #a01-kabar{top:calc(90px + var(--at))}}
 @media(orientation:landscape) and (max-height:500px){#du-pintu{padding:6px;align-items:center}#du-pintu form{width:min(430px,58%);max-height:100%}#du-pintu h2,#du-putar span{display:none}#du-pintu form{padding:8px 14px 14px}.du-aksi{bottom:-14px;margin:0 -14px;padding:6px 14px 8px}.du-langkah,.du-tab{margin-bottom:6px}#du-pintu .du-langkah button{min-height:34px}#du-pilih fieldset{margin-bottom:6px}#du-pilih :is(.k3,.k5) button{flex-direction:row;gap:6px;padding:4px;text-align:left}#du-pilih .k3 canvas{flex:none;width:44px;margin:0}#du-pilih .k5 canvas{flex:none;width:64px;margin:0}#du-pilih .k3 button{font-size:12px}#du-pilih .k1 canvas{width:min(100%,56px)}#du-putar{left:auto;right:12px;bottom:10px;width:auto;transform:none;padding:0}#du-bar{left:auto}#du-status{order:9;position:absolute;top:50px;left:auto;right:0}#du-log{height:24vh}#du-kilas{top:58px;width:min(330px,calc(100% - 372px))}body #a01-ui.sentuh #a01-kabar{top:58px}}
+/* HP mendatar: Mikrofon di kiri tombol suara, supaya tidak menyentuh stik kanan */
+@media(pointer:coarse) and (orientation:landscape) and (max-height:500px){#du-bar #du-mik{top:50px;right:-2px}#du-bar #du-status{right:50px}}
 </style>
 </head>
 <body>
@@ -114,15 +116,15 @@ body .vk-h{padding-left:calc(12px + var(--al))!important;padding-right:calc(12px
 <!-- ruang.js (dipandu dosen) tidak dimuat di sini. DUNIA_SERVER kosong: langsung antar perangkat; atau alamat wss:// server -->
 <script>window.__ruang=1;window.DUNIA_SERVER=location.hostname==='luckyprisandy.github.io'?'wss://avatar.poltekkes-ptk.workers.dev':'';</script>
 <script src="rumahsakit/a01-app.js"></script>
-<script src="dunia/tempat-rs.js?v=12270945"></script>
-<script src="dunia/duduk-rs.js?v=12270945"></script>
-<script src="dunia/saring.js?v=12270945"></script>
-<script src="dunia/balok.js?v=12270945"></script>
-<script src="dunia/avatar.js?v=12270945"></script>
-<script src="dunia/rias.js?v=12270945"></script>
-<script src="dunia/jaringan.js?v=12270945"></script>
-<script src="dunia/suara.js?v=12270945"></script>
-<script src="dunia/mikrofon.js?v=12270945"></script>
-<script src="dunia/app.js?v=12270945"></script>
+<script src="dunia/tempat-rs.js?v=12271100"></script>
+<script src="dunia/duduk-rs.js?v=12271100"></script>
+<script src="dunia/saring.js?v=12271100"></script>
+<script src="dunia/balok.js?v=12271100"></script>
+<script src="dunia/avatar.js?v=12271100"></script>
+<script src="dunia/rias.js?v=12271100"></script>
+<script src="dunia/jaringan.js?v=12271100"></script>
+<script src="dunia/suara.js?v=12271100"></script>
+<script src="dunia/mikrofon.js?v=12271100"></script>
+<script src="dunia/app.js?v=12271100"></script>
 </body>
 </html>
