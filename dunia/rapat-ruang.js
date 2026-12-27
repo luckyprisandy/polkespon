@@ -102,10 +102,10 @@ kosong();
 /* tulisan kecil: pakai tingkat gambar yang lebih rinci daripada pilihan bawaan, supaya tidak buram */
 const tajam=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',THREE.ShaderChunk.map_fragment.replace('texture2D( map, vUv )','texture2D( map, vUv, -.8 )'))};return m};
 /* selama duduk menonton presentasi, pandangan mendekat sampai layarnya hampir memenuhi tampilan. Menoleh dari layar mengembalikannya */
-let fokus=false,dekat=0;const sudut=new THREE.Vector3(),UJUNG=[[-1,-1],[1,-1],[1,1],[-1,1]];
-function mendekat(dt){let mau=0,tg=0;const r=fokus&&!K.R.xr.isPresenting&&RUANG[di()-1];if(r){const L=r.L,cx=Math.cos(L.ry)*L.w/2,cz=-Math.sin(L.ry)*L.w/2;cam.updateMatrixWorld();const h=K.R.domElement.clientHeight||600,kv=Math.max(.7,1-130/h);sudut.set(L.x,L.y,L.z).applyMatrix4(cam.matrixWorldInverse);const s=Math.atan2(Math.hypot(sudut.x,sudut.y),-sudut.z);mau=1-THREE.MathUtils.smoothstep(s,.2,.55);
+let fokus=false,dekat=0,skala=1;const sudut=new THREE.Vector3(),UJUNG=[[-1,-1],[1,-1],[1,1],[-1,1]];
+function mendekat(dt){let mau=0,tg=0;const r=fokus&&!K.R.xr.isPresenting&&RUANG[di()-1];if(r){const L=r.L,cx=Math.cos(L.ry)*L.w/2,cz=-Math.sin(L.ry)*L.w/2;cam.updateMatrixWorld();const h=K.R.domElement.clientHeight||600,kv=Math.max(.7,1-130/h);sudut.set(L.x,L.y,L.z).applyMatrix4(cam.matrixWorldInverse);const s=Math.atan2(Math.hypot(sudut.x,sudut.y),-sudut.z);mau=1-THREE.MathUtils.smoothstep(s,.35,.7);
   for(const[a,b]of UJUNG){sudut.set(L.x+a*cx,L.y+b*L.h/2,L.z+a*cz).applyMatrix4(cam.matrixWorldInverse);const d=Math.max(.1,-sudut.z);tg=Math.max(tg,Math.abs(sudut.y)/d/kv,Math.abs(sudut.x)/d/.96/cam.aspect)}}
- dekat+=(mau-dekat)*(1-Math.exp(-dt*4));if(dekat<.01&&!mau){dekat=0;return}if(tg)mendekat.tg=tg;const asal=Math.tan(cam.fov*PI/360),t=Math.min(asal,mendekat.tg||asal);cam.fov=Math.atan(asal+(t-asal)*dekat)*360/PI;cam.updateProjectionMatrix()}
+ dekat+=(mau-dekat)*(1-Math.exp(-dt*4));if(dekat<.01&&!mau){dekat=0;return}if(tg)mendekat.tg=tg/skala;const asal=Math.tan(cam.fov*PI/360),t=Math.min(asal,mendekat.tg||asal);cam.fov=Math.atan(asal+(t-asal)*dekat)*360/PI;cam.updateProjectionMatrix()}
 /* rumah sakit menurunkan ketajaman saat perangkat berat; selama membaca layar rapat ketajamannya ditahan penuh */
 const PENUH=Math.min(devicePixelRatio||1,1.5),aturPR=K.R.setPixelRatio.bind(K.R);K.R.setPixelRatio=v=>{mau0=v;const w=tahan?Math.max(v,PENUH):v;if(w!==K.R.getPixelRatio())aturPR(w)};let mau0=K.R.getPixelRatio(),tahan=false;
 function tahanTajam(v){if(v===tahan)return;tahan=v;/* tombol pindah lantai dan stik disembunyikan supaya tidak menutupi slide */document.documentElement.classList.toggle('du-fokus',v);K.R.setPixelRatio(mau0)}
@@ -142,7 +142,7 @@ const asli=K.cfg.update,p=new THREE.Vector3(),r=new THREE.Euler(),q=new THREE.Eu
  const v=di()?'rapat'+di():'lobi6';if(pilih.value!==v&&document.activeElement!==pilih){pilih.value=v;pilih.classList.add('aktif')}};
 /* tempat duduk Lantai 6 untuk DuniaTempat: [lantai, jenis, x, z, arah, tinggi, tegak] */
 const balik=a=>Math.atan2(Math.sin(a+PI),Math.cos(a+PI));function tempat(){if(!SANTAI.length){const g=[lobi,timur,barat].map(f=>f());g.length=0}const k=([x,z,a])=>[NO,0,x,z,balik(a),.52,.1];/* kursi teater ditaruh terakhir supaya nomor yang lama tidak berubah */return[...KURSI.slice(0,3).flat().map(k),...SANTAI.map(([x,z,a,h])=>[NO,0,x,z,balik(a),h]),...KURSI[3].map(k)]}
-window.DuniaRapat={NO,RUANG,KURSI,masuk,kain,kosong,tempat,di,aktifkan,set fokus(v){fokus=v},get dekat(){return dekat},segar(){if(gambar)gambar.needsUpdate=true},
+window.DuniaRapat={NO,RUANG,KURSI,masuk,kain,kosong,tempat,di,aktifkan,set fokus(v){fokus=v},/* ukuran tampilan pilihan pengguna, 1 = layar pas memenuhi pandangan */set skala(v){skala=v},get skala(){return skala},/* sedang duduk menonton, bukan di VR */get nonton(){return fokus&&!K.R.xr.isPresenting},get dekat(){return dekat},segar(){if(gambar)gambar.needsUpdate=true},
  /* arah pandang dan tengadah dari (x, y, z) ke tengah layar ruang yang sedang dimasuki */
  pandang(x,y,z){const{L}=RUANG[di()-1];return[Math.atan2(x-L.x,z-L.z),Math.atan2(L.y-y,Math.hypot(x-L.x,z-L.z))]}};
 })();
