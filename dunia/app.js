@@ -128,11 +128,20 @@ tahap.addEventListener('pointerdown',e=>{const s=pakai&&e.target.closest('.ks-st
 function periksaPakai(dt){if(pakai){if(ukuran&&!ukuran.siap)lanjutUkur();const pergi=!W.berjalan()||kunci(...W.di())!==pakai.l||Math.hypot(mata.x-pakai.x,mata.z-pakai.z)>(XR()?.9:.45);let stik=false;if(XR())for(const i of R.xr.getSession().inputSources){const g=i.gamepad;if(i.handedness==='left'&&g&&g.axes.length>3&&Math.hypot(g.axes[2],g.axes[3])>.4)stik=true}if(stik)berdiri();else if(pergi)berdiri(true);return}
  if(!TEMPAT.length||(tungguTawar-=dt)>0)return;tungguTawar=.2;const t=cariTempat();if(t!==tawaran){tawaran=t;segarkanPakai()}}
 
+/* ---------- suara ----------
+   Hanya ada di dunia yang memuat suara.js. Langkah orang lain makin pelan bila jauh dan terdengar dari arahnya. */
+const U=window.AVATARSuara&&AVATARSuara.buat(LS.get(localStorage,KUNCI+'_suara')!==0),SUARA=['M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z','M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11','M16 9.5l5 5M21 9.5l-5 5'];
+function aturSuara(v){U.ubah(v);LS.set(localStorage,KUNCI+'_suara',v?1:0);gambarSuara()}
+function gambarSuara(){const t=b('#du-suara');t.setAttribute('aria-pressed',U.nyala);t.title=U.nyala?'Matikan suara':'Nyalakan suara';t.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SUARA[0]}"/><path d="${SUARA[U.nyala?1:2]}"/></svg>`}
+if(U){const t=document.createElement('button');t.type='button';t.id='du-suara';t.setAttribute('aria-label','Suara');t.onclick=()=>aturSuara(!U.nyala);bar.appendChild(t);gambarSuara()}
+function bunyikan(A,p,keras){const n=A.langkah,udara=A.tinggi>.02,arahnya=()=>{const x=p.x-mata.x,z=p.z-mata.z,j=Math.hypot(x,z);return A===saya||j<.3?0:(x*-arah.z+z*arah.x)/j*.8},k=A===saya?keras:keras/(1+Math.pow(Math.hypot(p.x-mata.x,p.z-mata.z)/2.5,2));
+ if(A.napak!==n){if(A.napak!==undefined&&!udara)U.langkah(W.diDalam(p.x,p.z),k,arahnya());A.napak=n}if(A.udara&&!udara)U.mendarat(k*1.2,arahnya());A.udara=udara}
+
 /* ---------- masuk ---------- */
 function bukaPintu(){berdiri();terbuka=true;tombolPakai.hidden=true;tawaran=null;pintu.hidden=false;bar.hidden=true;buka('');document.documentElement.classList.add('du-pintu');putaran=0;keLangkah(aku.g&&!pernah?'id':'avatar');if(!W.berjalan())W.awal();rig.updateMatrixWorld(true);yaw=rig.rotation.y+(W.putarAwal||0)}
 /* sesudah dipindahkan: badan menghadap ke arah pandang, dan perpindahannya tidak dihitung sebagai langkah */
 function lurus(){cam.getWorldPosition(mata);kaki.set(mata.x,rig.position.y,mata.z);dulu.copy(kaki);cam.getWorldDirection(arah);yaw=Math.atan2(-arah.x,-arah.z)}
-function masuk(){terbuka=false;yaw=rig.rotation.y;pintu.hidden=true;bar.hidden=false;document.documentElement.classList.remove('du-pintu');
+function masuk(){if(U)U.buka();terbuka=false;yaw=rig.rotation.y;pintu.hidden=true;bar.hidden=false;document.documentElement.classList.remove('du-pintu');
  if(pernah){J.perbarui();daftarOrang();return}pernah=true;
  /* tersebar di sekitar titik awal supaya tidak saling menumpuk */
  cam.getWorldPosition(mata);W.pindahkan(...W.dekat(mata.x,mata.z+2.5,Math.random()*2.6));lurus();J.mulai();catat('',matchMedia('(pointer:coarse)').matches?'Stik kiri untuk berjalan, stik kanan untuk menoleh. Tekan Chat untuk menyapa.':'W A S D untuk berjalan, Spasi untuk melompat. Tekan Enter atau tombol Chat untuk menyapa.')}
@@ -174,13 +183,16 @@ function hitungKamera(dt){tujuan=null;if(XR()||!W.berjalan())return false;if(W.g
  if(pakai&&ukuran&&!ukuran.siap){mundur=0;return false}
  mundur=d<mundur?d:mundur+(d-mundur)*(1-Math.exp(-dt*5));if(mundur<.7){/* dari mata sendiri, pandangan ikut naik */if(saya.tinggi>0)tujuan=[mata.x,mata.y+saya.tinggi,mata.z,rig.rotation.y,cam.rotation.x];return false}
  if(pakai){samping=0;tujuan=[mata.x-px*mundur,pakai.lantai+pakai.h+(pakai.j?1.3:1.2)-arah.y*mundur*.6,mata.z-pz*mundur,rig.rotation.y,cam.rotation.x-(pakai.j?.42:.24)];return true}
- /* sedikit di atas bahu kanan, supaya orang di depan tidak tertutup avatar sendiri */const y=mata.y+.35-arah.y*mundur;let sx=mata.x-px*mundur,sz=mata.z-pz*mundur;if(W.lega(sx-pz*.75,sz+px*.75)){samping+=((cam.aspect<1?.3:.5)-samping)*(1-Math.exp(-dt*5))}else samping=0;sx-=pz*samping;sz+=px*samping;tujuan=[sx,Math.max(kaki.y+.25,diDalam?Math.min(y,kaki.y+2.45):y),sz,rig.rotation.y,cam.rotation.x];return true}
+ /* sedikit di atas bahu kanan, supaya orang di depan tidak tertutup avatar sendiri */const y=mata.y+.35-arah.y*mundur;let sx=mata.x-px*mundur,sz=mata.z-pz*mundur;if(W.lega(sx-pz*.75,sz+px*.75)){samping+=((cam.aspect<1?.3:.5)-samping)*(1-Math.exp(-dt*5))}else samping=0;sx-=pz*samping;sz+=px*samping;const ty=Math.max(kaki.y+.25,diDalam?Math.min(y,kaki.y+2.45):y);tujuan=[sx,ty,sz,rig.rotation.y,cam.rotation.x-(W.tampakKaki?tunduk(sx,ty,sz):0)];return true}
+/* seberapa jauh kamera perlu menunduk supaya kaki avatar tidak terpotong tepi bawah atau tertutup tombol. Berkurang bila pengguna sengaja mendongak */
+function tunduk(x,y,z){const h=tahap.clientHeight,mendatar=tahap.clientWidth>h,sentuh=matchMedia('(pointer:coarse)').matches,batas=Math.atan(Math.tan(cam.fov*PI/360)*(1-2*(sentuh&&mendatar&&h<=500?18:66)/h)),p=cam.rotation.x;
+ return Math.max(0,Math.min(.24,Math.atan2(y-kaki.y,Math.hypot(x-kaki.x,z-kaki.z))+p-batas))*Math.min(1,(mundur-.7)/.6)*Math.max(0,1-Math.max(0,p)*3)}
 /* ketukan memilih benda menurut kamera yang terlihat, tetapi akibatnya dihitung dari mata */
 addEventListener('pointerup',pasang,true);addEventListener('pointerup',kembali);
 {const m=K.cfg.modes[W.panel],asli=m.onPick,lihat=m.view;m.onPick=(k,h)=>{kembali();asli(k,h)};
  /* di VR: emote lewat panel. Chat di VR menyusul */
  let menu=false;const tampil=v=>()=>{menu=v;K.go(W.panel)};m.view=()=>{if(terbuka||!XR())return lihat();if(!menu){const v=lihat(),q=pilihanPakai();return{...v,opts:[...(q?[q]:[]),...v.opts,{t:'Emote',fn:tampil(true)}]}}
-  const L=Object.keys(T.EMOT).filter(e=>e!=='duduk').map(e=>({t:T.EMOT[e].t,fn:()=>emot(e)})),o=[];for(let i=0;i<L.length;i+=2)o.push(L[i+1]?K.row(L[i],L[i+1]):L[i]);return{tag:`Dunia bersama · ${orang.size+1} orang`,title:'Emote',body:[],opts:[...o,{t:'Kembali',fn:tampil(false)}]}}}
+  const L=Object.keys(T.EMOT).filter(e=>e!=='duduk').map(e=>({t:T.EMOT[e].t,fn:()=>emot(e)})),o=[];for(let i=0;i<L.length;i+=2)o.push(L[i+1]?K.row(L[i],L[i+1]):L[i]);if(U)o.push({t:U.nyala?'Matikan suara':'Nyalakan suara',fn:()=>{aturSuara(!U.nyala);K.go(W.panel)}});return{tag:`Dunia bersama · ${orang.size+1} orang`,title:'Emote',body:[],opts:[...o,{t:'Kembali',fn:tampil(false)}]}}}
 
 /* letak tangan pengguna VR terhadap badannya */
 let tanganku=null;const balik=new THREE.Matrix4(),tg=V(0,0,0);
@@ -200,9 +212,10 @@ K.cfg.update=(dt,t)=>{kembali();asli(dt,t);/* Kampus B mengatur ulang tinggi mat
   if(d){const k=1-Math.exp(-dt*9),x=o.p.x,z=o.p.z;o.p.x+=(d[0]-x)*k;o.p.y+=(d[1]-o.p.y)*k;o.p.z+=(d[2]-z)*k;o.yaw=putar(o.yaw,d[3],k);const w=Math.hypot(o.p.x-x,o.p.z-z)/Math.max(dt,.001);o.laju+=(w-o.laju)*Math.min(1,dt*8)}
   o.A.g.visible=!!sama;o.A.g.position.copy(o.p);o.A.g.rotation.y=o.yaw}
  saya.g.visible=tampak;saya.g.position.copy(kaki);saya.g.rotation.y=terbuka?yaw-serong+putaran:yaw;
- pasang();saya.gerak(dt,terbuka?0:laju,cam);for(const o of orang.values())o.A.gerak(dt,o.laju,cam)};
+ pasang();saya.gerak(dt,terbuka?0:laju,cam);for(const o of orang.values())o.A.gerak(dt,o.laju,cam);
+ if(U){const jalan=!terbuka&&W.berjalan();if(jalan)bunyikan(saya,kaki,.5);for(const o of orang.values())if(jalan&&o.A.g.visible)bunyikan(o.A,o.p,.5);else o.A.napak=undefined;U.suasana(!jalan?false:W.diDalam(mata.x,mata.z),dt)}};
 K.hooks.push(kembali);
 
-window.__DU={TEMPAT,duduki,berdiri,get pakai(){return pakai},get tawaran(){return tawaran},get mundur(){return mundur},J,orang,emot,hampiri,saya,aku,kaki,get siap(){return siap},get geser(){return geser},masukUji(n,a){aku.n=n;if(a){aku.a=a;saya.bentuk(a)}masuk()}};
+window.__DU={U,TEMPAT,duduki,berdiri,get pakai(){return pakai},get tawaran(){return tawaran},get mundur(){return mundur},J,orang,emot,hampiri,saya,aku,kaki,get siap(){return siap},get geser(){return geser},masukUji(n,a){aku.n=n;if(a){aku.a=a;saya.bentuk(a)}masuk()}};
 bukaPintu();saya.mainkan('lambai');daftarOrang();
 })();
