@@ -226,7 +226,7 @@ K.cfg.update=(dt,t)=>{kembali();asli(dt,t);/* Kampus B mengatur ulang tinggi mat
   o.A.g.visible=!!sama;o.A.g.position.copy(o.p);o.A.g.rotation.y=o.yaw}
  saya.g.visible=tampak;saya.g.position.copy(kaki);saya.g.rotation.y=terbuka?yaw-serong+putaran:yaw;
  pasang();saya.gerak(dt,terbuka?0:laju,cam);for(const o of orang.values())o.A.gerak(dt,o.laju,cam);
- if(U){const jalan=!terbuka&&W.berjalan();if(jalan)bunyikan(saya,kaki,.5);for(const o of orang.values())if(jalan&&o.A.g.visible)bunyikan(o.A,o.p,.5);else o.A.napak=undefined;U.suasana(!jalan?false:W.diDalam(mata.x,mata.z),dt);if(W.musik)U.musik(jalan?W.musik(mata.x,mata.z):0);/* musik, suasana, dan langkah mengalah saat ada yang bicara */U.redup(Date.now()-Math.max(bicaraku,adaBicara)<2500?.22:1)}if(M)hitungMik(!terbuka&&W.berjalan());if(Y)Y.tiap(!terbuka&&W.berjalan())};
+ if(U){const jalan=!terbuka&&W.berjalan();if(jalan)bunyikan(saya,kaki,.5);for(const o of orang.values())if(jalan&&o.A.g.visible)bunyikan(o.A,o.p,.5);else o.A.napak=undefined;U.suasana(!jalan?false:W.diDalam(mata.x,mata.z),dt);if(W.musik)U.musik(jalan?W.musik(mata.x,mata.z):0);/* musik, suasana, dan langkah mengalah saat ada yang bicara */U.redup(Date.now()-Math.max(bicaraku,adaBicara)<2500?.22:1)}if(M)hitungMik(!terbuka&&W.berjalan());if(Y){Y.tiap(!terbuka&&W.berjalan());DuniaRapat.fokus=!!pakai&&Y.adaGambar}};
 K.hooks.push(kembali);
 
 window.__DU={U,M,get Y(){return Y},aturMik,TEMPAT,duduki,berdiri,get pakai(){return pakai},get tawaran(){return tawaran},get mundur(){return mundur},J,orang,emot,hampiri,saya,aku,kaki,get siap(){return siap},get geser(){return geser},masukUji(n,a){aku.n=n;if(a){aku.a=a;saya.bentuk(a)}masuk()}};

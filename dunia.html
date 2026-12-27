@@ -100,6 +100,8 @@ body .vk-h{padding-left:calc(12px + var(--al))!important;padding-right:calc(12px
 #du-rapat span{padding:6px 11px;border-radius:8px;background:rgba(10,40,40,.82);color:#fff}
 :is(#du-rapat,#ra-penuh) button:focus-visible{outline:3px solid #c6dc1d;outline-offset:2px}
 #ra-penuh{position:absolute;inset:0;z-index:6;overflow:hidden;background:#071a1a;touch-action:none;cursor:grab}#ra-penuh img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+/* duduk menonton presentasi */
+.du-fokus :is(#a01-tampak,.ks){display:none!important}.du-fokus #vk-stage #du-pakai{top:auto;bottom:calc(10px + var(--ab))}
 /* diperbesar: semua tombol di jalur bawah, supaya tidak ada yang menutupi slide */
 #ra-penuh{--jalur:calc(60px + var(--ab))}#ra-penuh img{height:calc(100% - var(--jalur))}#ra-kendali{position:absolute;left:0;right:0;bottom:0;height:var(--jalur);box-sizing:border-box;padding:0 calc(8px + var(--al)) var(--ab);display:flex;gap:6px;align-items:center;background:#071a1a;cursor:default}#ra-kendali [hidden]{display:none}
 #ra-kendali span{min-width:44px;text-align:center;color:#fff;font:600 15px Inter,system-ui,sans-serif}#ra-kendali [data-k=mundur],#ra-kendali [data-k=maju]{min-width:56px;padding:0;font-size:24px;line-height:1;background:#c6dc1d;border-color:#c6dc1d;color:#0a3232}#ra-kendali [data-k=mundur]{margin-left:10px}#ra-kendali [data-k=henti]{margin-left:10px;background:#a3231b;border-color:#fff;color:#fff}#ra-kendali button:disabled{opacity:.4;cursor:default}
@@ -132,17 +134,17 @@ body .vk-h{padding-left:calc(12px + var(--al))!important;padding-right:calc(12px
 <!-- ruang.js (dipandu dosen) tidak dimuat di sini. DUNIA_SERVER kosong: langsung antar perangkat; atau alamat wss:// server -->
 <script>window.__ruang=1;window.DUNIA_SERVER=location.hostname==='luckyprisandy.github.io'?'wss://avatar.poltekkes-ptk.workers.dev':'';</script>
 <script src="rumahsakit/a01-app.js"></script>
-<script src="dunia/rapat-ruang.js?v=12271500"></script>
-<script src="dunia/tempat-rs.js?v=12271500"></script>
-<script src="dunia/duduk-rs.js?v=12271500"></script>
-<script src="dunia/saring.js?v=12271500"></script>
-<script src="dunia/balok.js?v=12271500"></script>
-<script src="dunia/avatar.js?v=12271500"></script>
-<script src="dunia/rias.js?v=12271500"></script>
-<script src="dunia/jaringan.js?v=12271500"></script>
-<script src="dunia/suara.js?v=12271500"></script>
-<script src="dunia/mikrofon.js?v=12271500"></script>
-<script src="dunia/rapat.js?v=12271500"></script>
-<script src="dunia/app.js?v=12271500"></script>
+<script src="dunia/rapat-ruang.js?v=12271600"></script>
+<script src="dunia/tempat-rs.js?v=12271600"></script>
+<script src="dunia/duduk-rs.js?v=12271600"></script>
+<script src="dunia/saring.js?v=12271600"></script>
+<script src="dunia/balok.js?v=12271600"></script>
+<script src="dunia/avatar.js?v=12271600"></script>
+<script src="dunia/rias.js?v=12271600"></script>
+<script src="dunia/jaringan.js?v=12271600"></script>
+<script src="dunia/suara.js?v=12271600"></script>
+<script src="dunia/mikrofon.js?v=12271600"></script>
+<script src="dunia/rapat.js?v=12271600"></script>
+<script src="dunia/app.js?v=12271600"></script>
 </body>
 </html>

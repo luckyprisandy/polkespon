@@ -7,7 +7,7 @@ let lalu=null,berubah=0,terkirim=0,perluTajam=false,sibuk=false,sesi=0,pembaca=n
 setInterval(()=>{postMessage({detak:1});if(perluTajam&&!sibuk&&performance.now()-berubah>DIAM)kirim(true)},250);
 /* ada titik yang berubah nyata dibanding gambar terakhir */
 function beda(){h.drawImage(k,0,0,320,180);const d=h.getImageData(0,0,320,180).data;let n=!lalu;if(lalu)for(let i=0;i<d.length;i+=4)if(Math.abs(d[i]-lalu[i])+Math.abs(d[i+1]-lalu[i+1])+Math.abs(d[i+2]-lalu[i+2])>14){n=true;break}lalu=d;return n}
-function pasang(s,w0,h0){const u=Math.min(1,1920/w0,1200/h0),w=Math.max(2,Math.round(w0*u)),t=Math.max(2,Math.round(h0*u));if(k.width!==w||k.height!==t){k.width=w;k.height=t;lalu=null}g.imageSmoothingQuality='high';g.drawImage(s,0,0,w,t)}
+function pasang(s,w0,h0){const u=Math.min(1,2560/w0,1600/h0),w=Math.max(2,Math.round(w0*u)),t=Math.max(2,Math.round(h0*u));if(k.width!==w||k.height!==t){k.width=w;k.height=t;lalu=null}g.imageSmoothingQuality='high';g.drawImage(s,0,0,w,t)}
 async function jadi(s,m){let b=await s.convertToBlob({type:jenis,quality:m});if(b.type!==jenis){/* Safari belum bisa membuat WebP */jenis='image/jpeg';b=await s.convertToBlob({type:jenis,quality:m})}return b}
 async function kirim(tajam){sibuk=true;const n=sesi;try{let s=k;if(!tajam&&k.width>1280){const q=1280/k.width;s=new OffscreenCanvas(1280,Math.round(k.height*q));s.getContext('2d',{alpha:false}).drawImage(k,0,0,s.width,s.height)}
   if(tajam)perluTajam=false;const w=k.width,t=k.height;let b=await jadi(s,tajam?.92:.6);for(const m of[.8,.6,.4])if(b.size>MAKS*(tajam?.6:.3))b=await jadi(s,m);if(n===sesi&&b.size<=MAKS){const biner=await b.arrayBuffer();if(n===sesi)postMessage({biner,w,h:t},[biner])}}catch(e){postMessage({galat:String(e)})}terkirim=performance.now();sibuk=false}

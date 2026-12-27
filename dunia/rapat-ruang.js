@@ -4,7 +4,7 @@
 const A=window.__A01;if(!A)return;
 const{VH,K}=A,{Alat,N}=VH.ALAT,{rig,cam,S}=K,PI=Math.PI,NO=7,c=.15,X=7.2,Z0=-4,Z1=11.6,H=5.55,KAYU=0xb67a45,TUA=0x9a5f33,NAIK=VH.UKURAN.ATAP-c+4.25,GELAP=0x23292b,TEAL=0x006b68,PUTIH=0xf3efe4;
 /* layar: lebar, tinggi, tengahnya */
-const LAYAR={w:7.5,h:4.22,y:c+1.02+2.11,z:Z1-.13},SISI=[2.45,3.4,4.35,5.3,6.25,7.2],BELAKANG=[-1.65,-.55,.55,1.65],KURSI=[];
+const LAYAR={w:8.25,h:4.64,y:c+.6+2.32,z:Z1-.13},SISI=[2.45,3.4,4.35,5.3,6.25,7.2],BELAKANG=[-1.65,-.55,.55,1.65],KURSI=[];
 /* arah hadap kursi: ke layar, tetapi tetap cukup menghadap mejanya. a = 0 berarti ke +z */
 for(const s of[-1,1])for(const z of SISI)KURSI.push([s*3.12,z,-s*Math.max(Math.atan2(3.12,LAYAR.z-z),.7)]);
 for(const x of BELAKANG)KURSI.push([x,.88,Math.atan2(-x,LAYAR.z-.88)]);
@@ -13,7 +13,7 @@ function kursi(B,x,z,a){const q=new Alat(B,x,z,a),w=TEAL;q.bintang(0,0,.29);q.s(
 function bangun(){const B=new VH.Zona('l7rapat',VH.ALAT.BAHAN);B.dalam=true;const T=VH.ALAT.BAHAN;
  /* dinding belakang dengan pintu lift */const kayu={k:'kayu',gain:1.25};B.kotak(-X,-1,c,H,Z0-.12,Z0,KAYU,kayu);B.kotak(1,X,c,H,Z0-.12,Z0,KAYU,kayu);B.kotak(-1,1,2.5,H,Z0-.12,Z0,KAYU,kayu);
  for(const s of[-1,1])B.kotak(s*1.02-.06,s*1.02+.06,c,2.62,Z0+.0,Z0+.08,GELAP);B.kotak(-1.08,1.08,2.5,2.62,Z0,Z0+.08,GELAP);
- /* dinding layar: gelap di belakang layar supaya tulisannya menonjol */B.kotak(-X,X,c,H,Z1,Z1+.15,0x3b4b4e,{gain:1.1});for(const s of[-1,1])for(let i=0;i<9;i++){const x=s*(4.35+i*.32);B.kotak(x-.09,x+.09,c,H,Z1-.05,Z1,TUA,kayu)}
+ /* dinding layar: gelap di belakang layar supaya tulisannya menonjol */B.kotak(-X,X,c,H,Z1,Z1+.15,0x3b4b4e,{gain:1.1});for(const s of[-1,1])for(let i=0;i<8;i++){const x=s*(4.6+i*.32);B.kotak(x-.09,x+.09,c,H,Z1-.05,Z1,TUA,kayu)}
  B.kotak(-LAYAR.w/2-.09,LAYAR.w/2+.09,LAYAR.y-LAYAR.h/2-.09,LAYAR.y+LAYAR.h/2+.09,Z1-.12,Z1,0x111517);
  /* sisi kiri dan kanan: jendela dari dekat lantai sampai hampir plafon */
  for(const s of[-1,1]){const k=(z0,z1,y0,y1,w,o)=>B.kotak(Math.min(s*X,s*(X+.14)),Math.max(s*X,s*(X+.14)),y0,y1,z0,z1,w,o);k(Z0,-2.6,c,H,PUTIH,{gain:1.5});k(Z1-1.2,Z1,c,H,PUTIH,{gain:1.5});k(-2.6,Z1-1.2,c,.62,KAYU,kayu);k(-2.6,Z1-1.2,4.75,H,PUTIH,{gain:1.5});for(let i=0;i<=6;i++){const z=-2.6+i*(Z1+1.4)/6;B.kotak(s*(X+.07)-.045,s*(X+.07)+.045,.62,4.75,z-.04,z+.04,GELAP)}
@@ -39,9 +39,19 @@ function luar(){VH.ltBangun=1;const B=new VH.Zona('l7luar',VH.ALAT.BAHAN),y=NAIK
 const kain=document.createElement('canvas'),HP=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<700;kain.width=HP?1280:1920;kain.height=HP?720:1080;
 function kosong(){const g=kain.getContext('2d'),w=kain.width,h=kain.height,u=h/1080,G=g.createLinearGradient(0,0,w,h);G.addColorStop(0,'#00514f');G.addColorStop(1,'#0a7f78');g.fillStyle=G;g.fillRect(0,0,w,h);g.fillStyle='#c6dc1d';g.fillRect(140*u,360*u,120*u,12*u);g.fillStyle='#fff';g.font=`700 ${128*u}px Inter,system-ui,sans-serif`;g.fillText('Ruang Rapat',136*u,520*u);g.font=`500 ${52*u}px Inter,system-ui,sans-serif`;g.fillText('Lantai 6 · Rumah Sakit AVATAR',140*u,610*u);g.fillStyle='#d5efec';g.font=`500 ${42*u}px Inter,system-ui,sans-serif`;g.fillText('Pilih Bagikan layar atau Buka berkas untuk mulai presentasi.',140*u,760*u)}
 kosong();
+/* tulisan kecil: pakai tingkat gambar yang lebih rinci daripada pilihan bawaan, supaya tidak buram */
+const tajam=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',THREE.ShaderChunk.map_fragment.replace('texture2D( map, vUv )','texture2D( map, vUv, -.8 )'))};return m};
+/* selama duduk menonton presentasi, pandangan mendekat sampai layarnya hampir memenuhi tampilan. Menoleh dari layar mengembalikannya */
+let fokus=false,dekat=0;const sudut=new THREE.Vector3(),UJUNG=[[-1,-1],[1,-1],[1,1],[-1,1]];
+function mendekat(dt){let mau=0,tg=0;if(fokus&&VH.lantaiKini===NO&&!K.R.xr.isPresenting){cam.updateMatrixWorld();const h=K.R.domElement.clientHeight||600,kv=Math.max(.7,1-130/h);sudut.set(0,LAYAR.y,LAYAR.z).applyMatrix4(cam.matrixWorldInverse);const s=Math.atan2(Math.hypot(sudut.x,sudut.y),-sudut.z);mau=1-THREE.MathUtils.smoothstep(s,.2,.55);
+  for(const[a,b]of UJUNG){sudut.set(a*LAYAR.w/2,LAYAR.y+b*LAYAR.h/2,LAYAR.z).applyMatrix4(cam.matrixWorldInverse);const d=Math.max(.1,-sudut.z);tg=Math.max(tg,Math.abs(sudut.y)/d/kv,Math.abs(sudut.x)/d/.96/cam.aspect)}}
+ dekat+=(mau-dekat)*(1-Math.exp(-dt*4));if(dekat<.01&&!mau){dekat=0;return}if(tg)mendekat.tg=tg;const asal=Math.tan(cam.fov*PI/360),t=Math.min(asal,mendekat.tg||asal);cam.fov=Math.atan(asal+(t-asal)*dekat)*360/PI;cam.updateProjectionMatrix()}
+/* rumah sakit menurunkan ketajaman saat perangkat berat; selama membaca layar rapat ketajamannya ditahan penuh */
+const PENUH=Math.min(devicePixelRatio||1,1.5),aturPR=K.R.setPixelRatio.bind(K.R);K.R.setPixelRatio=v=>{mau0=v;const w=tahan?Math.max(v,PENUH):v;if(w!==K.R.getPixelRatio())aturPR(w)};let mau0=K.R.getPixelRatio(),tahan=false;
+function tahanTajam(v){if(v===tahan)return;tahan=v;/* tombol pindah lantai dan stik disembunyikan supaya tidak menutupi slide */document.documentElement.classList.toggle('du-fokus',v);K.R.setPixelRatio(mau0)}
 let gambar=null;function siapkan(L){if(L.grup)return;const g=new THREE.Group();VH.ltBangun=1;const B=bangun();g.add(L.zona.l7rapat=B.bangun());
  const lantai=new THREE.Mesh(new THREE.PlaneGeometry(X*2,Z1-Z0),new THREE.MeshBasicMaterial({map:CARPET()}));lantai.rotation.x=-PI/2;lantai.position.set(0,c,(Z0+Z1)/2);L.zona.l7rapat.add(lantai,bayangan());
- gambar=new THREE.CanvasTexture(kain);gambar.encoding=THREE.sRGBEncoding;gambar.anisotropy=8;gambar.minFilter=THREE.LinearMipmapLinearFilter;const m=new THREE.Mesh(new THREE.PlaneGeometry(LAYAR.w,LAYAR.h),new THREE.MeshBasicMaterial({map:gambar,fog:false}));m.rotation.y=PI;m.position.set(0,LAYAR.y,LAYAR.z);L.zona.l7rapat.add(m);
+ gambar=new THREE.CanvasTexture(kain);gambar.encoding=THREE.sRGBEncoding;gambar.anisotropy=8;gambar.minFilter=THREE.LinearMipmapLinearFilter;const m=new THREE.Mesh(new THREE.PlaneGeometry(LAYAR.w,LAYAR.h),tajam(new THREE.MeshBasicMaterial({map:gambar,fog:false})));m.rotation.y=PI;m.position.set(0,LAYAR.y,LAYAR.z);L.zona.l7rapat.add(m);
  VH.HALANGAN[NO]=[...B.halangan,[-1.6,-1,-6.8,-3.9],[1,1.6,-6.8,-3.9],[-1.6,1.6,-7,-6.35]];S.add(L.grup=g);g.visible=false}
 const L=VH.LANTAI_GEDUNG[NO]={no:NO,nama:'Lantai 6',alas:NAIK,papan:[],ket:[],pintu:{},bagian:{},zona:{},grup:null};
 VH.TINGGI[NO]=(x,z)=>Math.abs(x)<X&&z>Z0-.2&&z<Z1?c:0;
@@ -58,10 +68,10 @@ const PAPAN=(()=>{const k=document.createElement('canvas');k.width=512;k.height=
 async function masuk(){const s=A.status();if(s.sibuk)return false;if(s.lt!==NO)await A.pindah(NO,()=>A.tempatkan('lobi'));return VH.lantaiKini===NO}
 document.getElementById('a01-ui').addEventListener('change',e=>{if(e.target.value!=='rapat')return;e.stopImmediatePropagation();masuk();e.target.blur()},true);
 /* rumah sakit tidak mengenal titik bernama 'lt7': sesudah naik lift, namanya disamakan dengan lobi supaya pengunjung bisa berjalan */
-const asli=K.cfg.update,p=new THREE.Vector3(),r=new THREE.Euler(),q=new THREE.Euler();K.cfg.update=(dt,t)=>{asli(dt,t);/* terlihat dari halaman, kamera luar, dan Rooftop */const n=VH.lantaiKini;cam.getWorldPosition(p);LUAR.position.y=VH.zona.kawasan.position.y;PAPAN.visible=n!==NO&&Math.abs(p.x)<17&&p.z>-4&&(n!==1||VH.tinggi(p.x,p.z)>0);LUAR.visible=n===6||n===1&&VH.tinggi(p.x,p.z)===0;if(n!==NO){const w=document.getElementById('a01-rapat');if(w.getAttribute('aria-pressed')!=='false')w.setAttribute('aria-pressed',false);return}const s=A.status();if(s.kini==='lt'+NO&&!s.sibuk){p.copy(rig.position);r.copy(rig.rotation);q.copy(cam.rotation);A.tempatkan('lobi');rig.position.copy(p);rig.rotation.copy(r);if(!K.R.xr.isPresenting)cam.rotation.copy(q)}
+const asli=K.cfg.update,p=new THREE.Vector3(),r=new THREE.Euler(),q=new THREE.Euler();K.cfg.update=(dt,t)=>{asli(dt,t);mendekat(dt);tahanTajam(dekat>.5);/* terlihat dari halaman, kamera luar, dan Rooftop */const n=VH.lantaiKini;cam.getWorldPosition(p);LUAR.position.y=VH.zona.kawasan.position.y;PAPAN.visible=n!==NO&&Math.abs(p.x)<17&&p.z>-4&&(n!==1||VH.tinggi(p.x,p.z)>0);LUAR.visible=n===6||n===1&&VH.tinggi(p.x,p.z)===0;if(n!==NO){const w=document.getElementById('a01-rapat');if(w.getAttribute('aria-pressed')!=='false')w.setAttribute('aria-pressed',false);return}const s=A.status();if(s.kini==='lt'+NO&&!s.sibuk){p.copy(rig.position);r.copy(rig.rotation);q.copy(cam.rotation);A.tempatkan('lobi');rig.position.copy(p);rig.rotation.copy(r);if(!K.R.xr.isPresenting)cam.rotation.copy(q)}
  const w=document.getElementById('a01-rapat');if(w.getAttribute('aria-pressed')!=='true'){w.setAttribute('aria-pressed',true);for(const t of document.querySelectorAll('#a01-tampak button[data-k]'))t.setAttribute('aria-pressed',false)}
  if(pilih.value!=='rapat'){pilih.value='rapat';pilih.classList.add('aktif')}};
-window.DuniaRapat={NO,LAYAR,KURSI,masuk,kain,kosong,LUAR,segar(){if(gambar)gambar.needsUpdate=true},di:()=>VH.lantaiKini===NO,
+window.DuniaRapat={NO,LAYAR,KURSI,masuk,kain,kosong,LUAR,set fokus(v){fokus=v},get dekat(){return dekat},segar(){if(gambar)gambar.needsUpdate=true},di:()=>VH.lantaiKini===NO,
  /* arah pandang dan tengadah dari (x, y, z) ke tengah layar */
- pandang:(x,y,z)=>[Math.atan2(x,z-LAYAR.z),Math.atan2(LAYAR.y-.25-y,Math.hypot(x,z-LAYAR.z))]};
+ pandang:(x,y,z)=>[Math.atan2(x,z-LAYAR.z),Math.atan2(LAYAR.y-y,Math.hypot(x,z-LAYAR.z))]};
 })();
