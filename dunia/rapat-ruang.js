@@ -49,6 +49,8 @@ VH.TINGGI[NO]=(x,z)=>Math.abs(x)<X&&z>Z0-.2&&z<Z1?c:0;
 const LUAR=luar();S.add(LUAR);
 const muat=VH.muatLantai;VH.muatLantai=async(n,s)=>{if(n===NO){siapkan(L);return L}const g=L.grup;L.grup=null;try{return await muat(n,s)}finally{L.grup=g;if(g)g.visible=false}};
 const pilih=document.querySelector('#a01-ruang');{const g=document.createElement('optgroup');g.label='Lantai 6';g.innerHTML='<option value="rapat">Ruang rapat virtual</option>';pilih.insertBefore(g,pilih.children[1])}
+/* keterangan di kepala halaman */
+{const p=document.querySelector('.vk-h p'),w=p&&document.createTreeWalker(p,4);for(let n;w&&(n=w.nextNode());)n.data=n.data.replace('lantai 1 sampai 5, dan rooftop','lantai 1 sampai 6, dan rooftop')}
 /* tombol di samping tombol lift lantai lain */
 {const t=document.createElement('button');t.type='button';t.textContent='Lantai 6, ruang rapat';t.onclick=()=>masuk();t.id='a01-rapat';const w=document.getElementById('a01-tampak');w.insertBefore(t,pilih)}
 /* papan di samping pintu lift tiap lantai */

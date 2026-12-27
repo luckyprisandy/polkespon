@@ -100,11 +100,15 @@ body .vk-h{padding-left:calc(12px + var(--al))!important;padding-right:calc(12px
 #du-rapat span{padding:6px 11px;border-radius:8px;background:rgba(10,40,40,.82);color:#fff}
 :is(#du-rapat,#ra-penuh) button:focus-visible{outline:3px solid #c6dc1d;outline-offset:2px}
 #ra-penuh{position:absolute;inset:0;z-index:6;overflow:hidden;background:#071a1a;touch-action:none;cursor:grab}#ra-penuh img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
-#ra-penuh button{position:absolute;left:calc(8px + var(--al));top:calc(8px + var(--at));z-index:1}
+/* diperbesar: semua tombol di jalur bawah, supaya tidak ada yang menutupi slide */
+#ra-penuh{--jalur:calc(60px + var(--ab))}#ra-penuh img{height:calc(100% - var(--jalur))}#ra-kendali{position:absolute;left:0;right:0;bottom:0;height:var(--jalur);box-sizing:border-box;padding:0 calc(8px + var(--al)) var(--ab);display:flex;gap:6px;align-items:center;background:#071a1a;cursor:default}#ra-kendali [hidden]{display:none}
+#ra-kendali span{min-width:44px;text-align:center;color:#fff;font:600 15px Inter,system-ui,sans-serif}#ra-kendali [data-k=mundur],#ra-kendali [data-k=maju]{min-width:56px;padding:0;font-size:24px;line-height:1;background:#c6dc1d;border-color:#c6dc1d;color:#0a3232}#ra-kendali [data-k=mundur]{margin-left:10px}#ra-kendali [data-k=henti]{margin-left:10px;background:#a3231b;border-color:#fff;color:#fff}#ra-kendali button:disabled{opacity:.4;cursor:default}
+.ra-besar #vk-stage #du-bar{top:auto;left:auto;bottom:calc(8px + var(--ab));right:calc(60px + var(--ar))}.ra-besar #du-bar :is(#du-status,[data-p=emot],[data-p=orang],#du-pandang){display:none!important}.ra-besar #vk-stage #du-bar :is(#du-suara,#du-mik){position:static}.ra-besar #vk-stage>.ks-penuh{top:auto;bottom:calc(8px + var(--ab))}
 .ra-besar :is(#a01-ui>*,.ks,#du-pakai,#du-kilas,#du-rapat){display:none!important}
 @media(pointer:coarse),(max-width:760px){.du-dirapat #du-kilas{top:calc(192px + var(--at))}#du-rapat{top:calc(92px + var(--at));left:calc(8px + var(--al));right:calc(60px + var(--ar));justify-content:flex-start}#du-rapat button{padding:0 11px;font-size:13px}}
 @media(pointer:coarse) and (orientation:landscape) and (max-height:500px){#du-rapat{top:calc(58px + var(--at));right:calc(120px + var(--ar))}.du-dirapat #du-kilas{top:112px}}
-@media(max-width:760px) and (orientation:portrait){.ra-besar #ra-penuh button{top:calc(92px + var(--at))}}
+/* HP tegak: dua baris, tombol slide di atas */
+@media(max-width:760px) and (orientation:portrait){#ra-penuh{--jalur:calc(114px + var(--ab))}#ra-kendali{align-items:flex-start;padding-top:6px;gap:5px}#ra-kendali span{line-height:44px}#ra-kendali button{padding:0 11px;font-size:13px}#ra-kendali [data-k=mundur],#ra-kendali [data-k=henti]{margin-left:4px}}
 /* HP mendatar: Mikrofon di kiri tombol suara, supaya tidak menyentuh stik kanan */
 @media(pointer:coarse) and (orientation:landscape) and (max-height:500px){#du-bar #du-mik{top:50px;right:-2px}#du-bar #du-status{right:50px}}
 </style>
@@ -128,17 +132,17 @@ body .vk-h{padding-left:calc(12px + var(--al))!important;padding-right:calc(12px
 <!-- ruang.js (dipandu dosen) tidak dimuat di sini. DUNIA_SERVER kosong: langsung antar perangkat; atau alamat wss:// server -->
 <script>window.__ruang=1;window.DUNIA_SERVER=location.hostname==='luckyprisandy.github.io'?'wss://avatar.poltekkes-ptk.workers.dev':'';</script>
 <script src="rumahsakit/a01-app.js"></script>
-<script src="dunia/rapat-ruang.js?v=12271400"></script>
-<script src="dunia/tempat-rs.js?v=12271400"></script>
-<script src="dunia/duduk-rs.js?v=12271400"></script>
-<script src="dunia/saring.js?v=12271400"></script>
-<script src="dunia/balok.js?v=12271400"></script>
-<script src="dunia/avatar.js?v=12271400"></script>
-<script src="dunia/rias.js?v=12271400"></script>
-<script src="dunia/jaringan.js?v=12271400"></script>
-<script src="dunia/suara.js?v=12271400"></script>
-<script src="dunia/mikrofon.js?v=12271400"></script>
-<script src="dunia/rapat.js?v=12271400"></script>
-<script src="dunia/app.js?v=12271400"></script>
+<script src="dunia/rapat-ruang.js?v=12271500"></script>
+<script src="dunia/tempat-rs.js?v=12271500"></script>
+<script src="dunia/duduk-rs.js?v=12271500"></script>
+<script src="dunia/saring.js?v=12271500"></script>
+<script src="dunia/balok.js?v=12271500"></script>
+<script src="dunia/avatar.js?v=12271500"></script>
+<script src="dunia/rias.js?v=12271500"></script>
+<script src="dunia/jaringan.js?v=12271500"></script>
+<script src="dunia/suara.js?v=12271500"></script>
+<script src="dunia/mikrofon.js?v=12271500"></script>
+<script src="dunia/rapat.js?v=12271500"></script>
+<script src="dunia/app.js?v=12271500"></script>
 </body>
 </html>
