@@ -11,9 +11,9 @@ const bersih=(s,n)=>String(s==null?'':s).normalize('NFKC').replace(/[\u0000-\u00
 const tutupi=s=>s.split(' ').map(k=>POLA.test(datar(k))?'•••':k).join(' ');
 const EMOT=['lambai','salam','tepuk','jempol','joget','lompat','duduk',/* satu lompatan, dari tombol Spasi */'loncat'],BATAS=[5,9,6,10,5,2];
 /* ruang rapat di Lantai 6 rumah sakit (nomor 7): [x0, x1, z0, z1] */
-const RAPAT=[[18.4,37.4,9.06,24.1],[-28,-18.4,9.66,24.1],[-28,-18.4,2.42,9.54],/* Ruang Teater */[20.2,35.6,-17.2,-3.75]];
+const RAPAT=[[18.4,37.4,9.06,24.1],[-28,-18.4,9.66,24.1],[-28,-18.4,2.42,9.54],/* Ruang Teater */[20.2,35.6,-17.2,-3.75],/* Ruang Serbaguna */[-37.4,-18.4,-27.6,-.5]];
 globalThis.AVATARSaring={MAKS:32,
- /* nomor ruang rapat (1 sampai 4) tempat pose d berada, atau 0 */
+ /* nomor ruang rapat (1 sampai 5) tempat pose d berada, atau 0 */
  ruangRapat:d=>d&&d[4]===0&&d[5]===7?RAPAT.findIndex(([a,b,c,e])=>d[0]>a&&d[0]<b&&d[2]>c&&d[2]<e)+1:0,
  emot:e=>EMOT.includes(e),
  /* pilihan tampilan: [kulit, kepala, warna, baju, bawahan, gender], jumlahnya sama dengan PILIHAN di avatar.js */
