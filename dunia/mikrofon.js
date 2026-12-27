@@ -35,13 +35,13 @@ window.AVATARMikrofon={bisa:!!(navigator.mediaDevices&&navigator.mediaDevices.ge
   /* keras suara sendiri, 0 sampai 1 */
   get level(){if(!ukur)return 0;ukur.a.getFloatTimeDomainData(ukur.d);let e=0;for(const v of ukur.d)e+=v*v;return Math.min(1,Math.sqrt(e/512)*8)},
   atur(L){const k=Date.now(),ada=new Set();boleh.clear();for(const q of L){ada.add(q.id);if(q.boleh&&(nyala||q.mik))boleh.add(q.id);const p=P.get(q.id),perlu=q.dekat&&(nyala||q.mik);
-    if(p){p.tidakPerlu=perlu?0:p.tidakPerlu||k;if(!perlu&&k-p.tidakPerlu>LEPAS){tutup(q.id);continue}if(perlu&&p.pc.connectionState!=='connected'&&k-p.mulai>SABAR){tutup(q.id);gagal(q.id);continue}
+    if(p){p.tidakPerlu=perlu?0:p.tidakPerlu||k;if(!perlu&&k-p.tidakPerlu>LEPAS){tutup(q.id);continue}if(perlu&&p.pc.connectionState!=='connected'&&k-p.mulai>(/* tawaran belum dijawab */p.pc.signalingState==='have-local-offer'?SABAR/2:SABAR)){tutup(q.id);gagal(q.id);continue}
      const keras=q.mik&&q.dekat?q.keras:0;p.keras+=(keras-p.keras)*.35;if(p.w)p.w.g.gain.value=p.keras;else{p.el.volume=Math.max(0,Math.min(1,p.keras));p.el.muted=keras<=0}if(keras>0&&p.el.srcObject&&p.el.paused)p.el.play().catch(()=>{});
      const r=q.mik&&p.tr&&p.tr.receiver.getSynchronizationSources?p.tr.receiver.getSynchronizationSources()[0]:null;if(r&&r.audioLevel>.012&&performance.timeOrigin+performance.now()-r.timestamp<600)p.bicara=k}
     else if(perlu&&!sibuk.has(q.id)){const c=coba.get(q.id);if(c&&k<c.lagi)continue;if(o.saya()<q.id)mulaiTawar(q.id);else{/* yang nomornya lebih kecil selalu yang menawarkan, jadi tawaran tidak pernah bersilangan */const m=c||{n:0};m.lagi=k+6000;coba.set(q.id,m);o.kirim(q.id,{j:'minta'})}}}
    for(const id of[...P.keys()])if(!ada.has(id))tutup(id);for(const id of[...coba.keys()])if(!ada.has(id))coba.delete(id)},
   /* hanya melayani orang yang memang berada di dekat, supaya suara tidak bisa diambil dari jauh */
-  dari(id,d,lagi){if(!d||typeof d!=='object')return;if(!boleh.has(id)){/* posisinya mungkin baru sampai sesaat lagi */if(!lagi)setTimeout(()=>this.dari(id,d,true),700);return}if(d.j==='minta'){const p=P.get(id);if(o.saya()<id&&!(p&&(p.pc.connectionState==='connected'||Date.now()-p.mulai<5000)))mulaiTawar(id)}
+  dari(id,d,lagi=0){if(!d||typeof d!=='object')return;if(!boleh.has(id)){/* posisinya mungkin baru sampai sesaat lagi */if(lagi<10)setTimeout(()=>this.dari(id,d,lagi+1),400);return}if(d.j==='minta'){const p=P.get(id);if(o.saya()<id&&!(p&&(p.pc.connectionState==='connected'||Date.now()-p.mulai<5000)))mulaiTawar(id)}
    else if(d.j==='tawar'&&typeof d.s==='string'&&id<o.saya())jawab(id,d);
    else if(d.j==='jawab'&&typeof d.s==='string'){const p=P.get(id);if(p&&p.n===d.n&&p.pc.signalingState==='have-local-offer')p.pc.setRemoteDescription({type:'answer',sdp:hemat(d.s)}).catch(()=>{tutup(id);gagal(id)})}},
   bicara:id=>{const p=P.get(id);return!!p&&Date.now()-p.bicara<450},
