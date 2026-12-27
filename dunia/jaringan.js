@@ -78,7 +78,7 @@ function buat(o){
   if(k-terakhirPusat>(lewatServer?20000:9000)){simpulHilang();return}
   const d=o.pose(),s=JSON.stringify(d);
   /* lewat server: posisi dikirim hanya bila berubah, dan selebihnya cukup 'ping' yang dijawab tanpa membangunkan ruang */
-  if(lewatServer){if(s!==poseLalu&&k-tPose>190){poseLalu=s;tPose=k;kirim(pusat,{t:'p',d})}else if(k-Math.max(tPose,tPing)>5000){tPing=k;kirim(pusat,'ping')}return}
+  if(lewatServer){if(s!==poseLalu&&k-tPose>190){poseLalu=s;tPose=k;kirim(pusat,{t:'p',d})}/* ping tetap dikirim selagi bergerak: kiriman posisi tidak dijawab server, jadi tanpa ini orang yang bergerak sendirian mengira sambungannya putus */if(k-tPing>5000){tPing=k;kirim(pusat,'ping')}return}
   if(s!==poseLalu||k-tPose>1000){poseLalu=s;tPose=k;kirim(pusat,{t:'p',d})}};setInterval(denyut,100);
  /* tab di belakang hanya diberi satu detak per menit oleh browser, sehingga server mengiranya sudah pergi. Detak dari worker tidak ikut diperlambat */
  try{const u=URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),2000)'],{type:'text/javascript'})),w=new Worker(u);w.onmessage=()=>{if(document.hidden)denyut()}}catch(_){}
