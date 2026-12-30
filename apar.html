@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AVATAR · Penggunaan APAR</title>
+<meta name="claude:search" content="Modul VR keselamatan AVATAR: penggunaan APAR (alat pemadam api ringan) di rumah sakit. Mahasiswa menerapkan RACE, membunyikan alarm, membatasi api, memilih APAR sesuai golongan kebakaran A, B, dan C, lalu memadamkan api dengan teknik PASS. Ada skenario api besar yang harus dievakuasi, latihan memeriksa kelayakan APAR, kuis, dan ujian. Bisa dipakai di Meta Quest, laptop, dan HP.">
+<style>
+#ap-pad{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:none;z-index:6}
+#ap-pad.on{display:block}
+#ap-pad button{min-width:168px;min-height:72px;border-radius:36px;border:0;font:700 18px Inter,system-ui,sans-serif;color:#fff;background:#c62828;box-shadow:0 4px 14px rgba(0,0,0,.35);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+#ap-pad button.pin{background:#ffd23c;color:#1c1c1c}
+#ap-pad button.on{filter:brightness(1.25)}
+#ap-pad button:focus-visible{outline:3px solid #ffd23c;outline-offset:2px}
+#ap-pad small{display:block;font-weight:400;font-size:12px}
+#ap-pad.sentuh{left:auto;right:14px;transform:none;bottom:26px}
+#ap-pad.sentuh button{min-width:136px;min-height:84px}
+#ap-bidik{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 4px #000,inset 0 0 3px #000;box-sizing:border-box;pointer-events:none;display:none;z-index:4}
+#ap-bidik.on{display:block}#ap-bidik.ok{border-color:#4fd18b}#ap-bidik.no{border-color:#ffab40}
+</style>
+</head>
+<body>
+<script src="three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="config.js"></script>
+<script src="vrkit.js"></script>
+<script src="kontrol-sentuh.js" data-layar-penuh data-mendatar></script>
+<script src="apar/isi.js"></script>
+<script src="apar/dunia.js"></script>
+<script src="apar/main.js"></script>
+</body>
+</html>
